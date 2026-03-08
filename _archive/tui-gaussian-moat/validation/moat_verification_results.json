@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "k": 2.0,
+      "reachable_count": 720,
+      "max_norm_reached": 2053,
+      "trapped": true,
+      "timed_out": false,
+      "norm_bound": 10000,
+      "sieve_seconds": 0.0,
+      "bfs_seconds": 0.006,
+      "generated_cells": 1420,
+      "indexed_primes": 1120
+    },
+    {
+      "k": 3.0,
+      "reachable_count": 2996,
+      "max_norm_reached": 8737,
+      "trapped": true,
+      "timed_out": false,
+      "norm_bound": 100000,
+      "sieve_seconds": 0.0,
+      "bfs_seconds": 0.024,
+      "generated_cells": 2666,
+      "indexed_primes": 3848
+    },
+    {
+      "k": 3.5,
+      "reachable_count": 249508,
+      "max_norm_reached": 1049297,
+      "trapped": true,
+      "timed_out": false,
+      "norm_bound": 5000000,
+      "sieve_seconds": 0.005,
+      "bfs_seconds": 2.335,
+      "generated_cells": 173921,
+      "indexed_primes": 280526
+    },
+    {
+      "k": 4.0,
+      "reachable_count": 2780476,
+      "max_norm_reached": 18598609,
+      "trapped": true,
+      "timed_out": false,
+      "norm_bound": 50000000,
+      "sieve_seconds": 0.108,
+      "bfs_seconds": 32.28,
+      "generated_cells": 2423989,
+      "indexed_primes": 3224862
+    },
+    {
+      "k": 5.0,
+      "reachable_count": 2653388,
+      "max_norm_reached": 9999973,
+      "trapped": false,
+      "timed_out": false,
+      "norm_bound": 10000000,
+      "sieve_seconds": 0.013,
+      "bfs_seconds": 30.468,
+      "generated_cells": 1267344,
+      "indexed_primes": 2658344,
+      "note": "reached boundary, may not be trapped"
+    },
+    {
+      "k": 5.1,
+      "reachable_count": 2657628,
+      "max_norm_reached": 9999973,
+      "trapped": false,
+      "timed_out": false,
+      "norm_bound": 10000000,
+      "sieve_seconds": 0.012,
+      "bfs_seconds": 34.419,
+      "generated_cells": 881857,
+      "indexed_primes": 2658344,
+      "note": "reached boundary, may not be trapped"
+    }
+  ]
+}

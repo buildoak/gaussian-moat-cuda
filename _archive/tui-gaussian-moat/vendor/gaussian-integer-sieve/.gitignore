@@ -1,0 +1,16 @@
+python/.ipynb_checkpoints/
+.DS_Store
+.pytest_cache
+.vscode
+__pycache__
+
+# binaries and object files from make
+gintsieve
+ginttest
+gintmoat
+obj/
+
+# python dist
+dist/
+python/gaussianprimes.cpp
+gaussianprimes.egg-info

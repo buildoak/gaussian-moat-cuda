@@ -1,0 +1,14 @@
+[project]
+name = "gaussian-moat-python"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.24",
+  "numba>=0.59",
+  "pytest>=7.0",
+  "line-profiler>=4.0",
+  "memory-profiler>=0.61",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,68 @@
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running `target/release/examples/sqrt26_full`
+sqrt(26) Full Validation Runner
+================================
+Norm bound: 20,000,000,000 (2e10)
+Strip height: 1000
+Patience: 10 strips without growth
+
+
+============================================================
+Case 1: k = 5.0990 (below sqrt(26)) -- expect TRAPPED
+============================================================
+Parameters: k=5.099, norm_bound=20000000000, strip_height=1000, patience=10
+
+  strip 10/101: b=10000, primes=79374586, origin_size=58993620, max_norm=16046466193, elapsed=63.23s
+  strip 20/101: b=20000, primes=151159992, origin_size=111108844, max_norm=16046466193, elapsed=120.39s
+  strip 30/101: b=30000, primes=215591557, origin_size=157281725, max_norm=16046466193, elapsed=172.46s
+  strip 40/101: b=40000, primes=272578013, origin_size=193712083, max_norm=16046466193, elapsed=218.43s
+  strip 50/101: b=50000, primes=321912807, origin_size=224959352, max_norm=16046466193, elapsed=259.48s
+  strip 60/101: b=60000, primes=363305106, origin_size=248151898, max_norm=17870092549, elapsed=294.38s
+  strip 70/101: b=70000, primes=396397445, origin_size=264479715, max_norm=17870092549, elapsed=322.57s
+  strip 80/101: b=80000, primes=420771524, origin_size=272578074, max_norm=17870092549, elapsed=344.45s
+  strip 90/101: b=90000, primes=435892343, origin_size=273791623, max_norm=17870092549, elapsed=359.65s
+
+--- Results for k=5.099 ---
+Status:                  TRAPPED
+Early terminated:        true
+Origin component size:   273791623
+Max norm reached:        17870092549 (1.787e10)
+Strips processed:        95 / 101
+Total primes:            439786476
+Wall clock time:         364.98s
+Avg time per strip:      3.8418s
+
+
+============================================================
+Case 2: k = 5.0991 (above sqrt(26)) -- expect ESCAPED
+============================================================
+Parameters: k=5.0991, norm_bound=20000000000, strip_height=1000, patience=10
+
+  strip 10/101: b=10000, primes=79374586, origin_size=77932102, max_norm=19999999421, elapsed=77.80s
+  strip 20/101: b=20000, primes=151159992, origin_size=148287646, max_norm=19999999421, elapsed=148.35s
+  strip 30/101: b=30000, primes=215591557, origin_size=211324607, max_norm=19999999769, elapsed=210.97s
+  strip 40/101: b=40000, primes=272578013, origin_size=266967376, max_norm=19999999769, elapsed=266.31s
+  strip 50/101: b=50000, primes=321912807, origin_size=315047564, max_norm=19999999769, elapsed=314.55s
+  strip 60/101: b=60000, primes=363305106, origin_size=355313596, max_norm=19999999769, elapsed=355.92s
+  strip 70/101: b=70000, primes=396397445, origin_size=387450128, max_norm=19999999769, elapsed=389.27s
+  strip 80/101: b=80000, primes=420771524, origin_size=411074816, max_norm=19999999913, elapsed=414.87s
+  strip 90/101: b=90000, primes=435892343, origin_size=425709704, max_norm=19999999913, elapsed=432.35s
+  strip 100/101: b=100000, primes=441108478, origin_size=430749524, max_norm=19999999913, elapsed=441.55s
+
+--- Results for k=5.0991 ---
+Status:                  ESCAPED
+Early terminated:        false
+Origin component size:   430749524
+Max norm reached:        19999999913 (2.000e10)
+Strips processed:        101 / 101
+Total primes:            441108478
+Wall clock time:         441.88s
+Avg time per strip:      4.3751s
+
+
+================================
+Validation Summary
+================================
+Expected: k=5.0990 TRAPPED with ~273,791,624 octant primes, max_norm ~17,870,092,549
+Expected: k=5.0991 ESCAPED (component reaches norm_bound)
+sqrt(26) = 5.0990195...

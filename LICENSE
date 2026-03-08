@@ -1,0 +1,5 @@
+This repository is intentionally public as a research artifact, but it is not currently offered under a permissive open-source license.
+
+Unless a file or vendored subdirectory states otherwise, all rights are reserved.
+
+Third-party material inside the archive keeps its own upstream license and attribution. In particular, `_archive/tui-gaussian-moat/vendor/gaussian-integer-sieve/` is governed by its vendored license files, not by this root license notice.

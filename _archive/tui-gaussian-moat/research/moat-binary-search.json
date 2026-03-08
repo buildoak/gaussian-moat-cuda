@@ -1,0 +1,44 @@
+{
+  "sqrt20_boundary": {
+    "transition": [
+      {
+        "k": 4.47213,
+        "k_sq": 19.999,
+        "trapped": true,
+        "reachable": 2386129,
+        "max_norm": 115548637,
+        "norm_bound": 10000000000
+      },
+      {
+        "k": 4.47215,
+        "k_sq": 20.000,
+        "trapped": false,
+        "reachable": 199348954,
+        "max_norm": 9999999781,
+        "norm_bound": 10000000000
+      }
+    ],
+    "exact_k": 4.472135955
+  },
+  "sqrt26_boundary": {
+    "transition": [
+      {
+        "k": 5.0990,
+        "k_sq": 25.9998,
+        "trapped": true,
+        "reachable": 273791624,
+        "max_norm": 17870092549,
+        "norm_bound": 20000000000
+      },
+      {
+        "k": 5.0991,
+        "k_sq": 26.0008,
+        "trapped": false,
+        "reachable": 430749525,
+        "max_norm": 19999999913,
+        "norm_bound": 20000000000
+      }
+    ],
+    "exact_k": 5.0990195136
+  }
+}
