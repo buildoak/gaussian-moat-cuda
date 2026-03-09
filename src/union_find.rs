@@ -210,6 +210,10 @@ mod tests {
         uf.parent[2] = 1;
         uf.parent[3] = 2;
         uf.parent[4] = 3;
+        uf.child_count[0] = 1;
+        uf.child_count[1] = 1;
+        uf.child_count[2] = 1;
+        uf.child_count[3] = 1;
 
         let root = uf.find(4);
         assert_eq!(root, 0);
