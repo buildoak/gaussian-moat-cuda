@@ -1,0 +1,11 @@
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/tile.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/test_e2e.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/run_tile.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/test_sieve.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/test_compact_uf.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/test_face_encode.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/bench_tiles.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/census_tiles.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/dump_tileops.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/edit_cache.dir
+/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/campaign-sqrt-36/tile-cpp/build-audit/CMakeFiles/rebuild_cache.dir
