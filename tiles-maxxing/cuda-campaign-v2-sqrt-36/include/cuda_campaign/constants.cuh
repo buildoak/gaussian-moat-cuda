@@ -71,7 +71,7 @@ static_assert(k_sq_value != 36 || (C == 6 && SIDE_EXP == 269 &&
                                    NUM_BACKWARD_OFFSETS == 56),
               "K_SQ=36 CUDA constants mismatch");
 static_assert(k_sq_value != 40 || (C == 6 && SIDE_EXP == 269 &&
-                                   NUM_BACKWARD_OFFSETS == 56),
+                                   NUM_BACKWARD_OFFSETS == 64),
               "K_SQ=40 CUDA constants mismatch");
 static_assert(COLLAR == C, "CUDA collar must use v2 floor_isqrt C");
 static_assert(MAX_PRIMES_GPU >= 6144, "CUDA prime capacity must be at least 6144");
