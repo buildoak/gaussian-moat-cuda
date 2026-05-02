@@ -63,6 +63,33 @@ int main() {
       }
     }
 
+    cuda_campaign::DispatchConfig persistent_config;
+    persistent_config.host_chunk_tiles = 3;
+    persistent_config.device_slab_tiles = 0;
+    persistent_config.ring_slots = 2;
+    cuda_campaign::TileBatchDispatcher dispatcher(constants, persistent_config);
+
+    std::vector<campaign::TileOp> persistent_first(1);
+    dispatcher.dispatch(coords.data(), persistent_first.size(),
+                        persistent_first.data(), nullptr);
+    if (std::memcmp(&reference[0], &persistent_first[0],
+                    sizeof(reference[0])) != 0) {
+      std::cerr << "persistent dispatcher changed first warmup TileOp\n";
+      return 1;
+    }
+
+    std::vector<campaign::TileOp> persistent_second(coords.size());
+    dispatcher.dispatch(coords.data(), coords.size(), persistent_second.data(),
+                        nullptr);
+    for (std::size_t i = 0; i < reference.size(); ++i) {
+      if (std::memcmp(&reference[i], &persistent_second[i],
+                      sizeof(reference[i])) != 0) {
+        std::cerr << "persistent dispatcher changed TileOp at index " << i
+                  << "\n";
+        return 1;
+      }
+    }
+
     return 0;
   } catch (const std::exception& e) {
     std::cerr << "test_dispatch_multi_slab_no_stats: " << e.what() << "\n";

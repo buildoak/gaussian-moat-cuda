@@ -931,11 +931,13 @@ class TileBatchDispatcher::Impl {
   Impl(const campaign::CampaignConstants& constants,
        const DispatchConfig& config)
       : config_(config) {
+    check_cuda(cudaGetDevice(&device_), "cudaGetDevice");
     upload_cuda_constants(constants);
     upload_fj64_table(&d_fj64_table_);
   }
 
   ~Impl() {
+    synchronize_streams_noexcept();
     if (d_fj64_table_ != nullptr) {
       cudaFree(d_fj64_table_);
     }
@@ -947,9 +949,94 @@ class TileBatchDispatcher::Impl {
                 DispatchStats* stats);
 
  private:
+  void check_current_device() const;
+  void ensure_resources(std::size_t host_chunk_tiles,
+                        std::size_t device_slab_tiles);
+  void synchronize_streams();
+  void synchronize_streams_noexcept() noexcept;
+  void clear_pending() noexcept;
+
   DispatchConfig config_;
   std::uint16_t* d_fj64_table_ = nullptr;
+  int device_ = 0;
+  std::unique_ptr<Streams> streams_;
+  std::vector<std::unique_ptr<HostRingSlot>> ring_;
+  std::vector<PendingD2H> pending_;
+  std::unique_ptr<DeviceWorkspace> workspace_;
+  std::size_t host_chunk_capacity_ = 0;
+  std::size_t device_slab_capacity_ = 0;
 };
+
+void TileBatchDispatcher::Impl::check_current_device() const {
+  int current = 0;
+  check_cuda(cudaGetDevice(&current), "cudaGetDevice");
+  if (current != device_) {
+    throw std::runtime_error(
+        "TileBatchDispatcher used on a different CUDA device than it was "
+        "constructed on");
+  }
+}
+
+void TileBatchDispatcher::Impl::synchronize_streams() {
+  if (!streams_) return;
+  check_cuda(cudaStreamSynchronize(streams_->h2d.get()),
+             "cudaStreamSynchronize(h2d)");
+  check_cuda(cudaStreamSynchronize(streams_->compute.get()),
+             "cudaStreamSynchronize(compute)");
+  check_cuda(cudaStreamSynchronize(streams_->d2h.get()),
+             "cudaStreamSynchronize(d2h)");
+}
+
+void TileBatchDispatcher::Impl::synchronize_streams_noexcept() noexcept {
+  if (!streams_) return;
+  cudaStreamSynchronize(streams_->h2d.get());
+  cudaStreamSynchronize(streams_->compute.get());
+  cudaStreamSynchronize(streams_->d2h.get());
+}
+
+void TileBatchDispatcher::Impl::clear_pending() noexcept {
+  for (PendingD2H& item : pending_) {
+    item = PendingD2H{};
+  }
+}
+
+void TileBatchDispatcher::Impl::ensure_resources(
+    std::size_t host_chunk_tiles,
+    std::size_t device_slab_tiles) {
+  check_current_device();
+  const std::size_t ring_slots = static_cast<std::size_t>(config_.ring_slots);
+  const bool needs_grow =
+      !streams_ || !workspace_ || ring_.size() != ring_slots ||
+      pending_.size() != ring_slots || host_chunk_capacity_ < host_chunk_tiles ||
+      device_slab_capacity_ < device_slab_tiles;
+  if (!needs_grow) return;
+
+  synchronize_streams();
+  clear_pending();
+
+  std::unique_ptr<Streams> new_streams;
+  if (!streams_) {
+    new_streams = std::make_unique<Streams>();
+  }
+
+  std::vector<std::unique_ptr<HostRingSlot>> new_ring;
+  new_ring.reserve(ring_slots);
+  for (std::size_t slot = 0; slot < ring_slots; ++slot) {
+    new_ring.emplace_back(
+        std::make_unique<HostRingSlot>(host_chunk_tiles, device_slab_tiles));
+  }
+  std::vector<PendingD2H> new_pending(ring_slots);
+  auto new_workspace = std::make_unique<DeviceWorkspace>(device_slab_tiles);
+
+  if (new_streams) {
+    streams_ = std::move(new_streams);
+  }
+  ring_ = std::move(new_ring);
+  pending_ = std::move(new_pending);
+  workspace_ = std::move(new_workspace);
+  host_chunk_capacity_ = host_chunk_tiles;
+  device_slab_capacity_ = device_slab_tiles;
+}
 
 void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
                                          std::size_t count,
@@ -980,20 +1067,15 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
   static_assert(sizeof(campaign::TileOp) == sizeof(TileOp),
                 "CPU and CUDA TileOp layouts must remain byte-identical");
 
-    Streams streams;
     const std::size_t max_requested_slab =
         std::min(config_.host_chunk_tiles, count);
     const std::size_t device_slab_capacity =
         device_slab_tiles_for(config_, max_requested_slab);
-    std::vector<std::unique_ptr<HostRingSlot>> ring;
-    std::vector<PendingD2H> pending(
-        static_cast<std::size_t>(config_.ring_slots));
-    ring.reserve(static_cast<std::size_t>(config_.ring_slots));
-    for (int slot = 0; slot < config_.ring_slots; ++slot) {
-      ring.emplace_back(std::make_unique<HostRingSlot>(config_.host_chunk_tiles,
-                                                       device_slab_capacity));
-    }
-    DeviceWorkspace workspace(device_slab_capacity);
+    ensure_resources(config_.host_chunk_tiles, device_slab_capacity);
+    Streams& streams = *streams_;
+    std::vector<std::unique_ptr<HostRingSlot>>& ring = ring_;
+    std::vector<PendingD2H>& pending = pending_;
+    DeviceWorkspace& workspace = *workspace_;
 
     DispatchStats local_stats{};
     local_stats.tiles = count;
@@ -1017,8 +1099,9 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
       local_stats.device_name = prop.name;
     }
 
-    std::size_t copied = 0;
-    std::size_t slab_index = 0;
+    try {
+      std::size_t copied = 0;
+      std::size_t slab_index = 0;
     while (copied < count) {
       const std::size_t host_chunk =
           std::min(config_.host_chunk_tiles, count - copied);
@@ -1275,16 +1358,16 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
       copied += host_chunk;
     }
 
-    for (std::size_t slot_idx = 0; slot_idx < pending.size(); ++slot_idx) {
-      drain_pending_d2h(*ring[slot_idx], pending[slot_idx], output_tileops);
-    }
+      for (std::size_t slot_idx = 0; slot_idx < pending.size(); ++slot_idx) {
+        drain_pending_d2h(*ring[slot_idx], pending[slot_idx], output_tileops);
+      }
 
-    check_cuda(cudaStreamSynchronize(streams.h2d.get()),
-               "cudaStreamSynchronize(h2d)");
-    check_cuda(cudaStreamSynchronize(streams.compute.get()),
-               "cudaStreamSynchronize(compute)");
-    check_cuda(cudaStreamSynchronize(streams.d2h.get()),
-               "cudaStreamSynchronize(d2h)");
+      synchronize_streams();
+    } catch (...) {
+      synchronize_streams_noexcept();
+      clear_pending();
+      throw;
+    }
 
     if (stats != nullptr) {
       *stats = local_stats;
