@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "claim_id": "k34-centered-moat-c30000000-w16384",
+  "k_sq": 34,
+  "r_inner": 29991808,
+  "r_outer": 30008192,
+  "width": 16384,
+  "region": "full-octant",
+  "seed": 34029991808,
+  "target_tile_samples": 512,
+  "target_seam_samples": 128,
+  "selection": [
+    {
+      "class": "geo_I",
+      "description": "Tiles with primes flagged in the inner geometric band.",
+      "target_count": 80
+    },
+    {
+      "class": "geo_O",
+      "description": "Tiles with primes flagged in the outer geometric band.",
+      "target_count": 80
+    },
+    {
+      "class": "axis",
+      "description": "Tiles near x=0.",
+      "target_count": 32
+    },
+    {
+      "class": "diagonal",
+      "description": "Tiles near y=x.",
+      "target_count": 32
+    },
+    {
+      "class": "high_pressure",
+      "description": "Tiles selected from high pressure telemetry when available.",
+      "target_count": 32
+    },
+    {
+      "class": "deterministic_random",
+      "description": "Seeded deterministic reservoir over active production tiles.",
+      "target_count": 256
+    }
+  ]
+}
