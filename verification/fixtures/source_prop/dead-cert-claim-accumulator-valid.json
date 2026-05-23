@@ -31,6 +31,12 @@
   "terminal_source_inventory_accumulator": {
     "mode": "claim_grade_digest_accumulator",
     "provenance": "terminal_component_inventory_accumulator",
+    "accumulator_algorithm": "sha256:lb_source_inventory_v1",
+    "complete_stream_observed": true,
+    "canonical_order": true,
+    "duplicate_free": true,
+    "retired_component_finalized": true,
+    "overflow_checked": true,
     "listed_inventory_present": false,
     "claim_grade_inventory_accepted": true,
     "count": 3,
