@@ -85,5 +85,13 @@
     "positive target reachability to canonical Tsuchimura endpoint",
     "coordinate Gaussian-prime source_path from origin prefix to canonical endpoint",
     "claim-grade verifier binding the coordinate path to terminal inventory and BZ schedule"
-  ]
+  ],
+  "target_bridge_obligation": {
+    "endpoint_atom_id": 1615075207964004,
+    "observed_target_seen": false,
+    "observed_target_source_reached": false,
+    "observed_target_port_atoms": 0,
+    "observed_target_bridge_edges": 0,
+    "endpoint_bridge_accepted": false
+  }
 }
