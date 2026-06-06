@@ -56,6 +56,9 @@ struct Phase0Telemetry {
   std::uint64_t max_resident_edges = 0;
   std::uint64_t max_live_frontier_atoms = 0;
   std::uint64_t max_components = 0;
+  std::uint64_t max_compact_separator_carry_atoms = 0;
+  std::uint64_t max_compact_separator_component_atoms = 0;
+  std::uint64_t max_compact_separator_components = 0;
   std::uint64_t frontier_compactions = 0;
   std::uint64_t retired_components = 0;
   std::uint64_t retired_atoms = 0;
@@ -131,6 +134,30 @@ struct Phase0Telemetry {
         std::max<std::uint64_t>(
             max_components,
             static_cast<std::uint64_t>(frontier.component_partition.size()));
+  }
+
+  void observe_frontier(
+      const lb_source::StaticReachCompactSeparator& frontier) {
+    max_live_frontier_atoms =
+        std::max<std::uint64_t>(
+            max_live_frontier_atoms,
+            static_cast<std::uint64_t>(frontier.carry_atoms.size()));
+    max_components =
+        std::max<std::uint64_t>(
+            max_components,
+            static_cast<std::uint64_t>(frontier.reach_per_component.size()));
+    max_compact_separator_carry_atoms =
+        std::max<std::uint64_t>(
+            max_compact_separator_carry_atoms,
+            static_cast<std::uint64_t>(frontier.carry_atoms.size()));
+    max_compact_separator_component_atoms =
+        std::max<std::uint64_t>(
+            max_compact_separator_component_atoms,
+            static_cast<std::uint64_t>(frontier.component_atoms.size()));
+    max_compact_separator_components =
+        std::max<std::uint64_t>(
+            max_compact_separator_components,
+            static_cast<std::uint64_t>(frontier.reach_per_component.size()));
   }
 };
 
@@ -607,7 +634,8 @@ int main(int argc, char** argv) {
   }
   const auto full_static_done = Clock::now();
 
-  std::optional<lb_source::StaticReachSeparator> state;
+  std::optional<lb_source::StaticReachCompactSeparator> compact_state;
+  std::optional<lb_source::StaticReachSeparator> public_state;
   bool stitched_spanning = false;
   bool stitched_rejected = false;
   std::string stitched_diagnostic;
@@ -713,14 +741,14 @@ int main(int argc, char** argv) {
       std::uint64_t resident_outer_seed_ports = 0;
       const auto materialization_begin = Clock::now();
       if (config.streaming_static_reach) {
-        const lb_source::TileOpStaticReachStreamingResult stream =
-            lb_source::process_tileop_static_reach_microband_streaming(
+        lb_source::TileOpStaticReachStreamingResult stream =
+            lb_source::process_tileop_static_reach_microband_streaming_compact(
                 {.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value),
                  .outer_radius = resident_outer,
                  .coords = coords,
                  .tileops = tileops,
                  .seed_policy = resident_seed_policy},
-                state,
+                compact_state,
                 {.max_atoms = config.max_atoms,
                  .max_carry_atoms = config.max_atoms,
                  .max_components = config.max_atoms});
@@ -740,6 +768,10 @@ int main(int argc, char** argv) {
         resident_seam_edges = stream.seam_edges;
         resident_inner_seed_ports = stream.inner_seed_ports;
         resident_outer_seed_ports = stream.outer_seed_ports;
+        segment_carry_atoms = static_cast<std::uint64_t>(
+            stream.compact_outgoing.carry_atoms.size());
+        telemetry.observe_frontier(stream.compact_outgoing);
+        compact_state = std::move(stream.compact_outgoing);
       } else {
         const lb_source::TileOpStaticReachMicrobandResult band =
             lb_source::build_tileop_static_reach_microband({
@@ -760,7 +792,7 @@ int main(int argc, char** argv) {
           break;
         }
         step = lb_source::process_static_reach_band(
-            band.band, state,
+            band.band, public_state,
             {.max_atoms = config.max_atoms,
              .max_carry_atoms = config.max_atoms,
              .max_components = config.max_atoms});
@@ -790,14 +822,16 @@ int main(int argc, char** argv) {
         interior_inner_seed_ports += resident_inner_seed_ports;
         interior_outer_seed_ports += resident_outer_seed_ports;
       }
-      segment_carry_atoms =
-          static_cast<std::uint64_t>(step.outgoing.carry_atoms.size());
-      telemetry.observe_frontier(step.outgoing);
+      if (!config.streaming_static_reach) {
+        segment_carry_atoms =
+            static_cast<std::uint64_t>(step.outgoing.carry_atoms.size());
+        telemetry.observe_frontier(step.outgoing);
+        public_state = std::move(step.outgoing);
+      }
       max_carry_atoms = std::max<std::uint64_t>(max_carry_atoms,
                                                 segment_carry_atoms);
       final_carry_width = step.carry_width;
       stitched_spanning = stitched_spanning || step.spanning;
-      state = std::move(step.outgoing);
       resident_inner = resident_outer;
     }
     if (stitched_rejected) {
@@ -812,12 +846,26 @@ int main(int argc, char** argv) {
   std::optional<bool> handoff_equal;
   const lb_source::RssSnapshot rss_before_handoff_hash =
       lb_source::rss_snapshot();
-  if (!stitched_rejected && state.has_value()) {
+  const bool have_stitched_state = config.streaming_static_reach
+                                       ? compact_state.has_value()
+                                       : public_state.has_value();
+  std::optional<lb_source::StaticReachSeparator> final_public_state;
+  if (!stitched_rejected && config.enable_full_static_handoff &&
+      have_stitched_state) {
+    if (config.streaming_static_reach) {
+      final_public_state =
+          lb_source::materialize_static_reach_compact_separator(*compact_state);
+    } else {
+      final_public_state = *public_state;
+    }
+  }
+  if (!stitched_rejected && config.enable_full_static_handoff &&
+      final_public_state.has_value()) {
     const auto handoff_hash_begin = Clock::now();
     const lb_source::StaticReachProcessResult stitched_final{
         .reject = lb_source::RejectReason::kNone,
         .carry_width = final_carry_width,
-        .outgoing = *state,
+        .outgoing = *final_public_state,
         .spanning = stitched_spanning,
     };
     const lb_source::DetectorBandHandoffV1 stitched_handoff =
@@ -869,7 +917,7 @@ int main(int argc, char** argv) {
       interior_seed_clean && overflow_clean && retirement_clean &&
       !full_static_rejected;
   const bool stitched_telemetry_pass =
-      stitched_only_telemetry && !stitched_rejected && state.has_value() &&
+      stitched_only_telemetry && !stitched_rejected && have_stitched_state &&
       interior_seed_clean && overflow_clean && retirement_clean &&
       !full_static_rejected;
   const bool pass = equivalence_pass || stitched_telemetry_pass;
@@ -980,6 +1028,12 @@ int main(int argc, char** argv) {
             << ",\"max_live_frontier_atoms\":"
             << telemetry.max_live_frontier_atoms
             << ",\"max_components\":" << telemetry.max_components
+            << ",\"max_compact_separator_carry_atoms\":"
+            << telemetry.max_compact_separator_carry_atoms
+            << ",\"max_compact_separator_component_atoms\":"
+            << telemetry.max_compact_separator_component_atoms
+            << ",\"max_compact_separator_components\":"
+            << telemetry.max_compact_separator_components
             << ",\"frontier_compactions\":"
             << telemetry.frontier_compactions
             << ",\"retired_components\":" << telemetry.retired_components

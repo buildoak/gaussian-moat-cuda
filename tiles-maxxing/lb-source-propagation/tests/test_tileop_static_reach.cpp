@@ -519,6 +519,179 @@ void test_duplicate_boundary_tile_carries_reach_across_microbands() {
            static_cast<std::uint64_t>(0));
 }
 
+void test_compact_separator_round_trip_materializes_canonical_public_state() {
+  const lb_source::AtomId b = port_id(11, 10, campaign::Face::O, 0);
+  const lb_source::AtomId a = port_id(10, 10, campaign::Face::O, 0);
+  const lb_source::StaticReachSeparator incoming{
+      .carry_atoms = {{b, 90000}, {a, 90000}},
+      .component_partition = {{b, a}},
+      .reach_per_component = {lb_source::kStaticReachInner},
+  };
+  const lb_source::StaticReachSeparator expected =
+      lb_source::canonicalize_static_reach_separator(incoming);
+
+  const lb_source::StaticReachCompactSeparator compact =
+      lb_source::compact_static_reach_separator(incoming);
+  CHECK_EQ(compact.carry_atoms, expected.carry_atoms);
+  CHECK_EQ(compact.reach_per_component, expected.reach_per_component);
+  CHECK_EQ(compact.component_offsets.size(),
+           expected.component_partition.size() + 1);
+  CHECK_EQ(compact.component_atoms.size(), expected.carry_atoms.size());
+
+  const lb_source::StaticReachSeparator materialized =
+      lb_source::materialize_static_reach_compact_separator(compact);
+  CHECK_EQ(materialized, expected);
+  CHECK_EQ(lb_source::validate_static_reach_separator(materialized),
+           std::string());
+}
+
+void test_compact_streaming_incoming_matches_public_stitched_state() {
+  campaign::TileOp first{};
+  add_port(first, campaign::Face::I, 1);
+  campaign::bit_set(first.inner_flags, 1);
+
+  campaign::TileOp second{};
+  add_port(second, campaign::Face::I, 1);
+  campaign::bit_set(second.outer_flags, 1);
+
+  const lb_source::TileOpStaticReachMicrobandResult a =
+      lb_source::build_tileop_static_reach_microband({
+          .k_sq = campaign::k_sq_value,
+          .outer_radius = 260,
+          .coords = {coord(0, 0)},
+          .tileops = {first},
+          .seed_policy = lb_source::StaticReachSeedPolicy::kFirstBand,
+      });
+  CHECK_TRUE(a.accepted());
+  const lb_source::StaticReachProcessResult first_result =
+      lb_source::process_static_reach_band(a.band);
+  CHECK_TRUE(first_result.accepted());
+
+  const lb_source::TileOpStaticReachMicrobandResult b =
+      lb_source::build_tileop_static_reach_microband({
+          .k_sq = campaign::k_sq_value,
+          .outer_radius = 368,
+          .coords = {coord(0, 0)},
+          .tileops = {second},
+          .seed_policy = lb_source::StaticReachSeedPolicy::kFinalBand,
+      });
+  CHECK_TRUE(b.accepted());
+  const lb_source::StaticReachProcessResult stitched =
+      lb_source::process_static_reach_band(b.band, first_result.outgoing);
+  CHECK_TRUE(stitched.accepted());
+
+  const lb_source::TileOpStaticReachStreamingResult first_compact =
+      lb_source::process_tileop_static_reach_microband_streaming_compact({
+          .k_sq = campaign::k_sq_value,
+          .outer_radius = 260,
+          .coords = {coord(0, 0)},
+          .tileops = {first},
+          .seed_policy = lb_source::StaticReachSeedPolicy::kFirstBand,
+      });
+  CHECK_TRUE(first_compact.accepted());
+  CHECK_EQ(first_compact.process.outgoing.carry_atoms.size(),
+           static_cast<std::size_t>(0));
+  CHECK_EQ(lb_source::materialize_static_reach_compact_separator(
+               first_compact.compact_outgoing),
+           first_result.outgoing);
+
+  const lb_source::TileOpStaticReachStreamingResult stitched_compact =
+      lb_source::process_tileop_static_reach_microband_streaming_compact(
+          {.k_sq = campaign::k_sq_value,
+           .outer_radius = 368,
+           .coords = {coord(0, 0)},
+           .tileops = {second},
+           .seed_policy = lb_source::StaticReachSeedPolicy::kFinalBand},
+          first_compact.compact_outgoing);
+  CHECK_TRUE(stitched_compact.accepted());
+  CHECK_TRUE(stitched_compact.process.spanning);
+  CHECK_EQ(lb_source::materialize_static_reach_compact_separator(
+               stitched_compact.compact_outgoing),
+           stitched.outgoing);
+  CHECK_TRUE(stitched_compact.max_represented_incoming_links > 0);
+  CHECK_TRUE(stitched_compact.max_root_incoming_links > 0);
+  CHECK_EQ(stitched_compact.retirement_reobserve_violations,
+           static_cast<std::uint64_t>(0));
+  CHECK_EQ(stitched_compact.retirement_pending_edge_violations,
+           static_cast<std::uint64_t>(0));
+}
+
+void test_compact_streaming_final_carry_uses_exact_incoming_predicate() {
+  const lb_source::AtomId port_overshoot =
+      port_id(10, 10, campaign::Face::O, 0);
+  const lb_source::AtomId coord_keep = coordinate_id(294, 0);
+  const lb_source::AtomId coord_drop = coordinate_id(300, 0);
+  lb_source::StaticReachSeparator incoming{
+      .carry_atoms = {{port_overshoot, 90000},
+                      {coord_keep, 294ULL * 294ULL},
+                      {coord_drop, 300ULL * 300ULL}},
+      .component_partition = {{coord_drop},
+                              {coord_keep},
+                              {port_overshoot}},
+      .reach_per_component = {0,
+                              lb_source::kStaticReachInner,
+                              lb_source::kStaticReachOuter},
+  };
+  incoming = lb_source::canonicalize_static_reach_separator(incoming);
+
+  lb_source::StaticReachSeparator expected{
+      .carry_atoms = {{port_overshoot, 90000},
+                      {coord_keep, 294ULL * 294ULL}},
+      .component_partition = {{coord_keep}, {port_overshoot}},
+      .reach_per_component = {lb_source::kStaticReachInner,
+                              lb_source::kStaticReachOuter},
+  };
+  expected = lb_source::canonicalize_static_reach_separator(expected);
+
+  const lb_source::TileOpStaticReachStreamingResult streaming =
+      lb_source::process_tileop_static_reach_microband_streaming_compact(
+          {.k_sq = campaign::k_sq_value, .outer_radius = 299},
+          lb_source::compact_static_reach_separator(incoming),
+          {.frontier_compaction_interval_rows = 1});
+
+  CHECK_TRUE(streaming.accepted());
+  CHECK_EQ(lb_source::materialize_static_reach_compact_separator(
+               streaming.compact_outgoing),
+           expected);
+}
+
+void test_compact_streaming_incoming_spanning_latch_without_resident_match() {
+  const lb_source::AtomId id = port_id(20, 20, campaign::Face::O, 0);
+  const lb_source::StaticReachSeparator incoming{
+      .carry_atoms = {{id, 100}},
+      .component_partition = {{id}},
+      .reach_per_component = {lb_source::kStaticReachBoth},
+  };
+
+  const lb_source::TileOpStaticReachStreamingResult streaming =
+      lb_source::process_tileop_static_reach_microband_streaming_compact(
+          {.k_sq = campaign::k_sq_value, .outer_radius = 300},
+          lb_source::compact_static_reach_separator(incoming),
+          {.frontier_compaction_interval_rows = 1});
+
+  CHECK_TRUE(streaming.accepted());
+  CHECK_TRUE(streaming.process.spanning);
+  CHECK_EQ(streaming.compact_outgoing.carry_atoms.size(),
+           static_cast<std::size_t>(0));
+}
+
+void test_compact_streaming_rejects_malformed_incoming_shape() {
+  const lb_source::AtomId id = port_id(20, 20, campaign::Face::O, 0);
+  const lb_source::StaticReachCompactSeparator malformed{
+      .carry_atoms = {{id, 100}},
+      .component_atoms = {id},
+      .component_offsets = {0, 2},
+      .reach_per_component = {lb_source::kStaticReachInner},
+  };
+
+  const lb_source::TileOpStaticReachStreamingResult streaming =
+      lb_source::process_tileop_static_reach_microband_streaming_compact(
+          {.k_sq = campaign::k_sq_value, .outer_radius = 300}, malformed);
+
+  CHECK_TRUE(!streaming.accepted());
+  CHECK_EQ(streaming.process.reject, lb_source::RejectReason::kMalformed);
+}
+
 void test_streaming_incoming_pin_lasts_until_future_row_reobserve() {
   campaign::TileOp filler{};
   add_port(filler, campaign::Face::I, 1);
@@ -856,6 +1029,16 @@ int main() {
       test_static_reach_carry_uses_face_support_norm);
   run("duplicate_boundary_tile_carries_reach_across_microbands",
       test_duplicate_boundary_tile_carries_reach_across_microbands);
+  run("compact_separator_round_trip_materializes_canonical_public_state",
+      test_compact_separator_round_trip_materializes_canonical_public_state);
+  run("compact_streaming_incoming_matches_public_stitched_state",
+      test_compact_streaming_incoming_matches_public_stitched_state);
+  run("compact_streaming_final_carry_uses_exact_incoming_predicate",
+      test_compact_streaming_final_carry_uses_exact_incoming_predicate);
+  run("compact_streaming_incoming_spanning_latch_without_resident_match",
+      test_compact_streaming_incoming_spanning_latch_without_resident_match);
+  run("compact_streaming_rejects_malformed_incoming_shape",
+      test_compact_streaming_rejects_malformed_incoming_shape);
   run("streaming_incoming_pin_lasts_until_future_row_reobserve",
       test_streaming_incoming_pin_lasts_until_future_row_reobserve);
   run("streaming_lazy_incoming_does_not_reside_untouched_atoms",
