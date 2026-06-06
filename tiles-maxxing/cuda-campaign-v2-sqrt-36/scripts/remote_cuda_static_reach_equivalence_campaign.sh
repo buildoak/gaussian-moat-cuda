@@ -207,12 +207,19 @@ required_numeric_fields = [
     "resident_subsegments",
     "rss_bytes",
     "peak_rss_bytes",
+    "rss_bytes_before_handoff_hash",
+    "rss_bytes_after_handoff_hash",
     "max_resident_microband_tiles",
     "max_resident_tileops",
     "max_resident_port_atoms",
     "max_resident_edges",
     "max_live_frontier_atoms",
     "max_components",
+    "frontier_compactions",
+    "retired_components",
+    "retired_atoms",
+    "retirement_reobserve_violations",
+    "retirement_pending_edge_violations",
     "wall_share_full_compositor",
     "wall_share_full_static",
     "wall_share_stitched",
@@ -241,10 +248,23 @@ def telemetry_errors(payload):
         "materialized_band",
     }:
         errors.append("static_reach_materialization_mode_missing_or_invalid")
+    if payload.get("rss_peak_semantics") != "process_lifetime_ru_maxrss":
+        errors.append("rss_peak_semantics_missing_or_invalid")
+    if payload.get("rss_scope") not in {
+        "whole_equivalence_process",
+        "whole_stitched_only_process",
+    }:
+        errors.append("rss_scope_missing_or_invalid")
+    for key in ["comparator_enabled", "full_static_enabled"]:
+        if not isinstance(payload.get(key), bool):
+            errors.append(f"{key}_missing_or_not_bool")
     for key in required_numeric_fields:
         value = payload.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             errors.append(f"{key}_missing_or_negative")
+    for key in ["retirement_reobserve_violations", "retirement_pending_edge_violations"]:
+        if payload.get(key) != 0:
+            errors.append(f"{key}_nonzero")
     timings = payload.get("timings_ms")
     if not isinstance(timings, dict):
         errors.append("timings_ms_missing")
@@ -261,6 +281,33 @@ def telemetry_errors(payload):
             errors.append("timings_ms.total_lt_pre_handoff_total")
     return errors
 
+def row_status_errors(payload):
+    errors = []
+    if not isinstance(payload, dict):
+        return ["payload_missing_or_not_object"]
+    status = payload.get("status")
+    if status == "CUDA_STATIC_REACH_EQUIVALENCE_PASS":
+        if payload.get("comparator_enabled") is not True:
+            errors.append("equivalence_comparator_disabled")
+        if payload.get("rss_scope") != "whole_equivalence_process":
+            errors.append("equivalence_rss_scope_invalid")
+        if payload.get("equivalent") is not True:
+            errors.append("equivalence_flag_not_true")
+        if payload.get("enable_full_static_handoff") is True and payload.get("handoff_equal") is not True:
+            errors.append("full_static_handoff_not_equal")
+    elif status == "CUDA_STATIC_REACH_STITCHED_TELEMETRY_PASS":
+        if payload.get("comparator_enabled") is not False:
+            errors.append("stitched_telemetry_comparator_enabled")
+        if payload.get("full_static_enabled") is not False:
+            errors.append("stitched_telemetry_full_static_enabled")
+        if payload.get("rss_scope") != "whole_stitched_only_process":
+            errors.append("stitched_telemetry_rss_scope_invalid")
+        if payload.get("equivalent") is True:
+            errors.append("stitched_telemetry_claims_equivalent")
+    else:
+        errors.append("status_not_accepted")
+    return errors
+
 cases = []
 for line in (out / "cases.jsonl").read_text().splitlines():
     if not line.strip():
@@ -275,13 +322,13 @@ for line in (out / "cases.jsonl").read_text().splitlines():
             payload = {"parse_error": str(exc)}
     row["payload"] = payload
     row["telemetry_errors"] = telemetry_errors(payload)
+    row["status_errors"] = row_status_errors(payload)
     cases.append(row)
 
 status = "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_PASS"
 if any(row["exit_code"] != 0 for row in cases):
     status = "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_FAILED"
-elif any((row.get("payload") or {}).get("status") != "CUDA_STATIC_REACH_EQUIVALENCE_PASS"
-         for row in cases):
+elif any(row["status_errors"] for row in cases):
     status = "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_MISMATCH"
 elif any(row["telemetry_errors"] for row in cases):
     status = "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_TELEMETRY_INVALID"
@@ -338,8 +385,10 @@ if [[ "$include_full_static_production" == "1" ]]; then
   run_case phase0_r80000000_w32768_split8192_full_static 80000000 80032768 8192 \
     --enable-full-static-handoff
 else
-  run_case phase0_r60000000_w32768_split8192_telemetry 60000000 60032768 8192
-  run_case phase0_r80000000_w32768_split8192_telemetry 80000000 80032768 8192
+  run_case phase0_r60000000_w32768_split8192_stitched_only 60000000 60032768 8192 \
+    --skip-full-compositor
+  run_case phase0_r80000000_w32768_split8192_stitched_only 80000000 80032768 8192 \
+    --skip-full-compositor
 fi
 
 summary_status="$(summarize)"

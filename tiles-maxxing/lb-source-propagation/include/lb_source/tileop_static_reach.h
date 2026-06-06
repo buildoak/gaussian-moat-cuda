@@ -54,6 +54,9 @@ struct StaticReachProcessOptions {
   std::size_t max_atoms = 65535;
   std::size_t max_carry_atoms = 65535;
   std::size_t max_components = 65535;
+  bool enable_frontier_retirement = true;
+  bool shadow_frontier_retirement = false;
+  std::size_t frontier_compaction_interval_rows = 512;
 };
 
 struct StaticReachProcessResult {
@@ -99,6 +102,12 @@ struct TileOpStaticReachStreamingResult {
   std::uint64_t outer_seed_ports = 0;
   std::uint64_t max_resident_atoms = 0;
   std::uint64_t max_resident_edges = 0;
+  std::uint64_t max_live_frontier_atoms = 0;
+  std::uint64_t frontier_compactions = 0;
+  std::uint64_t retired_components = 0;
+  std::uint64_t retired_atoms = 0;
+  std::uint64_t retirement_reobserve_violations = 0;
+  std::uint64_t retirement_pending_edge_violations = 0;
 
   bool accepted() const noexcept { return process.accepted(); }
 };
