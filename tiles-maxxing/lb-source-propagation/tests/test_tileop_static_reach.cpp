@@ -532,11 +532,10 @@ void test_compact_separator_round_trip_materializes_canonical_public_state() {
 
   const lb_source::StaticReachCompactSeparator compact =
       lb_source::compact_static_reach_separator(incoming);
-  CHECK_EQ(compact.carry_atoms, expected.carry_atoms);
   CHECK_EQ(compact.reach_per_component, expected.reach_per_component);
   CHECK_EQ(compact.component_offsets.size(),
            expected.component_partition.size() + 1);
-  CHECK_EQ(compact.component_atoms.size(), expected.carry_atoms.size());
+  CHECK_EQ(compact.component_carry_atoms.size(), expected.carry_atoms.size());
 
   const lb_source::StaticReachSeparator materialized =
       lb_source::materialize_static_reach_compact_separator(compact);
@@ -671,15 +670,14 @@ void test_compact_streaming_incoming_spanning_latch_without_resident_match() {
 
   CHECK_TRUE(streaming.accepted());
   CHECK_TRUE(streaming.process.spanning);
-  CHECK_EQ(streaming.compact_outgoing.carry_atoms.size(),
+  CHECK_EQ(streaming.compact_outgoing.component_carry_atoms.size(),
            static_cast<std::size_t>(0));
 }
 
 void test_compact_streaming_rejects_malformed_incoming_shape() {
   const lb_source::AtomId id = port_id(20, 20, campaign::Face::O, 0);
   const lb_source::StaticReachCompactSeparator malformed{
-      .carry_atoms = {{id, 100}},
-      .component_atoms = {id},
+      .component_carry_atoms = {{id, 100}},
       .component_offsets = {0, 2},
       .reach_per_component = {lb_source::kStaticReachInner},
   };
