@@ -156,6 +156,14 @@ class IncomingSeparatorView {
     return visit(fallback_);
   }
 
+  std::size_t record_count() const noexcept {
+    std::size_t count = fallback_.size();
+    for (const auto& [_, records] : port_rows_) {
+      count += records.size();
+    }
+    return count;
+  }
+
  private:
   static void sort_records(std::vector<IncomingSeparatorRecord>& records) {
     std::sort(records.begin(), records.end(),
@@ -182,6 +190,48 @@ class IncomingSeparatorView {
   std::unordered_map<std::int32_t, std::vector<IncomingSeparatorRecord>>
       port_rows_;
   std::vector<IncomingSeparatorRecord> fallback_;
+};
+
+class ComponentLinks {
+ public:
+  static constexpr std::size_t kNpos =
+      std::numeric_limits<std::size_t>::max();
+
+  void reserve_heads(std::size_t count) { heads_.reserve(count); }
+
+  void resize_heads(std::size_t count) { heads_.assign(count, kNpos); }
+
+  void add_head() { heads_.push_back(kNpos); }
+
+  void add(std::size_t head, std::size_t component) {
+    assert(head < heads_.size());
+    for (std::size_t cursor = heads_[head]; cursor != kNpos;
+         cursor = next_[cursor]) {
+      if (components_[cursor] == component) {
+        return;
+      }
+    }
+    const std::size_t link = components_.size();
+    components_.push_back(component);
+    next_.push_back(heads_[head]);
+    heads_[head] = link;
+  }
+
+  template <typename Fn>
+  void for_each(std::size_t head, Fn&& fn) const {
+    assert(head < heads_.size());
+    for (std::size_t cursor = heads_[head]; cursor != kNpos;
+         cursor = next_[cursor]) {
+      fn(components_[cursor]);
+    }
+  }
+
+  std::size_t link_count() const noexcept { return components_.size(); }
+
+ private:
+  std::vector<std::size_t> heads_;
+  std::vector<std::size_t> components_;
+  std::vector<std::size_t> next_;
 };
 
 struct CoordKeyHash {
@@ -242,6 +292,56 @@ bool is_sorted_unique_atom_ids(const std::vector<AtomId>& ids) {
                             [](AtomId lhs, AtomId rhs) {
                               return lhs >= rhs;
                             }) == ids.end();
+}
+
+bool is_canonical_static_reach_separator_shape(
+    const StaticReachSeparator& state) {
+  if (state.component_partition.size() != state.reach_per_component.size()) {
+    return false;
+  }
+  if (std::adjacent_find(state.carry_atoms.begin(), state.carry_atoms.end(),
+                         [](const CarryAtom& lhs, const CarryAtom& rhs) {
+                           if (lhs.id != rhs.id) {
+                             return lhs.id >= rhs.id;
+                           }
+                           return lhs.norm_sq >= rhs.norm_sq;
+                         }) != state.carry_atoms.end()) {
+    return false;
+  }
+  for (const std::vector<AtomId>& component : state.component_partition) {
+    if (!is_sorted_unique_atom_ids(component)) {
+      return false;
+    }
+  }
+  return std::adjacent_find(
+             state.component_partition.begin(),
+             state.component_partition.end(),
+             [](const std::vector<AtomId>& lhs,
+                const std::vector<AtomId>& rhs) {
+               return std::lexicographical_compare(
+                   rhs.begin(), rhs.end(), lhs.begin(), lhs.end());
+             }) == state.component_partition.end();
+}
+
+const StaticReachSeparator* validated_canonical_separator_view(
+    const std::optional<StaticReachSeparator>& incoming,
+    std::optional<StaticReachSeparator>& canonical_storage,
+    std::string& validation) {
+  if (!incoming.has_value()) {
+    return nullptr;
+  }
+  if (is_canonical_static_reach_separator_shape(*incoming)) {
+    validation = validate_static_reach_separator(*incoming);
+    if (validation.empty()) {
+      return &*incoming;
+    }
+  }
+  canonical_storage = canonicalize_static_reach_separator(*incoming);
+  validation = validate_static_reach_separator(*canonical_storage);
+  if (!validation.empty()) {
+    return nullptr;
+  }
+  return &*canonical_storage;
 }
 
 bool stable_atom_id(AtomId id) {
@@ -619,7 +719,8 @@ process_tileop_static_reach_microband_streaming(
   seen_band_atom_by_index.reserve(all_atoms.capacity());
   std::optional<IncomingSeparatorView> incoming_view;
   std::vector<IncomingComponentState> incoming_components;
-  std::vector<std::vector<std::size_t>> represented_incoming_components;
+  ComponentLinks represented_incoming_components;
+  represented_incoming_components.reserve_heads(expected_atoms);
   std::unordered_set<AtomId> shadow_retired_ids;
   Dsu dsu;
 
@@ -630,15 +731,22 @@ process_tileop_static_reach_microband_streaming(
     result.max_live_frontier_atoms =
         std::max<std::uint64_t>(result.max_live_frontier_atoms,
                                 static_cast<std::uint64_t>(all_atoms.size()));
+    result.max_dsu_nodes =
+        std::max<std::uint64_t>(result.max_dsu_nodes,
+                                static_cast<std::uint64_t>(dsu.size()));
+    result.max_index_entries =
+        std::max<std::uint64_t>(
+            result.max_index_entries,
+            static_cast<std::uint64_t>(index_by_id.size()));
+    result.max_represented_incoming_links =
+        std::max<std::uint64_t>(
+            result.max_represented_incoming_links,
+            static_cast<std::uint64_t>(
+                represented_incoming_components.link_count()));
   };
   auto attach_incoming_component = [&](std::size_t index,
                                        std::size_t component) {
-    std::vector<std::size_t>& represented =
-        represented_incoming_components[index];
-    if (std::find(represented.begin(), represented.end(), component) ==
-        represented.end()) {
-      represented.push_back(component);
-    }
+    represented_incoming_components.add(index, component);
     IncomingComponentState& state = incoming_components[component];
     all_atoms[index].reach |= state.reach;
     if (state.representative.has_value() &&
@@ -720,7 +828,7 @@ process_tileop_static_reach_microband_streaming(
     index_by_id.emplace(atom.id, index);
     all_atoms.push_back(atom);
     seen_band_atom_by_index.push_back(allow_existing ? 0 : 1);
-    represented_incoming_components.emplace_back();
+    represented_incoming_components.add_head();
     if (incoming_component.has_value()) {
       attach_incoming_component(index, *incoming_component);
     }
@@ -778,30 +886,27 @@ process_tileop_static_reach_microband_streaming(
         std::vector<std::size_t> root_atoms(dsu.size(), 0);
         std::vector<std::size_t> root_live_atoms(dsu.size(), 0);
         std::vector<std::uint8_t> live(all_atoms.size(), 0);
-        std::vector<std::vector<std::size_t>> root_incoming_components(
-            dsu.size());
+        ComponentLinks root_incoming_components;
+        root_incoming_components.resize_heads(dsu.size());
 
         for (std::size_t i = 0; i < all_atoms.size(); ++i) {
           const std::size_t root = dsu.find(i);
           root_reach[root] |= all_atoms[i].reach;
           ++root_atoms[root];
-          for (const std::size_t component :
-               represented_incoming_components[i]) {
-            root_incoming_components[root].push_back(component);
-          }
+          represented_incoming_components.for_each(
+              i, [&](std::size_t component) {
+                root_incoming_components.add(root, component);
+              });
         }
-        for (std::vector<std::size_t>& components :
-             root_incoming_components) {
-          std::sort(components.begin(), components.end());
-          components.erase(std::unique(components.begin(), components.end()),
-                           components.end());
-        }
-        for (std::size_t root = 0; root < root_incoming_components.size();
-             ++root) {
-          for (const std::size_t component :
-               root_incoming_components[root]) {
+        result.max_root_incoming_links =
+            std::max<std::uint64_t>(
+                result.max_root_incoming_links,
+                static_cast<std::uint64_t>(
+                    root_incoming_components.link_count()));
+        for (std::size_t root = 0; root < dsu.size(); ++root) {
+          root_incoming_components.for_each(root, [&](std::size_t component) {
             root_reach[root] |= incoming_components[component].reach;
-          }
+          });
         }
         for (std::size_t i = 0; i < all_atoms.size(); ++i) {
           const StaticReachBandAtom& atom = all_atoms[i];
@@ -841,11 +946,10 @@ process_tileop_static_reach_microband_streaming(
           if ((root_reach[root] & kStaticReachBoth) == kStaticReachBoth) {
             spanning_latched = true;
           }
-          for (const std::size_t component :
-               root_incoming_components[root]) {
+          root_incoming_components.for_each(root, [&](std::size_t component) {
             incoming_components[component].reach |= root_reach[root];
             incoming_components[component].representative.reset();
-          }
+          });
           if (root_live_atoms[root] == 0) {
             ++result.retired_components;
           }
@@ -865,14 +969,14 @@ process_tileop_static_reach_microband_streaming(
 
         std::vector<StaticReachBandAtom> next_atoms;
         std::vector<std::uint8_t> next_seen;
-        std::vector<std::vector<std::size_t>> next_represented;
+        ComponentLinks next_represented;
         std::unordered_map<AtomId, std::size_t> next_index_by_id;
         std::vector<std::size_t> old_to_new(
             all_atoms.size(), std::numeric_limits<std::size_t>::max());
         Dsu next_dsu;
         next_atoms.reserve(static_cast<std::size_t>(live_count));
         next_seen.reserve(static_cast<std::size_t>(live_count));
-        next_represented.reserve(static_cast<std::size_t>(live_count));
+        next_represented.reserve_heads(static_cast<std::size_t>(live_count));
         next_index_by_id.reserve(static_cast<std::size_t>(live_count));
 
         for (std::size_t i = 0; i < all_atoms.size(); ++i) {
@@ -885,7 +989,7 @@ process_tileop_static_reach_microband_streaming(
           next_index_by_id.emplace(all_atoms[i].id, next);
           next_atoms.push_back(all_atoms[i]);
           next_seen.push_back(seen_band_atom_by_index[i]);
-          next_represented.emplace_back();
+          next_represented.add_head();
         }
 
         std::unordered_map<std::size_t, std::size_t> first_live_by_root;
@@ -903,12 +1007,12 @@ process_tileop_static_reach_microband_streaming(
         }
         for (const auto& [old_root, first_next] : first_live_by_root) {
           next_atoms[first_next].reach |= root_reach[old_root];
-          for (const std::size_t component :
-               root_incoming_components[old_root]) {
-            next_represented[first_next].push_back(component);
-            incoming_components[component].reach |= root_reach[old_root];
-            incoming_components[component].representative = first_next;
-          }
+          root_incoming_components.for_each(
+              old_root, [&](std::size_t component) {
+                next_represented.add(first_next, component);
+                incoming_components[component].reach |= root_reach[old_root];
+                incoming_components[component].representative = first_next;
+              });
         }
 
         all_atoms = std::move(next_atoms);
@@ -923,13 +1027,17 @@ process_tileop_static_reach_microband_streaming(
   std::optional<StaticReachSeparator> canonical_incoming;
   const StaticReachSeparator* incoming_state = nullptr;
   if (incoming) {
-    canonical_incoming = canonicalize_static_reach_separator(*incoming);
-    incoming_state = &*canonical_incoming;
-    const std::string validation =
-        validate_static_reach_separator(*incoming_state);
+    std::string validation;
+    incoming_state = validated_canonical_separator_view(
+        incoming, canonical_incoming, validation);
     if (!validation.empty()) {
       return reject_stream(RejectReason::kMalformed,
                            "incoming static reach separator " + validation);
+    }
+    if (incoming_state == &*incoming) {
+      result.incoming_canonical_borrowed = 1;
+    } else {
+      result.incoming_canonical_copied = 1;
     }
     incoming_components.reserve(incoming_state->component_partition.size());
     for (std::size_t c = 0; c < incoming_state->component_partition.size();
@@ -944,6 +1052,8 @@ process_tileop_static_reach_microband_streaming(
       }
     }
     incoming_view.emplace(*incoming_state);
+    result.incoming_separator_records =
+        static_cast<std::uint64_t>(incoming_view->record_count());
   }
 
   std::map<std::int32_t, std::vector<PortRef>> previous_row_o_ports;
@@ -1117,10 +1227,12 @@ process_tileop_static_reach_microband_streaming(
 
   std::vector<std::uint8_t> root_reach(dsu.size(), 0);
   for (std::size_t i = 0; i < all_atoms.size(); ++i) {
-    root_reach[dsu.find(i)] |= all_atoms[i].reach;
-    for (const std::size_t component : represented_incoming_components[i]) {
-      root_reach[dsu.find(i)] |= incoming_components[component].reach;
-    }
+    const std::size_t root = dsu.find(i);
+    root_reach[root] |= all_atoms[i].reach;
+    represented_incoming_components.for_each(
+        i, [&](std::size_t component) {
+          root_reach[root] |= incoming_components[component].reach;
+        });
   }
 
   std::map<std::size_t, std::vector<AtomId>> carry_by_root;
@@ -1215,10 +1327,9 @@ StaticReachProcessResult process_static_reach_band(
   std::optional<StaticReachSeparator> canonical_incoming;
   const StaticReachSeparator* incoming_state = nullptr;
   if (incoming) {
-    canonical_incoming = canonicalize_static_reach_separator(*incoming);
-    incoming_state = &*canonical_incoming;
-    const std::string validation =
-        validate_static_reach_separator(*incoming_state);
+    std::string validation;
+    incoming_state = validated_canonical_separator_view(
+        incoming, canonical_incoming, validation);
     if (!validation.empty()) {
       return reject(RejectReason::kMalformed,
                     "incoming static reach separator " + validation,

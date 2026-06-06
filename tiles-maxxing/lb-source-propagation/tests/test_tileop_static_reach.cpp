@@ -511,6 +511,8 @@ void test_duplicate_boundary_tile_carries_reach_across_microbands() {
   CHECK_TRUE(stitched_streaming.accepted());
   CHECK_TRUE(stitched_streaming.process.spanning);
   CHECK_EQ(stitched_streaming.process.outgoing, stitched.outgoing);
+  CHECK_TRUE(stitched_streaming.max_represented_incoming_links > 0);
+  CHECK_TRUE(stitched_streaming.max_root_incoming_links > 0);
   CHECK_EQ(stitched_streaming.retirement_reobserve_violations,
            static_cast<std::uint64_t>(0));
   CHECK_EQ(stitched_streaming.retirement_pending_edge_violations,
@@ -606,7 +608,34 @@ void test_streaming_lazy_incoming_emits_untouched_final_carry() {
 
   CHECK_TRUE(streaming.accepted());
   CHECK_TRUE(streaming.max_resident_atoms <= incoming.carry_atoms.size());
+  CHECK_EQ(streaming.incoming_canonical_borrowed, static_cast<std::uint64_t>(1));
+  CHECK_EQ(streaming.incoming_canonical_copied, static_cast<std::uint64_t>(0));
+  CHECK_EQ(streaming.incoming_separator_records, static_cast<std::uint64_t>(2));
   CHECK_EQ(streaming.process.outgoing, incoming);
+}
+
+void test_streaming_canonicalizes_noncanonical_incoming_once() {
+  const lb_source::AtomId a = port_id(10, 10, campaign::Face::O, 0);
+  const lb_source::AtomId b = port_id(11, 10, campaign::Face::O, 0);
+  const lb_source::StaticReachSeparator incoming{
+      .carry_atoms = {{a, 90000}, {b, 90000}},
+      .component_partition = {{a, b}},
+      .reach_per_component = {lb_source::kStaticReachInner},
+  };
+  const lb_source::StaticReachSeparator expected =
+      lb_source::canonicalize_static_reach_separator(incoming);
+
+  const lb_source::TileOpStaticReachStreamingResult streaming =
+      lb_source::process_tileop_static_reach_microband_streaming(
+          {.k_sq = campaign::k_sq_value, .outer_radius = 300},
+          incoming,
+          {.frontier_compaction_interval_rows = 1});
+
+  CHECK_TRUE(streaming.accepted());
+  CHECK_EQ(streaming.incoming_canonical_borrowed, static_cast<std::uint64_t>(0));
+  CHECK_EQ(streaming.incoming_canonical_copied, static_cast<std::uint64_t>(1));
+  CHECK_EQ(streaming.incoming_separator_records, static_cast<std::uint64_t>(2));
+  CHECK_EQ(streaming.process.outgoing, expected);
 }
 
 void test_streaming_rejects_incoming_port_norm_mismatch() {
@@ -833,6 +862,8 @@ int main() {
       test_streaming_lazy_incoming_does_not_reside_untouched_atoms);
   run("streaming_lazy_incoming_emits_untouched_final_carry",
       test_streaming_lazy_incoming_emits_untouched_final_carry);
+  run("streaming_canonicalizes_noncanonical_incoming_once",
+      test_streaming_canonicalizes_noncanonical_incoming_once);
   run("streaming_rejects_incoming_port_norm_mismatch",
       test_streaming_rejects_incoming_port_norm_mismatch);
   run("streaming_final_carry_uses_exact_incoming_predicate",
