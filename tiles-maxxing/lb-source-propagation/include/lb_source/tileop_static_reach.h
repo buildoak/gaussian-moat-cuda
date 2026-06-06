@@ -51,8 +51,7 @@ struct StaticReachSeparator {
 };
 
 struct StaticReachCompactSeparator {
-  std::vector<CarryAtom> carry_atoms;
-  std::vector<AtomId> component_atoms;
+  std::vector<CarryAtom> component_carry_atoms;
   std::vector<std::uint64_t> component_offsets;
   std::vector<std::uint8_t> reach_per_component;
 

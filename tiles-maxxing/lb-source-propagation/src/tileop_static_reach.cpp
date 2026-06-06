@@ -126,19 +126,13 @@ class IncomingSeparatorView {
       const std::uint64_t begin = state.component_offsets[component];
       const std::uint64_t end = state.component_offsets[component + 1];
       for (std::uint64_t offset = begin; offset < end; ++offset) {
-        const AtomId id = state.component_atoms[offset];
-        const auto carry_it = std::lower_bound(
-            state.carry_atoms.begin(), state.carry_atoms.end(), id,
-            [](const CarryAtom& atom, AtomId needle) {
-              return atom.id < needle;
-            });
-        assert(carry_it != state.carry_atoms.end() && carry_it->id == id);
+        const CarryAtom& atom = state.component_carry_atoms[offset];
         IncomingSeparatorRecord record{
-            .id = id,
-            .norm_sq = carry_it->norm_sq,
+            .id = atom.id,
+            .norm_sq = atom.norm_sq,
             .component = component,
         };
-        const std::optional<PortAtom> port = decode_port_atom_id(id);
+        const std::optional<PortAtom> port = decode_port_atom_id(atom.id);
         if (port.has_value()) {
           port_rows_[port->tile_j].push_back(record);
         } else {
@@ -463,32 +457,10 @@ std::string validate_static_reach_compact_separator_shape(
   if (state.component_offsets.empty() || state.component_offsets.front() != 0) {
     return "compact offsets do not start at zero";
   }
-  if (state.component_offsets.back() != state.component_atoms.size()) {
-    return "compact offsets do not cover component atoms";
+  if (state.component_offsets.back() != state.component_carry_atoms.size()) {
+    return "compact offsets do not cover component carry atoms";
   }
 
-  std::uint64_t carry_id_sum = 0;
-  std::uint64_t carry_id_xor = 0;
-  for (std::size_t i = 0; i < state.carry_atoms.size(); ++i) {
-    const CarryAtom& atom = state.carry_atoms[i];
-    if (!stable_atom_id(atom.id)) {
-      return "unstable compact carry atom id";
-    }
-    if (i > 0 && state.carry_atoms[i - 1].id >= atom.id) {
-      return "compact carry atoms are not sorted unique";
-    }
-    const std::optional<CoordinateAtom> coordinate =
-        decode_coordinate_atom_id(atom.id);
-    if (coordinate.has_value() && coordinate->norm_sq != atom.norm_sq) {
-      return "compact carry atom norm does not match coordinate atom";
-    }
-    carry_id_sum += atom.id;
-    carry_id_xor ^= atom.id;
-  }
-
-  std::uint64_t partition_id_sum = 0;
-  std::uint64_t partition_id_xor = 0;
-  std::uint64_t partition_count = 0;
   std::uint64_t previous_begin = 0;
   std::uint64_t previous_end = 0;
   bool have_previous_component = false;
@@ -499,44 +471,45 @@ std::string validate_static_reach_compact_separator_shape(
     }
     const std::uint64_t begin = state.component_offsets[component];
     const std::uint64_t end = state.component_offsets[component + 1];
-    if (begin > end || end > state.component_atoms.size()) {
+    if (begin > end || end > state.component_carry_atoms.size()) {
       return "compact component offsets are not monotonic";
     }
     if (begin == end) {
       return "empty compact component";
     }
     for (std::uint64_t offset = begin; offset < end; ++offset) {
-      const AtomId id = state.component_atoms[offset];
-      if (offset > begin && state.component_atoms[offset - 1] >= id) {
+      const CarryAtom& atom = state.component_carry_atoms[offset];
+      if (!stable_atom_id(atom.id)) {
+        return "unstable compact carry atom id";
+      }
+      const std::optional<CoordinateAtom> coordinate =
+          decode_coordinate_atom_id(atom.id);
+      if (coordinate.has_value() && coordinate->norm_sq != atom.norm_sq) {
+        return "compact carry atom norm does not match coordinate atom";
+      }
+      if (offset > begin &&
+          state.component_carry_atoms[offset - 1].id >= atom.id) {
         return "compact component atoms are not sorted unique";
       }
-      const auto carry_it = std::lower_bound(
-          state.carry_atoms.begin(), state.carry_atoms.end(), id,
-          [](const CarryAtom& atom, AtomId needle) {
-            return atom.id < needle;
-          });
-      if (carry_it == state.carry_atoms.end() || carry_it->id != id) {
-        return "compact component references non-carry atom";
-      }
-      partition_id_sum += id;
-      partition_id_xor ^= id;
-      ++partition_count;
     }
     if (have_previous_component &&
         !std::lexicographical_compare(
-            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(previous_begin),
-            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(previous_end),
-            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(begin),
-            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(end))) {
+            state.component_carry_atoms.begin() +
+                static_cast<std::ptrdiff_t>(previous_begin),
+            state.component_carry_atoms.begin() +
+                static_cast<std::ptrdiff_t>(previous_end),
+            state.component_carry_atoms.begin() +
+                static_cast<std::ptrdiff_t>(begin),
+            state.component_carry_atoms.begin() +
+                static_cast<std::ptrdiff_t>(end),
+            [](const CarryAtom& lhs, const CarryAtom& rhs) {
+              return lhs.id < rhs.id;
+            })) {
       return "compact components are not canonical sorted";
     }
     previous_begin = begin;
     previous_end = end;
     have_previous_component = true;
-  }
-  if (partition_count != state.carry_atoms.size() ||
-      partition_id_sum != carry_id_sum || partition_id_xor != carry_id_xor) {
-    return "compact component partition does not cover all carry atoms";
   }
   return "";
 }
@@ -635,16 +608,22 @@ StaticReachCompactSeparator compact_static_reach_separator(
   const StaticReachSeparator canonical =
       canonicalize_static_reach_separator(state);
   StaticReachCompactSeparator out;
-  out.carry_atoms = canonical.carry_atoms;
   out.component_offsets.reserve(canonical.component_partition.size() + 1);
   out.reach_per_component = canonical.reach_per_component;
   out.component_offsets.push_back(0);
   for (const std::vector<AtomId>& component :
        canonical.component_partition) {
-    out.component_atoms.insert(out.component_atoms.end(), component.begin(),
-                               component.end());
+    for (const AtomId id : component) {
+      const auto carry_it = std::lower_bound(
+          canonical.carry_atoms.begin(), canonical.carry_atoms.end(), id,
+          [](const CarryAtom& atom, AtomId needle) {
+            return atom.id < needle;
+          });
+      assert(carry_it != canonical.carry_atoms.end() && carry_it->id == id);
+      out.component_carry_atoms.push_back(*carry_it);
+    }
     out.component_offsets.push_back(
-        static_cast<std::uint64_t>(out.component_atoms.size()));
+        static_cast<std::uint64_t>(out.component_carry_atoms.size()));
   }
   return out;
 }
@@ -655,16 +634,25 @@ StaticReachSeparator materialize_static_reach_compact_separator(
   if (!validate_static_reach_compact_separator_shape(state).empty()) {
     return out;
   }
-  out.carry_atoms = state.carry_atoms;
+  out.carry_atoms = state.component_carry_atoms;
+  std::sort(out.carry_atoms.begin(), out.carry_atoms.end(),
+            [](const CarryAtom& lhs, const CarryAtom& rhs) {
+              if (lhs.id != rhs.id) {
+                return lhs.id < rhs.id;
+              }
+              return lhs.norm_sq < rhs.norm_sq;
+            });
   out.component_partition.reserve(state.reach_per_component.size());
   out.reach_per_component = state.reach_per_component;
   for (std::size_t component = 0;
        component < state.reach_per_component.size(); ++component) {
     const std::uint64_t begin = state.component_offsets[component];
     const std::uint64_t end = state.component_offsets[component + 1];
-    out.component_partition.emplace_back(
-        state.component_atoms.begin() + static_cast<std::ptrdiff_t>(begin),
-        state.component_atoms.begin() + static_cast<std::ptrdiff_t>(end));
+    std::vector<AtomId>& ids = out.component_partition.emplace_back();
+    ids.reserve(static_cast<std::size_t>(end - begin));
+    for (std::uint64_t offset = begin; offset < end; ++offset) {
+      ids.push_back(state.component_carry_atoms[offset].id);
+    }
   }
   return out;
 }
@@ -1456,27 +1444,20 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
   for (const auto& [ids, reach] : components) {
     result.compact_outgoing.reach_per_component.push_back(reach);
     for (const AtomId id : ids) {
-      result.compact_outgoing.component_atoms.push_back(id);
-      result.compact_outgoing.carry_atoms.push_back({id, norm_by_id.at(id)});
+      result.compact_outgoing.component_carry_atoms.push_back(
+          {id, norm_by_id.at(id)});
     }
     result.compact_outgoing.component_offsets.push_back(
         static_cast<std::uint64_t>(
-            result.compact_outgoing.component_atoms.size()));
+            result.compact_outgoing.component_carry_atoms.size()));
   }
-  std::sort(result.compact_outgoing.carry_atoms.begin(),
-            result.compact_outgoing.carry_atoms.end(),
-            [](const CarryAtom& lhs, const CarryAtom& rhs) {
-              if (lhs.id != rhs.id) {
-                return lhs.id < rhs.id;
-              }
-              return lhs.norm_sq < rhs.norm_sq;
-            });
 
   if (materialize_public_outgoing) {
     result.process.outgoing =
         materialize_static_reach_compact_separator(result.compact_outgoing);
   }
-  if (result.compact_outgoing.carry_atoms.size() > options.max_carry_atoms ||
+  if (result.compact_outgoing.component_carry_atoms.size() >
+          options.max_carry_atoms ||
       result.compact_outgoing.reach_per_component.size() >
           options.max_components) {
     return reject_stream(RejectReason::kOverflow,

@@ -141,7 +141,8 @@ struct Phase0Telemetry {
     max_live_frontier_atoms =
         std::max<std::uint64_t>(
             max_live_frontier_atoms,
-            static_cast<std::uint64_t>(frontier.carry_atoms.size()));
+            static_cast<std::uint64_t>(
+                frontier.component_carry_atoms.size()));
     max_components =
         std::max<std::uint64_t>(
             max_components,
@@ -149,11 +150,13 @@ struct Phase0Telemetry {
     max_compact_separator_carry_atoms =
         std::max<std::uint64_t>(
             max_compact_separator_carry_atoms,
-            static_cast<std::uint64_t>(frontier.carry_atoms.size()));
+            static_cast<std::uint64_t>(
+                frontier.component_carry_atoms.size()));
     max_compact_separator_component_atoms =
         std::max<std::uint64_t>(
             max_compact_separator_component_atoms,
-            static_cast<std::uint64_t>(frontier.component_atoms.size()));
+            static_cast<std::uint64_t>(
+                frontier.component_carry_atoms.size()));
     max_compact_separator_components =
         std::max<std::uint64_t>(
             max_compact_separator_components,
@@ -769,7 +772,7 @@ int main(int argc, char** argv) {
         resident_inner_seed_ports = stream.inner_seed_ports;
         resident_outer_seed_ports = stream.outer_seed_ports;
         segment_carry_atoms = static_cast<std::uint64_t>(
-            stream.compact_outgoing.carry_atoms.size());
+            stream.compact_outgoing.component_carry_atoms.size());
         telemetry.observe_frontier(stream.compact_outgoing);
         compact_state = std::move(stream.compact_outgoing);
       } else {
