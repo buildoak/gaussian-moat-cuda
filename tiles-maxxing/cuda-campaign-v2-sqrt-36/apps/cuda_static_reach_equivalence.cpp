@@ -61,6 +61,13 @@ struct Phase0Telemetry {
   std::uint64_t retired_atoms = 0;
   std::uint64_t retirement_reobserve_violations = 0;
   std::uint64_t retirement_pending_edge_violations = 0;
+  std::uint64_t incoming_separator_records = 0;
+  std::uint64_t incoming_canonical_borrowed = 0;
+  std::uint64_t incoming_canonical_copied = 0;
+  std::uint64_t max_represented_incoming_links = 0;
+  std::uint64_t max_root_incoming_links = 0;
+  std::uint64_t max_dsu_nodes = 0;
+  std::uint64_t max_index_entries = 0;
   std::uint64_t resident_subsegments = 0;
   std::uint64_t materialization_ms = 0;
   std::uint64_t handoff_hash_ms = 0;
@@ -101,6 +108,18 @@ struct Phase0Telemetry {
         stream.retirement_reobserve_violations;
     retirement_pending_edge_violations +=
         stream.retirement_pending_edge_violations;
+    incoming_separator_records =
+        std::max(incoming_separator_records, stream.incoming_separator_records);
+    incoming_canonical_borrowed += stream.incoming_canonical_borrowed;
+    incoming_canonical_copied += stream.incoming_canonical_copied;
+    max_represented_incoming_links =
+        std::max(max_represented_incoming_links,
+                 stream.max_represented_incoming_links);
+    max_root_incoming_links =
+        std::max(max_root_incoming_links, stream.max_root_incoming_links);
+    max_dsu_nodes = std::max(max_dsu_nodes, stream.max_dsu_nodes);
+    max_index_entries =
+        std::max(max_index_entries, stream.max_index_entries);
   }
 
   void observe_frontier(const lb_source::StaticReachSeparator& frontier) {
@@ -969,6 +988,18 @@ int main(int argc, char** argv) {
             << telemetry.retirement_reobserve_violations
             << ",\"retirement_pending_edge_violations\":"
             << telemetry.retirement_pending_edge_violations
+            << ",\"incoming_separator_records\":"
+            << telemetry.incoming_separator_records
+            << ",\"incoming_canonical_borrowed\":"
+            << telemetry.incoming_canonical_borrowed
+            << ",\"incoming_canonical_copied\":"
+            << telemetry.incoming_canonical_copied
+            << ",\"max_represented_incoming_links\":"
+            << telemetry.max_represented_incoming_links
+            << ",\"max_root_incoming_links\":"
+            << telemetry.max_root_incoming_links
+            << ",\"max_dsu_nodes\":" << telemetry.max_dsu_nodes
+            << ",\"max_index_entries\":" << telemetry.max_index_entries
             << ",\"wall_share_full_compositor\":"
             << wall_share(full_ms, total_ms)
             << ",\"wall_share_full_static\":"

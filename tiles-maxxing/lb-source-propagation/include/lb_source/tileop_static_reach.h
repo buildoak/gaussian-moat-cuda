@@ -108,6 +108,13 @@ struct TileOpStaticReachStreamingResult {
   std::uint64_t retired_atoms = 0;
   std::uint64_t retirement_reobserve_violations = 0;
   std::uint64_t retirement_pending_edge_violations = 0;
+  std::uint64_t incoming_separator_records = 0;
+  std::uint64_t incoming_canonical_borrowed = 0;
+  std::uint64_t incoming_canonical_copied = 0;
+  std::uint64_t max_represented_incoming_links = 0;
+  std::uint64_t max_root_incoming_links = 0;
+  std::uint64_t max_dsu_nodes = 0;
+  std::uint64_t max_index_entries = 0;
 
   bool accepted() const noexcept { return process.accepted(); }
 };
