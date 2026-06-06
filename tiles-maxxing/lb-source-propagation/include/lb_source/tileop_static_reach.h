@@ -50,6 +50,16 @@ struct StaticReachSeparator {
                          const StaticReachSeparator&) = default;
 };
 
+struct StaticReachCompactSeparator {
+  std::vector<CarryAtom> carry_atoms;
+  std::vector<AtomId> component_atoms;
+  std::vector<std::uint64_t> component_offsets;
+  std::vector<std::uint8_t> reach_per_component;
+
+  friend bool operator==(const StaticReachCompactSeparator&,
+                         const StaticReachCompactSeparator&) = default;
+};
+
 struct StaticReachProcessOptions {
   std::size_t max_atoms = 65535;
   std::size_t max_carry_atoms = 65535;
@@ -115,9 +125,16 @@ struct TileOpStaticReachStreamingResult {
   std::uint64_t max_root_incoming_links = 0;
   std::uint64_t max_dsu_nodes = 0;
   std::uint64_t max_index_entries = 0;
+  StaticReachCompactSeparator compact_outgoing;
 
   bool accepted() const noexcept { return process.accepted(); }
 };
+
+StaticReachCompactSeparator compact_static_reach_separator(
+    const StaticReachSeparator& state);
+
+StaticReachSeparator materialize_static_reach_compact_separator(
+    const StaticReachCompactSeparator& state);
 
 StaticReachSeparator canonicalize_static_reach_separator(
     const StaticReachSeparator& state);
@@ -132,6 +149,12 @@ TileOpStaticReachStreamingResult
 process_tileop_static_reach_microband_streaming(
     const TileOpStaticReachInput& input,
     const std::optional<StaticReachSeparator>& incoming = std::nullopt,
+    const StaticReachProcessOptions& options = {});
+
+TileOpStaticReachStreamingResult
+process_tileop_static_reach_microband_streaming_compact(
+    const TileOpStaticReachInput& input,
+    const std::optional<StaticReachCompactSeparator>& incoming = std::nullopt,
     const StaticReachProcessOptions& options = {});
 
 StaticReachProcessResult process_static_reach_band(

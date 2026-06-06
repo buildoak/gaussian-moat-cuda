@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstddef>
 #include <limits>
 #include <map>
 #include <optional>
@@ -94,6 +95,38 @@ class IncomingSeparatorView {
     for (std::size_t component = 0;
          component < state.component_partition.size(); ++component) {
       for (const AtomId id : state.component_partition[component]) {
+        const auto carry_it = std::lower_bound(
+            state.carry_atoms.begin(), state.carry_atoms.end(), id,
+            [](const CarryAtom& atom, AtomId needle) {
+              return atom.id < needle;
+            });
+        assert(carry_it != state.carry_atoms.end() && carry_it->id == id);
+        IncomingSeparatorRecord record{
+            .id = id,
+            .norm_sq = carry_it->norm_sq,
+            .component = component,
+        };
+        const std::optional<PortAtom> port = decode_port_atom_id(id);
+        if (port.has_value()) {
+          port_rows_[port->tile_j].push_back(record);
+        } else {
+          fallback_.push_back(record);
+        }
+      }
+    }
+    for (auto& [_, records] : port_rows_) {
+      sort_records(records);
+    }
+    sort_records(fallback_);
+  }
+
+  explicit IncomingSeparatorView(const StaticReachCompactSeparator& state) {
+    for (std::size_t component = 0;
+         component < state.reach_per_component.size(); ++component) {
+      const std::uint64_t begin = state.component_offsets[component];
+      const std::uint64_t end = state.component_offsets[component + 1];
+      for (std::uint64_t offset = begin; offset < end; ++offset) {
+        const AtomId id = state.component_atoms[offset];
         const auto carry_it = std::lower_bound(
             state.carry_atoms.begin(), state.carry_atoms.end(), id,
             [](const CarryAtom& atom, AtomId needle) {
@@ -324,19 +357,16 @@ bool is_canonical_static_reach_separator_shape(
 }
 
 const StaticReachSeparator* validated_canonical_separator_view(
-    const std::optional<StaticReachSeparator>& incoming,
+    const StaticReachSeparator& incoming,
     std::optional<StaticReachSeparator>& canonical_storage,
     std::string& validation) {
-  if (!incoming.has_value()) {
-    return nullptr;
-  }
-  if (is_canonical_static_reach_separator_shape(*incoming)) {
-    validation = validate_static_reach_separator(*incoming);
+  if (is_canonical_static_reach_separator_shape(incoming)) {
+    validation = validate_static_reach_separator(incoming);
     if (validation.empty()) {
-      return &*incoming;
+      return &incoming;
     }
   }
-  canonical_storage = canonicalize_static_reach_separator(*incoming);
+  canonical_storage = canonicalize_static_reach_separator(incoming);
   validation = validate_static_reach_separator(*canonical_storage);
   if (!validation.empty()) {
     return nullptr;
@@ -423,6 +453,92 @@ std::size_t estimated_streaming_port_atom_capacity(
   return tile_capacity > max_size - incoming_atoms
              ? max_size
              : tile_capacity + incoming_atoms;
+}
+
+std::string validate_static_reach_compact_separator_shape(
+    const StaticReachCompactSeparator& state) {
+  if (state.component_offsets.size() != state.reach_per_component.size() + 1) {
+    return "compact offset count does not match component count";
+  }
+  if (state.component_offsets.empty() || state.component_offsets.front() != 0) {
+    return "compact offsets do not start at zero";
+  }
+  if (state.component_offsets.back() != state.component_atoms.size()) {
+    return "compact offsets do not cover component atoms";
+  }
+
+  std::uint64_t carry_id_sum = 0;
+  std::uint64_t carry_id_xor = 0;
+  for (std::size_t i = 0; i < state.carry_atoms.size(); ++i) {
+    const CarryAtom& atom = state.carry_atoms[i];
+    if (!stable_atom_id(atom.id)) {
+      return "unstable compact carry atom id";
+    }
+    if (i > 0 && state.carry_atoms[i - 1].id >= atom.id) {
+      return "compact carry atoms are not sorted unique";
+    }
+    const std::optional<CoordinateAtom> coordinate =
+        decode_coordinate_atom_id(atom.id);
+    if (coordinate.has_value() && coordinate->norm_sq != atom.norm_sq) {
+      return "compact carry atom norm does not match coordinate atom";
+    }
+    carry_id_sum += atom.id;
+    carry_id_xor ^= atom.id;
+  }
+
+  std::uint64_t partition_id_sum = 0;
+  std::uint64_t partition_id_xor = 0;
+  std::uint64_t partition_count = 0;
+  std::uint64_t previous_begin = 0;
+  std::uint64_t previous_end = 0;
+  bool have_previous_component = false;
+  for (std::size_t component = 0;
+       component < state.reach_per_component.size(); ++component) {
+    if ((state.reach_per_component[component] & ~kStaticReachBoth) != 0) {
+      return "invalid compact reach bits";
+    }
+    const std::uint64_t begin = state.component_offsets[component];
+    const std::uint64_t end = state.component_offsets[component + 1];
+    if (begin > end || end > state.component_atoms.size()) {
+      return "compact component offsets are not monotonic";
+    }
+    if (begin == end) {
+      return "empty compact component";
+    }
+    for (std::uint64_t offset = begin; offset < end; ++offset) {
+      const AtomId id = state.component_atoms[offset];
+      if (offset > begin && state.component_atoms[offset - 1] >= id) {
+        return "compact component atoms are not sorted unique";
+      }
+      const auto carry_it = std::lower_bound(
+          state.carry_atoms.begin(), state.carry_atoms.end(), id,
+          [](const CarryAtom& atom, AtomId needle) {
+            return atom.id < needle;
+          });
+      if (carry_it == state.carry_atoms.end() || carry_it->id != id) {
+        return "compact component references non-carry atom";
+      }
+      partition_id_sum += id;
+      partition_id_xor ^= id;
+      ++partition_count;
+    }
+    if (have_previous_component &&
+        !std::lexicographical_compare(
+            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(previous_begin),
+            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(previous_end),
+            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(begin),
+            state.component_atoms.begin() + static_cast<std::ptrdiff_t>(end))) {
+      return "compact components are not canonical sorted";
+    }
+    previous_begin = begin;
+    previous_end = end;
+    have_previous_component = true;
+  }
+  if (partition_count != state.carry_atoms.size() ||
+      partition_id_sum != carry_id_sum || partition_id_xor != carry_id_xor) {
+    return "compact component partition does not cover all carry atoms";
+  }
+  return "";
 }
 
 }  // namespace
@@ -512,6 +628,45 @@ std::string validate_static_reach_separator(
     return "component partition does not cover all carry atoms";
   }
   return "";
+}
+
+StaticReachCompactSeparator compact_static_reach_separator(
+    const StaticReachSeparator& state) {
+  const StaticReachSeparator canonical =
+      canonicalize_static_reach_separator(state);
+  StaticReachCompactSeparator out;
+  out.carry_atoms = canonical.carry_atoms;
+  out.component_offsets.reserve(canonical.component_partition.size() + 1);
+  out.reach_per_component = canonical.reach_per_component;
+  out.component_offsets.push_back(0);
+  for (const std::vector<AtomId>& component :
+       canonical.component_partition) {
+    out.component_atoms.insert(out.component_atoms.end(), component.begin(),
+                               component.end());
+    out.component_offsets.push_back(
+        static_cast<std::uint64_t>(out.component_atoms.size()));
+  }
+  return out;
+}
+
+StaticReachSeparator materialize_static_reach_compact_separator(
+    const StaticReachCompactSeparator& state) {
+  StaticReachSeparator out;
+  if (!validate_static_reach_compact_separator_shape(state).empty()) {
+    return out;
+  }
+  out.carry_atoms = state.carry_atoms;
+  out.component_partition.reserve(state.reach_per_component.size());
+  out.reach_per_component = state.reach_per_component;
+  for (std::size_t component = 0;
+       component < state.reach_per_component.size(); ++component) {
+    const std::uint64_t begin = state.component_offsets[component];
+    const std::uint64_t end = state.component_offsets[component + 1];
+    out.component_partition.emplace_back(
+        state.component_atoms.begin() + static_cast<std::ptrdiff_t>(begin),
+        state.component_atoms.begin() + static_cast<std::ptrdiff_t>(end));
+  }
+  return out;
 }
 
 TileOpStaticReachMicrobandResult build_tileop_static_reach_microband(
@@ -658,10 +813,11 @@ TileOpStaticReachMicrobandResult build_tileop_static_reach_microband(
   return result;
 }
 
-TileOpStaticReachStreamingResult
-process_tileop_static_reach_microband_streaming(
+TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming_core(
     const TileOpStaticReachInput& input,
-    const std::optional<StaticReachSeparator>& incoming,
+    const StaticReachSeparator* incoming_public,
+    const StaticReachCompactSeparator* incoming_compact,
+    bool materialize_public_outgoing,
     const StaticReachProcessOptions& options) {
   TileOpStaticReachStreamingResult result;
   const std::uint64_t carry_width = ceil_sqrt(input.k_sq);
@@ -1026,15 +1182,15 @@ process_tileop_static_reach_microband_streaming(
 
   std::optional<StaticReachSeparator> canonical_incoming;
   const StaticReachSeparator* incoming_state = nullptr;
-  if (incoming) {
+  if (incoming_public != nullptr) {
     std::string validation;
     incoming_state = validated_canonical_separator_view(
-        incoming, canonical_incoming, validation);
+        *incoming_public, canonical_incoming, validation);
     if (!validation.empty()) {
       return reject_stream(RejectReason::kMalformed,
                            "incoming static reach separator " + validation);
     }
-    if (incoming_state == &*incoming) {
+    if (incoming_state == incoming_public) {
       result.incoming_canonical_borrowed = 1;
     } else {
       result.incoming_canonical_copied = 1;
@@ -1052,6 +1208,30 @@ process_tileop_static_reach_microband_streaming(
       }
     }
     incoming_view.emplace(*incoming_state);
+    result.incoming_separator_records =
+        static_cast<std::uint64_t>(incoming_view->record_count());
+  } else if (incoming_compact != nullptr) {
+    const std::string validation =
+        validate_static_reach_compact_separator_shape(*incoming_compact);
+    if (!validation.empty()) {
+      return reject_stream(RejectReason::kMalformed,
+                           "incoming compact static reach separator " +
+                               validation);
+    }
+    incoming_components.reserve(incoming_compact->reach_per_component.size());
+    for (std::size_t c = 0; c < incoming_compact->reach_per_component.size();
+         ++c) {
+      incoming_components.push_back(IncomingComponentState{
+          .reach = incoming_compact->reach_per_component[c],
+          .representative = std::nullopt,
+      });
+      if ((incoming_compact->reach_per_component[c] & kStaticReachBoth) ==
+          kStaticReachBoth) {
+        spanning_latched = true;
+      }
+    }
+    incoming_view.emplace(*incoming_compact);
+    result.incoming_canonical_borrowed = 1;
     result.incoming_separator_records =
         static_cast<std::uint64_t>(incoming_view->record_count());
   }
@@ -1254,28 +1434,75 @@ process_tileop_static_reach_microband_streaming(
 
   result.process.carry_width = carry_width;
   result.process.spanning = spanning;
-  result.process.outgoing.component_partition.reserve(carry_by_root.size());
-  result.process.outgoing.reach_per_component.reserve(carry_by_root.size());
+  std::vector<std::pair<std::vector<AtomId>, std::uint8_t>> components;
+  components.reserve(carry_by_root.size());
   for (auto& [root, ids] : carry_by_root) {
     sort_unique_atom_ids(ids);
     if (ids.empty()) {
       continue;
     }
-    result.process.outgoing.component_partition.push_back(ids);
-    result.process.outgoing.reach_per_component.push_back(root_reach[root]);
-    for (const AtomId id : ids) {
-      result.process.outgoing.carry_atoms.push_back({id, norm_by_id.at(id)});
-    }
+    components.push_back({std::move(ids), root_reach[root]});
   }
-  result.process.outgoing =
-      canonicalize_static_reach_separator(result.process.outgoing);
-  if (result.process.outgoing.carry_atoms.size() > options.max_carry_atoms ||
-      result.process.outgoing.component_partition.size() >
+  std::sort(components.begin(), components.end(),
+            [](const auto& lhs, const auto& rhs) {
+              return std::lexicographical_compare(
+                  lhs.first.begin(), lhs.first.end(), rhs.first.begin(),
+                  rhs.first.end());
+            });
+
+  result.compact_outgoing.component_offsets.reserve(components.size() + 1);
+  result.compact_outgoing.reach_per_component.reserve(components.size());
+  result.compact_outgoing.component_offsets.push_back(0);
+  for (const auto& [ids, reach] : components) {
+    result.compact_outgoing.reach_per_component.push_back(reach);
+    for (const AtomId id : ids) {
+      result.compact_outgoing.component_atoms.push_back(id);
+      result.compact_outgoing.carry_atoms.push_back({id, norm_by_id.at(id)});
+    }
+    result.compact_outgoing.component_offsets.push_back(
+        static_cast<std::uint64_t>(
+            result.compact_outgoing.component_atoms.size()));
+  }
+  std::sort(result.compact_outgoing.carry_atoms.begin(),
+            result.compact_outgoing.carry_atoms.end(),
+            [](const CarryAtom& lhs, const CarryAtom& rhs) {
+              if (lhs.id != rhs.id) {
+                return lhs.id < rhs.id;
+              }
+              return lhs.norm_sq < rhs.norm_sq;
+            });
+
+  if (materialize_public_outgoing) {
+    result.process.outgoing =
+        materialize_static_reach_compact_separator(result.compact_outgoing);
+  }
+  if (result.compact_outgoing.carry_atoms.size() > options.max_carry_atoms ||
+      result.compact_outgoing.reach_per_component.size() >
           options.max_components) {
     return reject_stream(RejectReason::kOverflow,
                          "separator state exceeds reach caps");
   }
   return result;
+}
+
+TileOpStaticReachStreamingResult
+process_tileop_static_reach_microband_streaming(
+    const TileOpStaticReachInput& input,
+    const std::optional<StaticReachSeparator>& incoming,
+    const StaticReachProcessOptions& options) {
+  return process_tileop_static_reach_microband_streaming_core(
+      input, incoming ? &*incoming : nullptr, nullptr,
+      true, options);
+}
+
+TileOpStaticReachStreamingResult
+process_tileop_static_reach_microband_streaming_compact(
+    const TileOpStaticReachInput& input,
+    const std::optional<StaticReachCompactSeparator>& incoming,
+    const StaticReachProcessOptions& options) {
+  return process_tileop_static_reach_microband_streaming_core(
+      input, nullptr, incoming ? &*incoming : nullptr,
+      false, options);
 }
 
 StaticReachProcessResult process_static_reach_band(
@@ -1329,7 +1556,7 @@ StaticReachProcessResult process_static_reach_band(
   if (incoming) {
     std::string validation;
     incoming_state = validated_canonical_separator_view(
-        incoming, canonical_incoming, validation);
+        *incoming, canonical_incoming, validation);
     if (!validation.empty()) {
       return reject(RejectReason::kMalformed,
                     "incoming static reach separator " + validation,
