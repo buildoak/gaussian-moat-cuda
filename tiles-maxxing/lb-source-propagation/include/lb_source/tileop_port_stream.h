@@ -22,6 +22,7 @@ struct TileOpPortStreamInput {
 
 struct TileOpDecodedPort {
   AtomId id = 0;
+  std::uint64_t support_norm_sq = 0;
   std::uint8_t face = 0;
   std::uint8_t ordinal = 0;
   std::uint8_t local_label = 0;

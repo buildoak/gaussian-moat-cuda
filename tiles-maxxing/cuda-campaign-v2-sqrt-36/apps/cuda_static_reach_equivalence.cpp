@@ -56,6 +56,11 @@ struct Phase0Telemetry {
   std::uint64_t max_resident_edges = 0;
   std::uint64_t max_live_frontier_atoms = 0;
   std::uint64_t max_components = 0;
+  std::uint64_t frontier_compactions = 0;
+  std::uint64_t retired_components = 0;
+  std::uint64_t retired_atoms = 0;
+  std::uint64_t retirement_reobserve_violations = 0;
+  std::uint64_t retirement_pending_edge_violations = 0;
   std::uint64_t resident_subsegments = 0;
   std::uint64_t materialization_ms = 0;
   std::uint64_t handoff_hash_ms = 0;
@@ -87,6 +92,15 @@ struct Phase0Telemetry {
         std::max(max_resident_port_atoms, stream.port_atoms);
     max_resident_edges =
         std::max(max_resident_edges, stream.max_resident_edges);
+    max_live_frontier_atoms =
+        std::max(max_live_frontier_atoms, stream.max_live_frontier_atoms);
+    frontier_compactions += stream.frontier_compactions;
+    retired_components += stream.retired_components;
+    retired_atoms += stream.retired_atoms;
+    retirement_reobserve_violations +=
+        stream.retirement_reobserve_violations;
+    retirement_pending_edge_violations +=
+        stream.retirement_pending_edge_violations;
   }
 
   void observe_frontier(const lb_source::StaticReachSeparator& frontier) {
@@ -777,6 +791,8 @@ int main(int argc, char** argv) {
   std::string final_handoff_sha256;
   std::string full_static_handoff_sha256;
   std::optional<bool> handoff_equal;
+  const lb_source::RssSnapshot rss_before_handoff_hash =
+      lb_source::rss_snapshot();
   if (!stitched_rejected && state.has_value()) {
     const auto handoff_hash_begin = Clock::now();
     const lb_source::StaticReachProcessResult stitched_final{
@@ -799,6 +815,8 @@ int main(int argc, char** argv) {
     }
     telemetry.handoff_hash_ms += elapsed_ms(handoff_hash_begin, Clock::now());
   }
+  const lb_source::RssSnapshot rss_after_handoff_hash =
+      lb_source::rss_snapshot();
 
   const bool interior_seed_clean =
       interior_inner_seed_ports == 0 && interior_outer_seed_ports == 0;
@@ -815,22 +833,39 @@ int main(int argc, char** argv) {
       full_static_dispatch.k4_prime_overflow_count == 0 &&
       full_static_dispatch.k4_group_overflow_count == 0 &&
       full_static_dispatch.k5_port_overflow_count == 0;
+  const bool retirement_clean =
+      telemetry.retirement_reobserve_violations == 0 &&
+      telemetry.retirement_pending_edge_violations == 0;
   const bool comparable = full_spanning.has_value() && !stitched_rejected;
   const bool verdict_equal = comparable && *full_spanning == stitched_spanning;
   const bool full_static_rejected =
       full_static.has_value() && full_static->rejected;
+  const bool stitched_only_telemetry =
+      config.skip_full_compositor && !config.enable_full_static_handoff;
   const bool handoff_gate_pass =
       !config.enable_full_static_handoff ||
       (handoff_equal.has_value() && *handoff_equal);
-  const bool pass = verdict_equal && handoff_gate_pass && interior_seed_clean &&
-                    overflow_clean && !full_static_rejected;
+  const bool equivalence_pass =
+      !stitched_only_telemetry && verdict_equal && handoff_gate_pass &&
+      interior_seed_clean && overflow_clean && retirement_clean &&
+      !full_static_rejected;
+  const bool stitched_telemetry_pass =
+      stitched_only_telemetry && !stitched_rejected && state.has_value() &&
+      interior_seed_clean && overflow_clean && retirement_clean &&
+      !full_static_rejected;
+  const bool pass = equivalence_pass || stitched_telemetry_pass;
   const char* status =
       stitched_rejected
           ? "CUDA_STATIC_REACH_STITCHED_REJECT"
           : (full_static_rejected
                  ? "CUDA_STATIC_REACH_FULL_STATIC_REJECT"
-                 : (pass ? "CUDA_STATIC_REACH_EQUIVALENCE_PASS"
-                         : "CUDA_STATIC_REACH_EQUIVALENCE_FAIL"));
+                 : (stitched_only_telemetry
+                        ? (stitched_telemetry_pass
+                               ? "CUDA_STATIC_REACH_STITCHED_TELEMETRY_PASS"
+                               : "CUDA_STATIC_REACH_STITCHED_TELEMETRY_FAIL")
+                        : (equivalence_pass
+                               ? "CUDA_STATIC_REACH_EQUIVALENCE_PASS"
+                               : "CUDA_STATIC_REACH_EQUIVALENCE_FAIL")));
 
   const lb_source::RssSnapshot rss = lb_source::rss_snapshot();
   const std::uint64_t full_ms = elapsed_ms(full_begin, full_done);
@@ -857,6 +892,14 @@ int main(int argc, char** argv) {
             << (config.streaming_static_reach ? "streaming_dsu"
                                                : "materialized_band")
             << "\""
+            << ",\"comparator_enabled\":";
+  emit_json_bool(std::cout, !config.skip_full_compositor);
+  std::cout << ",\"full_static_enabled\":";
+  emit_json_bool(std::cout, config.enable_full_static_handoff);
+  std::cout << ",\"rss_scope\":\""
+            << (stitched_only_telemetry ? "whole_stitched_only_process"
+                                        : "whole_equivalence_process")
+            << "\",\"rss_peak_semantics\":\"process_lifetime_ru_maxrss\""
             << ",\"segments\":" << (schedule.empty() ? 0 : schedule.size() - 1)
             << ",\"resident_subsegments\":"
             << telemetry.resident_subsegments
@@ -905,6 +948,10 @@ int main(int argc, char** argv) {
             << ",\"max_live_frontier_ports\":" << max_carry_atoms
             << ",\"rss_bytes\":" << rss.current_bytes
             << ",\"peak_rss_bytes\":" << rss.peak_bytes
+            << ",\"rss_bytes_before_handoff_hash\":"
+            << rss_before_handoff_hash.current_bytes
+            << ",\"rss_bytes_after_handoff_hash\":"
+            << rss_after_handoff_hash.current_bytes
             << ",\"max_resident_microband_tiles\":"
             << telemetry.max_resident_microband_tiles
             << ",\"max_resident_tileops\":" << telemetry.max_resident_tileops
@@ -914,6 +961,14 @@ int main(int argc, char** argv) {
             << ",\"max_live_frontier_atoms\":"
             << telemetry.max_live_frontier_atoms
             << ",\"max_components\":" << telemetry.max_components
+            << ",\"frontier_compactions\":"
+            << telemetry.frontier_compactions
+            << ",\"retired_components\":" << telemetry.retired_components
+            << ",\"retired_atoms\":" << telemetry.retired_atoms
+            << ",\"retirement_reobserve_violations\":"
+            << telemetry.retirement_reobserve_violations
+            << ",\"retirement_pending_edge_violations\":"
+            << telemetry.retirement_pending_edge_violations
             << ",\"wall_share_full_compositor\":"
             << wall_share(full_ms, total_ms)
             << ",\"wall_share_full_static\":"
@@ -950,7 +1005,7 @@ int main(int argc, char** argv) {
   std::cout << ",\"verdict_equal\":";
   emit_json_bool(std::cout, verdict_equal);
   std::cout << ",\"equivalent\":";
-  emit_json_bool(std::cout, pass);
+  emit_json_bool(std::cout, equivalence_pass);
   std::cout << ",\"handoff_equal\":";
   if (handoff_equal.has_value()) {
     emit_json_bool(std::cout, *handoff_equal);

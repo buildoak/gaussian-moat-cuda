@@ -39,6 +39,49 @@ std::optional<std::uint64_t> tile_support_norm_sq(
   return static_cast<std::uint64_t>(norm);
 }
 
+unsigned __int128 square_i64(std::int64_t value) {
+  const unsigned __int128 magnitude =
+      value < 0 ? static_cast<unsigned __int128>(-(value + 1)) + 1
+                : static_cast<unsigned __int128>(value);
+  return magnitude * magnitude;
+}
+
+unsigned __int128 max_square_i64(std::int64_t lhs, std::int64_t rhs) {
+  return std::max(square_i64(lhs), square_i64(rhs));
+}
+
+std::optional<std::uint64_t> checked_norm_sq(unsigned __int128 lhs,
+                                             unsigned __int128 rhs) {
+  const unsigned __int128 norm = lhs + rhs;
+  if (norm > std::numeric_limits<std::uint64_t>::max()) {
+    return std::nullopt;
+  }
+  return static_cast<std::uint64_t>(norm);
+}
+
+std::optional<std::uint64_t> face_support_norm_sq(
+    const campaign::TileCoord& coord,
+    campaign::Face face) {
+  const std::int64_t a_lo = coord.a_lo;
+  const std::int64_t a_hi =
+      coord.a_lo + static_cast<std::int64_t>(campaign::S);
+  const std::int64_t b_lo = coord.b_lo;
+  const std::int64_t b_hi =
+      coord.b_lo + static_cast<std::int64_t>(campaign::S);
+
+  switch (face) {
+    case campaign::Face::I:
+      return checked_norm_sq(max_square_i64(a_lo, a_hi), square_i64(b_lo));
+    case campaign::Face::O:
+      return checked_norm_sq(max_square_i64(a_lo, a_hi), square_i64(b_hi));
+    case campaign::Face::L:
+      return checked_norm_sq(square_i64(a_lo), max_square_i64(b_lo, b_hi));
+    case campaign::Face::R:
+      return checked_norm_sq(square_i64(a_hi), max_square_i64(b_lo, b_hi));
+  }
+  return std::nullopt;
+}
+
 std::optional<AtomId> checked_port_atom_id(const campaign::TileCoord& coord,
                                            campaign::Face face,
                                            std::uint8_t ordinal) {
@@ -72,6 +115,12 @@ std::vector<PortRef> ports_for_face(
     diagnostic = "TileOp active port payload exceeds face_groups";
     return {};
   }
+  const std::optional<std::uint64_t> support_norm =
+      face_support_norm_sq(coord, face);
+  if (!support_norm.has_value()) {
+    diagnostic = "TileOp face support norm overflow";
+    return {};
+  }
   ports.reserve(op.n[face_idx]);
   for (std::uint8_t ordinal = 0; ordinal < op.n[face_idx]; ++ordinal) {
     const std::uint8_t label = op.face_groups[offset + ordinal];
@@ -92,6 +141,7 @@ std::vector<PortRef> ports_for_face(
     if (decoded_ports != nullptr) {
       decoded_ports->push_back(TileOpDecodedPort{
           .id = *id,
+          .support_norm_sq = *support_norm,
           .face = static_cast<std::uint8_t>(face),
           .ordinal = ordinal,
           .local_label = label,
