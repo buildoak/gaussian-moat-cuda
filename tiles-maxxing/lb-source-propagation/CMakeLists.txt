@@ -352,6 +352,12 @@ add_test(NAME k26_runtime_budget_checker
   COMMAND bash
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_k26_runtime_budget_checker.sh
     ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_k26_runtime_budget.py)
+add_test(NAME lb_static_reach_campaign_checker
+  COMMAND bash
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lb_static_reach_campaign_checker.sh
+    ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_lb_static_reach_campaign.py)
+set_tests_properties(lb_static_reach_campaign_checker PROPERTIES
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/../..)
 add_test(NAME source_origin_cpu_runner_smoke
   COMMAND source_origin_cpu_runner
     --k-sq 26
