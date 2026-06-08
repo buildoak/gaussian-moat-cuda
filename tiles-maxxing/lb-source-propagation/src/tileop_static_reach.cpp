@@ -1,6 +1,7 @@
 #include "lb_source/tileop_static_reach.h"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <chrono>
 #include <cstddef>
@@ -723,7 +724,7 @@ TileOpStaticReachMicrobandResult build_tileop_static_reach_microband(
       continue;
     }
 
-    std::map<std::uint8_t, std::uint8_t> reach_by_label;
+    std::array<std::uint8_t, 256> reach_by_label{};
     for (const TileOpDecodedPort& port : decoded.ports) {
       std::uint8_t reach = 0;
       if (port.certified_source) {
@@ -1323,7 +1324,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     }
 
     const auto atom_begin = StaticReachClock::now();
-    std::map<std::uint8_t, std::uint8_t> reach_by_label;
+    std::array<std::uint8_t, 256> reach_by_label{};
     for (const TileOpDecodedPort& port : decoded.ports) {
       std::uint8_t reach = 0;
       if (port.certified_source) {
