@@ -20,6 +20,10 @@ ACCEPTED_FINAL_STATUSES = {
     "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_PASS",
     "LB_STATIC_REACH_CAMPAIGN_ACCEPTED_DIAGNOSTIC_NON_CLAIM",
 }
+ACCEPTED_SUMMARY_SCHEMAS = {
+    "cuda_static_reach_equivalence_campaign_summary_v1",
+    "lb_static_reach_campaign_summary_v1",
+}
 CLAIM_PASS_RE = re.compile(r"SOURCE_DEAD_CERT_PASS|MOAT_PROOF_PASS|SPAN_PROOF_PASS")
 CASE_SUFFIXES = (
     ".argv.txt",
@@ -37,6 +41,71 @@ REQUIRED_PAYLOAD_FIELDS = {
     "phase0_schema": "cuda_static_reach_equivalence_phase0_telemetry_v1",
     "runner_id": "cuda_static_reach_equivalence_v1",
 }
+REQUIRED_CASE_CONTRACTS = {
+    "phase0_r60000000_w8192_split4096_full_static": {
+        "r_start": 60000000,
+        "r_final": 60008192,
+        "microband_width": 4096,
+        "static_reach_resident_width": 4096,
+        "status": "CUDA_STATIC_REACH_EQUIVALENCE_PASS",
+        "comparator_enabled": True,
+        "full_static_enabled": True,
+        "rss_scope": "whole_equivalence_process",
+    },
+    "phase0_r60000000_w8192_split4096_stitched_only": {
+        "r_start": 60000000,
+        "r_final": 60008192,
+        "microband_width": 4096,
+        "static_reach_resident_width": 4096,
+        "status": "CUDA_STATIC_REACH_STITCHED_TELEMETRY_PASS",
+        "comparator_enabled": False,
+        "full_static_enabled": False,
+        "rss_scope": "whole_stitched_only_process",
+    },
+    "phase0_r60000000_w32768_split8192_stitched_only": {
+        "r_start": 60000000,
+        "r_final": 60032768,
+        "microband_width": 8192,
+        "static_reach_resident_width": 4096,
+        "status": "CUDA_STATIC_REACH_STITCHED_TELEMETRY_PASS",
+        "comparator_enabled": False,
+        "full_static_enabled": False,
+        "rss_scope": "whole_stitched_only_process",
+    },
+}
+OPTIONAL_CASE_CONTRACTS = {
+    "phase0_r80000000_w32768_split8192_stitched_only": {
+        "r_start": 80000000,
+        "r_final": 80032768,
+        "microband_width": 8192,
+        "static_reach_resident_width": 4096,
+        "status": "CUDA_STATIC_REACH_STITCHED_TELEMETRY_PASS",
+        "comparator_enabled": False,
+        "full_static_enabled": False,
+        "rss_scope": "whole_stitched_only_process",
+    },
+    "phase0_r60000000_w32768_split8192_full_static": {
+        "r_start": 60000000,
+        "r_final": 60032768,
+        "microband_width": 8192,
+        "static_reach_resident_width": 4096,
+        "status": "CUDA_STATIC_REACH_EQUIVALENCE_PASS",
+        "comparator_enabled": True,
+        "full_static_enabled": True,
+        "rss_scope": "whole_equivalence_process",
+    },
+    "phase0_r80000000_w32768_split8192_full_static": {
+        "r_start": 80000000,
+        "r_final": 80032768,
+        "microband_width": 8192,
+        "static_reach_resident_width": 4096,
+        "status": "CUDA_STATIC_REACH_EQUIVALENCE_PASS",
+        "comparator_enabled": True,
+        "full_static_enabled": True,
+        "rss_scope": "whole_equivalence_process",
+    },
+}
+CASE_CONTRACTS = {**REQUIRED_CASE_CONTRACTS, **OPTIONAL_CASE_CONTRACTS}
 REQUIRED_SPLIT_TELEMETRY_FIELDS = (
     "incoming_validation_view",
     "tileop_decode_index",
@@ -284,6 +353,45 @@ def check_case_payload(payload: dict[str, Any], issues: list[str], label: str) -
     check_split_telemetry(payload, issues, label)
 
 
+def check_case_contract(
+    case: dict[str, Any],
+    payload: dict[str, Any],
+    issues: list[str],
+    label: str,
+) -> None:
+    contract = CASE_CONTRACTS.get(label)
+    if contract is None:
+        issues.append(f"case label is outside accepted campaign contract: {label}")
+        return
+    for key, expected in contract.items():
+        case_value = case.get(key)
+        payload_value = payload.get(key)
+        if isinstance(expected, bool):
+            if payload_value is not expected:
+                issues.append(
+                    f"case stdout {label} has wrong {key}: "
+                    f"expected {expected!r}, got {payload_value!r}"
+                )
+            continue
+        if isinstance(expected, int):
+            if int_value(case_value) != expected:
+                issues.append(
+                    f"cases.jsonl:{label} has wrong {key}: "
+                    f"expected {expected}, got {case_value!r}"
+                )
+            if int_value(payload_value) != expected:
+                issues.append(
+                    f"case stdout {label} has wrong {key}: "
+                    f"expected {expected}, got {payload_value!r}"
+                )
+            continue
+        if payload_value != expected:
+            issues.append(
+                f"case stdout {label} has wrong {key}: "
+                f"expected {expected!r}, got {payload_value!r}"
+            )
+
+
 def check_campaign_log(root: Path, issues: list[str]) -> None:
     log_path = root / "logs" / "campaign.log"
     if not require_nonempty_file(log_path, issues, "campaign log"):
@@ -304,6 +412,19 @@ def check_campaign_log(root: Path, issues: list[str]) -> None:
                 )
     for label in sorted(started - ended):
         issues.append(f"campaign log has started case without END_CASE: {label}")
+
+
+def check_host_metadata(root: Path, issues: list[str]) -> None:
+    path = root / "host_metadata.txt"
+    if not require_nonempty_file(path, issues, "host metadata"):
+        return
+    text = read_text(path)
+    if "nvidia_smi_begin" not in text:
+        issues.append("host_metadata.txt missing successful nvidia-smi capture")
+    if not re.search(r"\bRTX[ -]?4090\b", text, re.IGNORECASE):
+        issues.append("host_metadata.txt missing RTX 4090 evidence")
+    if "vast_metadata_begin" not in text or "vast_metadata_end" not in text:
+        issues.append("host_metadata.txt missing Vast metadata capture")
 
 
 def summary_case_labels(summary: dict[str, Any]) -> set[str] | None:
@@ -351,6 +472,8 @@ def main(argv: list[str]) -> int:
     summary = load_json(root / "summary.json", issues, "summary.json")
     require_file(root / "summary.md", issues, "summary.md")
     if isinstance(summary, dict):
+        if summary.get("schema") not in ACCEPTED_SUMMARY_SCHEMAS:
+            issues.append(f"summary.json has unaccepted schema: {summary.get('schema')!r}")
         require_non_claim(summary.get("proof_status"), issues, "summary.json")
         if final_status and summary.get("status") != final_status:
             issues.append(
@@ -372,6 +495,11 @@ def main(argv: list[str]) -> int:
         issues.append(f"missing or empty environment metadata: {root / 'environment.txt'}")
     else:
         require_non_claim(environment.get("proof_status"), issues, "environment.txt")
+        if environment.get("cuda_arch") != "89":
+            issues.append(
+                f"environment.txt cuda_arch is not 89 for RTX 4090: "
+                f"{environment.get('cuda_arch')!r}"
+            )
         command = environment.get("command") or environment.get("producer_command")
         if not command or command == "unknown":
             issues.append(f"missing or stale command metadata in environment.txt: {command!r}")
@@ -407,6 +535,7 @@ def main(argv: list[str]) -> int:
             )
 
     check_campaign_log(root, issues)
+    check_host_metadata(root, issues)
     cases = load_jsonl(root / "cases.jsonl", issues)
     labels: set[str] = set()
     for index, case in enumerate(cases, start=1):
@@ -447,6 +576,7 @@ def main(argv: list[str]) -> int:
                 payload = load_json(path, issues, label_for_file)
                 if isinstance(payload, dict):
                     check_case_payload(payload, issues, f"case stdout {case_label}")
+                    check_case_contract(case, payload, issues, case_label)
                     checked_cases.append(case_label)
 
     cases_dir = root / "cases"
@@ -472,6 +602,9 @@ def main(argv: list[str]) -> int:
                 "summary/cases mismatch: "
                 f"summary labels {sorted(labels_from_summary)} != cases.jsonl labels {sorted(labels)}"
             )
+    missing_required = set(REQUIRED_CASE_CONTRACTS) - labels
+    for label in sorted(missing_required):
+        issues.append(f"missing required campaign case: {label}")
 
     payload = {
         "status": "LB_STATIC_REACH_CAMPAIGN_ACCEPTANCE_PASS" if not issues else "LB_STATIC_REACH_CAMPAIGN_ACCEPTANCE_REJECT",
