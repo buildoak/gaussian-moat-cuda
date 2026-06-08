@@ -235,6 +235,9 @@ neutral_resumed_handoff_hash="$(
 [[ "$neutral_resumed_handoff_hash" == "$neutral_full_handoff_hash" ]]
 [[ "$neutral_chunk_handoff_hash" != "$neutral_full_handoff_hash" ]]
 [[ "$(find "$tmp" -maxdepth 1 -name 'detector_handoff*.bin' -type f | wc -l | tr -d ' ')" == "1" ]]
+[[ ! -e "$neutral_full_checkpoint.tmp" ]]
+[[ ! -e "$neutral_chunk_checkpoint.tmp" ]]
+[[ ! -e "$neutral_resumed_checkpoint.tmp" ]]
 
 missing_dir="$tmp/missing-handoff"
 mkdir "$missing_dir"
