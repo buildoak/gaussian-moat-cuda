@@ -852,22 +852,38 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
   }
 
   std::vector<std::size_t> order;
-  order.reserve(input.coords.size());
-  for (std::size_t i = 0; i < input.coords.size(); ++i) {
-    order.push_back(i);
-  }
-  std::sort(order.begin(), order.end(), [&](std::size_t lhs,
-                                            std::size_t rhs) {
-    const campaign::TileCoord& a = input.coords[lhs];
-    const campaign::TileCoord& b = input.coords[rhs];
-    if (a.j != b.j) {
-      return a.j < b.j;
+  bool row_major = true;
+  for (std::size_t p = 1; p < input.coords.size(); ++p) {
+    const campaign::TileCoord& prev = input.coords[p - 1];
+    const campaign::TileCoord& curr = input.coords[p];
+    if (prev.j > curr.j || (prev.j == curr.j && prev.i > curr.i)) {
+      row_major = false;
+      break;
     }
-    return a.i < b.i;
-  });
-  for (std::size_t p = 1; p < order.size(); ++p) {
-    const campaign::TileCoord& prev = input.coords[order[p - 1]];
-    const campaign::TileCoord& curr = input.coords[order[p]];
+  }
+  if (!row_major) {
+    order.reserve(input.coords.size());
+    for (std::size_t i = 0; i < input.coords.size(); ++i) {
+      order.push_back(i);
+    }
+    std::sort(order.begin(), order.end(), [&](std::size_t lhs,
+                                              std::size_t rhs) {
+      const campaign::TileCoord& a = input.coords[lhs];
+      const campaign::TileCoord& b = input.coords[rhs];
+      if (a.j != b.j) {
+        return a.j < b.j;
+      }
+      return a.i < b.i;
+    });
+  }
+  const std::size_t ordered_count =
+      row_major ? input.coords.size() : order.size();
+  auto ordered_index = [&](std::size_t p) {
+    return row_major ? p : order[p];
+  };
+  for (std::size_t p = 1; p < ordered_count; ++p) {
+    const campaign::TileCoord& prev = input.coords[ordered_index(p - 1)];
+    const campaign::TileCoord& curr = input.coords[ordered_index(p)];
     if (prev.i == curr.i && prev.j == curr.j) {
       return reject_stream(RejectReason::kMalformed,
                            "duplicate TileOp coordinate");
@@ -1297,8 +1313,8 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     previous_right_ports.clear();
   };
 
-  for (std::size_t p = 0; p < order.size(); ++p) {
-    const std::size_t t = order[p];
+  for (std::size_t p = 0; p < ordered_count; ++p) {
+    const std::size_t t = ordered_index(p);
     const campaign::TileCoord& coord = input.coords[t];
     const campaign::TileOp& op = input.tileops[t];
     const CoordKey key{coord.i, coord.j};

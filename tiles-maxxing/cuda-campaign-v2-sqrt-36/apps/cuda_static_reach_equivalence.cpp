@@ -12,6 +12,7 @@
 #include <iostream>
 #include <limits>
 #include <optional>
+#include <queue>
 #include <span>
 #include <string>
 #include <string_view>
@@ -49,6 +50,66 @@ struct ColumnBatch {
   std::vector<campaign::TileCoord> coords;
   std::vector<Column> columns;
 };
+
+std::vector<campaign::TileCoord> enumerate_active_tiles_row_major(
+    const campaign::Grid& grid) {
+  if (grid.is_sparse()) {
+    std::vector<campaign::TileCoord> coords = grid.enumerate_active_tiles();
+    std::sort(coords.begin(), coords.end(),
+              [](const campaign::TileCoord& lhs,
+                 const campaign::TileCoord& rhs) {
+                if (lhs.j != rhs.j) {
+                  return lhs.j < rhs.j;
+                }
+                return lhs.i < rhs.i;
+              });
+    return coords;
+  }
+
+  struct Cursor {
+    std::int32_t j = 0;
+    std::int32_t i = 0;
+    std::int32_t j_hi = -1;
+  };
+  struct CursorGreater {
+    bool operator()(const Cursor& lhs, const Cursor& rhs) const {
+      if (lhs.j != rhs.j) {
+        return lhs.j > rhs.j;
+      }
+      return lhs.i > rhs.i;
+    }
+  };
+
+  std::priority_queue<Cursor, std::vector<Cursor>, CursorGreater> queue;
+  for (std::int32_t i = grid.i_min; i <= grid.i_max; ++i) {
+    const auto [j_lo, j_hi] = grid.column_bounds(i);
+    if (j_hi >= j_lo) {
+      queue.push(Cursor{.j = j_lo, .i = i, .j_hi = j_hi});
+    }
+  }
+
+  std::vector<campaign::TileCoord> coords;
+  if (grid.total_tiles > 0) {
+    coords.reserve(static_cast<std::size_t>(grid.total_tiles));
+  }
+  while (!queue.empty()) {
+    Cursor cursor = queue.top();
+    queue.pop();
+    coords.push_back(campaign::TileCoord{
+        .i = cursor.i,
+        .j = cursor.j,
+        .a_lo = static_cast<std::int64_t>(grid.o_x) +
+                static_cast<std::int64_t>(grid.S_value) * cursor.i,
+        .b_lo = static_cast<std::int64_t>(grid.o_y) +
+                static_cast<std::int64_t>(grid.S_value) * cursor.j,
+    });
+    if (cursor.j < cursor.j_hi) {
+      ++cursor.j;
+      queue.push(cursor);
+    }
+  }
+  return coords;
+}
 
 struct Phase0Telemetry {
   std::uint64_t max_resident_microband_tiles = 0;
@@ -543,7 +604,8 @@ FullStaticReachComparator full_static_reach_handoff(
     cuda_campaign::DispatchStats& dispatch_stats,
     Phase0Telemetry& telemetry) {
   FullStaticReachComparator result;
-  const std::vector<campaign::TileCoord> coords = grid.enumerate_active_tiles();
+  const std::vector<campaign::TileCoord> coords =
+      enumerate_active_tiles_row_major(grid);
   telemetry.observe_tileops(coords.size());
   cuda_campaign::DispatchStats local_stats;
   const std::vector<campaign::TileOp> tileops =
@@ -772,7 +834,7 @@ int main(int argc, char** argv) {
         break;
       }
       const std::vector<campaign::TileCoord> coords =
-          grid.enumerate_active_tiles();
+          enumerate_active_tiles_row_major(grid);
       telemetry.observe_microband_tiles(coords.size());
       ++telemetry.resident_subsegments;
       cuda_campaign::DispatchStats local_stats;
