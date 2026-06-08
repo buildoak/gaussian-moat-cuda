@@ -8,6 +8,7 @@ Usage:
       [--out-dir DIR] [--build-dir DIR] [--timeout-seconds N]
       [--cuda-arch ARCH] [--include-diagnostic-sub4096]
       [--include-full-static-production] [--static-reach-resident-width W]
+      [--frontier-compaction-interval-rows N]
 
 Build and run CUDA static-reach stitching equivalence gates on a remote CUDA
 host. Default rows use production-width microbands only. Outputs are
@@ -23,6 +24,7 @@ cuda_arch="89"
 include_diagnostic_sub4096="0"
 include_full_static_production="0"
 static_reach_resident_width="4096"
+frontier_compaction_interval_rows="512"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -58,6 +60,10 @@ while [[ $# -gt 0 ]]; do
       static_reach_resident_width="$2"
       shift 2
       ;;
+    --frontier-compaction-interval-rows)
+      frontier_compaction_interval_rows="$2"
+      shift 2
+      ;;
     -h|--help)
       usage
       exit 0
@@ -80,6 +86,10 @@ if ! [[ "$cuda_arch" =~ ^[0-9]+$ ]] || [[ "$cuda_arch" == "0" ]]; then
 fi
 if ! [[ "$static_reach_resident_width" =~ ^[0-9]+$ ]] || [[ "$static_reach_resident_width" == "0" ]]; then
   echo "--static-reach-resident-width must be positive" >&2
+  exit 2
+fi
+if ! [[ "$frontier_compaction_interval_rows" =~ ^[0-9]+$ ]] || [[ "$frontier_compaction_interval_rows" == "0" ]]; then
+  echo "--frontier-compaction-interval-rows must be positive" >&2
   exit 2
 fi
 
@@ -107,6 +117,7 @@ write_environment() {
     echo "include_diagnostic_sub4096=$include_diagnostic_sub4096"
     echo "include_full_static_production=$include_full_static_production"
     echo "static_reach_resident_width=$static_reach_resident_width"
+    echo "frontier_compaction_interval_rows=$frontier_compaction_interval_rows"
     echo "proof_status=DIAGNOSTIC_NON_CLAIM"
     echo "time_bin=$(command -v time || true)"
     echo "timeout_bin=$(command -v timeout || true)"
@@ -151,6 +162,7 @@ run_case() {
     "--r-final=$r_final"
     "--microband-width=$width"
     "--static-reach-resident-width=$static_reach_resident_width"
+    "--frontier-compaction-interval-rows=$frontier_compaction_interval_rows"
     --chunk-size=200000
     --max-atoms=1000000000
     "$@"
@@ -205,6 +217,7 @@ required_payload_scalars = {
 required_numeric_fields = [
     "static_reach_resident_width",
     "resident_subsegments",
+    "frontier_compaction_interval_rows",
     "rss_bytes",
     "peak_rss_bytes",
     "rss_bytes_before_handoff_hash",
@@ -235,6 +248,7 @@ required_numeric_fields = [
     "wall_share_stitched",
     "wall_share_materialization",
     "wall_share_handoff_hash",
+    "wall_share_cuda_dispatch",
 ]
 required_timing_fields = [
     "full",
@@ -242,8 +256,18 @@ required_timing_fields = [
     "stitched",
     "materialization",
     "handoff_hash",
+    "cuda_dispatch",
     "pre_handoff_total",
     "total",
+]
+required_split_fields = [
+    "incoming_validation_view",
+    "tileop_decode_index",
+    "atom_insertion_index",
+    "union_operations",
+    "frontier_compaction",
+    "retirement_shadow_checks",
+    "compact_output_construction",
 ]
 
 def telemetry_errors(payload):
@@ -289,6 +313,14 @@ def telemetry_errors(payload):
             and timings["total"] < timings["pre_handoff_total"]
         ):
             errors.append("timings_ms.total_lt_pre_handoff_total")
+    split = payload.get("static_reach_split_telemetry_ms")
+    if not isinstance(split, dict):
+        errors.append("static_reach_split_telemetry_ms_missing")
+    else:
+        for key in required_split_fields:
+            value = split.get(key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                errors.append(f"static_reach_split_telemetry_ms.{key}_missing_or_negative")
     return errors
 
 def row_status_errors(payload):

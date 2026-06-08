@@ -100,6 +100,16 @@ struct TileOpStaticReachMicrobandResult {
   bool accepted() const noexcept { return diagnostic.empty(); }
 };
 
+struct StaticReachStreamingSplitTelemetry {
+  std::uint64_t incoming_validation_view_ms = 0;
+  std::uint64_t tileop_decode_index_ms = 0;
+  std::uint64_t atom_insertion_index_ms = 0;
+  std::uint64_t union_operations_ms = 0;
+  std::uint64_t frontier_compaction_ms = 0;
+  std::uint64_t retirement_shadow_checks_ms = 0;
+  std::uint64_t compact_output_construction_ms = 0;
+};
+
 struct TileOpStaticReachStreamingResult {
   StaticReachProcessResult process;
   std::uint64_t port_atoms = 0;
@@ -124,6 +134,7 @@ struct TileOpStaticReachStreamingResult {
   std::uint64_t max_root_incoming_links = 0;
   std::uint64_t max_dsu_nodes = 0;
   std::uint64_t max_index_entries = 0;
+  StaticReachStreamingSplitTelemetry split_telemetry;
   StaticReachCompactSeparator compact_outgoing;
 
   bool accepted() const noexcept { return process.accepted(); }

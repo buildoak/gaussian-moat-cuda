@@ -56,7 +56,7 @@ TXT
 0
 TXT
   cat > "$out/cases/equiv.stdout.json" <<'JSON'
-{"schema":"cuda_static_reach_equivalence_v1","phase0_schema":"cuda_static_reach_equivalence_phase0_telemetry_v1","runner_id":"cuda_static_reach_equivalence_v1","proof_status":"DIAGNOSTIC_NON_CLAIM","status":"CUDA_STATIC_REACH_EQUIVALENCE_PASS","comparator_enabled":true,"full_static_enabled":true,"rss_scope":"whole_equivalence_process","rss_peak_semantics":"process_lifetime_ru_maxrss","peak_rss_bytes":123456,"interior_inner_seed_ports":0,"interior_outer_seed_ports":0,"retirement_reobserve_violations":0,"retirement_pending_edge_violations":0,"overflow_counters":{"full_k1":0,"stitched_k1":0,"full_static_k1":0},"verdict_equal":true,"handoff_equal":true,"equivalent":true,"timings_ms":{"pre_handoff_total":1,"total":2}}
+{"schema":"cuda_static_reach_equivalence_v1","phase0_schema":"cuda_static_reach_equivalence_phase0_telemetry_v1","runner_id":"cuda_static_reach_equivalence_v1","proof_status":"DIAGNOSTIC_NON_CLAIM","status":"CUDA_STATIC_REACH_EQUIVALENCE_PASS","comparator_enabled":true,"full_static_enabled":true,"rss_scope":"whole_equivalence_process","rss_peak_semantics":"process_lifetime_ru_maxrss","peak_rss_bytes":123456,"frontier_compaction_interval_rows":512,"static_reach_split_telemetry_ms":{"incoming_validation_view":0,"tileop_decode_index":0,"atom_insertion_index":0,"union_operations":0,"frontier_compaction":0,"retirement_shadow_checks":0,"compact_output_construction":0},"interior_inner_seed_ports":0,"interior_outer_seed_ports":0,"retirement_reobserve_violations":0,"retirement_pending_edge_violations":0,"overflow_counters":{"full_k1":0,"stitched_k1":0,"full_static_k1":0},"verdict_equal":true,"handoff_equal":true,"equivalent":true,"timings_ms":{"pre_handoff_total":1,"total":2,"cuda_dispatch":0}}
 JSON
 }
 
@@ -131,6 +131,19 @@ write_complete_campaign "$bad_rss"
 perl -0pi -e 's/"rss_scope":"whole_equivalence_process"/"rss_scope":"peak maybe"/' \
   "$bad_rss/cases/equiv.stdout.json"
 expect_reject "$bad_rss" "ambiguous RSS scope" "rss"
+
+missing_split="$tmp/generated-missing-split"
+write_complete_campaign "$missing_split"
+perl -0pi -e 's/,"frontier_compaction_interval_rows":512,"static_reach_split_telemetry_ms":\{[^}]+\}//' \
+  "$missing_split/cases/equiv.stdout.json"
+expect_reject "$missing_split" "missing positive frontier_compaction_interval_rows" "missing-split"
+grep -q "missing static_reach_split_telemetry_ms" "$tmp/missing-split.log"
+
+negative_interval="$tmp/generated-negative-interval"
+write_complete_campaign "$negative_interval"
+perl -0pi -e 's/"frontier_compaction_interval_rows":512/"frontier_compaction_interval_rows":-1/' \
+  "$negative_interval/cases/equiv.stdout.json"
+expect_reject "$negative_interval" "missing positive frontier_compaction_interval_rows" "negative-interval"
 
 stale="$tmp/generated-stale"
 write_complete_campaign "$stale"
