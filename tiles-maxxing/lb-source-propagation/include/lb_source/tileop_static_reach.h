@@ -152,6 +152,9 @@ StaticReachSeparator canonicalize_static_reach_separator(
 std::string validate_static_reach_separator(
     const StaticReachSeparator& state);
 
+std::string validate_static_reach_compact_separator(
+    const StaticReachCompactSeparator& state);
+
 TileOpStaticReachMicrobandResult build_tileop_static_reach_microband(
     const TileOpStaticReachInput& input);
 

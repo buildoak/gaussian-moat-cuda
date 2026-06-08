@@ -184,6 +184,32 @@ void test_reordered_equivalent_separator_hashes_identically() {
            lb_source::detector_band_handoff_sha256_hex(b));
 }
 
+void test_compact_handoff_matches_public_wire_bytes() {
+  const lb_source::DetectorBandHandoffV1 public_handoff = handoff_fixture();
+  const lb_source::DetectorBandCompactHandoffV1 compact_handoff =
+      lb_source::compact_detector_band_handoff(public_handoff);
+
+  CHECK_EQ(lb_source::materialize_detector_band_handoff(compact_handoff),
+           lb_source::canonicalize_detector_band_handoff(public_handoff));
+
+  const lb_source::DetectorBandHandoffBytesResult public_encoded =
+      lb_source::detector_band_handoff_to_bytes(public_handoff);
+  const lb_source::DetectorBandHandoffBytesResult compact_encoded =
+      lb_source::detector_band_handoff_to_bytes(compact_handoff);
+  CHECK_TRUE(public_encoded.accepted());
+  CHECK_TRUE(compact_encoded.accepted());
+  CHECK_EQ(public_encoded.bytes, compact_encoded.bytes);
+  CHECK_EQ(lb_source::detector_band_handoff_sha256_hex(public_handoff),
+           lb_source::detector_band_handoff_sha256_hex(compact_handoff));
+
+  const lb_source::DetectorBandHandoffReadResult decoded =
+      lb_source::detector_band_handoff_from_bytes(compact_encoded.bytes,
+                                                  expected_context());
+  CHECK_TRUE(decoded.accepted());
+  CHECK_EQ(decoded.handoff,
+           lb_source::canonicalize_detector_band_handoff(public_handoff));
+}
+
 void test_rejects_expected_context_mismatch() {
   const lb_source::DetectorBandHandoffBytesResult encoded =
       lb_source::detector_band_handoff_to_bytes(handoff_fixture());
@@ -241,6 +267,18 @@ void test_rejects_structural_invariants() {
   handoff.carry_width = 7;
   CHECK_EQ(lb_source::validate_detector_band_handoff(handoff),
            std::string("carry_width does not match k_sq"));
+
+  lb_source::DetectorBandCompactHandoffV1 compact =
+      lb_source::compact_detector_band_handoff(handoff_fixture());
+  const lb_source::AtomId duplicate = coordinate_id(3, 4);
+  compact.separator.component_carry_atoms = {{duplicate, 25},
+                                             {duplicate, 25}};
+  compact.separator.component_offsets = {0, 1, 2};
+  compact.separator.reach_per_component = {lb_source::kStaticReachInner,
+                                           lb_source::kStaticReachOuter};
+  CHECK_EQ(lb_source::validate_detector_band_handoff(compact),
+           std::string("detector separator compact carry atom appears in "
+                       "multiple components"));
 }
 
 void test_rejects_malformed_binary() {
@@ -287,6 +325,8 @@ int main() {
   run("canonical_round_trip_and_hash", test_canonical_round_trip_and_hash);
   run("reordered_equivalent_separator_hashes_identically",
       test_reordered_equivalent_separator_hashes_identically);
+  run("compact_handoff_matches_public_wire_bytes",
+      test_compact_handoff_matches_public_wire_bytes);
   run("rejects_expected_context_mismatch",
       test_rejects_expected_context_mismatch);
   run("rejects_structural_invariants", test_rejects_structural_invariants);

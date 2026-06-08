@@ -244,18 +244,22 @@ std::vector<AtomId> component_atom_table(
   return table;
 }
 
-}  // namespace
-
-DetectorBandHandoffV1 canonicalize_detector_band_handoff(
-    const DetectorBandHandoffV1& handoff) {
-  DetectorBandHandoffV1 out = handoff;
-  out.separator = canonicalize_static_reach_separator(handoff.separator);
-  return out;
+std::vector<CarryAtom> compact_carry_table(
+    const StaticReachCompactSeparator& separator) {
+  std::vector<CarryAtom> table = separator.component_carry_atoms;
+  std::sort(table.begin(), table.end(), [](const CarryAtom& lhs,
+                                           const CarryAtom& rhs) {
+    if (lhs.id != rhs.id) {
+      return lhs.id < rhs.id;
+    }
+    return lhs.norm_sq < rhs.norm_sq;
+  });
+  return table;
 }
 
-std::string validate_detector_band_handoff(
-    const DetectorBandHandoffV1& handoff,
-    const DetectorBandHandoffExpectedContext& expected) {
+template <class Handoff>
+std::string validate_detector_band_handoff_metadata(
+    const Handoff& handoff, const DetectorBandHandoffExpectedContext& expected) {
   if (handoff.k_sq == 0) {
     return "missing or invalid k_sq";
   }
@@ -290,11 +294,6 @@ std::string validate_detector_band_handoff(
   }
   if (!valid_wire_token(handoff.boundary_policy_id)) {
     return "missing or invalid boundary_policy_id";
-  }
-  if (const std::string diagnostic =
-          validate_static_reach_separator(handoff.separator);
-      !diagnostic.empty()) {
-    return "detector separator " + diagnostic;
   }
   if (const std::string diagnostic =
           check_expected(expected.k_sq, handoff.k_sq, "wrong k_sq");
@@ -372,6 +371,108 @@ std::string validate_detector_band_handoff(
   return "";
 }
 
+template <class Handoff>
+void append_handoff_metadata(std::vector<std::uint8_t>& out,
+                             const Handoff& handoff) {
+  out.insert(out.end(), kDetectorBandHandoffSchema,
+             kDetectorBandHandoffSchema +
+                 std::string_view(kDetectorBandHandoffSchema).size());
+  append_u32(out, kWireVersion);
+  append_u64(out, handoff.k_sq);
+  append_u64(out, handoff.cut_radius);
+  append_u64(out, handoff.carry_width);
+  append_u64(out, handoff.schedule_index);
+  append_token(out, handoff.schedule_digest_algorithm);
+  append_token(out, handoff.schedule_digest_hex);
+  append_token(out, handoff.geometry_id);
+  append_token(out, handoff.oracle_id);
+  append_token(out, handoff.build_id);
+  append_token(out, handoff.support_envelope_id);
+  append_token(out, handoff.port_identity_scheme_id);
+  append_token(out, handoff.boundary_policy_id);
+}
+
+}  // namespace
+
+DetectorBandHandoffV1 canonicalize_detector_band_handoff(
+    const DetectorBandHandoffV1& handoff) {
+  DetectorBandHandoffV1 out = handoff;
+  out.separator = canonicalize_static_reach_separator(handoff.separator);
+  return out;
+}
+
+DetectorBandCompactHandoffV1 compact_detector_band_handoff(
+    const DetectorBandHandoffV1& handoff) {
+  const DetectorBandHandoffV1 canonical =
+      canonicalize_detector_band_handoff(handoff);
+  DetectorBandCompactHandoffV1 out;
+  out.k_sq = canonical.k_sq;
+  out.cut_radius = canonical.cut_radius;
+  out.carry_width = canonical.carry_width;
+  out.schedule_index = canonical.schedule_index;
+  out.schedule_digest_algorithm = canonical.schedule_digest_algorithm;
+  out.schedule_digest_hex = canonical.schedule_digest_hex;
+  out.geometry_id = canonical.geometry_id;
+  out.oracle_id = canonical.oracle_id;
+  out.build_id = canonical.build_id;
+  out.support_envelope_id = canonical.support_envelope_id;
+  out.port_identity_scheme_id = canonical.port_identity_scheme_id;
+  out.boundary_policy_id = canonical.boundary_policy_id;
+  out.separator = compact_static_reach_separator(canonical.separator);
+  return out;
+}
+
+DetectorBandHandoffV1 materialize_detector_band_handoff(
+    const DetectorBandCompactHandoffV1& handoff) {
+  DetectorBandHandoffV1 out;
+  out.k_sq = handoff.k_sq;
+  out.cut_radius = handoff.cut_radius;
+  out.carry_width = handoff.carry_width;
+  out.schedule_index = handoff.schedule_index;
+  out.schedule_digest_algorithm = handoff.schedule_digest_algorithm;
+  out.schedule_digest_hex = handoff.schedule_digest_hex;
+  out.geometry_id = handoff.geometry_id;
+  out.oracle_id = handoff.oracle_id;
+  out.build_id = handoff.build_id;
+  out.support_envelope_id = handoff.support_envelope_id;
+  out.port_identity_scheme_id = handoff.port_identity_scheme_id;
+  out.boundary_policy_id = handoff.boundary_policy_id;
+  out.separator = materialize_static_reach_compact_separator(handoff.separator);
+  return out;
+}
+
+std::string validate_detector_band_handoff(
+    const DetectorBandHandoffV1& handoff,
+    const DetectorBandHandoffExpectedContext& expected) {
+  if (const std::string diagnostic =
+          validate_detector_band_handoff_metadata(handoff, expected);
+      !diagnostic.empty()) {
+    return diagnostic;
+  }
+  if (const std::string diagnostic =
+          validate_static_reach_separator(handoff.separator);
+      !diagnostic.empty()) {
+    return "detector separator " + diagnostic;
+  }
+  return "";
+}
+
+std::string validate_detector_band_handoff(
+    const DetectorBandCompactHandoffV1& handoff,
+    const DetectorBandHandoffExpectedContext& expected) {
+  if (const std::string diagnostic =
+          validate_detector_band_handoff_metadata(handoff, expected);
+      !diagnostic.empty()) {
+    return diagnostic;
+  }
+  if (const std::string diagnostic =
+          validate_static_reach_compact_separator(handoff.separator);
+      !diagnostic.empty()) {
+    return "detector separator " + diagnostic;
+  }
+  return "";
+}
+
 DetectorBandHandoffBytesResult detector_band_handoff_to_bytes(
     const DetectorBandHandoffV1& handoff) {
   DetectorBandHandoffBytesResult result;
@@ -386,22 +487,7 @@ DetectorBandHandoffBytesResult detector_band_handoff_to_bytes(
 
   const std::vector<AtomId> atom_table =
       component_atom_table(canonical.separator);
-  result.bytes.insert(result.bytes.end(), kDetectorBandHandoffSchema,
-                      kDetectorBandHandoffSchema +
-                          std::string_view(kDetectorBandHandoffSchema).size());
-  append_u32(result.bytes, kWireVersion);
-  append_u64(result.bytes, canonical.k_sq);
-  append_u64(result.bytes, canonical.cut_radius);
-  append_u64(result.bytes, canonical.carry_width);
-  append_u64(result.bytes, canonical.schedule_index);
-  append_token(result.bytes, canonical.schedule_digest_algorithm);
-  append_token(result.bytes, canonical.schedule_digest_hex);
-  append_token(result.bytes, canonical.geometry_id);
-  append_token(result.bytes, canonical.oracle_id);
-  append_token(result.bytes, canonical.build_id);
-  append_token(result.bytes, canonical.support_envelope_id);
-  append_token(result.bytes, canonical.port_identity_scheme_id);
-  append_token(result.bytes, canonical.boundary_policy_id);
+  append_handoff_metadata(result.bytes, canonical);
   append_u64(result.bytes, canonical.separator.carry_atoms.size());
   append_u64(result.bytes, canonical.separator.component_partition.size());
   append_u64(result.bytes, atom_table.size());
@@ -421,6 +507,41 @@ DetectorBandHandoffBytesResult detector_band_handoff_to_bytes(
   }
   for (const AtomId atom_id : atom_table) {
     append_i64(result.bytes, atom_id);
+  }
+  return result;
+}
+
+DetectorBandHandoffBytesResult detector_band_handoff_to_bytes(
+    const DetectorBandCompactHandoffV1& handoff) {
+  DetectorBandHandoffBytesResult result;
+  if (const std::string diagnostic =
+          validate_detector_band_handoff(handoff);
+      !diagnostic.empty()) {
+    result.diagnostic = diagnostic;
+    return result;
+  }
+
+  const std::vector<CarryAtom> carry_table =
+      compact_carry_table(handoff.separator);
+  append_handoff_metadata(result.bytes, handoff);
+  append_u64(result.bytes, carry_table.size());
+  append_u64(result.bytes, handoff.separator.reach_per_component.size());
+  append_u64(result.bytes, handoff.separator.component_carry_atoms.size());
+
+  for (const CarryAtom& atom : carry_table) {
+    append_i64(result.bytes, atom.id);
+    append_u64(result.bytes, atom.norm_sq);
+  }
+  for (std::size_t i = 0; i < handoff.separator.reach_per_component.size();
+       ++i) {
+    const std::uint64_t begin = handoff.separator.component_offsets[i];
+    const std::uint64_t end = handoff.separator.component_offsets[i + 1];
+    append_u64(result.bytes, begin);
+    append_u64(result.bytes, end - begin);
+    append_u8(result.bytes, handoff.separator.reach_per_component[i]);
+  }
+  for (const CarryAtom& atom : handoff.separator.component_carry_atoms) {
+    append_i64(result.bytes, atom.id);
   }
   return result;
 }
@@ -546,6 +667,17 @@ DetectorBandHandoffReadResult detector_band_handoff_from_bytes(
 
 std::string detector_band_handoff_sha256_hex(
     const DetectorBandHandoffV1& handoff) {
+  const DetectorBandHandoffBytesResult encoded =
+      detector_band_handoff_to_bytes(handoff);
+  if (!encoded.accepted()) {
+    return "";
+  }
+  return campaign::detail::sha256_hex(encoded.bytes.data(),
+                                      encoded.bytes.size());
+}
+
+std::string detector_band_handoff_sha256_hex(
+    const DetectorBandCompactHandoffV1& handoff) {
   const DetectorBandHandoffBytesResult encoded =
       detector_band_handoff_to_bytes(handoff);
   if (!encoded.accepted()) {

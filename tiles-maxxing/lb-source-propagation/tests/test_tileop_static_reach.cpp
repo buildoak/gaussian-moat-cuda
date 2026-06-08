@@ -694,6 +694,29 @@ void test_compact_streaming_rejects_malformed_incoming_shape() {
            static_cast<std::uint64_t>(0));
 }
 
+void test_compact_streaming_rejects_duplicate_incoming_membership() {
+  const lb_source::AtomId id = coordinate_id(3, 4);
+  const lb_source::StaticReachCompactSeparator malformed{
+      .component_carry_atoms = {{id, 25}, {id, 25}},
+      .component_offsets = {0, 1, 2},
+      .reach_per_component = {lb_source::kStaticReachInner,
+                              lb_source::kStaticReachOuter},
+  };
+  CHECK_EQ(lb_source::validate_static_reach_compact_separator(malformed),
+           std::string("compact carry atom appears in multiple components"));
+
+  const lb_source::TileOpStaticReachStreamingResult streaming =
+      lb_source::process_tileop_static_reach_microband_streaming_compact(
+          {.k_sq = campaign::k_sq_value, .outer_radius = 300}, malformed);
+
+  CHECK_TRUE(!streaming.accepted());
+  CHECK_EQ(streaming.process.reject, lb_source::RejectReason::kMalformed);
+  CHECK_EQ(streaming.split_telemetry.atom_insertion_index_ms,
+           static_cast<std::uint64_t>(0));
+  CHECK_EQ(streaming.split_telemetry.compact_output_construction_ms,
+           static_cast<std::uint64_t>(0));
+}
+
 void test_streaming_incoming_pin_lasts_until_future_row_reobserve() {
   campaign::TileOp filler{};
   add_port(filler, campaign::Face::I, 1);
@@ -1041,6 +1064,8 @@ int main() {
       test_compact_streaming_incoming_spanning_latch_without_resident_match);
   run("compact_streaming_rejects_malformed_incoming_shape",
       test_compact_streaming_rejects_malformed_incoming_shape);
+  run("compact_streaming_rejects_duplicate_incoming_membership",
+      test_compact_streaming_rejects_duplicate_incoming_membership);
   run("streaming_incoming_pin_lasts_until_future_row_reobserve",
       test_streaming_incoming_pin_lasts_until_future_row_reobserve);
   run("streaming_lazy_incoming_does_not_reside_untouched_atoms",
