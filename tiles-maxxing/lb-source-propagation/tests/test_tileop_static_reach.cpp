@@ -372,6 +372,58 @@ void test_tileop_flags_drive_two_bit_reach() {
   CHECK_EQ(streaming.process.outgoing, result.outgoing);
 }
 
+void test_streaming_frontier_compaction_cadence_preserves_output() {
+  campaign::TileOp lower{};
+  add_port(lower, campaign::Face::I, 1);
+  add_port(lower, campaign::Face::O, 1);
+  campaign::bit_set(lower.inner_flags, 1);
+
+  campaign::TileOp middle{};
+  add_port(middle, campaign::Face::I, 1);
+  add_port(middle, campaign::Face::O, 1);
+
+  campaign::TileOp upper{};
+  add_port(upper, campaign::Face::I, 1);
+  add_port(upper, campaign::Face::O, 1);
+  campaign::bit_set(upper.outer_flags, 1);
+
+  const lb_source::TileOpStaticReachInput input{
+      .k_sq = campaign::k_sq_value,
+      .outer_radius = 2000,
+      .coords = {coord(0, 0), coord(0, 1), coord(0, 2)},
+      .tileops = {lower, middle, upper},
+  };
+  const lb_source::TileOpStaticReachMicrobandResult materialized =
+      lb_source::build_tileop_static_reach_microband(input);
+  const lb_source::StaticReachProcessResult expected =
+      lb_source::process_static_reach_band(materialized.band);
+
+  CHECK_TRUE(materialized.accepted());
+  CHECK_TRUE(expected.accepted());
+  std::uint64_t eager_compactions = 0;
+  std::uint64_t delayed_compactions = 0;
+  for (const std::size_t interval : {1U, 2U, 512U, 1024U, 2048U, 4096U}) {
+    const lb_source::TileOpStaticReachStreamingResult streaming =
+        lb_source::process_tileop_static_reach_microband_streaming(
+            input, std::nullopt,
+            {.frontier_compaction_interval_rows = interval});
+    CHECK_TRUE(streaming.accepted());
+    CHECK_EQ(streaming.process.spanning, expected.spanning);
+    CHECK_EQ(streaming.process.outgoing, expected.outgoing);
+    CHECK_EQ(streaming.retirement_reobserve_violations,
+             static_cast<std::uint64_t>(0));
+    CHECK_EQ(streaming.retirement_pending_edge_violations,
+             static_cast<std::uint64_t>(0));
+    if (interval == 1) {
+      eager_compactions = streaming.frontier_compactions;
+    }
+    if (interval == 4096) {
+      delayed_compactions = streaming.frontier_compactions;
+    }
+  }
+  CHECK_TRUE(eager_compactions > delayed_compactions);
+}
+
 void test_tileop_seed_policy_counts_follow_global_boundary_role() {
   campaign::TileOp op{};
   add_port(op, campaign::Face::I, 1);
@@ -594,25 +646,28 @@ void test_compact_streaming_incoming_matches_public_stitched_state() {
                first_compact.compact_outgoing),
            first_result.outgoing);
 
-  const lb_source::TileOpStaticReachStreamingResult stitched_compact =
-      lb_source::process_tileop_static_reach_microband_streaming_compact(
-          {.k_sq = campaign::k_sq_value,
-           .outer_radius = 368,
-           .coords = {coord(0, 0)},
-           .tileops = {second},
-           .seed_policy = lb_source::StaticReachSeedPolicy::kFinalBand},
-          first_compact.compact_outgoing);
-  CHECK_TRUE(stitched_compact.accepted());
-  CHECK_TRUE(stitched_compact.process.spanning);
-  CHECK_EQ(lb_source::materialize_static_reach_compact_separator(
-               stitched_compact.compact_outgoing),
-           stitched.outgoing);
-  CHECK_TRUE(stitched_compact.max_represented_incoming_links > 0);
-  CHECK_TRUE(stitched_compact.max_root_incoming_links > 0);
-  CHECK_EQ(stitched_compact.retirement_reobserve_violations,
-           static_cast<std::uint64_t>(0));
-  CHECK_EQ(stitched_compact.retirement_pending_edge_violations,
-           static_cast<std::uint64_t>(0));
+  for (const std::size_t interval : {1U, 512U, 2048U, 4096U}) {
+    const lb_source::TileOpStaticReachStreamingResult stitched_compact =
+        lb_source::process_tileop_static_reach_microband_streaming_compact(
+            {.k_sq = campaign::k_sq_value,
+             .outer_radius = 368,
+             .coords = {coord(0, 0)},
+             .tileops = {second},
+             .seed_policy = lb_source::StaticReachSeedPolicy::kFinalBand},
+            first_compact.compact_outgoing,
+            {.frontier_compaction_interval_rows = interval});
+    CHECK_TRUE(stitched_compact.accepted());
+    CHECK_TRUE(stitched_compact.process.spanning);
+    CHECK_EQ(lb_source::materialize_static_reach_compact_separator(
+                 stitched_compact.compact_outgoing),
+             stitched.outgoing);
+    CHECK_TRUE(stitched_compact.max_represented_incoming_links > 0);
+    CHECK_TRUE(stitched_compact.max_root_incoming_links > 0);
+    CHECK_EQ(stitched_compact.retirement_reobserve_violations,
+             static_cast<std::uint64_t>(0));
+    CHECK_EQ(stitched_compact.retirement_pending_edge_violations,
+             static_cast<std::uint64_t>(0));
+  }
 }
 
 void test_compact_streaming_final_carry_uses_exact_incoming_predicate() {
@@ -1060,6 +1115,8 @@ int main() {
       test_three_band_interior_local_span_is_not_global_span);
   run("tileop_flags_drive_two_bit_reach",
       test_tileop_flags_drive_two_bit_reach);
+  run("streaming_frontier_compaction_cadence_preserves_output",
+      test_streaming_frontier_compaction_cadence_preserves_output);
   run("tileop_seed_policy_counts_follow_global_boundary_role",
       test_tileop_seed_policy_counts_follow_global_boundary_role);
   run("static_reach_carry_uses_face_support_norm",
