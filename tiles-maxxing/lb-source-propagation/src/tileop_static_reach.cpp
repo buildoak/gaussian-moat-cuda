@@ -87,6 +87,8 @@ struct PortRef {
   AtomId id = 0;
 };
 
+using RowPortTable = std::unordered_map<std::int32_t, std::vector<PortRef>>;
+
 struct IncomingComponentState {
   std::uint8_t reach = 0;
   std::optional<std::size_t> representative;
@@ -1037,7 +1039,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     return ports;
   };
   auto compact_frontier =
-      [&](const std::map<std::int32_t, std::vector<PortRef>>& pending_o,
+      [&](const RowPortTable& pending_o,
           std::int32_t /*completed_row*/,
           bool /*final_compaction*/) {
         const auto compaction_begin = StaticReachClock::now();
@@ -1262,8 +1264,9 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
   result.split_telemetry.incoming_validation_view_ms +=
       static_reach_elapsed_ms(incoming_validation_begin);
 
-  std::map<std::int32_t, std::vector<PortRef>> previous_row_o_ports;
-  std::map<std::int32_t, std::vector<PortRef>> current_row_o_ports;
+  const RowPortTable empty_row_o_ports;
+  RowPortTable previous_row_o_ports;
+  RowPortTable current_row_o_ports;
   std::optional<std::int32_t> active_row;
   std::optional<std::int32_t> previous_i_in_row;
   std::vector<PortRef> previous_right_ports;
@@ -1279,7 +1282,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     if (compact_now) {
       compact_frontier(keep_o_for_next_row
                            ? current_row_o_ports
-                           : std::map<std::int32_t, std::vector<PortRef>>{},
+                           : empty_row_o_ports,
                        active_row.value_or(std::numeric_limits<std::int32_t>::max()),
                        final_compaction);
       rows_since_compaction = 0;
