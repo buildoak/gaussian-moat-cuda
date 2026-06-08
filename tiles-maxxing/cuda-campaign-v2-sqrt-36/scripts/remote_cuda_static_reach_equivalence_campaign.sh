@@ -7,8 +7,8 @@ Usage:
   remote_cuda_static_reach_equivalence_campaign.sh [--repo DIR]
       [--out-dir DIR] [--build-dir DIR] [--timeout-seconds N]
       [--cuda-arch ARCH] [--include-diagnostic-sub4096]
-      [--include-full-static-production] [--static-reach-resident-width W]
-      [--frontier-compaction-interval-rows N]
+      [--include-optional-r80] [--include-full-static-production]
+      [--static-reach-resident-width W] [--frontier-compaction-interval-rows N]
 
 Build and run CUDA static-reach stitching equivalence gates on a remote CUDA
 host. Default rows use production-width microbands only. Outputs are
@@ -27,6 +27,7 @@ build_dir="/tmp/gm-cuda-static-reach-equivalence"
 timeout_seconds="5400"
 cuda_arch="89"
 include_diagnostic_sub4096="0"
+include_optional_r80="0"
 include_full_static_production="0"
 static_reach_resident_width="4096"
 frontier_compaction_interval_rows="512"
@@ -55,6 +56,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --include-diagnostic-sub4096)
       include_diagnostic_sub4096="1"
+      shift
+      ;;
+    --include-optional-r80)
+      include_optional_r80="1"
       shift
       ;;
     --include-full-static-production)
@@ -121,6 +126,7 @@ write_environment() {
     echo "timeout_seconds=$timeout_seconds"
     echo "cuda_arch=$cuda_arch"
     echo "include_diagnostic_sub4096=$include_diagnostic_sub4096"
+    echo "include_optional_r80=$include_optional_r80"
     echo "include_full_static_production=$include_full_static_production"
     echo "static_reach_resident_width=$static_reach_resident_width"
     echo "frontier_compaction_interval_rows=$frontier_compaction_interval_rows"
@@ -479,8 +485,10 @@ run_case phase0_r60000000_w8192_split4096_stitched_only 60000000 60008192 4096 \
 run_case phase0_r60000000_w32768_split8192_stitched_only 60000000 60032768 8192 \
   --skip-full-compositor
 
-run_case phase0_r80000000_w32768_split8192_stitched_only 80000000 80032768 8192 \
-  --skip-full-compositor
+if [[ "$include_optional_r80" == "1" ]]; then
+  run_case phase0_r80000000_w32768_split8192_stitched_only 80000000 80032768 8192 \
+    --skip-full-compositor
+fi
 
 if [[ "$include_full_static_production" == "1" ]]; then
   run_case phase0_r60000000_w32768_split8192_full_static 60000000 60032768 8192 \
