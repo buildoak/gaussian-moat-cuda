@@ -175,6 +175,20 @@ class IncomingSeparatorView {
     return find_in_records(fallback_, id);
   }
 
+  const std::vector<IncomingSeparatorRecord>* port_row_records(
+      std::int32_t tile_j) const {
+    const auto row_it = port_rows_.find(tile_j);
+    if (row_it == port_rows_.end()) {
+      return nullptr;
+    }
+    return &row_it->second;
+  }
+
+  const IncomingSeparatorRecord* find_in_port_row(
+      const std::vector<IncomingSeparatorRecord>& records, AtomId id) const {
+    return find_in_records(records, id);
+  }
+
   template <typename Fn>
   bool for_each_final_carry_candidate(std::uint64_t outer_radius,
                                       std::uint64_t carry_width,
@@ -936,8 +950,10 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     }
     state.representative = index;
   };
-  auto add_atom = [&](StaticReachBandAtom atom,
-                      bool allow_existing) -> std::optional<std::size_t> {
+  auto add_atom =
+      [&](StaticReachBandAtom atom, bool allow_existing,
+          const std::vector<IncomingSeparatorRecord>* incoming_port_row,
+          bool known_resident_port_row) -> std::optional<std::size_t> {
     if (shadow_retired_ids.find(atom.id) != shadow_retired_ids.end()) {
       ++result.retirement_reobserve_violations;
     }
@@ -961,8 +977,19 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     }
     std::optional<std::size_t> incoming_component;
     if (incoming_view.has_value()) {
-      const IncomingSeparatorRecord* incoming_record =
-          incoming_view->find(atom.id);
+      const IncomingSeparatorRecord* incoming_record = nullptr;
+      if (known_resident_port_row) {
+        if (incoming_port_row != nullptr) {
+          ++result.incoming_row_lookup_probes;
+          incoming_record =
+              incoming_view->find_in_port_row(*incoming_port_row, atom.id);
+        } else {
+          ++result.incoming_row_lookup_skips;
+        }
+      } else {
+        ++result.incoming_row_lookup_probes;
+        incoming_record = incoming_view->find(atom.id);
+      }
       if (incoming_record != nullptr) {
         if (incoming_record->norm_sq != atom.norm_sq) {
           result.process = reject(
@@ -1343,6 +1370,16 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     }
 
     const auto atom_begin = StaticReachClock::now();
+    const std::vector<IncomingSeparatorRecord>* incoming_port_row = nullptr;
+    if (incoming_view.has_value()) {
+      incoming_port_row = incoming_view->port_row_records(coord.j);
+      if (incoming_port_row != nullptr) {
+        result.max_active_incoming_row_records =
+            std::max<std::uint64_t>(
+                result.max_active_incoming_row_records,
+                static_cast<std::uint64_t>(incoming_port_row->size()));
+      }
+    }
     std::array<std::uint8_t, 256> reach_by_label{};
     for (const TileOpDecodedPort& port : decoded.ports) {
       std::uint8_t reach = 0;
@@ -1370,7 +1407,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
               .reach = reach,
               .allow_outer_overshoot_carry = true,
           },
-          false);
+          false, incoming_port_row, true);
       if (!added.has_value()) {
         result.split_telemetry.atom_insertion_index_ms +=
             static_reach_elapsed_ms(atom_begin);
@@ -1457,7 +1494,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
                   .allow_outer_overshoot_carry =
                       decode_port_atom_id(record.id).has_value(),
               },
-              true);
+              true, nullptr, false);
           if (!added.has_value()) {
             return false;
           }

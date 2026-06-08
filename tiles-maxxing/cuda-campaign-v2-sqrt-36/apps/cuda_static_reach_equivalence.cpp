@@ -129,6 +129,9 @@ struct Phase0Telemetry {
   std::uint64_t incoming_separator_records = 0;
   std::uint64_t incoming_canonical_borrowed = 0;
   std::uint64_t incoming_canonical_copied = 0;
+  std::uint64_t incoming_row_lookup_probes = 0;
+  std::uint64_t incoming_row_lookup_skips = 0;
+  std::uint64_t max_active_incoming_row_records = 0;
   std::uint64_t max_represented_incoming_links = 0;
   std::uint64_t max_root_incoming_links = 0;
   std::uint64_t max_dsu_nodes = 0;
@@ -179,6 +182,11 @@ struct Phase0Telemetry {
         std::max(incoming_separator_records, stream.incoming_separator_records);
     incoming_canonical_borrowed += stream.incoming_canonical_borrowed;
     incoming_canonical_copied += stream.incoming_canonical_copied;
+    incoming_row_lookup_probes += stream.incoming_row_lookup_probes;
+    incoming_row_lookup_skips += stream.incoming_row_lookup_skips;
+    max_active_incoming_row_records =
+        std::max(max_active_incoming_row_records,
+                 stream.max_active_incoming_row_records);
     max_represented_incoming_links =
         std::max(max_represented_incoming_links,
                  stream.max_represented_incoming_links);
@@ -795,6 +803,8 @@ int main(int argc, char** argv) {
     std::uint64_t segment_tiles = 0;
     std::uint64_t segment_carry_atoms = 0;
     for (std::uint64_t resident_inner = r_inner; resident_inner < r_outer;) {
+      const auto resident_begin = Clock::now();
+      const std::uint64_t resident_index = telemetry.resident_subsegments;
       const std::uint64_t resident_outer =
           std::min<std::uint64_t>(resident_inner +
                                       config.static_reach_resident_width,
@@ -835,11 +845,28 @@ int main(int argc, char** argv) {
       }
       const std::vector<campaign::TileCoord> coords =
           enumerate_active_tiles_row_major(grid);
+      std::cerr << "phase=stitched_resident begin segment=" << segment
+                << " resident=" << resident_index
+                << " r_inner=" << resident_inner
+                << " r_outer=" << resident_outer
+                << " tiles=" << coords.size()
+                << " carry_in_atoms="
+                << (config.streaming_static_reach
+                        ? (compact_state.has_value()
+                               ? compact_state->component_carry_atoms.size()
+                               : 0)
+                        : (public_state.has_value()
+                               ? public_state->carry_atoms.size()
+                               : 0))
+                << "\n";
       telemetry.observe_microband_tiles(coords.size());
       ++telemetry.resident_subsegments;
       cuda_campaign::DispatchStats local_stats;
+      const auto dispatch_begin = Clock::now();
       const std::vector<campaign::TileOp> tileops =
           dispatch_all_tileops(coords, dispatcher, local_stats, telemetry);
+      const std::uint64_t resident_dispatch_ms =
+          elapsed_ms(dispatch_begin, Clock::now());
       stitched_dispatch.tiles += local_stats.tiles;
       stitched_dispatch.chunks += local_stats.chunks;
       stitched_dispatch.slabs += local_stats.slabs;
@@ -873,9 +900,35 @@ int main(int argc, char** argv) {
                  .max_components = config.max_atoms,
                  .frontier_compaction_interval_rows =
                      config.frontier_compaction_interval_rows});
-        telemetry.materialization_ms +=
+        const std::uint64_t resident_materialization_ms =
             elapsed_ms(materialization_begin, Clock::now());
+        telemetry.materialization_ms += resident_materialization_ms;
         telemetry.observe_stream(stream);
+        std::cerr << "phase=stitched_resident end segment=" << segment
+                  << " resident=" << resident_index
+                  << " result=" << (stream.accepted() ? "accepted" : "rejected")
+                  << " tiles=" << coords.size()
+                  << " dispatch_ms=" << resident_dispatch_ms
+                  << " materialization_ms=" << resident_materialization_ms
+                  << " carry_atoms="
+                  << stream.compact_outgoing.component_carry_atoms.size()
+                  << " port_atoms=" << stream.port_atoms
+                  << " frontier_compactions=" << stream.frontier_compactions
+                  << " retired_atoms=" << stream.retired_atoms
+                  << " incoming_row_lookup_probes="
+                  << stream.incoming_row_lookup_probes
+                  << " incoming_row_lookup_skips="
+                  << stream.incoming_row_lookup_skips
+                  << " max_active_incoming_row_records="
+                  << stream.max_active_incoming_row_records
+                  << " frontier_compaction_ms="
+                  << stream.split_telemetry.frontier_compaction_ms
+                  << " retirement_shadow_checks_ms="
+                  << stream.split_telemetry.retirement_shadow_checks_ms
+                  << " compact_output_ms="
+                  << stream.split_telemetry.compact_output_construction_ms
+                  << " elapsed_ms=" << elapsed_ms(resident_begin, Clock::now())
+                  << "\n";
         if (!stream.accepted()) {
           stitched_rejected = true;
           stitched_diagnostic = stream.process.diagnostic;
@@ -902,9 +955,21 @@ int main(int argc, char** argv) {
                 .tileops = tileops,
                 .seed_policy = resident_seed_policy,
             });
-        telemetry.materialization_ms +=
+        const std::uint64_t resident_materialization_ms =
             elapsed_ms(materialization_begin, Clock::now());
+        telemetry.materialization_ms += resident_materialization_ms;
         telemetry.observe_band(band);
+        std::cerr << "phase=stitched_resident end segment=" << segment
+                  << " resident=" << resident_index
+                  << " result=" << (band.accepted() ? "accepted" : "rejected")
+                  << " tiles=" << coords.size()
+                  << " dispatch_ms=" << resident_dispatch_ms
+                  << " materialization_ms=" << resident_materialization_ms
+                  << " carry_atoms="
+                  << (band.accepted() ? band.band.atoms.size() : 0)
+                  << " port_atoms=" << band.port_atoms
+                  << " elapsed_ms=" << elapsed_ms(resident_begin, Clock::now())
+                  << "\n";
         if (!band.accepted()) {
           stitched_rejected = true;
           stitched_diagnostic = band.diagnostic;
@@ -1174,6 +1239,12 @@ int main(int argc, char** argv) {
             << telemetry.incoming_canonical_borrowed
             << ",\"incoming_canonical_copied\":"
             << telemetry.incoming_canonical_copied
+            << ",\"incoming_row_lookup_probes\":"
+            << telemetry.incoming_row_lookup_probes
+            << ",\"incoming_row_lookup_skips\":"
+            << telemetry.incoming_row_lookup_skips
+            << ",\"max_active_incoming_row_records\":"
+            << telemetry.max_active_incoming_row_records
             << ",\"max_represented_incoming_links\":"
             << telemetry.max_represented_incoming_links
             << ",\"max_root_incoming_links\":"

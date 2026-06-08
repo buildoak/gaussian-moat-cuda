@@ -130,6 +130,9 @@ struct TileOpStaticReachStreamingResult {
   std::uint64_t incoming_separator_records = 0;
   std::uint64_t incoming_canonical_borrowed = 0;
   std::uint64_t incoming_canonical_copied = 0;
+  std::uint64_t incoming_row_lookup_probes = 0;
+  std::uint64_t incoming_row_lookup_skips = 0;
+  std::uint64_t max_active_incoming_row_records = 0;
   std::uint64_t max_represented_incoming_links = 0;
   std::uint64_t max_root_incoming_links = 0;
   std::uint64_t max_dsu_nodes = 0;

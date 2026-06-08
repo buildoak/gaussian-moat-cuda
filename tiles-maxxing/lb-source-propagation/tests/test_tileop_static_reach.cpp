@@ -747,6 +747,10 @@ void test_streaming_incoming_pin_lasts_until_future_row_reobserve() {
           {.frontier_compaction_interval_rows = 1});
   CHECK_TRUE(streaming.accepted());
   CHECK_TRUE(streaming.process.spanning);
+  CHECK_EQ(streaming.incoming_row_lookup_probes, static_cast<std::uint64_t>(1));
+  CHECK_EQ(streaming.incoming_row_lookup_skips, static_cast<std::uint64_t>(1));
+  CHECK_EQ(streaming.max_active_incoming_row_records,
+           static_cast<std::uint64_t>(1));
   CHECK_EQ(streaming.retirement_reobserve_violations,
            static_cast<std::uint64_t>(0));
   CHECK_EQ(streaming.retirement_pending_edge_violations,
@@ -784,6 +788,10 @@ void test_streaming_lazy_incoming_does_not_reside_untouched_atoms() {
   CHECK_TRUE(streaming.accepted());
   CHECK_TRUE(streaming.max_resident_atoms < 100);
   CHECK_TRUE(streaming.max_resident_atoms < kIncomingAtoms / 10);
+  CHECK_EQ(streaming.incoming_row_lookup_probes, static_cast<std::uint64_t>(0));
+  CHECK_EQ(streaming.incoming_row_lookup_skips, static_cast<std::uint64_t>(1));
+  CHECK_EQ(streaming.max_active_incoming_row_records,
+           static_cast<std::uint64_t>(0));
   CHECK_EQ(streaming.process.outgoing.carry_atoms.size(),
            static_cast<std::size_t>(0));
 }
@@ -809,6 +817,8 @@ void test_streaming_lazy_incoming_emits_untouched_final_carry() {
   CHECK_EQ(streaming.incoming_canonical_borrowed, static_cast<std::uint64_t>(1));
   CHECK_EQ(streaming.incoming_canonical_copied, static_cast<std::uint64_t>(0));
   CHECK_EQ(streaming.incoming_separator_records, static_cast<std::uint64_t>(2));
+  CHECK_EQ(streaming.incoming_row_lookup_probes, static_cast<std::uint64_t>(2));
+  CHECK_EQ(streaming.incoming_row_lookup_skips, static_cast<std::uint64_t>(0));
   CHECK_EQ(streaming.process.outgoing, incoming);
 }
 
@@ -860,6 +870,8 @@ void test_streaming_rejects_incoming_port_norm_mismatch() {
 
   CHECK_TRUE(!streaming.accepted());
   CHECK_EQ(streaming.process.reject, lb_source::RejectReason::kMalformed);
+  CHECK_EQ(streaming.incoming_row_lookup_probes, static_cast<std::uint64_t>(1));
+  CHECK_EQ(streaming.incoming_row_lookup_skips, static_cast<std::uint64_t>(0));
 }
 
 void test_streaming_final_carry_uses_exact_incoming_predicate() {
