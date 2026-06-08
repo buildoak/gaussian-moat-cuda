@@ -688,6 +688,10 @@ void test_compact_streaming_rejects_malformed_incoming_shape() {
 
   CHECK_TRUE(!streaming.accepted());
   CHECK_EQ(streaming.process.reject, lb_source::RejectReason::kMalformed);
+  CHECK_EQ(streaming.split_telemetry.atom_insertion_index_ms,
+           static_cast<std::uint64_t>(0));
+  CHECK_EQ(streaming.split_telemetry.compact_output_construction_ms,
+           static_cast<std::uint64_t>(0));
 }
 
 void test_streaming_incoming_pin_lasts_until_future_row_reobserve() {

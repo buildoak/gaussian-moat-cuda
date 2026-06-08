@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <chrono>
 #include <cstddef>
 #include <limits>
 #include <map>
@@ -18,6 +19,19 @@
 
 namespace lb_source {
 namespace {
+
+using StaticReachClock = std::chrono::steady_clock;
+
+std::uint64_t static_reach_elapsed_ms(
+    StaticReachClock::time_point begin,
+    StaticReachClock::time_point end = StaticReachClock::now()) {
+  if (end <= begin) {
+    return 0;
+  }
+  return static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(end - begin)
+          .count());
+}
 
 class Dsu {
  public:
@@ -1021,7 +1035,10 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
       [&](const std::map<std::int32_t, std::vector<PortRef>>& pending_o,
           std::int32_t /*completed_row*/,
           bool /*final_compaction*/) {
+        const auto compaction_begin = StaticReachClock::now();
         if (all_atoms.empty()) {
+          result.split_telemetry.frontier_compaction_ms +=
+              static_reach_elapsed_ms(compaction_begin);
           return;
         }
         ++result.frontier_compactions;
@@ -1099,15 +1116,22 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
           }
         }
 
+        const auto retirement_begin = StaticReachClock::now();
+        result.split_telemetry.frontier_compaction_ms +=
+            static_reach_elapsed_ms(compaction_begin, retirement_begin);
         if (options.shadow_frontier_retirement) {
           for (std::size_t i = 0; i < all_atoms.size(); ++i) {
             if (live[i] == 0 && shadow_retired_ids.insert(all_atoms[i].id).second) {
               ++result.retired_atoms;
             }
           }
+          result.split_telemetry.retirement_shadow_checks_ms +=
+              static_reach_elapsed_ms(retirement_begin);
           return;
         }
         if (!options.enable_frontier_retirement) {
+          result.split_telemetry.retirement_shadow_checks_ms +=
+              static_reach_elapsed_ms(retirement_begin);
           return;
         }
 
@@ -1166,15 +1190,20 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
         dsu = std::move(next_dsu);
         resident_edges_since_compaction = 0;
         observe_atom_residency();
+        result.split_telemetry.retirement_shadow_checks_ms +=
+            static_reach_elapsed_ms(retirement_begin);
       };
 
   std::optional<StaticReachSeparator> canonical_incoming;
   const StaticReachSeparator* incoming_state = nullptr;
+  const auto incoming_validation_begin = StaticReachClock::now();
   if (incoming_public != nullptr) {
     std::string validation;
     incoming_state = validated_canonical_separator_view(
         *incoming_public, canonical_incoming, validation);
     if (!validation.empty()) {
+      result.split_telemetry.incoming_validation_view_ms +=
+          static_reach_elapsed_ms(incoming_validation_begin);
       return reject_stream(RejectReason::kMalformed,
                            "incoming static reach separator " + validation);
     }
@@ -1202,6 +1231,8 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     const std::string validation =
         validate_static_reach_compact_separator_shape(*incoming_compact);
     if (!validation.empty()) {
+      result.split_telemetry.incoming_validation_view_ms +=
+          static_reach_elapsed_ms(incoming_validation_begin);
       return reject_stream(RejectReason::kMalformed,
                            "incoming compact static reach separator " +
                                validation);
@@ -1223,6 +1254,8 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     result.incoming_separator_records =
         static_cast<std::uint64_t>(incoming_view->record_count());
   }
+  result.split_telemetry.incoming_validation_view_ms +=
+      static_reach_elapsed_ms(incoming_validation_begin);
 
   std::map<std::int32_t, std::vector<PortRef>> previous_row_o_ports;
   std::map<std::int32_t, std::vector<PortRef>> current_row_o_ports;
@@ -1268,8 +1301,11 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
       active_row = coord.j;
     }
 
+    const auto decode_begin = StaticReachClock::now();
     const TileOpPortDecodedTile decoded =
         decode_tileop_ports(coord, op, policy_seeds_inner(input.seed_policy));
+    result.split_telemetry.tileop_decode_index_ms +=
+        static_reach_elapsed_ms(decode_begin);
     if (!decoded.accepted()) {
       return reject_stream(RejectReason::kMalformed, decoded.diagnostic);
     }
@@ -1282,6 +1318,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
       continue;
     }
 
+    const auto atom_begin = StaticReachClock::now();
     std::map<std::uint8_t, std::uint8_t> reach_by_label;
     for (const TileOpDecodedPort& port : decoded.ports) {
       std::uint8_t reach = 0;
@@ -1311,12 +1348,20 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
           },
           false);
       if (!added.has_value()) {
+        result.split_telemetry.atom_insertion_index_ms +=
+            static_reach_elapsed_ms(atom_begin);
         return result;
       }
       ++result.port_atoms;
     }
+    result.split_telemetry.atom_insertion_index_ms +=
+        static_reach_elapsed_ms(atom_begin);
+
+    const auto union_begin = StaticReachClock::now();
     for (const auto& edge : decoded.internal_edges) {
       if (!union_atoms(edge.first, edge.second, true)) {
+        result.split_telemetry.union_operations_ms +=
+            static_reach_elapsed_ms(union_begin);
         return result;
       }
     }
@@ -1326,11 +1371,15 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     const auto below = previous_row_o_ports.find(coord.i);
     if (below != previous_row_o_ports.end()) {
       if (below->second.size() != inner_ports.size()) {
+        result.split_telemetry.union_operations_ms +=
+            static_reach_elapsed_ms(union_begin);
         return reject_stream(RejectReason::kMalformed,
                              "I/O TileOp port count mismatch");
       }
       for (std::size_t i = 0; i < below->second.size(); ++i) {
         if (!union_atoms(below->second[i].id, inner_ports[i].id, false)) {
+          result.split_telemetry.union_operations_ms +=
+              static_reach_elapsed_ms(union_begin);
           return result;
         }
       }
@@ -1340,15 +1389,21 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
         ports_for_decoded_face(decoded, campaign::Face::L);
     if (previous_i_in_row.has_value() && coord.i == *previous_i_in_row + 1) {
       if (previous_right_ports.size() != left_ports.size()) {
+        result.split_telemetry.union_operations_ms +=
+            static_reach_elapsed_ms(union_begin);
         return reject_stream(RejectReason::kMalformed,
                              "L/R TileOp port count mismatch");
       }
       for (std::size_t i = 0; i < previous_right_ports.size(); ++i) {
         if (!union_atoms(previous_right_ports[i].id, left_ports[i].id, false)) {
+          result.split_telemetry.union_operations_ms +=
+              static_reach_elapsed_ms(union_begin);
           return result;
         }
       }
     }
+    result.split_telemetry.union_operations_ms +=
+        static_reach_elapsed_ms(union_begin);
     previous_i_in_row = coord.i;
     previous_right_ports = ports_for_decoded_face(decoded, campaign::Face::R);
     current_row_o_ports[coord.i] =
@@ -1393,6 +1448,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
                          "atom count exceeds reach cap");
   }
 
+  const auto compact_output_begin = StaticReachClock::now();
   std::vector<std::uint8_t> root_reach(dsu.size(), 0);
   for (std::size_t i = 0; i < all_atoms.size(); ++i) {
     const std::size_t root = dsu.find(i);
@@ -1456,6 +1512,8 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
     result.process.outgoing =
         materialize_static_reach_compact_separator(result.compact_outgoing);
   }
+  result.split_telemetry.compact_output_construction_ms +=
+      static_reach_elapsed_ms(compact_output_begin);
   if (result.compact_outgoing.component_carry_atoms.size() >
           options.max_carry_atoms ||
       result.compact_outgoing.reach_per_component.size() >

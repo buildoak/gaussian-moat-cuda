@@ -37,6 +37,15 @@ REQUIRED_PAYLOAD_FIELDS = {
     "phase0_schema": "cuda_static_reach_equivalence_phase0_telemetry_v1",
     "runner_id": "cuda_static_reach_equivalence_v1",
 }
+REQUIRED_SPLIT_TELEMETRY_FIELDS = (
+    "incoming_validation_view",
+    "tileop_decode_index",
+    "atom_insertion_index",
+    "union_operations",
+    "frontier_compaction",
+    "retirement_shadow_checks",
+    "compact_output_construction",
+)
 
 
 def read_text(path: Path) -> str:
@@ -198,6 +207,26 @@ def check_rss(payload: dict[str, Any], issues: list[str], label: str) -> None:
         issues.append(f"missing nonnegative timings_ms.pre_handoff_total in {label}")
     if total is not None and pre_handoff_total is not None and total < pre_handoff_total:
         issues.append(f"timings_ms.total below pre_handoff_total in {label}")
+    cuda_dispatch = int_value(timings.get("cuda_dispatch"))
+    if cuda_dispatch is None or cuda_dispatch < 0:
+        issues.append(f"missing nonnegative timings_ms.cuda_dispatch in {label}")
+
+
+def check_split_telemetry(payload: dict[str, Any], issues: list[str],
+    label: str) -> None:
+    interval_rows = int_value(payload.get("frontier_compaction_interval_rows"))
+    if interval_rows is None or interval_rows <= 0:
+        issues.append(f"missing positive frontier_compaction_interval_rows in {label}")
+    split = payload.get("static_reach_split_telemetry_ms")
+    if not isinstance(split, dict):
+        issues.append(f"missing static_reach_split_telemetry_ms in {label}")
+        return
+    for field in REQUIRED_SPLIT_TELEMETRY_FIELDS:
+        value = int_value(split.get(field))
+        if value is None or value < 0:
+            issues.append(
+                f"missing nonnegative static_reach_split_telemetry_ms.{field} in {label}"
+            )
 
 
 def check_equivalence(payload: dict[str, Any], issues: list[str], label: str) -> None:
@@ -252,6 +281,7 @@ def check_case_payload(payload: dict[str, Any], issues: list[str], label: str) -
     check_zero_counter(payload, "retirement_reobserve_violations", issues, label)
     check_zero_counter(payload, "retirement_pending_edge_violations", issues, label)
     check_rss(payload, issues, label)
+    check_split_telemetry(payload, issues, label)
 
 
 def check_campaign_log(root: Path, issues: list[str]) -> None:

@@ -34,6 +34,7 @@ struct Config {
   std::uint64_t static_reach_resident_width = 0;
   std::size_t chunk_size = 200000;
   std::size_t max_atoms = 1000000000ULL;
+  std::size_t frontier_compaction_interval_rows = 512;
   bool skip_full_compositor = false;
   bool enable_full_static_handoff = false;
   bool allow_diagnostic_microband_width = false;
@@ -74,6 +75,8 @@ struct Phase0Telemetry {
   std::uint64_t resident_subsegments = 0;
   std::uint64_t materialization_ms = 0;
   std::uint64_t handoff_hash_ms = 0;
+  std::uint64_t cuda_dispatch_ms = 0;
+  lb_source::StaticReachStreamingSplitTelemetry split_telemetry;
 
   void observe_tileops(std::size_t count) {
     max_resident_tileops =
@@ -123,6 +126,20 @@ struct Phase0Telemetry {
     max_dsu_nodes = std::max(max_dsu_nodes, stream.max_dsu_nodes);
     max_index_entries =
         std::max(max_index_entries, stream.max_index_entries);
+    split_telemetry.incoming_validation_view_ms +=
+        stream.split_telemetry.incoming_validation_view_ms;
+    split_telemetry.tileop_decode_index_ms +=
+        stream.split_telemetry.tileop_decode_index_ms;
+    split_telemetry.atom_insertion_index_ms +=
+        stream.split_telemetry.atom_insertion_index_ms;
+    split_telemetry.union_operations_ms +=
+        stream.split_telemetry.union_operations_ms;
+    split_telemetry.frontier_compaction_ms +=
+        stream.split_telemetry.frontier_compaction_ms;
+    split_telemetry.retirement_shadow_checks_ms +=
+        stream.split_telemetry.retirement_shadow_checks_ms;
+    split_telemetry.compact_output_construction_ms +=
+        stream.split_telemetry.compact_output_construction_ms;
   }
 
   void observe_frontier(const lb_source::StaticReachSeparator& frontier) {
@@ -192,6 +209,8 @@ void usage(const char* prog) {
       << "                         max resident static-reach subband width\n"
       << "  --chunk-size N         CUDA dispatch chunk size (default 200000)\n"
       << "  --max-atoms N          static reach per-band cap (default 1e9)\n"
+      << "  --frontier-compaction-interval-rows N\n"
+      << "                         row cadence for streaming frontier compaction\n"
       << "  --materialized-static-reach\n"
       << "                         use legacy materialized band graph path\n"
       << "  --skip-full-compositor skip full comparator, diagnostic only\n"
@@ -246,6 +265,14 @@ bool parse_args(int argc, char** argv, Config& config) {
         return false;
       }
       config.max_atoms = static_cast<std::size_t>(parsed);
+    } else if (take("--frontier-compaction-interval-rows", value)) {
+      std::uint64_t parsed = 0;
+      if (!parse_uint64(value, parsed) || parsed == 0 ||
+          parsed > std::numeric_limits<std::size_t>::max()) {
+        return false;
+      }
+      config.frontier_compaction_interval_rows =
+          static_cast<std::size_t>(parsed);
     } else if (arg == "--skip-full-compositor") {
       config.skip_full_compositor = true;
     } else if (arg == "--materialized-static-reach") {
@@ -399,10 +426,13 @@ lb_source::DetectorBandHandoffV1 make_final_handoff(
 std::vector<campaign::TileOp> dispatch_all_tileops(
     const std::vector<campaign::TileCoord>& coords,
     cuda_campaign::TileBatchDispatcher& dispatcher,
-    cuda_campaign::DispatchStats& stats) {
+    cuda_campaign::DispatchStats& stats,
+    Phase0Telemetry& telemetry) {
   std::vector<campaign::TileOp> tileops(coords.size());
   if (!coords.empty()) {
+    const auto dispatch_begin = Clock::now();
     dispatcher.dispatch(coords.data(), coords.size(), tileops.data(), &stats);
+    telemetry.cuda_dispatch_ms += elapsed_ms(dispatch_begin, Clock::now());
   }
   return tileops;
 }
@@ -426,7 +456,7 @@ bool full_compositor_spanning(
     telemetry.observe_tileops(batch.coords.size());
     cuda_campaign::DispatchStats local_stats;
     const std::vector<campaign::TileOp> tileops =
-        dispatch_all_tileops(batch.coords, dispatcher, local_stats);
+        dispatch_all_tileops(batch.coords, dispatcher, local_stats, telemetry);
     dispatch_stats.tiles += local_stats.tiles;
     dispatch_stats.chunks += local_stats.chunks;
     dispatch_stats.slabs += local_stats.slabs;
@@ -493,7 +523,7 @@ FullStaticReachComparator full_static_reach_handoff(
   telemetry.observe_tileops(coords.size());
   cuda_campaign::DispatchStats local_stats;
   const std::vector<campaign::TileOp> tileops =
-      dispatch_all_tileops(coords, dispatcher, local_stats);
+      dispatch_all_tileops(coords, dispatcher, local_stats, telemetry);
   dispatch_stats.tiles += local_stats.tiles;
   dispatch_stats.chunks += local_stats.chunks;
   dispatch_stats.slabs += local_stats.slabs;
@@ -723,7 +753,7 @@ int main(int argc, char** argv) {
       ++telemetry.resident_subsegments;
       cuda_campaign::DispatchStats local_stats;
       const std::vector<campaign::TileOp> tileops =
-          dispatch_all_tileops(coords, dispatcher, local_stats);
+          dispatch_all_tileops(coords, dispatcher, local_stats, telemetry);
       stitched_dispatch.tiles += local_stats.tiles;
       stitched_dispatch.chunks += local_stats.chunks;
       stitched_dispatch.slabs += local_stats.slabs;
@@ -754,7 +784,9 @@ int main(int argc, char** argv) {
                 compact_state,
                 {.max_atoms = config.max_atoms,
                  .max_carry_atoms = config.max_atoms,
-                 .max_components = config.max_atoms});
+                 .max_components = config.max_atoms,
+                 .frontier_compaction_interval_rows =
+                     config.frontier_compaction_interval_rows});
         telemetry.materialization_ms +=
             elapsed_ms(materialization_begin, Clock::now());
         telemetry.observe_stream(stream);
@@ -996,6 +1028,8 @@ int main(int argc, char** argv) {
             << seed_policy_name(stitched_final_policy)
             << "\"}"
             << ",\"chunk_size\":" << config.chunk_size
+            << ",\"frontier_compaction_interval_rows\":"
+            << config.frontier_compaction_interval_rows
             << ",\"full_tiles\":" << full_tiles
             << ",\"full_columns\":" << full_columns
             << ",\"full_static_tiles\":"
@@ -1066,6 +1100,24 @@ int main(int argc, char** argv) {
             << wall_share(telemetry.materialization_ms, total_ms)
             << ",\"wall_share_handoff_hash\":"
             << wall_share(telemetry.handoff_hash_ms, total_ms)
+            << ",\"wall_share_cuda_dispatch\":"
+            << wall_share(telemetry.cuda_dispatch_ms, total_ms)
+            << ",\"static_reach_split_telemetry_ms\":{"
+            << "\"incoming_validation_view\":"
+            << telemetry.split_telemetry.incoming_validation_view_ms
+            << ",\"tileop_decode_index\":"
+            << telemetry.split_telemetry.tileop_decode_index_ms
+            << ",\"atom_insertion_index\":"
+            << telemetry.split_telemetry.atom_insertion_index_ms
+            << ",\"union_operations\":"
+            << telemetry.split_telemetry.union_operations_ms
+            << ",\"frontier_compaction\":"
+            << telemetry.split_telemetry.frontier_compaction_ms
+            << ",\"retirement_shadow_checks\":"
+            << telemetry.split_telemetry.retirement_shadow_checks_ms
+            << ",\"compact_output_construction\":"
+            << telemetry.split_telemetry.compact_output_construction_ms
+            << "}"
             << ",\"stitched_rejected\":";
   emit_json_bool(std::cout, stitched_rejected);
   std::cout << ",\"stitched_diagnostic\":";
@@ -1143,6 +1195,7 @@ int main(int argc, char** argv) {
             << ",\"stitched\":" << stitched_ms
             << ",\"materialization\":" << telemetry.materialization_ms
             << ",\"handoff_hash\":" << telemetry.handoff_hash_ms
+            << ",\"cuda_dispatch\":" << telemetry.cuda_dispatch_ms
             << ",\"pre_handoff_total\":" << pre_handoff_total_ms
             << ",\"total\":" << total_ms
             << "}}\n";
