@@ -423,6 +423,30 @@ lb_source::DetectorBandHandoffV1 make_final_handoff(
   return lb_source::canonicalize_detector_band_handoff(handoff);
 }
 
+lb_source::DetectorBandCompactHandoffV1 make_final_compact_handoff(
+    const lb_source::StaticReachCompactSeparator& separator,
+    std::uint64_t carry_width,
+    const std::vector<std::uint64_t>& schedule,
+    const Config& config) {
+  lb_source::DetectorBandCompactHandoffV1 handoff;
+  handoff.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value);
+  handoff.cut_radius = config.r_final;
+  handoff.carry_width = carry_width;
+  handoff.schedule_index = schedule.empty() ? 0 : schedule.size() - 1;
+  handoff.schedule_digest_algorithm =
+      "fnv1a64x4:cuda-static-reach-equivalence-schedule-v1";
+  handoff.schedule_digest_hex =
+      schedule_digest_hex(schedule, config.microband_width);
+  handoff.geometry_id = "gaussian-octant-grid-full-static-annulus-v1";
+  handoff.oracle_id = "cuda-tileop-static-reach-host-v1";
+  handoff.build_id = "local-cmake-k" + std::to_string(campaign::k_sq_value);
+  handoff.support_envelope_id = "tileop-port-carry-ceil-sqrt-k-v1";
+  handoff.port_identity_scheme_id = "tileop-local-port-atom-v1";
+  handoff.boundary_policy_id = "closed-tile-boundary-v1";
+  handoff.separator = separator;
+  return handoff;
+}
+
 std::vector<campaign::TileOp> dispatch_all_tileops(
     const std::vector<campaign::TileCoord>& coords,
     cuda_campaign::TileBatchDispatcher& dispatcher,
@@ -884,36 +908,39 @@ int main(int argc, char** argv) {
   const bool have_stitched_state = config.streaming_static_reach
                                        ? compact_state.has_value()
                                        : public_state.has_value();
-  std::optional<lb_source::StaticReachSeparator> final_public_state;
-  if (!stitched_rejected && config.enable_full_static_handoff &&
-      have_stitched_state) {
-    if (config.streaming_static_reach) {
-      final_public_state =
-          lb_source::materialize_static_reach_compact_separator(*compact_state);
-    } else {
-      final_public_state = *public_state;
-    }
-  }
-  if (!stitched_rejected && config.enable_full_static_handoff &&
-      final_public_state.has_value()) {
+  if (!stitched_rejected && have_stitched_state) {
     const auto handoff_hash_begin = Clock::now();
-    const lb_source::StaticReachProcessResult stitched_final{
-        .reject = lb_source::RejectReason::kNone,
-        .carry_width = final_carry_width,
-        .outgoing = *final_public_state,
-        .spanning = stitched_spanning,
-    };
-    const lb_source::DetectorBandHandoffV1 stitched_handoff =
-        make_final_handoff(stitched_final, schedule, config);
-    final_handoff_sha256 =
-        lb_source::detector_band_handoff_sha256_hex(stitched_handoff);
+    std::optional<lb_source::DetectorBandHandoffV1> stitched_public_handoff;
+    if (config.streaming_static_reach) {
+      const lb_source::DetectorBandCompactHandoffV1 stitched_handoff =
+          make_final_compact_handoff(*compact_state, final_carry_width,
+                                     schedule, config);
+      final_handoff_sha256 =
+          lb_source::detector_band_handoff_sha256_hex(stitched_handoff);
+      if (config.enable_full_static_handoff) {
+        stitched_public_handoff =
+            lb_source::materialize_detector_band_handoff(stitched_handoff);
+      }
+    } else {
+      const lb_source::StaticReachProcessResult stitched_final{
+          .reject = lb_source::RejectReason::kNone,
+          .carry_width = final_carry_width,
+          .outgoing = *public_state,
+          .spanning = stitched_spanning,
+      };
+      stitched_public_handoff =
+          make_final_handoff(stitched_final, schedule, config);
+      final_handoff_sha256 =
+          lb_source::detector_band_handoff_sha256_hex(*stitched_public_handoff);
+    }
     if (full_static.has_value() && !full_static->rejected &&
-        full_static->handoff.has_value()) {
+        full_static->handoff.has_value() &&
+        stitched_public_handoff.has_value()) {
       full_static_handoff_sha256 =
           lb_source::detector_band_handoff_sha256_hex(*full_static->handoff);
       handoff_equal = !final_handoff_sha256.empty() &&
                       final_handoff_sha256 == full_static_handoff_sha256 &&
-                      stitched_handoff == *full_static->handoff;
+                      *stitched_public_handoff == *full_static->handoff;
     }
     telemetry.handoff_hash_ms += elapsed_ms(handoff_hash_begin, Clock::now());
   }
