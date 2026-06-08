@@ -16,6 +16,11 @@ diagnostic/non-claim.
 USAGE
 }
 
+original_args=("$@")
+producer_command=""
+printf -v producer_command '%q ' "$0" "${original_args[@]}"
+producer_command="${producer_command% }"
+
 repo_dir="$(pwd)"
 out_dir="/workspace/cuda-static-reach-equivalence"
 build_dir="/tmp/gm-cuda-static-reach-equivalence"
@@ -107,6 +112,7 @@ write_environment() {
   {
     echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "hostname=$(hostname)"
+    echo "command=$producer_command"
     echo "repo=$repo_dir"
     echo "cuda_dir=$cuda_dir"
     echo "build_dir=$build_dir"
@@ -129,6 +135,50 @@ write_environment() {
       echo "nvidia_smi=unavailable"
     fi
   } > "$out_dir/environment.txt"
+}
+
+write_deployed_source() {
+  {
+    echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "command=$producer_command"
+    echo "deployed_local_branch=$(git -C "$repo_dir" branch --show-current 2>/dev/null || echo unknown)"
+    echo "deployed_local_head=$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null || echo unknown)"
+    echo "deployed_status_begin"
+    git -C "$repo_dir" status --short --branch 2>/dev/null || true
+    echo "deployed_status_end"
+  } > "$out_dir/deployed_source.txt"
+}
+
+write_host_metadata() {
+  {
+    echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "hostname=$(hostname)"
+    echo "uname=$(uname -a)"
+    if [[ -r /etc/os-release ]]; then
+      echo "os_release_begin"
+      sed -n '1,80p' /etc/os-release
+      echo "os_release_end"
+    fi
+    if command -v nvidia-smi >/dev/null 2>&1; then
+      echo "nvidia_smi_begin"
+      nvidia-smi || true
+      echo "nvidia_smi_end"
+      echo "nvidia_smi_query_begin"
+      nvidia-smi --query-gpu=name,driver_version,memory.total,pci.bus_id --format=csv,noheader || true
+      echo "nvidia_smi_query_end"
+    else
+      echo "nvidia_smi=unavailable"
+    fi
+    echo "vast_metadata_begin"
+    env | LC_ALL=C sort | grep -E '^(VAST_|CONTAINER_ID=|NVIDIA_|CUDA_)' || true
+    if command -v vastai >/dev/null 2>&1; then
+      echo "vastai_cli=available"
+      vastai show instances --raw 2>/dev/null || true
+    else
+      echo "vastai_cli=unavailable"
+    fi
+    echo "vast_metadata_end"
+  } > "$out_dir/host_metadata.txt"
 }
 
 run_logged() {
@@ -195,9 +245,9 @@ run_case() {
     echo "wall_seconds=$((end_epoch - begin_epoch))"
   } >> "$time_file"
   echo "$rc" > "$exit_file"
-  printf '{"schema":"cuda_static_reach_equivalence_campaign_case_v2","proof_status":"DIAGNOSTIC_NON_CLAIM","label":"%s","r_start":%s,"r_final":%s,"microband_width":%s,"exit_code":%s,"stdout":"cases/%s.stdout.json","stderr":"cases/%s.stderr.log","time":"cases/%s.time.txt","argv":"cases/%s.argv.txt","exit_code_file":"cases/%s.exit_code.txt"}\n' \
-    "$label" "$r_start" "$r_final" "$width" "$rc" "$label" "$label" "$label" \
-    "$label" "$label" \
+  printf '{"schema":"cuda_static_reach_equivalence_campaign_case_v2","proof_status":"DIAGNOSTIC_NON_CLAIM","label":"%s","r_start":%s,"r_final":%s,"microband_width":%s,"static_reach_resident_width":%s,"exit_code":%s,"stdout":"cases/%s.stdout.json","stderr":"cases/%s.stderr.log","time":"cases/%s.time.txt","argv":"cases/%s.argv.txt","exit_code_file":"cases/%s.exit_code.txt"}\n' \
+    "$label" "$r_start" "$r_final" "$width" "$static_reach_resident_width" "$rc" \
+    "$label" "$label" "$label" "$label" "$label" \
     >> "$out_dir/cases.jsonl"
   log "END_CASE ${label} exit=${rc} wall_seconds=$((end_epoch - begin_epoch))"
 }
@@ -367,7 +417,7 @@ for line in (out / "cases.jsonl").read_text().splitlines():
     row["status_errors"] = row_status_errors(payload)
     cases.append(row)
 
-status = "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_PASS"
+status = "LB_STATIC_REACH_CAMPAIGN_ACCEPTED_DIAGNOSTIC_NON_CLAIM"
 if any(row["exit_code"] != 0 for row in cases):
     status = "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_FAILED"
 elif any(row["status_errors"] for row in cases):
@@ -376,7 +426,7 @@ elif any(row["telemetry_errors"] for row in cases):
     status = "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_TELEMETRY_INVALID"
 
 summary = {
-    "schema": "cuda_static_reach_equivalence_campaign_summary_v1",
+    "schema": "lb_static_reach_campaign_summary_v1",
     "proof_status": "DIAGNOSTIC_NON_CLAIM",
     "status": status,
     "cases": cases,
@@ -408,6 +458,8 @@ PY
 
 echo "CUDA_STATIC_REACH_EQUIVALENCE_CAMPAIGN_RUNNING" > "$out_dir/status.txt"
 write_environment
+write_deployed_source
+write_host_metadata
 run_logged cmake-configure cmake -S "$cuda_dir" -B "$build_dir" \
   -DK_SQ=36 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES="$cuda_arch"
 run_logged cmake-build cmake --build "$build_dir" \
@@ -421,16 +473,20 @@ fi
 run_case phase0_r60000000_w8192_split4096_full_static 60000000 60008192 4096 \
   --enable-full-static-handoff
 
+run_case phase0_r60000000_w8192_split4096_stitched_only 60000000 60008192 4096 \
+  --skip-full-compositor
+
+run_case phase0_r60000000_w32768_split8192_stitched_only 60000000 60032768 8192 \
+  --skip-full-compositor
+
+run_case phase0_r80000000_w32768_split8192_stitched_only 80000000 80032768 8192 \
+  --skip-full-compositor
+
 if [[ "$include_full_static_production" == "1" ]]; then
   run_case phase0_r60000000_w32768_split8192_full_static 60000000 60032768 8192 \
     --enable-full-static-handoff
   run_case phase0_r80000000_w32768_split8192_full_static 80000000 80032768 8192 \
     --enable-full-static-handoff
-else
-  run_case phase0_r60000000_w32768_split8192_stitched_only 60000000 60032768 8192 \
-    --skip-full-compositor
-  run_case phase0_r80000000_w32768_split8192_stitched_only 80000000 80032768 8192 \
-    --skip-full-compositor
 fi
 
 summary_status="$(summarize)"
