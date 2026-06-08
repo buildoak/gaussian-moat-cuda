@@ -607,6 +607,31 @@ std::vector<std::uint8_t> read_binary_file_or_die(
                                    std::istreambuf_iterator<char>());
 }
 
+void write_text_file_atomically_or_die(const std::string& live_path,
+                                       std::string_view text,
+                                       std::string_view label) {
+  const std::string tmp_path = live_path + ".tmp";
+  {
+    std::ofstream out(tmp_path, std::ios::trunc);
+    if (!out) {
+      std::cerr << "cannot open " << label << " temp path: "
+                << tmp_path << "\n";
+      std::exit(EXIT_FAILURE);
+    }
+    out.write(text.data(), static_cast<std::streamsize>(text.size()));
+    if (!out) {
+      std::cerr << "cannot write " << label << " temp path: "
+                << tmp_path << "\n";
+      std::exit(EXIT_FAILURE);
+    }
+  }
+  if (std::rename(tmp_path.c_str(), live_path.c_str()) != 0) {
+    std::cerr << "cannot atomically replace " << label << " path: "
+              << live_path << "\n";
+    std::exit(EXIT_FAILURE);
+  }
+}
+
 DetectorHandoffWriteResult write_detector_handoff_atomically_or_die(
     const lb_source::DetectorBandHandoffV1& handoff,
     const std::string& live_path) {
@@ -1313,15 +1338,14 @@ int main(int argc, char** argv) {
         make_resumable_checkpoint(processed_outer, schedule_index,
                                   campaign_tiles_processed, tileop_overflows,
                                   current_detector_handoff_ref, schedule);
-    resumable_checkpoint_bytes = checkpoint_size_bytes(out_checkpoint);
+    const std::string checkpoint_text =
+        lb_source::resumable_band_checkpoint_to_string(out_checkpoint);
+    resumable_checkpoint_bytes =
+        static_cast<std::uint64_t>(checkpoint_text.size());
     const auto checkpoint_write_begin = lb_source::DiagnosticClock::now();
-    std::ofstream out(*config.resumable_checkpoint_out);
-    if (!out) {
-      std::cerr << "cannot open --resumable-checkpoint-out path: "
-                << *config.resumable_checkpoint_out << "\n";
-      return EXIT_FAILURE;
-    }
-    lb_source::write_resumable_band_checkpoint(out, out_checkpoint);
+    write_text_file_atomically_or_die(*config.resumable_checkpoint_out,
+                                      checkpoint_text,
+                                      "--resumable-checkpoint-out");
     const auto checkpoint_write_done = lb_source::DiagnosticClock::now();
     checkpoint_write_ms +=
         lb_source::elapsed_ms(checkpoint_write_begin, checkpoint_write_done);
