@@ -1208,20 +1208,26 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
           next_represented.add_head();
         }
 
-        std::unordered_map<std::size_t, std::size_t> first_live_by_root;
-        first_live_by_root.reserve(static_cast<std::size_t>(live_count));
+        std::vector<std::size_t> first_live_by_root(
+            dsu.size(), std::numeric_limits<std::size_t>::max());
+        std::vector<std::size_t> live_roots;
+        live_roots.reserve(static_cast<std::size_t>(live_count));
         for (std::size_t i = 0; i < all_atoms.size(); ++i) {
           if (live[i] == 0) {
             continue;
           }
           const std::size_t old_root = dsu.find(i);
           const std::size_t next = old_to_new[i];
-          auto [it, inserted] = first_live_by_root.emplace(old_root, next);
-          if (!inserted) {
-            next_dsu.unite(it->second, next);
+          std::size_t& first_next = first_live_by_root[old_root];
+          if (first_next == std::numeric_limits<std::size_t>::max()) {
+            first_next = next;
+            live_roots.push_back(old_root);
+          } else {
+            next_dsu.unite(first_next, next);
           }
         }
-        for (const auto& [old_root, first_next] : first_live_by_root) {
+        for (const std::size_t old_root : live_roots) {
+          const std::size_t first_next = first_live_by_root[old_root];
           next_atoms[first_next].reach |= root_reach[old_root];
           root_incoming_components.for_each(
               old_root, [&](std::size_t component) {
