@@ -376,7 +376,7 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             claim_rule["then"]["required"],
         )
         self.assertIn(
-            "terminal_source_inventory_replay_evidence",
+            "terminal_source_inventory_replay_result_artifact",
             claim_rule["then"]["required"],
         )
         claim_accumulator = claim_rule["then"]["properties"][
@@ -389,22 +389,24 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         self.assertTrue(
             claim_accumulator["claim_grade_inventory_accepted"]["const"],
         )
-        replay = schema["properties"]["terminal_source_inventory_replay_evidence"]
+        replay_artifact = schema["properties"][
+            "terminal_source_inventory_replay_result_artifact"
+        ]
         self.assertEqual(
-            replay["properties"]["schema"]["const"],
-            "lb_source_terminal_inventory_replay_result_v1",
+            replay_artifact["required"],
+            ["relative_path", "name", "byte_count", "sha256"],
         )
         self.assertEqual(
-            replay["properties"]["status"]["const"],
-            "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+            replay_artifact["properties"]["sha256"]["pattern"],
+            "^[0-9a-f]{64}$",
         )
-        self.assertEqual(
-            replay["properties"]["verifier"]["const"],
-            "source_terminal_inventory_replay_check",
+        self.assertIn(
+            "(?!/)",
+            replay_artifact["properties"]["relative_path"]["pattern"],
         )
-        self.assertEqual(
-            replay["properties"]["domain"]["const"],
-            "coordinate_gaussian_prime_atoms",
+        self.assertNotIn(
+            "terminal_source_inventory_replay_evidence",
+            schema["properties"],
         )
         claim_forbidden = claim_rule["then"]["not"]["anyOf"]
         self.assertIn({"required": ["proof_status"]}, claim_forbidden)

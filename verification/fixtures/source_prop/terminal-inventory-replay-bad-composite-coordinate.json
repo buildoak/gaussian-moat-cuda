@@ -3,6 +3,7 @@
   "evidence_id": "terminal-inventory-replay-bad-composite-coordinate",
   "domain": "coordinate_gaussian_prime_atoms",
   "terminal_death_root": "terminal-root-valid",
+  "expected_terminal_death_root": "terminal-root-valid",
   "complete_stream_observed": true,
   "overflow_checked": true,
   "retired_component_finalized": true,

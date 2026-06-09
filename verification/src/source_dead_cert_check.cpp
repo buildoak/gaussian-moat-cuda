@@ -2,6 +2,7 @@
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -126,6 +127,18 @@ bool artifact_hash_shape(std::string_view value) {
   }
   for (std::size_t i = kPrefix.size(); i < value.size(); ++i) {
     const unsigned char ch = static_cast<unsigned char>(value[i]);
+    if (!(std::isdigit(ch) || (ch >= 'a' && ch <= 'f'))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool sha256_hex_shape(std::string_view value) {
+  if (value.size() != 64) {
+    return false;
+  }
+  for (const unsigned char ch : value) {
     if (!(std::isdigit(ch) || (ch >= 'a' && ch <= 'f'))) {
       return false;
     }
@@ -754,7 +767,76 @@ void require_terminal_inventory_replay_evidence(
   }
 }
 
-CertStatus verify_source_dead_cert(const nlohmann::json& cert) {
+std::string read_file_bytes(const std::filesystem::path& path) {
+  std::ifstream in(path, std::ios::binary);
+  if (!in) {
+    throw std::runtime_error("cannot open replay result artifact");
+  }
+  std::ostringstream buffer;
+  buffer << in.rdbuf();
+  if (!in.good() && !in.eof()) {
+    throw std::runtime_error("cannot read replay result artifact");
+  }
+  return buffer.str();
+}
+
+std::filesystem::path require_relative_artifact_path(
+    const nlohmann::json& artifact, const char* field) {
+  const std::string raw = require_string(artifact, field);
+  if (raw.empty()) {
+    throw std::runtime_error(std::string(field) + " must be nonempty");
+  }
+  const std::filesystem::path path(raw);
+  if (path.is_absolute()) {
+    throw std::runtime_error(std::string(field) + " must be relative");
+  }
+  const std::filesystem::path normalized = path.lexically_normal();
+  if (normalized.empty() || normalized == ".") {
+    throw std::runtime_error(std::string(field) + " must name a file");
+  }
+  for (const auto& part : normalized) {
+    if (part == "..") {
+      throw std::runtime_error(std::string(field) +
+                               " must not escape certificate directory");
+    }
+  }
+  return normalized;
+}
+
+nlohmann::json load_bound_replay_result_artifact(
+    const nlohmann::json& cert, const std::filesystem::path& cert_dir) {
+  if (has_field(cert, "terminal_source_inventory_replay_evidence")) {
+    throw std::runtime_error(
+        "embedded terminal inventory replay evidence is not accepted");
+  }
+  const nlohmann::json& artifact =
+      require_object(cert, "terminal_source_inventory_replay_result_artifact");
+  const std::filesystem::path relative_path =
+      require_relative_artifact_path(artifact, "relative_path");
+  const std::string name = require_string(artifact, "name");
+  if (!sane_token(name) || name != relative_path.filename().string()) {
+    throw std::runtime_error("replay result artifact name mismatch");
+  }
+  const std::uint64_t expected_byte_count =
+      require_u64(artifact, "byte_count");
+  const std::string expected_sha256 = require_string(artifact, "sha256");
+  if (!sha256_hex_shape(expected_sha256)) {
+    throw std::runtime_error(
+        "replay result artifact sha256 must be lowercase hex");
+  }
+
+  const std::string bytes = read_file_bytes(cert_dir / relative_path);
+  if (bytes.size() != expected_byte_count) {
+    throw std::runtime_error("replay result artifact byte count mismatch");
+  }
+  if (sha256_hex(bytes) != expected_sha256) {
+    throw std::runtime_error("replay result artifact sha256 mismatch");
+  }
+  return nlohmann::json::parse(bytes);
+}
+
+CertStatus verify_source_dead_cert(const nlohmann::json& cert,
+                                   const std::filesystem::path& cert_dir) {
   if (!cert.is_object()) {
     throw std::runtime_error("certificate must be object");
   }
@@ -911,8 +993,8 @@ CertStatus verify_source_dead_cert(const nlohmann::json& cert) {
           "claim-grade accumulator nested producer replay is not accepted");
     }
     require_claim_grade_accumulator_provenance(accumulator, summary);
-    const nlohmann::json& replay_evidence =
-        require_object(cert, "terminal_source_inventory_replay_evidence");
+    const nlohmann::json replay_evidence =
+        load_bound_replay_result_artifact(cert, cert_dir);
     require_terminal_inventory_replay_evidence(replay_evidence, accumulator,
                                                summary);
     require_summary_covers_source_path(summary, source_path, terminal_radius);
@@ -1006,7 +1088,11 @@ int main(int argc, char** argv) {
       throw std::runtime_error("cannot open certificate file");
     }
     nlohmann::json cert = nlohmann::json::parse(in);
-    const CertStatus status = verify_source_dead_cert(cert);
+    const std::filesystem::path cert_path(argv[1]);
+    const std::filesystem::path cert_dir =
+        cert_path.has_parent_path() ? cert_path.parent_path()
+                                    : std::filesystem::path(".");
+    const CertStatus status = verify_source_dead_cert(cert, cert_dir);
     if (status == CertStatus::kListedDraftPass ||
         status == CertStatus::kAccumulatorDraftPass) {
       std::cout << "{\"status\":\"SOURCE_DEAD_CERT_DRAFT_PASS\"}\n";

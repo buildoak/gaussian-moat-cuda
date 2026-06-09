@@ -435,9 +435,8 @@ nlohmann::json verify_replay(const nlohmann::json& evidence) {
   }
   const std::string terminal_death_root =
       require_string(evidence, "terminal_death_root");
-  if (has_field(evidence, "expected_terminal_death_root") &&
-      require_string(evidence, "expected_terminal_death_root") !=
-          terminal_death_root) {
+  if (require_string(evidence, "expected_terminal_death_root") !=
+      terminal_death_root) {
     throw std::runtime_error("terminal death root mismatch");
   }
 
@@ -446,20 +445,16 @@ nlohmann::json verify_replay(const nlohmann::json& evidence) {
   if (ids.empty()) {
     throw std::runtime_error("inventory_atom_ids must be nonempty");
   }
-  if (has_field(evidence, "expected_atom_ids")) {
-    const std::vector<std::int64_t> expected =
-        require_canonical_atom_array(evidence, "expected_atom_ids");
-    if (ids != expected) {
-      throw std::runtime_error("inventory_atom_ids do not match expected set");
-    }
+  const std::vector<std::int64_t> expected =
+      require_canonical_atom_array(evidence, "expected_atom_ids");
+  if (ids != expected) {
+    throw std::runtime_error("inventory_atom_ids do not match expected set");
   }
 
   std::uint64_t max_norm_sq = 0;
   const std::vector<std::int64_t> ties = max_norm_atom_ids(ids, max_norm_sq);
-  if (has_field(evidence, "expected_summary")) {
-    require_summary_matches(require_object(evidence, "expected_summary"), ids,
-                            max_norm_sq, ties);
-  }
+  require_summary_matches(require_object(evidence, "expected_summary"), ids,
+                          max_norm_sq, ties);
 
   return {
       {"status", "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS"},
