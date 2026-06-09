@@ -68,7 +68,19 @@ chmod +x "$fake_bin/cmake"
 
 cat > "$sidecar/scripts/check_k26_runtime_budget.py" <<'PY'
 #!/usr/bin/env python3
-print('{"status":"K26_RUNTIME_BUDGET_PASS","claim_grade":false}')
+import json
+import sys
+
+progress = ""
+for index, arg in enumerate(sys.argv):
+    if arg == "--progress" and index + 1 < len(sys.argv):
+        progress = sys.argv[index + 1]
+print(json.dumps({
+    "status": "K26_RUNTIME_BUDGET_PASS",
+    "proof_status": "RUNTIME_BUDGET_DIAGNOSTIC_NON_CLAIM",
+    "claim_grade": False,
+    "progress": progress,
+}, separators=(",", ":")))
 PY
 chmod +x "$sidecar/scripts/check_k26_runtime_budget.py"
 
@@ -102,9 +114,15 @@ printf '%s\n' "$*" > "$out_dir/harness.remaining-args"
 cat > "$out_dir/status.txt" <<'STATUS'
 K26_FULL_RUN_BUNDLE_BLOCKED_SOURCE_DEAD_CERT_SUMMARY_ONLY_NON_CLAIM
 STATUS
-cat > "$out_dir/k26-continuation-progress.jsonl" <<'JSONL'
+touch "$out_dir/k26-continuation-progress.jsonl"
+cat > "$out_dir/k26-continuation-chunk-000.progress.jsonl" <<'JSONL'
 {"schema":"lb_source_tileop_port_progress_v1","accepted":true,"band_index":0,"r_start":8192,"r_outer":16384,"total_ms":1000,"has_source_carry":true,"terminal_source_dead":false}
 JSONL
+cat > "$out_dir/k26-runtime-budget-check.meta" <<'META'
+label=K26_CONTINUATION_CHUNK_000
+progress=k26-continuation-chunk-000.progress.jsonl
+exit_code=0
+META
 cat > "$out_dir/k26-continuation-chunks.jsonl" <<'JSONL'
 {"schema":"lb_source_k26_continuation_chunk_v1","chunk_index":0}
 JSONL
@@ -136,6 +154,10 @@ grep -q 'K26_FULL_RUN_BUNDLE_BLOCKED_SOURCE_DEAD_CERT_SUMMARY_ONLY_NON_CLAIM' \
 test -f "$out/verification-cmake-configure.log"
 test -f "$out/verification-cmake-build.log"
 test -f "$out/k26-runtime-budget-check.manual.log"
+grep -q 'k26-continuation-chunk-000.progress.jsonl' \
+  "$out/k26-runtime-budget-check.manual.log"
+grep -q 'manual_runtime_budget_progress=k26-continuation-chunk-000.progress.jsonl' \
+  "$out/k26-runtime-budget-check.manual.meta"
 grep -q 'remote K26 timing probe artifacts' "$tmp/probe.out"
 
 echo "remote K26 timing probe self-test PASS"
