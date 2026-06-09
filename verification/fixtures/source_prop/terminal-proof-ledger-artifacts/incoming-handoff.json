@@ -1,0 +1,12 @@
+{
+  "schema": "LiveHandoffV1",
+  "band_index": 7,
+  "cut_radius": 1200,
+  "k_sq": 26,
+  "source_id": "omega",
+  "source_mode": "ORIGIN_SOURCE",
+  "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+  "oracle_id": "tileop-local-v1",
+  "build_id": "local-test",
+  "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC"
+}

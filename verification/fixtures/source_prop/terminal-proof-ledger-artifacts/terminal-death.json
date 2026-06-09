@@ -1,0 +1,5 @@
+{
+  "schema": "lb_source_terminal_death_v1",
+  "terminal_death_root": "terminal-root-valid",
+  "previous_handoff_sha256": "ad4912a576703a25f2826c244d38dd5fff16ed4f85a65e2d2a6f7f3f6f88c763"
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "lb_source_terminal_proof_ledger_v1",
+  "ledger_id": "terminal-proof-ledger-bad-oracle-build-identity",
+  "claim_label": "SOURCE_ORIGIN_DIAGNOSTIC",
+  "claim_status": "SOURCE_TERMINAL_PROOF_LEDGER_DRAFT",
+  "geometry": { "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC", "k_sq": 26, "terminal_radius": 20, "endpoint": { "a": 0, "b": 3, "norm_sq": 9 } },
+  "run_identity": { "source_id": "omega", "source_mode": "ORIGIN_SOURCE", "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC", "oracle_id": "tileop-local-v1", "build_id": "wrong-build", "commit_id": "abc123", "support_envelope_id": "bounded-terminal-fixture", "boundary_ownership": "canonical_cut", "port_overhang_policy": "ceil_sqrt_k", "bz_status": "BZ_CLEAN_DIAGNOSTIC", "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222", "bz_schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222" },
+  "incoming_handoff": { "artifact": { "relative_path": "terminal-proof-ledger-artifacts/incoming-handoff.json", "name": "incoming-handoff.json", "byte_count": 345, "sha256": "ad4912a576703a25f2826c244d38dd5fff16ed4f85a65e2d2a6f7f3f6f88c763" }, "band_index": 7, "cut_radius": 1200, "k_sq": 26, "source_id": "omega", "source_mode": "ORIGIN_SOURCE", "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222", "oracle_id": "tileop-local-v1", "build_id": "local-test", "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC" },
+  "chunk_ledger_artifact": { "relative_path": "terminal-proof-ledger-artifacts/chunk-ledger.jsonl", "name": "chunk-ledger.jsonl", "byte_count": 148, "sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e" },
+  "bz_schedule": { "status": "BZ_CLEAN_DIAGNOSTIC", "digest_algorithm": "sha256:bounded_terminal_fixture_schedule_v1", "digest_hex": "2222222222222222222222222222222222222222222222222222222222222222", "accepted_for_schedule": true, "accepted_for_claim": false },
+  "terminal_death": { "artifact": { "relative_path": "terminal-proof-ledger-artifacts/terminal-death.json", "name": "terminal-death.json", "byte_count": 191, "sha256": "9056e1594c80f494f4b4a3234f17af548c8f42a8bc2dadbbfb2624ba375b17d0" }, "previous_handoff_sha256": "ad4912a576703a25f2826c244d38dd5fff16ed4f85a65e2d2a6f7f3f6f88c763", "terminal_death_root": "terminal-root-valid" },
+  "bridge_obligations": { "scope": "diagnostic_source_only", "all_incoming_checked": true, "all_incoming_unsafe_candidate_atoms": 0, "diagnostic_source_only_unsafe_candidate_atoms": 0 },
+  "source_dead_cert": { "expected_status": "SOURCE_DEAD_CERT_DRAFT_PASS", "artifact": { "relative_path": "terminal-proof-ledger-artifacts/source-dead-cert.json", "name": "source-dead-cert.json", "byte_count": 2194, "sha256": "3294e5fbe4761c7f8c68a255c298fe63d110645a30c43cd9554868f3e8b240a4" } },
+  "inventory_replay_result": { "expected_status": "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS", "artifact": { "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-result.json", "name": "inventory-replay-result.json", "byte_count": 619, "sha256": "2ba11e9d9218d956befdf1eea185f2bd09816218de47094c4f2e210180b8f86e" } }
+}

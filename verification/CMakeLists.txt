@@ -24,6 +24,7 @@ foreach(tool
     exact_global_uf
     source_dead_cert_check
     source_dead_gap_check
+    source_terminal_proof_ledger_check
     source_terminal_inventory_replay_check
     source_prop_oracle
     tile_sample_check
@@ -85,6 +86,9 @@ add_test(NAME source_dead_cert_fixture_claim_accumulator_valid
 add_test(NAME source_terminal_inventory_replay_fixture_valid
   COMMAND source_terminal_inventory_replay_check
     ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/terminal-inventory-replay-valid.json)
+add_test(NAME source_terminal_proof_ledger_fixture_valid
+  COMMAND source_terminal_proof_ledger_check
+    ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/terminal-proof-ledger-valid.json)
 add_test(NAME source_dead_gap_fixture_valid
   COMMAND source_dead_gap_check
     ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/dead-gap-valid.json)
@@ -156,6 +160,20 @@ foreach(bad_source_terminal_inventory_replay
     COMMAND source_terminal_inventory_replay_check
       ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_terminal_inventory_replay}.json)
   set_tests_properties(source_terminal_inventory_replay_fixture_${bad_source_terminal_inventory_replay}_reject
+    PROPERTIES WILL_FAIL TRUE)
+endforeach()
+foreach(bad_source_terminal_proof_ledger
+    terminal-proof-ledger-bad-bz-digest
+    terminal-proof-ledger-bad-chunk-ledger-hash
+    terminal-proof-ledger-bad-diagnostic-bridge
+    terminal-proof-ledger-bad-oracle-build-identity
+    terminal-proof-ledger-bad-prev-handoff-hash
+    terminal-proof-ledger-bad-replay-result-hash
+    terminal-proof-ledger-bad-summary-nonclaim-cert)
+  add_test(NAME source_terminal_proof_ledger_fixture_${bad_source_terminal_proof_ledger}_reject
+    COMMAND source_terminal_proof_ledger_check
+      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_terminal_proof_ledger}.json)
+  set_tests_properties(source_terminal_proof_ledger_fixture_${bad_source_terminal_proof_ledger}_reject
     PROPERTIES WILL_FAIL TRUE)
 endforeach()
 foreach(bad_source_dead_gap
