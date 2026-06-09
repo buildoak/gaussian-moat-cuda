@@ -365,6 +365,8 @@ require_grep '--target-a 376039 --target-b 943460' "$commands" \
   "K26 command target bridge flags"
 require_grep '--live-manifest-in k26-prefix-live-handoff.txt' "$commands" \
   "K26 command continuation live handoff input"
+require_grep '--live-manifest-band-index 0' "$commands" \
+  "K26 command continuation live handoff expected band index"
 if grep -Eq -- '--manifest-(in|out)' "$commands"; then
   echo "K26_FULL_RUN_BUNDLE_REJECT: K26 command uses legacy carry manifest flags" >&2
   exit 1

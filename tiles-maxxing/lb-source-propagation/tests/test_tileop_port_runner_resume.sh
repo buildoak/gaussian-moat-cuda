@@ -22,6 +22,9 @@ chunk_live_handoff="$tmp/chunk.live-handoff.txt"
 resumed_live_json="$tmp/resumed-live.json"
 resumed_live_handoff="$tmp/resumed.live-handoff.txt"
 live_reject_err="$tmp/live-reject.err"
+live_missing_band_err="$tmp/live-missing-band.err"
+wrong_band_handoff="$tmp/wrong-band.live-handoff.txt"
+wrong_band_err="$tmp/wrong-band.err"
 death_live_handoff="$tmp/death.live-handoff.txt"
 death_json="$tmp/death.json"
 death_artifact="$tmp/death-artifact.json"
@@ -58,6 +61,7 @@ grep -q '"live_manifest_written":true' "$chunk_json"
   --band-width 128 \
   --schedule-radii 375,512 \
   --live-manifest-in "$chunk_live_handoff" \
+  --live-manifest-band-index 0 \
   --live-manifest-out "$resumed_live_handoff" \
   > "$resumed_live_json"
 
@@ -84,6 +88,7 @@ if "$runner" \
   --schedule-radii 375,512 \
   --seed-inner-flags \
   --live-manifest-in "$chunk_live_handoff" \
+  --live-manifest-band-index 0 \
   >/tmp/tileop-live-reject.out \
   2>"$live_reject_err"; then
   echo "runner accepted --seed-inner-flags with --live-manifest-in" >&2
@@ -91,6 +96,36 @@ if "$runner" \
 fi
 grep -q -- '--seed-inner-flags cannot be combined with --live-manifest-in' \
   "$live_reject_err"
+
+if "$runner" \
+  --r-start 375 \
+  --r-final 512 \
+  --band-width 128 \
+  --schedule-radii 375,512 \
+  --live-manifest-in "$chunk_live_handoff" \
+  >/tmp/tileop-live-missing-band.out \
+  2>"$live_missing_band_err"; then
+  echo "runner accepted --live-manifest-in without --live-manifest-band-index" >&2
+  exit 1
+fi
+grep -q -- '--live-manifest-band-index is required with --live-manifest-in' \
+  "$live_missing_band_err"
+
+cp "$chunk_live_handoff" "$wrong_band_handoff"
+perl -0pi -e 's/^band_index [0-9]+$/band_index 99/m' "$wrong_band_handoff"
+if "$runner" \
+  --r-start 375 \
+  --r-final 512 \
+  --band-width 128 \
+  --schedule-radii 375,512 \
+  --live-manifest-in "$wrong_band_handoff" \
+  --live-manifest-band-index 0 \
+  >/tmp/tileop-live-wrong-band.out \
+  2>"$wrong_band_err"; then
+  echo "runner accepted wrong-band live handoff" >&2
+  exit 1
+fi
+grep -q 'invalid --live-manifest-in: wrong band_index' "$wrong_band_err"
 
 if "$runner" \
   --r-start 248 \
@@ -137,6 +172,7 @@ EOF_MANIFEST
   --band-width 128 \
   --schedule-radii 248,512 \
   --live-manifest-in "$death_live_handoff" \
+  --live-manifest-band-index 1 \
   --last-band-summary-out "$death_summary" \
   --death-out "$death_artifact" \
   > "$death_json"

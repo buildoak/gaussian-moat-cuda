@@ -145,6 +145,7 @@ ctest --test-dir "$verify_build_dir" --output-on-failure \
   --target-a 0 \
   --target-b 251 \
   --live-manifest-in "$out_dir/source_origin_prefix_live_handoff.txt" \
+  --live-manifest-band-index 1 \
   --prefix-witness-in "$out_dir/source_origin_prefix_witness.txt" \
   | tee "$out_dir/source_tileop_cpu_runner_manifest_smoke.json" \
       "$out_dir/source_tileop_port_runner_live_handoff_smoke.json"

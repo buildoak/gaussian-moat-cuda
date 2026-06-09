@@ -160,6 +160,7 @@ int main() {
       " --max-atoms 50000000 "
       "--target-a 376039 --target-b 943460 "
       "--live-manifest-in k26-prefix-live-handoff.txt "
+      "--live-manifest-band-index 0 "
       "--prefix-witness-in k26-prefix-witness.txt";
   const std::string bundle_command =
       "run_k26_full_source_bundle.sh --build-dir BUILD_DIR --out-dir OUT_DIR "

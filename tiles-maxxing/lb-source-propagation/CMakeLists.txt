@@ -478,6 +478,7 @@ add_test(NAME source_tileop_port_runner_manifest_smoke
     --r-final 512
     --band-width 128
     --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt
+    --live-manifest-band-index 1
     --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt)
 set_tests_properties(source_tileop_port_runner_manifest_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke
@@ -493,6 +494,7 @@ add_test(NAME source_tileop_port_runner_target_smoke
     --target-a 0
     --target-b 251
     --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt
+    --live-manifest-band-index 1
     --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt)
 set_tests_properties(source_tileop_port_runner_target_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke
@@ -502,7 +504,7 @@ set_tests_properties(source_tileop_port_runner_target_smoke PROPERTIES
     "SOURCE_DEAD_CERT_PASS|MOAT_PROOF_PASS|SPAN_PROOF_PASS")
 add_test(NAME source_tileop_port_runner_manifest_full_bridge_reject
   COMMAND bash -c
-    "out=\"$($<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --require-full-bridge --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt 2>&1)\" || { echo \"$out\" | grep -q 'strict seam bridge requires zero unbridged coordinate carry atoms'; exit $?; }; echo \"$out\" | grep -q '\"seam_bridge_policy\":\"require_full_bridge\".*\"unbridged_coordinate_carry_atoms\":0'")
+    "out=\"$($<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --require-full-bridge --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --live-manifest-band-index 1 --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt 2>&1)\" || { echo \"$out\" | grep -q 'strict seam bridge requires zero unbridged coordinate carry atoms'; exit $?; }; echo \"$out\" | grep -q '\"seam_bridge_policy\":\"require_full_bridge\".*\"unbridged_coordinate_carry_atoms\":0'")
 set_tests_properties(source_tileop_port_runner_manifest_full_bridge_reject PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke)
 add_test(NAME source_tileop_port_runner_manifest_schedule_smoke
@@ -512,6 +514,7 @@ add_test(NAME source_tileop_port_runner_manifest_schedule_smoke
     --band-width 128
     --schedule-radii 248,375,512
     --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt
+    --live-manifest-band-index 1
     --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt)
 set_tests_properties(source_tileop_port_runner_manifest_schedule_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke
@@ -522,6 +525,6 @@ set_tests_properties(source_tileop_port_runner_manifest_schedule_smoke PROPERTIE
 
 add_test(NAME source_tileop_port_runner_phase_progress_smoke
   COMMAND bash -c
-    "out='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.out'; progress='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.jsonl'; rm -f \"$out\" \"$progress\"; $<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt --progress-out \"$progress\" >\"$out\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"live_manifest_read\".*\"event\":\"begin\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"prefix_witness_read\".*\"event\":\"end\".*\"elapsed_ms\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"tileop_build\".*\"event\":\"begin\".*\"band_index\":0' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_progress_v1\".*\"band_index\":0.*\"tileop_worker_threads\":[1-9][0-9]*' \"$progress\" && grep -q '\"tileop_worker_threads\":[1-9][0-9]*' \"$out\"")
+    "out='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.out'; progress='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.jsonl'; rm -f \"$out\" \"$progress\"; $<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --live-manifest-band-index 1 --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt --progress-out \"$progress\" >\"$out\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"live_manifest_read\".*\"event\":\"begin\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"prefix_witness_read\".*\"event\":\"end\".*\"elapsed_ms\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"tileop_build\".*\"event\":\"begin\".*\"band_index\":0' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_progress_v1\".*\"band_index\":0.*\"tileop_worker_threads\":[1-9][0-9]*' \"$progress\" && grep -q '\"tileop_worker_threads\":[1-9][0-9]*' \"$out\"")
 set_tests_properties(source_tileop_port_runner_phase_progress_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke)
