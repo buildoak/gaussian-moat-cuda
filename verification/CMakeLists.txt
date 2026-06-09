@@ -104,6 +104,7 @@ foreach(bad_source_dead_cert
     dead-cert-bad-artifact-hash
     dead-cert-bad-claim-accumulator-completeness
     dead-cert-bad-claim-accumulator-flag
+    dead-cert-bad-claim-accumulator-missing-replay
     dead-cert-bad-claim-accumulator-mode
     dead-cert-bad-digest
     dead-cert-bad-endpoint-atom-id
