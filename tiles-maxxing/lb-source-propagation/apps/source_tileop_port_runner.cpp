@@ -36,6 +36,13 @@ namespace {
 
 constexpr std::string_view kPhase0Schema = "lb_diagnostic_phase0_v1";
 constexpr std::string_view kRunnerId = "source_tileop_port_runner_v1";
+constexpr std::string_view kOracleId = "tileop_port_graph_v1";
+constexpr std::string_view kSupportEnvelopeId =
+    "gaussian_octant_tileop_port_support_v1";
+constexpr std::string_view kBoundaryOwnershipPolicy =
+    "closed_tile_boundaries_s_plus_1_v1";
+constexpr std::string_view kPortOverhangPolicy =
+    "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
 
 struct Config {
   std::uint64_t r_start = 248;
@@ -811,6 +818,7 @@ std::string diagnostic_schedule_digest_hex() {
 
 lb_source::LiveHandoffV1 make_live_handoff(
     std::uint64_t cut_radius,
+    std::uint64_t band_index,
     std::string_view source_mode,
     const lb_source::LiveSeparator& separator,
     const std::optional<lb_source::LiveHandoffV1>& previous = std::nullopt) {
@@ -818,12 +826,23 @@ lb_source::LiveHandoffV1 make_live_handoff(
   handoff.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value);
   handoff.cut_radius = cut_radius;
   handoff.carry_width = lb_source::ceil_sqrt(handoff.k_sq);
+  handoff.band_index = band_index;
   handoff.source_mode = std::string(source_mode);
   handoff.source_id = previous ? previous->source_id
                                : "tileop_port_materialized_source_v1";
   handoff.geometry_id = previous ? previous->geometry_id
                                  : "gaussian_octant_tileop_port_v1";
+  handoff.oracle_id = previous ? previous->oracle_id : std::string(kOracleId);
   handoff.build_id = previous ? previous->build_id : "local_campaign_build";
+  handoff.support_envelope_id =
+      previous ? previous->support_envelope_id
+               : std::string(kSupportEnvelopeId);
+  handoff.boundary_ownership_policy =
+      previous ? previous->boundary_ownership_policy
+               : std::string(kBoundaryOwnershipPolicy);
+  handoff.port_overhang_policy =
+      previous ? previous->port_overhang_policy
+               : std::string(kPortOverhangPolicy);
   handoff.schedule_digest_algorithm =
       previous ? previous->schedule_digest_algorithm
                : "sha256:tileop_port_diagnostic_schedule_v1";
@@ -1585,6 +1604,11 @@ int main(int argc, char** argv) {
     expected.carry_width =
         lb_source::ceil_sqrt(static_cast<std::uint64_t>(
             campaign::k_sq_value));
+    expected.oracle_id = std::string(kOracleId);
+    expected.support_envelope_id = std::string(kSupportEnvelopeId);
+    expected.boundary_ownership_policy =
+        std::string(kBoundaryOwnershipPolicy);
+    expected.port_overhang_policy = std::string(kPortOverhangPolicy);
     previous_live_handoff =
         read_live_handoff_or_die(*config.live_manifest_in, expected);
     emit_phase_progress(progress, "live_manifest_read", "end",
@@ -1928,8 +1952,13 @@ int main(int argc, char** argv) {
       }
     }
     if (live_last.accepted()) {
+      const std::uint64_t handoff_band_index =
+          previous_live_handoff.has_value()
+              ? previous_live_handoff->band_index + 1
+              : bands_processed;
       current_live_handoff = make_live_handoff(
-          outer, source_mode, live_last.outgoing, previous_live_handoff);
+          outer, handoff_band_index, source_mode, live_last.outgoing,
+          previous_live_handoff);
       if (!first_source_artifact.has_value()) {
         first_source_artifact = current_live_handoff;
       }

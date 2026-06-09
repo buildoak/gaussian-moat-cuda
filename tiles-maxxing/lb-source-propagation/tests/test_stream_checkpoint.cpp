@@ -35,10 +35,17 @@ lb_source::LiveHandoffV1 live_handoff_fixture() {
   handoff.k_sq = 36;
   handoff.cut_radius = 20;
   handoff.carry_width = 6;
+  handoff.band_index = 6;
   handoff.source_mode = "ORIGIN_SOURCE";
   handoff.source_id = "omega-axis-prime";
   handoff.geometry_id = "full-octant";
+  handoff.oracle_id = "tileop_port_graph_v1";
   handoff.build_id = "debug-build";
+  handoff.support_envelope_id = "gaussian_octant_tileop_port_support_v1";
+  handoff.boundary_ownership_policy =
+      "closed_tile_boundaries_s_plus_1_v1";
+  handoff.port_overhang_policy =
+      "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
   handoff.schedule_digest_algorithm =
       "sha256:lb_source_k26_repaired_bz_schedule_v1";
   handoff.schedule_digest_hex = "abcdef0123456789";
@@ -60,10 +67,18 @@ lb_source::StreamCheckpointV1 checkpoint_fixture() {
   checkpoint.schedule_digest_algorithm =
       "sha256:lb_source_k26_repaired_bz_schedule_v1";
   checkpoint.schedule_digest_hex = "abcdef0123456789";
+  checkpoint.handoff_band_index = 6;
   checkpoint.source_mode = "ORIGIN_SOURCE";
   checkpoint.source_id = "omega-axis-prime";
   checkpoint.geometry_id = "full-octant";
+  checkpoint.oracle_id = "tileop_port_graph_v1";
   checkpoint.build_id = "debug-build";
+  checkpoint.support_envelope_id =
+      "gaussian_octant_tileop_port_support_v1";
+  checkpoint.boundary_ownership_policy =
+      "closed_tile_boundaries_s_plus_1_v1";
+  checkpoint.port_overhang_policy =
+      "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
   checkpoint.overflow_summary = "none";
   checkpoint.handoff = live_handoff_fixture();
   return checkpoint;
@@ -80,10 +95,18 @@ lb_source::StreamCheckpointExpectedContext expected_context() {
   expected.schedule_digest_algorithm =
       "sha256:lb_source_k26_repaired_bz_schedule_v1";
   expected.schedule_digest_hex = "abcdef0123456789";
+  expected.handoff_band_index = 6;
   expected.source_mode = "ORIGIN_SOURCE";
   expected.source_id = "omega-axis-prime";
   expected.geometry_id = "full-octant";
+  expected.oracle_id = "tileop_port_graph_v1";
   expected.build_id = "debug-build";
+  expected.support_envelope_id =
+      "gaussian_octant_tileop_port_support_v1";
+  expected.boundary_ownership_policy =
+      "closed_tile_boundaries_s_plus_1_v1";
+  expected.port_overhang_policy =
+      "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
   expected.overflow_summary = "none";
   return expected;
 }
@@ -116,20 +139,36 @@ void test_stream_checkpoint_round_trip_is_canonical() {
                "schedule_digest_algorithm "
                "sha256:lb_source_k26_repaired_bz_schedule_v1\n"
                "schedule_digest_hex abcdef0123456789\n"
+               "handoff_band_index 6\n"
                "source_mode ORIGIN_SOURCE\n"
                "source_id omega-axis-prime\n"
                "geometry_id full-octant\n"
+               "oracle_id tileop_port_graph_v1\n"
                "build_id debug-build\n"
+               "support_envelope_id "
+               "gaussian_octant_tileop_port_support_v1\n"
+               "boundary_ownership_policy "
+               "closed_tile_boundaries_s_plus_1_v1\n"
+               "port_overhang_policy "
+               "coordinate_carry_bridge_then_port_overhang_diagnostic_v1\n"
                "overflow_summary none\n"
-               "live_handoff_lines 19\n"
+               "live_handoff_lines 24\n"
                "LB_SOURCE_LIVE_HANDOFF_V1\n"
                "k_sq 36\n"
                "cut_radius 20\n"
                "carry_width 6\n"
+               "band_index 6\n"
                "source_mode ORIGIN_SOURCE\n"
                "source_id omega-axis-prime\n"
                "geometry_id full-octant\n"
+               "oracle_id tileop_port_graph_v1\n"
                "build_id debug-build\n"
+               "support_envelope_id "
+               "gaussian_octant_tileop_port_support_v1\n"
+               "boundary_ownership_policy "
+               "closed_tile_boundaries_s_plus_1_v1\n"
+               "port_overhang_policy "
+               "coordinate_carry_bridge_then_port_overhang_diagnostic_v1\n"
                "schedule_digest_algorithm "
                "sha256:lb_source_k26_repaired_bz_schedule_v1\n"
                "schedule_digest_hex abcdef0123456789\n"
@@ -200,6 +239,11 @@ void test_stream_checkpoint_rejects_expected_context_mismatch() {
                                             "wrong schedule_digest_hex");
 
   expected = expected_context();
+  expected.handoff_band_index = 7;
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong band_index");
+
+  expected = expected_context();
   expected.source_mode = "WIRED_SOURCE";
   expect_rejects_before_exposing_checkpoint(checkpoint, expected,
                                             "wrong source_mode");
@@ -220,9 +264,29 @@ void test_stream_checkpoint_rejects_expected_context_mismatch() {
                                             "wrong geometry_id");
 
   expected = expected_context();
+  expected.oracle_id = "other_oracle";
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong oracle_id");
+
+  expected = expected_context();
   expected.overflow_summary = "overflow";
   expect_rejects_before_exposing_checkpoint(checkpoint, expected,
                                             "wrong overflow_summary");
+
+  expected = expected_context();
+  expected.support_envelope_id = "other_support";
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong support_envelope_id");
+
+  expected = expected_context();
+  expected.boundary_ownership_policy = "other_boundary";
+  expect_rejects_before_exposing_checkpoint(
+      checkpoint, expected, "wrong boundary_ownership_policy");
+
+  expected = expected_context();
+  expected.port_overhang_policy = "other_overhang";
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong port_overhang_policy");
 }
 
 void test_stream_checkpoint_rejects_nested_handoff_mismatch() {
@@ -245,6 +309,11 @@ void test_stream_checkpoint_rejects_nested_handoff_mismatch() {
                                             "carry width does not match k_sq");
 
   checkpoint = checkpoint_fixture();
+  checkpoint.handoff.band_index = 5;
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong band_index");
+
+  checkpoint = checkpoint_fixture();
   checkpoint.handoff.source_mode = "WIRED_SOURCE";
   expect_rejects_before_exposing_checkpoint(checkpoint, expected,
                                             "wrong source_mode");
@@ -260,9 +329,29 @@ void test_stream_checkpoint_rejects_nested_handoff_mismatch() {
                                             "wrong geometry_id");
 
   checkpoint = checkpoint_fixture();
+  checkpoint.handoff.oracle_id = "other_oracle";
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong oracle_id");
+
+  checkpoint = checkpoint_fixture();
   checkpoint.handoff.build_id = "release-build";
   expect_rejects_before_exposing_checkpoint(checkpoint, expected,
                                             "wrong build_id");
+
+  checkpoint = checkpoint_fixture();
+  checkpoint.handoff.support_envelope_id = "other_support";
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong support_envelope_id");
+
+  checkpoint = checkpoint_fixture();
+  checkpoint.handoff.boundary_ownership_policy = "other_boundary";
+  expect_rejects_before_exposing_checkpoint(
+      checkpoint, expected, "wrong boundary_ownership_policy");
+
+  checkpoint = checkpoint_fixture();
+  checkpoint.handoff.port_overhang_policy = "other_overhang";
+  expect_rejects_before_exposing_checkpoint(checkpoint, expected,
+                                            "wrong port_overhang_policy");
 
   checkpoint = checkpoint_fixture();
   checkpoint.handoff.schedule_digest_algorithm = "sha256:other";

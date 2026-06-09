@@ -12,7 +12,8 @@ Compare one wide TileOp-port source-propagation band against the same radial
 range split into equal explicit schedule bands. The gate requires:
   - both runs accepted,
   - both runs keep live source carry,
-  - exact byte-identical final live handoffs,
+  - equivalent final live handoffs, allowing band_index to differ because it
+    records the segmentation that emitted the handoff,
   - key live frontier/carry JSON fields match.
 
 Defaults are K26-oriented and power-of-two aligned:
@@ -138,11 +139,11 @@ common_args=(
   --progress-out "$multi_progress" \
   > "$multi_json"
 
-python3 - "$wide_json" "$multi_json" <<'PY'
+python3 - "$wide_json" "$multi_json" "$wide_live_handoff" "$multi_live_handoff" <<'PY'
 import json
 import sys
 
-wide_path, multi_path = sys.argv[1], sys.argv[2]
+wide_path, multi_path, wide_live_path, multi_live_path = sys.argv[1:5]
 with open(wide_path, "r", encoding="utf-8") as f:
     wide = json.load(f)
 with open(multi_path, "r", encoding="utf-8") as f:
@@ -226,9 +227,79 @@ print(
     f"source_carry_atoms={wide['source_carry_atoms']} "
     f"source_frontier_count={wide['source_frontier_count']}"
 )
-PY
 
-cmp "$wide_live_handoff" "$multi_live_handoff"
+def parse_live(path):
+    with open(path, "r", encoding="utf-8") as f:
+        tokens = f.read().split()
+    i = 0
+    def expect(token):
+        nonlocal i
+        if i >= len(tokens) or tokens[i] != token:
+            raise SystemExit(f"{path}: expected {token!r} at token {i}")
+        i += 1
+    def take():
+        nonlocal i
+        if i >= len(tokens):
+            raise SystemExit(f"{path}: truncated manifest")
+        value = tokens[i]
+        i += 1
+        return value
+    expect("LB_SOURCE_LIVE_HANDOFF_V1")
+    out = {}
+    for key in (
+        "k_sq", "cut_radius", "carry_width", "band_index", "source_mode",
+        "source_id", "geometry_id", "oracle_id", "build_id",
+        "support_envelope_id", "boundary_ownership_policy",
+        "port_overhang_policy", "schedule_digest_algorithm",
+        "schedule_digest_hex", "overflow_summary",
+    ):
+        expect(key)
+        out[key] = take()
+    expect("carry_atoms")
+    carry_count = int(take())
+    carry = []
+    for _ in range(carry_count):
+        expect("carry_atom")
+        carry.append((int(take()), int(take())))
+    expect("components")
+    component_count = int(take())
+    components = []
+    for _ in range(component_count):
+        expect("component")
+        source_bit = int(take())
+        n = int(take())
+        atoms = [int(take()) for _ in range(n)]
+        components.append((source_bit, atoms))
+    expect("END")
+    if i != len(tokens):
+        raise SystemExit(f"{path}: trailing tokens")
+    out["carry_atoms"] = carry
+    out["components"] = components
+    return out
+
+wide_live = parse_live(wide_live_path)
+multi_live = parse_live(multi_live_path)
+for key in (
+    "k_sq", "cut_radius", "carry_width", "source_mode", "source_id",
+    "geometry_id", "oracle_id", "build_id", "support_envelope_id",
+    "boundary_ownership_policy", "port_overhang_policy",
+    "overflow_summary",
+):
+    if wide_live[key] != multi_live[key]:
+        raise SystemExit(
+            f"handoff field mismatch {key}: "
+            f"wide={wide_live[key]!r} multi={multi_live[key]!r}"
+        )
+if wide_live["carry_atoms"] != multi_live["carry_atoms"]:
+    raise SystemExit("carry atom set differs between wide and multi")
+if wide_live["components"] != multi_live["components"]:
+    raise SystemExit("component partition/source bits differ between wide and multi")
+print(
+    "HANDOFF_EQUIVALENCE_PASS "
+    f"wide_band_index={wide_live['band_index']} "
+    f"multi_band_index={multi_live['band_index']}"
+)
+PY
 
 {
   echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"

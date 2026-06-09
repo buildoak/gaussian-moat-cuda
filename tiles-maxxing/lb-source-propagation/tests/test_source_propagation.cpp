@@ -808,10 +808,17 @@ LiveHandoffV1 live_handoff_fixture() {
   handoff.k_sq = 36;
   handoff.cut_radius = 20;
   handoff.carry_width = 6;
+  handoff.band_index = 7;
   handoff.source_mode = "ORIGIN_SOURCE";
   handoff.source_id = "omega-axis-prime";
   handoff.geometry_id = "full-octant";
+  handoff.oracle_id = "tileop_port_graph_v1";
   handoff.build_id = "debug-build";
+  handoff.support_envelope_id = "gaussian_octant_tileop_port_support_v1";
+  handoff.boundary_ownership_policy =
+      "closed_tile_boundaries_s_plus_1_v1";
+  handoff.port_overhang_policy =
+      "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
   handoff.schedule_digest_algorithm =
       "sha256:lb_source_k26_repaired_bz_schedule_v1";
   handoff.schedule_digest_hex = "abcdef0123456789";
@@ -827,10 +834,17 @@ LiveHandoffExpectedContext live_handoff_expected_context() {
   expected.k_sq = 36;
   expected.cut_radius = 20;
   expected.carry_width = 6;
+  expected.band_index = 7;
   expected.source_mode = "ORIGIN_SOURCE";
   expected.source_id = "omega-axis-prime";
   expected.geometry_id = "full-octant";
+  expected.oracle_id = "tileop_port_graph_v1";
   expected.build_id = "debug-build";
+  expected.support_envelope_id = "gaussian_octant_tileop_port_support_v1";
+  expected.boundary_ownership_policy =
+      "closed_tile_boundaries_s_plus_1_v1";
+  expected.port_overhang_policy =
+      "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
   expected.schedule_digest_algorithm =
       "sha256:lb_source_k26_repaired_bz_schedule_v1";
   expected.schedule_digest_hex = "abcdef0123456789";
@@ -847,10 +861,18 @@ void test_live_handoff_round_trip_is_canonical() {
                "k_sq 36\n"
                "cut_radius 20\n"
                "carry_width 6\n"
+               "band_index 7\n"
                "source_mode ORIGIN_SOURCE\n"
                "source_id omega-axis-prime\n"
                "geometry_id full-octant\n"
+               "oracle_id tileop_port_graph_v1\n"
                "build_id debug-build\n"
+               "support_envelope_id "
+               "gaussian_octant_tileop_port_support_v1\n"
+               "boundary_ownership_policy "
+               "closed_tile_boundaries_s_plus_1_v1\n"
+               "port_overhang_policy "
+               "coordinate_carry_bridge_then_port_overhang_diagnostic_v1\n"
                "schedule_digest_algorithm "
                "sha256:lb_source_k26_repaired_bz_schedule_v1\n"
                "schedule_digest_hex abcdef0123456789\n"
@@ -903,6 +925,62 @@ void test_live_handoff_rejects_wrong_resume_context() {
   decoded = lb_source::live_handoff_from_string(encoded, expected);
   CHECK_TRUE(!decoded.accepted());
   CHECK_EQ(decoded.diagnostic, std::string("wrong carry width"));
+
+  expected = live_handoff_expected_context();
+  expected.band_index = 8;
+  decoded = lb_source::live_handoff_from_string(encoded, expected);
+  CHECK_TRUE(!decoded.accepted());
+  CHECK_EQ(decoded.diagnostic, std::string("wrong band_index"));
+
+  expected = live_handoff_expected_context();
+  expected.oracle_id = "other_oracle";
+  decoded = lb_source::live_handoff_from_string(encoded, expected);
+  CHECK_TRUE(!decoded.accepted());
+  CHECK_EQ(decoded.diagnostic, std::string("wrong oracle_id"));
+
+  expected = live_handoff_expected_context();
+  expected.support_envelope_id = "other_support";
+  decoded = lb_source::live_handoff_from_string(encoded, expected);
+  CHECK_TRUE(!decoded.accepted());
+  CHECK_EQ(decoded.diagnostic, std::string("wrong support_envelope_id"));
+
+  expected = live_handoff_expected_context();
+  expected.boundary_ownership_policy = "other_boundary";
+  decoded = lb_source::live_handoff_from_string(encoded, expected);
+  CHECK_TRUE(!decoded.accepted());
+  CHECK_EQ(decoded.diagnostic,
+           std::string("wrong boundary_ownership_policy"));
+
+  expected = live_handoff_expected_context();
+  expected.port_overhang_policy = "other_overhang";
+  decoded = lb_source::live_handoff_from_string(encoded, expected);
+  CHECK_TRUE(!decoded.accepted());
+  CHECK_EQ(decoded.diagnostic, std::string("wrong port_overhang_policy"));
+}
+
+void test_live_handoff_rejects_legacy_missing_envelope() {
+  const std::string legacy =
+      "LB_SOURCE_LIVE_HANDOFF_V1\n"
+      "k_sq 36\n"
+      "cut_radius 20\n"
+      "carry_width 6\n"
+      "source_mode ORIGIN_SOURCE\n"
+      "source_id omega-axis-prime\n"
+      "geometry_id full-octant\n"
+      "build_id debug-build\n"
+      "schedule_digest_algorithm "
+      "sha256:lb_source_k26_repaired_bz_schedule_v1\n"
+      "schedule_digest_hex abcdef0123456789\n"
+      "overflow_summary none\n"
+      "carry_atoms 0\n"
+      "components 0\n"
+      "END\n";
+
+  const lb_source::LiveHandoffReadResult decoded =
+      lb_source::live_handoff_from_string(legacy);
+  CHECK_TRUE(!decoded.accepted());
+  CHECK_EQ(decoded.diagnostic,
+           std::string("missing or invalid band_index"));
 }
 
 void test_live_handoff_accepts_diagnostic_source_mode() {
@@ -1325,6 +1403,8 @@ int main() {
       test_live_handoff_round_trip_is_canonical);
   run("live_handoff_rejects_wrong_resume_context",
       test_live_handoff_rejects_wrong_resume_context);
+  run("live_handoff_rejects_legacy_missing_envelope",
+      test_live_handoff_rejects_legacy_missing_envelope);
   run("live_handoff_accepts_diagnostic_source_mode",
       test_live_handoff_accepts_diagnostic_source_mode);
   run("live_handoff_rejects_malformed_separator",

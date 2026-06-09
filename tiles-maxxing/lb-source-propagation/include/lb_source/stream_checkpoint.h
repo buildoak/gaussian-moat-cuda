@@ -19,10 +19,15 @@ struct StreamCheckpointV1 {
   std::uint64_t schedule_index = 0;
   std::string schedule_digest_algorithm;
   std::string schedule_digest_hex;
+  std::uint64_t handoff_band_index = 0;
   std::string source_mode;
   std::string source_id;
   std::string geometry_id;
+  std::string oracle_id;
   std::string build_id;
+  std::string support_envelope_id;
+  std::string boundary_ownership_policy;
+  std::string port_overhang_policy;
   std::string overflow_summary;
   LiveHandoffV1 handoff;
 
@@ -39,10 +44,15 @@ struct StreamCheckpointExpectedContext {
   std::optional<std::uint64_t> schedule_index;
   std::optional<std::string> schedule_digest_algorithm;
   std::optional<std::string> schedule_digest_hex;
+  std::optional<std::uint64_t> handoff_band_index;
   std::optional<std::string> source_mode;
   std::optional<std::string> source_id;
   std::optional<std::string> geometry_id;
+  std::optional<std::string> oracle_id;
   std::optional<std::string> build_id;
+  std::optional<std::string> support_envelope_id;
+  std::optional<std::string> boundary_ownership_policy;
+  std::optional<std::string> port_overhang_policy;
   std::optional<std::string> overflow_summary;
 };
 
