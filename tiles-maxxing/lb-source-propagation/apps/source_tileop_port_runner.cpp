@@ -53,6 +53,8 @@ struct Config {
   std::size_t tileop_threads = 0;
   bool seed_inner_flags = false;
   bool require_full_bridge = false;
+  bool require_claim_bridge_safety = false;
+  std::uint64_t test_inject_all_incoming_unsafe_candidates = 0;
   std::vector<std::uint64_t> schedule_radii;
   std::optional<std::string> live_manifest_in;
   std::optional<std::uint64_t> live_manifest_band_index;
@@ -257,8 +259,12 @@ void usage(const char* prog) {
       << "  --seed-inner-flags    seed first band from TileOp inner flags\n"
       << "                        (geo-I diagnostic only)\n"
       << "  --require-full-bridge\n"
-      << "                        reject live handoff if any source coordinate\n"
+      << "                        reject live handoff if any incoming coordinate\n"
       << "                        carry atom has no first-band TileOp port bridge\n"
+      << "  --require-claim-bridge-safety\n"
+      << "                        reject live handoff if any incoming coordinate\n"
+      << "                        carry atom has an unsafe next-band\n"
+      << "                        bridge candidate\n"
       << "  --live-manifest-in PATH\n"
       << "                        read an LB_SOURCE_LIVE_HANDOFF_V1 checkpoint\n"
       << "                        at --r-start and resume without fresh seeding\n"
@@ -372,6 +378,16 @@ bool parse_args(int argc, char** argv, Config& config) {
       config.seed_inner_flags = true;
     } else if (arg == "--require-full-bridge") {
       config.require_full_bridge = true;
+    } else if (arg == "--require-claim-bridge-safety") {
+      config.require_claim_bridge_safety = true;
+    } else if (take_value("--test-inject-all-incoming-unsafe-candidates",
+                          value)) {
+      if (!parse_uint64(value,
+                        config.test_inject_all_incoming_unsafe_candidates)) {
+        std::cerr << "invalid --test-inject-all-incoming-unsafe-candidates: "
+                  << value << "\n";
+        return false;
+      }
     } else if (take_value("--live-manifest-in", value)) {
       if (value.empty()) {
         std::cerr << "--live-manifest-in must not be empty\n";
@@ -557,6 +573,18 @@ bool parse_args(int argc, char** argv, Config& config) {
   if (!config.live_manifest_in.has_value() &&
       config.live_manifest_band_index.has_value()) {
     std::cerr << "--live-manifest-band-index requires --live-manifest-in\n";
+    return false;
+  }
+  if (config.require_claim_bridge_safety &&
+      !config.live_manifest_in.has_value()) {
+    std::cerr << "--require-claim-bridge-safety requires "
+                 "--live-manifest-in\n";
+    return false;
+  }
+  if (config.test_inject_all_incoming_unsafe_candidates != 0 &&
+      !config.require_claim_bridge_safety) {
+    std::cerr << "--test-inject-all-incoming-unsafe-candidates requires "
+                 "--require-claim-bridge-safety\n";
     return false;
   }
   if (config.prefix_witness_in.has_value() &&
@@ -1804,6 +1832,12 @@ int main(int argc, char** argv) {
                    "live handoff\n";
       return EXIT_FAILURE;
     }
+    if (config.require_claim_bridge_safety &&
+        handoff_kind != HandoffKind::kCoordinateCarry) {
+      std::cerr << "--require-claim-bridge-safety requires a coordinate "
+                   "carry live handoff\n";
+      return EXIT_FAILURE;
+    }
   }
 
   const std::vector<std::uint64_t> schedule_radii = build_schedule_radii(config);
@@ -1979,10 +2013,12 @@ int main(int argc, char** argv) {
       emit_phase_progress(progress, "live_handoff_bridge", "begin", segment,
                           previous_outer, outer,
                           std::numeric_limits<std::uint64_t>::max());
-      const TileOpLiveBridgeResult bridge =
+      TileOpLiveBridgeResult bridge =
           lb_source::bridge_coordinate_live_handoff_to_ports(
               *previous_live_handoff, tileop_constants, coords, tileops,
               bridged_band, tileop_threads);
+      bridge.unbridged_unsafe_candidate_atoms +=
+          config.test_inject_all_incoming_unsafe_candidates;
       bridge_done = std::chrono::steady_clock::now();
       const std::uint64_t live_handoff_bridge_ms =
           elapsed_ms(target_bridge_done, bridge_done);
@@ -1996,6 +2032,13 @@ int main(int argc, char** argv) {
             << "strict seam bridge requires zero unbridged coordinate carry "
                "atoms, got "
             << bridge.unbridged_coordinate_carry_atoms << "\n";
+        return EXIT_FAILURE;
+      }
+      if (config.require_claim_bridge_safety &&
+          bridge.unbridged_unsafe_candidate_atoms != 0) {
+        std::cerr << lb_source::claim_bridge_safety_reject_diagnostic(bridge)
+                  << ", got " << bridge.unbridged_unsafe_candidate_atoms
+                  << "\n";
         return EXIT_FAILURE;
       }
       processed_band_for_summary = bridged_band;
@@ -2405,8 +2448,11 @@ int main(int argc, char** argv) {
             << "\"proof_status\":\"DIAGNOSTIC_NON_CLAIM\","
             << "\"source_mode\":\"" << source_mode << "\","
             << "\"seam_bridge_policy\":\""
-            << (config.require_full_bridge ? "require_full_bridge"
-                                           : "diagnostic_allow_unbridged")
+            << (config.require_full_bridge
+                    ? "require_full_bridge"
+                    : (config.require_claim_bridge_safety
+                           ? "require_claim_bridge_safety"
+                           : "diagnostic_allow_unbridged"))
             << "\","
             << "\"claim_bridge_safety_gate\":\"all_incoming_coordinate_carry_unsafe_candidates\","
             << "\"claim_bridge_safety_proof_status\":\"NON_CLAIM_GATE_EVIDENCE\","
