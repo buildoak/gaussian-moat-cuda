@@ -139,6 +139,19 @@ fi
 SH
 chmod +x "$fake_source_dead_gap_checker"
 
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "$script_dir/../../.." && pwd)"
+source_dead_gap_checker="$fake_source_dead_gap_checker"
+if [[ -n "${SOURCE_DEAD_GAP_CHECKER:-}" ]]; then
+  if [[ ! -x "$SOURCE_DEAD_GAP_CHECKER" ]]; then
+    echo "SOURCE_DEAD_GAP_CHECKER is not executable: $SOURCE_DEAD_GAP_CHECKER" >&2
+    exit 2
+  fi
+  source_dead_gap_checker="$SOURCE_DEAD_GAP_CHECKER"
+elif [[ -x "$repo_root/verification/build/source_dead_gap_check" ]]; then
+  source_dead_gap_checker="$repo_root/verification/build/source_dead_gap_check"
+fi
+
 if "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$tmp/bad-timeout" \
@@ -226,7 +239,7 @@ if "$harness" \
     --build-dir "$timeout_build" \
     --out-dir "$timeout_out" \
     --timeout-seconds 1 \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-timeout.out \
     2>/tmp/k26-harness-timeout.err; then
   echo "harness accepted a timed-out K26 continuation" >&2
@@ -268,7 +281,7 @@ if "$harness" \
     --build-dir "$runtime_limit_build" \
     --out-dir "$runtime_limit_out" \
     --max-runtime-seconds 2 \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-runtime-limit.out \
     2>/tmp/k26-harness-runtime-limit.err; then
   echo "harness accepted a K26 continuation past total runtime limit" >&2
@@ -359,7 +372,7 @@ live_out="$tmp/live-out"
 if "$harness" \
     --build-dir "$live_build" \
     --out-dir "$live_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-live.out \
     2>/tmp/k26-harness-live.err; then
   echo "harness accepted a live-source K26 continuation as source-dead" >&2
@@ -404,7 +417,7 @@ target_not_reached_out="$tmp/target-not-reached-out"
 if "$harness" \
     --build-dir "$target_not_reached_build" \
     --out-dir "$target_not_reached_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-target-not-reached.out \
     2>/tmp/k26-harness-target-not-reached.err; then
   echo "harness accepted target-not-reached terminal death as source-dead" >&2
@@ -439,7 +452,7 @@ blocked_out="$tmp/blocked"
 if "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$blocked_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-blocked.out 2>/tmp/k26-harness-blocked.err; then
   echo "harness accepted a run without k26-source-dead-cert.json" >&2
   exit 1
@@ -558,7 +571,7 @@ generated_summary_out="$tmp/generated-summary"
 if "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$generated_summary_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     --source-dead-checker "$auto_source_dead_checker" \
     >/tmp/k26-harness-generated-summary.out \
     2>/tmp/k26-harness-generated-summary.err; then
@@ -579,7 +592,7 @@ missing_expansion_path_out="$tmp/missing-expansion-path"
 if OMIT_PORT_EXPANSION_PATH=1 "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$missing_expansion_path_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     --source-dead-checker "$auto_source_dead_checker" \
     >/tmp/k26-harness-missing-expansion-path.out \
     2>/tmp/k26-harness-missing-expansion-path.err; then
@@ -595,7 +608,7 @@ missing_accumulator_out="$tmp/missing-terminal-accumulator"
 if OMIT_TERMINAL_ACCUMULATOR=1 "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$missing_accumulator_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-missing-terminal-accumulator.out \
     2>/tmp/k26-harness-missing-terminal-accumulator.err; then
   echo "harness synthesized a source-dead gap without terminal accumulator evidence" >&2
@@ -610,7 +623,7 @@ if EXPECT_TILEOP_THREADS=6 "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$threaded_out" \
     --tileop-threads 6 \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-threaded.out 2>/tmp/k26-harness-threaded.err; then
   echo "harness accepted a thread-pinned run without k26-source-dead-cert.json" >&2
   exit 1
@@ -625,7 +638,7 @@ if "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$chunked_out" \
     --continuation-chunk-bands 2 \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-chunked.out 2>/tmp/k26-harness-chunked.err; then
   echo "harness accepted a chunked run without k26-source-dead-cert.json" >&2
   exit 1
@@ -689,7 +702,7 @@ if "$harness" \
     --out-dir "$resume_out" \
     --continuation-chunk-bands 2 \
     --resume-existing \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     >/tmp/k26-harness-resume-existing.out \
     2>/tmp/k26-harness-resume-existing.err; then
   echo "harness accepted a resumed chunked run without k26-source-dead-cert.json" >&2
@@ -817,7 +830,7 @@ checked_out="$tmp/checked"
   --build-dir "$build_dir" \
   --out-dir "$checked_out" \
   --cert-in "$cert" \
-  --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+  --source-dead-gap-checker "$source_dead_gap_checker" \
   --source-dead-checker "$fake_source_dead_checker" \
   >/tmp/k26-harness-checked.out
 grep -q 'K26_FULL_RUN_BUNDLE_CHECKED' "$checked_out/status.txt"
@@ -843,7 +856,7 @@ if "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$bad_origin_path_out" \
     --cert-in "$bad_origin_path_cert" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     --source-dead-checker "$fake_source_dead_checker" \
     >/tmp/k26-harness-bad-origin-path.out \
     2>/tmp/k26-harness-bad-origin-path.err; then
@@ -861,7 +874,7 @@ checked_chunked_out="$tmp/checked-chunked"
   --out-dir "$checked_chunked_out" \
   --continuation-chunk-bands 2 \
   --cert-in "$cert" \
-  --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+  --source-dead-gap-checker "$source_dead_gap_checker" \
   --source-dead-checker "$fake_source_dead_checker" \
   >/tmp/k26-harness-checked-chunked.out
 grep -q 'K26_FULL_RUN_BUNDLE_CHECKED' "$checked_chunked_out/status.txt"
@@ -893,7 +906,7 @@ perl -0pi -e \
   "s/[0-9a-f]{64}  k26-continuation-chunks\\.jsonl/${bad_ledger_digest}  k26-continuation-chunks.jsonl/" \
   "$bad_ledger_out/k26-full-run-artifacts.sha256"
 if "$bundle_checker" "$bad_ledger_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     --source-dead-checker "$fake_source_dead_checker" \
     >/tmp/k26-harness-bad-ledger.out \
     2>/tmp/k26-harness-bad-ledger.err; then
@@ -914,7 +927,7 @@ perl -0pi -e \
   "s/[0-9a-f]{64}  k26-source-dead-gap\\.json/${bad_gap_digest}  k26-source-dead-gap.json/" \
   "$bad_gap_ledger_out/k26-full-run-artifacts.sha256"
 if "$bundle_checker" "$bad_gap_ledger_out" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     --source-dead-checker "$fake_source_dead_checker" \
     >/tmp/k26-harness-bad-gap-ledger.out \
     2>/tmp/k26-harness-bad-gap-ledger.err; then
@@ -933,7 +946,7 @@ if "$harness" \
     --build-dir "$build_dir" \
     --out-dir "$summary_out" \
     --cert-in "$summary_cert" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     --source-dead-checker "$fake_source_dead_checker" \
     >/tmp/k26-harness-summary.out \
     2>/tmp/k26-harness-summary.err; then

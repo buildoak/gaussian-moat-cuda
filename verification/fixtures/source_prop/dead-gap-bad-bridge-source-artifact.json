@@ -18,8 +18,8 @@
       "norm_sq": 1031522101121
     }
   },
-  "prefix_manifest_artifact": {
-    "name": "k26-prefix-manifest.txt",
+  "prefix_live_handoff_artifact": {
+    "name": "k26-prefix-live-handoff.txt",
     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
   "prefix_witness_artifact": {

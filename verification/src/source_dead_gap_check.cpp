@@ -277,8 +277,8 @@ std::string verify_gap(const nlohmann::json& gap) {
   require_point(target, "tsuchimura_endpoint", kEndpointB, kEndpointA);
   require_point(target, "canonical_octant_endpoint", kEndpointA, kEndpointB);
 
-  require_artifact(gap, "prefix_manifest_artifact",
-                   "k26-prefix-manifest.txt");
+  require_artifact(gap, "prefix_live_handoff_artifact",
+                   "k26-prefix-live-handoff.txt");
   require_artifact(gap, "prefix_witness_artifact",
                    "k26-prefix-witness.txt");
   require_artifact(gap, "continuation_artifact",
