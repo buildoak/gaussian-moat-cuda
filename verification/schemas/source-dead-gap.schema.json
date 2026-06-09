@@ -13,7 +13,7 @@
     "k_sq",
     "terminal_radius",
     "target",
-    "prefix_manifest_artifact",
+    "prefix_live_handoff_artifact",
     "prefix_witness_artifact",
     "continuation_artifact",
     "bz_evidence",
@@ -59,12 +59,12 @@
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     },
-    "prefix_manifest_artifact": {
+    "prefix_live_handoff_artifact": {
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "sha256"],
       "properties": {
-        "name": { "const": "k26-prefix-manifest.txt" },
+        "name": { "const": "k26-prefix-live-handoff.txt" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     },

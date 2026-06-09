@@ -108,6 +108,19 @@ fi
 SH
 chmod +x "$fake_source_dead_gap_checker"
 
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "$script_dir/../../.." && pwd)"
+source_dead_gap_checker="$fake_source_dead_gap_checker"
+if [[ -n "${SOURCE_DEAD_GAP_CHECKER:-}" ]]; then
+  if [[ ! -x "$SOURCE_DEAD_GAP_CHECKER" ]]; then
+    echo "SOURCE_DEAD_GAP_CHECKER is not executable: $SOURCE_DEAD_GAP_CHECKER" >&2
+    exit 2
+  fi
+  source_dead_gap_checker="$SOURCE_DEAD_GAP_CHECKER"
+elif [[ -x "$repo_root/verification/build/source_dead_gap_check" ]]; then
+  source_dead_gap_checker="$repo_root/verification/build/source_dead_gap_check"
+fi
+
 write_manifest() {
   local dir="$1"
   : > "$dir/k26-full-run-artifacts.sha256"
@@ -221,7 +234,7 @@ grep -q 'missing required --source-dead-gap-checker' \
   "$tmp/missing-gap-checker.log"
 "$checker" "$good" \
   --source-dead-checker "$fake_source_dead_checker" \
-  --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+  --source-dead-gap-checker "$source_dead_gap_checker" \
   > "$tmp/good.log"
 grep -q 'K26_FULL_RUN_BUNDLE_DRAFT_PASS' "$tmp/good.log"
 
@@ -232,7 +245,7 @@ perl -0pi -e 's/"schedule_segment_start":2/"schedule_segment_start":3/' \
 write_manifest "$bad_chunk_ledger"
 if "$checker" "$bad_chunk_ledger" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-chunk-ledger.log" 2>&1; then
   echo "checker accepted malformed chunk ledger in its own fixture" >&2
   exit 1
@@ -249,7 +262,7 @@ JSON
 write_manifest "$summary_nonclaim"
 if "$checker" "$summary_nonclaim" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/summary-nonclaim.log" 2>&1; then
   echo "checker accepted summary-only non-claim cert as completed K26 bundle" >&2
   exit 1
@@ -264,7 +277,7 @@ perl -0pi -e 's/"source_path":\[\{"a":0,"b":3,"norm_sq":9\},\{"a":376039,"b":943
 write_manifest "$bad_cert_source_path_binding"
 if "$checker" "$bad_cert_source_path_binding" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-source-path-binding.log" 2>&1; then
   echo "checker accepted source-dead cert path not assembled from run artifacts" >&2
   exit 1
@@ -281,7 +294,7 @@ JSON
 write_manifest "$bad_summary_path"
 if "$checker" "$bad_summary_path" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-summary-path.log" 2>&1; then
   echo "checker accepted summary-only cert whose source path exceeds inventory summary" >&2
   exit 1
@@ -295,7 +308,7 @@ perl -0pi -e 's/SOURCE_DEAD_CERT_COORDINATE_PATH_MISSING/WRONG_BLOCKER/' \
   "$bad_gap/k26-source-dead-gap.json"
 if "$checker" "$bad_gap" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap.log" 2>&1; then
   echo "checker accepted stale artifact hash after gap mutation" >&2
   exit 1
@@ -305,7 +318,7 @@ grep -q 'artifact hash mismatch for k26-source-dead-gap.json' \
 write_manifest "$bad_gap"
 if "$checker" "$bad_gap" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap-rehashed.log" 2>&1; then
   echo "checker accepted malformed source-dead gap artifact" >&2
   exit 1
@@ -319,7 +332,7 @@ perl -0pi -e 's/"target_atom_path_length":3/"target_atom_path_length":4/' \
 write_manifest "$bad_gap_binding"
 if "$checker" "$bad_gap_binding" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap-binding.log" 2>&1; then
   echo "checker accepted gap atom path length that disagrees with continuation" >&2
   exit 1
@@ -333,7 +346,7 @@ perl -0pi -e 's/"prefix_witness_artifact":\{"name":"k26-prefix-witness\.txt","sh
 write_manifest "$bad_gap_prefix_witness"
 if "$checker" "$bad_gap_prefix_witness" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap-prefix-witness.log" 2>&1; then
   echo "checker accepted source-dead gap with mismatched prefix witness hash" >&2
   exit 1
@@ -355,7 +368,7 @@ perl -0pi -e \
 write_manifest "$bad_prefix_witness_row"
 if "$checker" "$bad_prefix_witness_row" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-prefix-witness-row.log" 2>&1; then
   echo "checker accepted prefix witness that omits mixed-path source atom" >&2
   exit 1
@@ -370,7 +383,7 @@ perl -0pi -e 's/"origin_prefix_witness_seed_norm_sq":9/"origin_prefix_witness_se
 write_manifest "$bad_prefix_path"
 if "$checker" "$bad_prefix_path" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-prefix-path.log" 2>&1; then
   echo "checker accepted source-dead gap with bad prefix witness path seed" >&2
   exit 1
@@ -385,7 +398,7 @@ perl -0pi -e 's/7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95
 write_manifest "$bad_gap_bz"
 if "$checker" "$bad_gap_bz" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap-bz.log" 2>&1; then
   echo "checker accepted source-dead gap with mismatched BZ digest" >&2
   exit 1
@@ -399,7 +412,7 @@ perl -0pi -e 's/"observed_schedule_digest_hex":"7c820f641cc218631ddc2bc22c5767a7
 write_manifest "$bad_gap_bz_obligation"
 if "$checker" "$bad_gap_bz_obligation" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap-bz-obligation.log" 2>&1; then
   echo "checker accepted source-dead gap with mismatched BZ obligation digest" >&2
   exit 1
@@ -414,7 +427,7 @@ perl -0pi -e 's/"observed_target_bridge_edges":9/"observed_target_bridge_edges":
 write_manifest "$bad_gap_target_bridge"
 if "$checker" "$bad_gap_target_bridge" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap-target-bridge.log" 2>&1; then
   echo "checker accepted source-dead gap with mismatched target bridge edge count" >&2
   exit 1
@@ -429,7 +442,7 @@ perl -0pi -e 's/"claim-grade verifier binding the coordinate path to terminal in
 write_manifest "$bad_gap_missing_list"
 if "$checker" "$bad_gap_missing_list" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-gap-missing-list.log" 2>&1; then
   echo "checker accepted source-dead gap with incomplete missing-obligation list" >&2
   exit 1
@@ -443,7 +456,7 @@ perl -0pi -e 's/"canonical_octant_endpoint":\{"a":376039,"b":943460/"canonical_o
   "$bad_command_target/k26_source_run_commands.json"
 if "$checker" "$bad_command_target" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-command-target.log" 2>&1; then
   echo "checker accepted stale artifact hash after command target mutation" >&2
   exit 1
@@ -453,7 +466,7 @@ grep -q 'artifact hash mismatch for k26_source_run_commands.json' \
 write_manifest "$bad_command_target"
 if "$checker" "$bad_command_target" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-command-target-rehashed.log" 2>&1; then
   echo "checker accepted command contract with wrong canonical endpoint" >&2
   exit 1
@@ -467,7 +480,7 @@ perl -0pi -e 's/--endpoint-a 376039 --endpoint-b 943460/--endpoint-a 376038 --en
   "$bad_command_prefix/k26_source_run_commands.json"
 if "$checker" "$bad_command_prefix" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-command-prefix.log" 2>&1; then
   echo "checker accepted stale artifact hash after prefix endpoint mutation" >&2
   exit 1
@@ -477,7 +490,7 @@ grep -q 'artifact hash mismatch for k26_source_run_commands.json' \
 write_manifest "$bad_command_prefix"
 if "$checker" "$bad_command_prefix" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-command-prefix-rehashed.log" 2>&1; then
   echo "checker accepted command contract with wrong prefix endpoint flags" >&2
   exit 1
@@ -491,7 +504,7 @@ perl -0pi -e 's/"schedule_boundary_count":124/"schedule_boundary_count":123/' \
   "$bad_command_schedule/k26_source_run_commands.json"
 if "$checker" "$bad_command_schedule" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-command-schedule.log" 2>&1; then
   echo "checker accepted stale artifact hash after command schedule mutation" >&2
   exit 1
@@ -501,7 +514,7 @@ grep -q 'artifact hash mismatch for k26_source_run_commands.json' \
 write_manifest "$bad_command_schedule"
 if "$checker" "$bad_command_schedule" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-command-schedule-rehashed.log" 2>&1; then
   echo "checker accepted command contract with wrong schedule boundary count" >&2
   exit 1
@@ -515,7 +528,7 @@ perl -0pi -e 's/7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95
   "$bad_digest/k26_source_run_profile.json"
 if "$checker" "$bad_digest" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-digest.log" 2>&1; then
   echo "checker accepted stale artifact hash after profile mutation" >&2
   exit 1
@@ -525,7 +538,7 @@ grep -q 'artifact hash mismatch for k26_source_run_profile.json' \
 write_manifest "$bad_digest"
 if "$checker" "$bad_digest" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-digest-rehashed.log" 2>&1; then
   echo "checker accepted mismatched BZ digest" >&2
   exit 1
@@ -538,7 +551,7 @@ perl -0pi -e 's/"claim_label":"SOURCE_ORIGIN_K26"/"claim_label":"SOURCE_ORIGIN_K
   "$bad_profile_claim/k26_source_run_profile.json"
 if "$checker" "$bad_profile_claim" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-profile-claim.log" 2>&1; then
   echo "checker accepted stale artifact hash after profile claim mutation" >&2
   exit 1
@@ -548,7 +561,7 @@ grep -q 'artifact hash mismatch for k26_source_run_profile.json' \
 write_manifest "$bad_profile_claim"
 if "$checker" "$bad_profile_claim" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-profile-claim-rehashed.log" 2>&1; then
   echo "checker accepted non-K26 source run profile claim label" >&2
   exit 1
@@ -562,7 +575,7 @@ perl -0pi -e 's/"profile_id":"k26-source-run-profile"/"profile_id":"k26-other-pr
   "$bad_profile_id/k26_source_run_profile.json"
 if "$checker" "$bad_profile_id" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-profile-id.log" 2>&1; then
   echo "checker accepted stale artifact hash after profile id mutation" >&2
   exit 1
@@ -572,7 +585,7 @@ grep -q 'artifact hash mismatch for k26_source_run_profile.json' \
 write_manifest "$bad_profile_id"
 if "$checker" "$bad_profile_id" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-profile-id-rehashed.log" 2>&1; then
   echo "checker accepted non-K26 source run profile id" >&2
   exit 1
@@ -586,7 +599,7 @@ perl -0pi -e 's/"terminal_radius":1015645/"terminal_radius":1015644/' \
   "$bad_profile_schedule/k26_source_run_profile.json"
 if "$checker" "$bad_profile_schedule" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-profile-schedule.log" 2>&1; then
   echo "checker accepted stale artifact hash after profile schedule mutation" >&2
   exit 1
@@ -596,7 +609,7 @@ grep -q 'artifact hash mismatch for k26_source_run_profile.json' \
 write_manifest "$bad_profile_schedule"
 if "$checker" "$bad_profile_schedule" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-profile-schedule-rehashed.log" 2>&1; then
   echo "checker accepted profile with wrong terminal radius" >&2
   exit 1
@@ -612,7 +625,7 @@ cp "$bad_source_candidate_bridge/k26-continuation-result.json" \
   "$bad_source_candidate_bridge/k26-continuation-chunk-001.json"
 if "$checker" "$bad_source_candidate_bridge" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-source-candidate-bridge-stale.log" 2>&1; then
   echo "checker accepted stale artifact hash after source unsafe bridge mutation" >&2
   exit 1
@@ -622,7 +635,7 @@ grep -q 'artifact hash mismatch for k26-continuation-result.json' \
 write_manifest "$bad_source_candidate_bridge"
 if "$checker" "$bad_source_candidate_bridge" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-source-candidate-bridge.log" 2>&1; then
   echo "checker accepted source unsafe candidate gap" >&2
   exit 1
@@ -636,7 +649,7 @@ perl -0pi -e 's/"digest_hex":"0123456789abcdef0123456789abcdef0123456789abcdef01
   "$bad_cert_summary/k26-source-dead-cert.json"
 if "$checker" "$bad_cert_summary" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-summary.log" 2>&1; then
   echo "checker accepted stale artifact hash after cert summary mutation" >&2
   exit 1
@@ -646,7 +659,7 @@ grep -q 'artifact hash mismatch for k26-source-dead-cert.json' \
 write_manifest "$bad_cert_summary"
 if "$checker" "$bad_cert_summary" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-summary-rehashed.log" 2>&1; then
   echo "checker accepted cert summary that disagrees with continuation" >&2
   exit 1
@@ -660,7 +673,7 @@ perl -0pi -e 's/"source_mode":"ORIGIN_SOURCE"/"source_mode":"CERTIFIED_SEED"/' \
   "$bad_cert_metadata/k26-source-dead-cert.json"
 if "$checker" "$bad_cert_metadata" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-metadata.log" 2>&1; then
   echo "checker accepted stale artifact hash after cert metadata mutation" >&2
   exit 1
@@ -670,7 +683,7 @@ grep -q 'artifact hash mismatch for k26-source-dead-cert.json' \
 write_manifest "$bad_cert_metadata"
 if "$checker" "$bad_cert_metadata" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-metadata-rehashed.log" 2>&1; then
   echo "checker accepted non-origin source mode in K26 source-dead cert" >&2
   exit 1
@@ -684,7 +697,7 @@ perl -0pi -e 's/"profile_id":"k26-source-run-profile"/"profile_id":"k26-other-pr
   "$bad_cert_profile/k26-source-dead-cert.json"
 if "$checker" "$bad_cert_profile" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-profile.log" 2>&1; then
   echo "checker accepted stale artifact hash after cert profile mutation" >&2
   exit 1
@@ -694,7 +707,7 @@ grep -q 'artifact hash mismatch for k26-source-dead-cert.json' \
 write_manifest "$bad_cert_profile"
 if "$checker" "$bad_cert_profile" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-profile-rehashed.log" 2>&1; then
   echo "checker accepted source-dead cert bound to wrong profile id" >&2
   exit 1
@@ -709,7 +722,7 @@ perl -0pi -e 's/"artifact_hash":"sha256:[0-9a-f]{64}"/"artifact_hash":"sha256:ff
 write_manifest "$bad_cert_artifact_hash"
 if "$checker" "$bad_cert_artifact_hash" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-artifact-hash.log" 2>&1; then
   echo "checker accepted cert artifact hash not bound to continuation" >&2
   exit 1
@@ -723,7 +736,7 @@ perl -0pi -e 's/"source_path_provenance":"coordinate_gaussian_prime_path"/"sourc
   "$bad_cert_path_provenance/k26-source-dead-cert.json"
 if "$checker" "$bad_cert_path_provenance" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-path-provenance.log" 2>&1; then
   echo "checker accepted stale artifact hash after cert path provenance mutation" >&2
   exit 1
@@ -733,7 +746,7 @@ grep -q 'artifact hash mismatch for k26-source-dead-cert.json' \
 write_manifest "$bad_cert_path_provenance"
 if "$checker" "$bad_cert_path_provenance" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-path-provenance-rehashed.log" 2>&1; then
   echo "checker accepted mixed coordinate/port path provenance as K26 source-dead cert" >&2
   exit 1
@@ -748,7 +761,7 @@ perl -0pi -e 's/"source_path":\[\{"a":0,"b":3,"norm_sq":9\},\{"a":376039,"b":943
 write_manifest "$bad_cert_origin_path"
 if "$checker" "$bad_cert_origin_path" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/bad-cert-origin-path.log" 2>&1; then
   echo "checker accepted K26 source-dead cert whose path starts at endpoint" >&2
   exit 1
@@ -761,7 +774,7 @@ write_bundle "$missing"
 rm "$missing/k26-source-dead-cert.json"
 if "$checker" "$missing" \
     --source-dead-checker "$fake_source_dead_checker" \
-    --source-dead-gap-checker "$fake_source_dead_gap_checker" \
+    --source-dead-gap-checker "$source_dead_gap_checker" \
     > "$tmp/missing.log" 2>&1; then
   echo "checker accepted missing source-dead cert" >&2
   exit 1
