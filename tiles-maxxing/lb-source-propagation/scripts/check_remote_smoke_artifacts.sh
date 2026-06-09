@@ -87,6 +87,37 @@ require_json_string_value() {
   printf '%s\n' "$value"
 }
 
+json_path_string_value() {
+  local path="$1"
+  local dotted_path="$2"
+  python3 - "$path" "$dotted_path" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], "r", encoding="utf-8") as fh:
+    value = json.load(fh)
+for part in sys.argv[2].split("."):
+    if not isinstance(value, dict) or part not in value:
+        raise SystemExit(1)
+    value = value[part]
+if not isinstance(value, str):
+    raise SystemExit(1)
+print(value)
+PY
+}
+
+require_json_path_string_value() {
+  local path="$1"
+  local dotted_path="$2"
+  local value
+  value="$(json_path_string_value "$path" "$dotted_path")"
+  if [[ -z "$value" ]]; then
+    echo "artifact check failed: missing JSON string path ${dotted_path} ($path)" >&2
+    exit 1
+  fi
+  printf '%s\n' "$value"
+}
+
 require_equal() {
   local expected="$1"
   local actual="$2"
@@ -396,7 +427,8 @@ require_grep '--target-a 376039 --target-b 943460' \
 bz_digest="$(require_json_string_value "$out_dir/k26_bz_schedule_check.json" schedule_digest_hex)"
 plan_digest="$(require_json_string_value "$out_dir/k26_execution_plan.json" schedule_digest_hex)"
 profile_digest="$(require_json_string_value "$out_dir/k26_source_run_profile.json" schedule_digest_hex)"
-commands_digest="$(require_json_string_value "$out_dir/k26_source_run_commands.json" schedule_digest_hex)"
+commands_digest="$(require_json_path_string_value \
+  "$out_dir/k26_source_run_commands.json" continuation.schedule_digest_hex)"
 require_equal "$bz_digest" "$plan_digest" "K26 BZ digest plan binding"
 require_equal "$bz_digest" "$profile_digest" "K26 BZ digest profile binding"
 require_equal "$bz_digest" "$commands_digest" "K26 BZ digest command binding"
