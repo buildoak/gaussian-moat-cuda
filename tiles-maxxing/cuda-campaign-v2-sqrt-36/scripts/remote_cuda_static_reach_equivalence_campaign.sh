@@ -256,6 +256,22 @@ run_case() {
     "$label" "$label" "$label" "$label" "$label" \
     >> "$out_dir/cases.jsonl"
   log "END_CASE ${label} exit=${rc} wall_seconds=$((end_epoch - begin_epoch))"
+  return "$rc"
+}
+
+run_required_case() {
+  local label="$1"
+  local rc
+  set +e
+  run_case "$@"
+  rc="$?"
+  set -e
+  if [[ "$rc" != "0" ]]; then
+    log "STOP_AFTER_CASE_FAILURE ${label} exit=${rc}"
+    summary_status="$(summarize)"
+    echo "$summary_status" > "$out_dir/status.txt"
+    exit "$rc"
+  fi
 }
 
 summarize() {
@@ -476,24 +492,24 @@ if [[ "$include_diagnostic_sub4096" == "1" ]]; then
     --allow-diagnostic-microband-width
 fi
 
-run_case phase0_r60000000_w8192_split4096_full_static 60000000 60008192 4096 \
+run_required_case phase0_r60000000_w8192_split4096_full_static 60000000 60008192 4096 \
   --enable-full-static-handoff
 
-run_case phase0_r60000000_w8192_split4096_stitched_only 60000000 60008192 4096 \
+run_required_case phase0_r60000000_w8192_split4096_stitched_only 60000000 60008192 4096 \
   --skip-full-compositor
 
-run_case phase0_r60000000_w32768_split8192_stitched_only 60000000 60032768 8192 \
+run_required_case phase0_r60000000_w32768_split8192_stitched_only 60000000 60032768 8192 \
   --skip-full-compositor
 
 if [[ "$include_optional_r80" == "1" ]]; then
-  run_case phase0_r80000000_w32768_split8192_stitched_only 80000000 80032768 8192 \
+  run_required_case phase0_r80000000_w32768_split8192_stitched_only 80000000 80032768 8192 \
     --skip-full-compositor
 fi
 
 if [[ "$include_full_static_production" == "1" ]]; then
-  run_case phase0_r60000000_w32768_split8192_full_static 60000000 60032768 8192 \
+  run_required_case phase0_r60000000_w32768_split8192_full_static 60000000 60032768 8192 \
     --enable-full-static-handoff
-  run_case phase0_r80000000_w32768_split8192_full_static 80000000 80032768 8192 \
+  run_required_case phase0_r80000000_w32768_split8192_full_static 80000000 80032768 8192 \
     --enable-full-static-handoff
 fi
 
