@@ -107,6 +107,7 @@ foreach(bad_source_dead_cert
     dead-cert-bad-accumulator-claim
     dead-cert-bad-artifact-hash
     dead-cert-bad-claim-accumulator-completeness
+    dead-cert-bad-claim-accumulator-embedded-replay-no-artifact
     dead-cert-bad-claim-accumulator-flag
     dead-cert-bad-claim-accumulator-missing-replay
     dead-cert-bad-claim-accumulator-missing-verifier-evidence
@@ -145,6 +146,7 @@ foreach(bad_source_terminal_inventory_replay
     terminal-inventory-replay-bad-duplicate
     terminal-inventory-replay-bad-false-complete
     terminal-inventory-replay-bad-false-overflow
+    terminal-inventory-replay-bad-missing-expected-bindings
     terminal-inventory-replay-bad-missing-non-path-atom
     terminal-inventory-replay-bad-negative-port
     terminal-inventory-replay-bad-noncanonical
