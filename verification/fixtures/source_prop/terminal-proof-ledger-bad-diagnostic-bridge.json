@@ -3,13 +3,92 @@
   "ledger_id": "terminal-proof-ledger-bad-diagnostic-bridge",
   "claim_label": "SOURCE_ORIGIN_DIAGNOSTIC",
   "claim_status": "SOURCE_TERMINAL_PROOF_LEDGER_DRAFT",
-  "geometry": { "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC", "k_sq": 26, "terminal_radius": 20, "endpoint": { "a": 0, "b": 3, "norm_sq": 9 } },
-  "run_identity": { "source_id": "omega", "source_mode": "ORIGIN_SOURCE", "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC", "oracle_id": "tileop-local-v1", "build_id": "local-test", "commit_id": "abc123", "support_envelope_id": "bounded-terminal-fixture", "boundary_ownership": "canonical_cut", "port_overhang_policy": "ceil_sqrt_k", "bz_status": "BZ_CLEAN_DIAGNOSTIC", "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222", "bz_schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222" },
-  "incoming_handoff": { "artifact": { "relative_path": "terminal-proof-ledger-artifacts/incoming-handoff.json", "name": "incoming-handoff.json", "byte_count": 345, "sha256": "ad4912a576703a25f2826c244d38dd5fff16ed4f85a65e2d2a6f7f3f6f88c763" }, "band_index": 7, "cut_radius": 1200, "k_sq": 26, "source_id": "omega", "source_mode": "ORIGIN_SOURCE", "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222", "oracle_id": "tileop-local-v1", "build_id": "local-test", "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC" },
-  "chunk_ledger_artifact": { "relative_path": "terminal-proof-ledger-artifacts/chunk-ledger.jsonl", "name": "chunk-ledger.jsonl", "byte_count": 148, "sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e" },
-  "bz_schedule": { "status": "BZ_CLEAN_DIAGNOSTIC", "digest_algorithm": "sha256:bounded_terminal_fixture_schedule_v1", "digest_hex": "2222222222222222222222222222222222222222222222222222222222222222", "accepted_for_schedule": true, "accepted_for_claim": false },
-  "terminal_death": { "artifact": { "relative_path": "terminal-proof-ledger-artifacts/terminal-death.json", "name": "terminal-death.json", "byte_count": 191, "sha256": "9056e1594c80f494f4b4a3234f17af548c8f42a8bc2dadbbfb2624ba375b17d0" }, "previous_handoff_sha256": "ad4912a576703a25f2826c244d38dd5fff16ed4f85a65e2d2a6f7f3f6f88c763", "terminal_death_root": "terminal-root-valid" },
-  "bridge_obligations": { "scope": "diagnostic_source_only", "all_incoming_checked": true, "all_incoming_unsafe_candidate_atoms": 1, "diagnostic_source_only_unsafe_candidate_atoms": 0 },
-  "source_dead_cert": { "expected_status": "SOURCE_DEAD_CERT_DRAFT_PASS", "artifact": { "relative_path": "terminal-proof-ledger-artifacts/source-dead-cert.json", "name": "source-dead-cert.json", "byte_count": 2335, "sha256": "0f141a8b250aa69b9a1b10dc23cdb5a6988a6f5fb79e240c28382608758bf1df" } },
-  "inventory_replay_result": { "expected_status": "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS", "artifact": { "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-result.json", "name": "inventory-replay-result.json", "byte_count": 619, "sha256": "2ba11e9d9218d956befdf1eea185f2bd09816218de47094c4f2e210180b8f86e" } }
+  "geometry": {
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+    "k_sq": 26,
+    "terminal_radius": 20,
+    "endpoint": {
+      "a": 0,
+      "b": 3,
+      "norm_sq": 9
+    }
+  },
+  "run_identity": {
+    "source_id": "omega",
+    "source_mode": "ORIGIN_SOURCE",
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+    "oracle_id": "tileop-local-v1",
+    "build_id": "local-test",
+    "commit_id": "abc123",
+    "support_envelope_id": "bounded-terminal-fixture",
+    "boundary_ownership": "canonical_cut",
+    "port_overhang_policy": "ceil_sqrt_k",
+    "bz_status": "BZ_CLEAN_DIAGNOSTIC",
+    "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "bz_schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "incoming_handoff": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/incoming-handoff.json",
+      "name": "incoming-handoff.json",
+      "byte_count": 505,
+      "sha256": "9095e4d9a0a8a54675337755643541f1a2079919b4c6a353aa5ba89d5840b856"
+    },
+    "band_index": 7,
+    "cut_radius": 1200,
+    "k_sq": 26,
+    "source_id": "omega",
+    "source_mode": "ORIGIN_SOURCE",
+    "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "oracle_id": "tileop-local-v1",
+    "build_id": "local-test",
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC"
+  },
+  "chunk_ledger_artifact": {
+    "relative_path": "terminal-proof-ledger-artifacts/chunk-ledger.jsonl",
+    "name": "chunk-ledger.jsonl",
+    "byte_count": 148,
+    "sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e"
+  },
+  "bz_schedule": {
+    "status": "BZ_CLEAN_DIAGNOSTIC",
+    "digest_algorithm": "sha256:bounded_terminal_fixture_schedule_v1",
+    "digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "accepted_for_schedule": true,
+    "accepted_for_claim": false
+  },
+  "terminal_death": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/terminal-death.json",
+      "name": "terminal-death.json",
+      "byte_count": 191,
+      "sha256": "10c838fa2534a7476d6efd1a4c926a059d7fdf6095b5adf43fd733568b190354"
+    },
+    "previous_handoff_sha256": "9095e4d9a0a8a54675337755643541f1a2079919b4c6a353aa5ba89d5840b856",
+    "terminal_death_root": "terminal-root-valid"
+  },
+  "bridge_obligations": {
+    "scope": "diagnostic_source_only",
+    "all_incoming_checked": true,
+    "all_incoming_unsafe_candidate_atoms": 1,
+    "diagnostic_source_only_unsafe_candidate_atoms": 0
+  },
+  "source_dead_cert": {
+    "expected_status": "SOURCE_DEAD_CERT_DRAFT_PASS",
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/source-dead-cert.json",
+      "name": "source-dead-cert.json",
+      "byte_count": 2335,
+      "sha256": "0f141a8b250aa69b9a1b10dc23cdb5a6988a6f5fb79e240c28382608758bf1df"
+    }
+  },
+  "inventory_replay_result": {
+    "expected_status": "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-result.json",
+      "name": "inventory-replay-result.json",
+      "byte_count": 619,
+      "sha256": "2ba11e9d9218d956befdf1eea185f2bd09816218de47094c4f2e210180b8f86e"
+    }
+  }
 }

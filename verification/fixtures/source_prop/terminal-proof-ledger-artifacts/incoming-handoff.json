@@ -8,5 +8,9 @@
   "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
   "oracle_id": "tileop-local-v1",
   "build_id": "local-test",
+  "commit_id": "abc123",
+  "support_envelope_id": "bounded-terminal-fixture",
+  "boundary_ownership": "canonical_cut",
+  "port_overhang_policy": "ceil_sqrt_k",
   "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC"
 }

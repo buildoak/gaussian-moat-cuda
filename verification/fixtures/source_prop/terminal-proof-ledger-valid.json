@@ -7,7 +7,11 @@
     "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
     "k_sq": 26,
     "terminal_radius": 20,
-    "endpoint": { "a": 0, "b": 3, "norm_sq": 9 }
+    "endpoint": {
+      "a": 0,
+      "b": 3,
+      "norm_sq": 9
+    }
   },
   "run_identity": {
     "source_id": "omega",
@@ -27,8 +31,8 @@
     "artifact": {
       "relative_path": "terminal-proof-ledger-artifacts/incoming-handoff.json",
       "name": "incoming-handoff.json",
-      "byte_count": 345,
-      "sha256": "ad4912a576703a25f2826c244d38dd5fff16ed4f85a65e2d2a6f7f3f6f88c763"
+      "byte_count": 505,
+      "sha256": "9095e4d9a0a8a54675337755643541f1a2079919b4c6a353aa5ba89d5840b856"
     },
     "band_index": 7,
     "cut_radius": 1200,
@@ -58,9 +62,9 @@
       "relative_path": "terminal-proof-ledger-artifacts/terminal-death.json",
       "name": "terminal-death.json",
       "byte_count": 191,
-      "sha256": "9056e1594c80f494f4b4a3234f17af548c8f42a8bc2dadbbfb2624ba375b17d0"
+      "sha256": "10c838fa2534a7476d6efd1a4c926a059d7fdf6095b5adf43fd733568b190354"
     },
-    "previous_handoff_sha256": "ad4912a576703a25f2826c244d38dd5fff16ed4f85a65e2d2a6f7f3f6f88c763",
+    "previous_handoff_sha256": "9095e4d9a0a8a54675337755643541f1a2079919b4c6a353aa5ba89d5840b856",
     "terminal_death_root": "terminal-root-valid"
   },
   "bridge_obligations": {
