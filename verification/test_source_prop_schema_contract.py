@@ -209,6 +209,16 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "source_coordinate_carry_atoms_with_next_band_candidates",
             bridge_safety["required"],
         )
+        self.assertIn(
+            "unbridged_unsafe_candidate_atoms",
+            bridge_safety["required"],
+        )
+        self.assertEqual(
+            bridge_safety["properties"]["unbridged_unsafe_candidate_atoms"][
+                "const"
+            ],
+            0,
+        )
 
     def test_source_dead_gap_schema_requires_bz_schedule_obligation(self) -> None:
         schema = load_json(DEAD_GAP_SCHEMA_PATH)
@@ -363,6 +373,17 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         self.assertTrue(
             claim_accumulator["claim_grade_inventory_accepted"]["const"],
         )
+        replay = schema["properties"]["terminal_source_inventory_accumulator"][
+            "properties"
+        ]["independent_replay"]
+        self.assertEqual(
+            replay["properties"]["mode"]["const"],
+            "listed_coordinate_atom_replay",
+        )
+        self.assertEqual(
+            replay["properties"]["domain"]["const"],
+            "coordinate_gaussian_prime_atoms",
+        )
         claim_forbidden = claim_rule["then"]["not"]["anyOf"]
         self.assertIn({"required": ["proof_status"]}, claim_forbidden)
         self.assertIn({"required": ["non_claim"]}, claim_forbidden)
@@ -406,6 +427,7 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "duplicate_free",
             "retired_component_finalized",
             "overflow_checked",
+            "independent_replay",
         ):
             self.assertIn(field, claim_shape["required"])
         self.assertTrue(

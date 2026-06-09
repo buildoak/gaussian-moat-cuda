@@ -148,6 +148,14 @@
       "additionalProperties": false,
       "required": [
         "seam_bridge_policy",
+        "coordinate_carry_atoms_with_next_band_candidates",
+        "bridged_coordinate_carry_atoms",
+        "unbridged_coordinate_carry_atoms",
+        "unbridged_without_next_band_candidates",
+        "unbridged_with_next_band_candidates",
+        "unbridged_dead_end_candidate_atoms",
+        "unbridged_unsafe_candidate_atoms",
+        "bridge_rejected_candidate_atoms",
         "source_coordinate_carry_atoms_with_next_band_candidates",
         "source_bridged_coordinate_carry_atoms",
         "source_unbridged_coordinate_carry_atoms",
@@ -159,6 +167,35 @@
       ],
       "properties": {
         "seam_bridge_policy": { "const": "diagnostic_allow_unbridged" },
+        "coordinate_carry_atoms_with_next_band_candidates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bridged_coordinate_carry_atoms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unbridged_coordinate_carry_atoms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unbridged_without_next_band_candidates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unbridged_with_next_band_candidates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unbridged_dead_end_candidate_atoms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unbridged_unsafe_candidate_atoms": { "const": 0 },
+        "bridge_rejected_candidate_atoms": {
+          "type": "integer",
+          "minimum": 0
+        },
         "source_coordinate_carry_atoms_with_next_band_candidates": {
           "type": "integer",
           "minimum": 0

@@ -619,6 +619,8 @@ require_grep '"tileop_overflows":0' "$continuation" \
   "K26 continuation overflow-free"
 require_grep '"source_unbridged_unsafe_candidate_atoms":0' "$continuation" \
   "K26 continuation source unsafe bridge"
+require_grep '"unbridged_unsafe_candidate_atoms":0' "$continuation" \
+  "K26 continuation total unsafe bridge"
 require_grep '"target":\{"enabled":true,"a":376039,"b":943460,"norm_sq":1031522101121,"seen":true.*"source_reached":true' "$continuation" \
   "K26 continuation target source reachability"
 require_grep '"path_provenance":"mixed_coordinate_port_atom_chain_non_claim"' "$continuation" \
@@ -670,6 +672,8 @@ require_grep '"bridge_safety":.*"source_coordinate_carry_atoms_with_next_band_ca
   "K26 source-dead gap source candidate bridge count"
 require_grep '"bridge_safety":.*"source_unbridged_unsafe_candidate_atoms":0' "$gap" \
   "K26 source-dead gap unsafe bridge stop condition"
+require_grep '"bridge_safety":.*"unbridged_unsafe_candidate_atoms":0' "$gap" \
+  "K26 source-dead gap total unsafe bridge stop condition"
 require_grep '"target_path_provenance":"mixed_coordinate_port_atom_chain_non_claim"' "$gap" \
   "K26 source-dead gap target path provenance"
 require_grep '"coordinate_path_obligation":.*"required_provenance":"coordinate_gaussian_prime_path".*"observed_provenance":"mixed_coordinate_port_atom_chain_non_claim".*"per_port_coordinate_expansion":"available_summary_non_claim".*"per_port_coordinate_expansion_required_edges":[1-9][0-9]*.*"per_port_coordinate_expansion_available_edges":[1-9][0-9]*.*"per_port_coordinate_expansion_path_points_total":[1-9][0-9]*.*"claim_grade_path_accepted":false' "$gap" \

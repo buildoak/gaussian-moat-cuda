@@ -389,6 +389,8 @@ std::string verify_gap(const nlohmann::json& gap) {
       require_u64(bridge_safety, "source_unbridged_dead_end_candidate_atoms");
   const std::uint64_t source_unsafe =
       require_u64(bridge_safety, "source_unbridged_unsafe_candidate_atoms");
+  const std::uint64_t total_unsafe =
+      require_u64(bridge_safety, "unbridged_unsafe_candidate_atoms");
   (void)require_u64(bridge_safety, "source_bridge_rejected_candidate_atoms");
   if (source_unbridged != source_without_candidates + source_with_candidates) {
     throw std::runtime_error("bridge safety source unbridged counts do not add up");
@@ -402,6 +404,10 @@ std::string verify_gap(const nlohmann::json& gap) {
   }
   if (source_unsafe != 0) {
     throw std::runtime_error("bridge safety has unsafe source unbridged candidates");
+  }
+  if (total_unsafe != 0) {
+    throw std::runtime_error(
+        "bridge safety has unsafe total unbridged candidates");
   }
 
   const std::string target_path_provenance =
