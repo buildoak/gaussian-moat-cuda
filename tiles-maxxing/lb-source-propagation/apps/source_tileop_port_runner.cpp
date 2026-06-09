@@ -2408,6 +2408,9 @@ int main(int argc, char** argv) {
             << (config.require_full_bridge ? "require_full_bridge"
                                            : "diagnostic_allow_unbridged")
             << "\","
+            << "\"claim_bridge_safety_gate\":\"all_incoming_coordinate_carry_unsafe_candidates\","
+            << "\"claim_bridge_safety_proof_status\":\"NON_CLAIM_GATE_EVIDENCE\","
+            << "\"source_bridge_safety_scope\":\"diagnostic_preclosure_telemetry\","
             << "\"k_sq\":" << campaign::k_sq_value
             << ",\"r_start\":" << config.r_start
             << ",\"r_final\":" << processed_outer
@@ -2445,6 +2448,8 @@ int main(int argc, char** argv) {
             << ",\"unbridged_dead_end_candidate_atoms\":"
             << unbridged_dead_end_candidate_atoms
             << ",\"unbridged_unsafe_candidate_atoms\":"
+            << unbridged_unsafe_candidate_atoms
+            << ",\"claim_unbridged_unsafe_candidate_atoms\":"
             << unbridged_unsafe_candidate_atoms
             << ",\"bridge_rejected_candidate_atoms\":"
             << bridge_rejected_candidate_atoms

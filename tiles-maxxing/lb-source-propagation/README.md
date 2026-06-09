@@ -173,11 +173,11 @@ The runner also has `--require-full-bridge`, which rejects a live handoff
 when any coordinate carry atom lacks a first-band TileOp-port bridge. That
 strict mode is a conservative diagnostic guardrail, not the K26 run contract.
 The sharper certificate condition is
-`source_unbridged_unsafe_candidate_atoms == 0`: source-connected carry atoms
-may be unbridged only when no legal next-band candidate exists or when every
-candidate is a dead-end TileOp component with no encoded face ports. K26 still
-remains diagnostic until the corresponding terminal inventory and coordinate
-path layers are certificate-grade.
+`unbridged_unsafe_candidate_atoms == 0` across all incoming coordinate carry:
+neutral carry is included because it can later weld to source. The source-only
+unsafe counters remain diagnostic/preclosure telemetry. K26 still remains
+diagnostic until the corresponding terminal inventory and coordinate path
+layers are certificate-grade.
 With `--target-a/--target-b`, the runner also inserts a canonical coordinate
 target atom when the target prime is seen in a TileOp band, bridges it to its
 visible TileOp-port component, and reports whether that coordinate target is in

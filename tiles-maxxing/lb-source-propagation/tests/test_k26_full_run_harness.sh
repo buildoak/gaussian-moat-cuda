@@ -21,7 +21,7 @@ CACHE
 cat > "$build_dir/k26_source_run_commands" <<'SH'
 #!/usr/bin/env bash
 cat <<'JSON'
-{"schema":"lb_source_k26_run_commands_v1","claim_label":"SOURCE_ORIGIN_K26","executable_now":false,"build":{"required_k_sq":26},"target":{"tsuchimura_endpoint":{"a":943460,"b":376039,"norm_sq":1031522101121},"canonical_octant_endpoint":{"a":376039,"b":943460,"norm_sq":1031522101121}},"prefix":{"command":"source_origin_cpu_runner --endpoint-a 376039 --endpoint-b 943460 --live-manifest-out k26-prefix-live-handoff.txt"},"continuation":{"r_start":8192,"r_final":1015645,"schedule_boundary_count":124,"schedule_segment_count":123,"schedule_min_width":8029,"schedule_max_width":8193,"schedule_digest_algorithm":"sha256:lb_source_k26_repaired_bz_schedule_v1","schedule_digest_hex":"7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95","seam_bridge_policy":"diagnostic_allow_unbridged","blocked_if_unbridged_coordinate_carry_atoms":false,"claim_grade_requires_source_unbridged_unsafe_candidate_atoms":0,"schedule_radii_csv":"8192,122879,475135,622591,1015645","command":"source_tileop_port_runner --target-a 376039 --target-b 943460 --live-manifest-in k26-prefix-live-handoff.txt --live-manifest-band-index 0 --live-manifest-source-mode ORIGIN_SOURCE --live-manifest-source-id omega --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 --live-manifest-build-id local_sidecar_build --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1 --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000 --live-manifest-overflow-summary none"}}
+{"schema":"lb_source_k26_run_commands_v1","claim_label":"SOURCE_ORIGIN_K26","executable_now":false,"build":{"required_k_sq":26},"target":{"tsuchimura_endpoint":{"a":943460,"b":376039,"norm_sq":1031522101121},"canonical_octant_endpoint":{"a":376039,"b":943460,"norm_sq":1031522101121}},"prefix":{"command":"source_origin_cpu_runner --endpoint-a 376039 --endpoint-b 943460 --live-manifest-out k26-prefix-live-handoff.txt"},"continuation":{"r_start":8192,"r_final":1015645,"schedule_boundary_count":124,"schedule_segment_count":123,"schedule_min_width":8029,"schedule_max_width":8193,"schedule_digest_algorithm":"sha256:lb_source_k26_repaired_bz_schedule_v1","schedule_digest_hex":"7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95","seam_bridge_policy":"diagnostic_allow_unbridged","blocked_if_unbridged_coordinate_carry_atoms":false,"claim_bridge_safety_gate":"all_incoming_coordinate_carry_unsafe_candidates","claim_grade_requires_unbridged_unsafe_candidate_atoms":0,"source_unbridged_unsafe_candidate_atoms_scope":"diagnostic_preclosure_telemetry","schedule_radii_csv":"8192,122879,475135,622591,1015645","command":"source_tileop_port_runner --target-a 376039 --target-b 943460 --live-manifest-in k26-prefix-live-handoff.txt --live-manifest-band-index 0 --live-manifest-source-mode ORIGIN_SOURCE --live-manifest-source-id omega --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 --live-manifest-build-id local_sidecar_build --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1 --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000 --live-manifest-overflow-summary none"}}
 JSON
 SH
 
@@ -160,11 +160,11 @@ cat > "$fake_source_dead_gap_checker" <<'SH'
 set -euo pipefail
 if grep -q '"schema":"lb_source_k26_source_dead_gap_v1"' "$1" &&
     grep -q '"target_atom_path":\[1615075207963900,-25220051735553,1615075207964004\]' "$1"; then
-  echo '{"status":"SOURCE_DEAD_GAP_NON_CLAIM_PASS","bridge_safety":"accepted_non_claim","coordinate_path_obligation":"blocked_coordinate_gaussian_prime_path","bz_schedule_obligation":"blocked_schedule_only_non_claim","terminal_inventory_obligation":"blocked_claim_grade_terminal_inventory","claim_grade":false}'
+  echo '{"status":"SOURCE_DEAD_GAP_NON_CLAIM_PASS","bridge_safety":"all_incoming_claim_gate_pass_non_claim","source_bridge_safety":"diagnostic_preclosure_telemetry","coordinate_path_obligation":"blocked_coordinate_gaussian_prime_path","bz_schedule_obligation":"blocked_schedule_only_non_claim","terminal_inventory_obligation":"blocked_claim_grade_terminal_inventory","claim_grade":false}'
 elif grep -q '"schema":"lb_source_k26_source_dead_gap_v1"' "$1" &&
     grep -q '"blocker":"SOURCE_DEAD_CERT_TARGET_NOT_REACHED"' "$1" &&
     grep -q '"target_atom_path":\[\]' "$1"; then
-  echo '{"status":"SOURCE_DEAD_GAP_NON_CLAIM_PASS","bridge_safety":"accepted_non_claim","coordinate_path_obligation":"blocked_target_not_reached","bz_schedule_obligation":"blocked_schedule_only_non_claim","terminal_inventory_obligation":"blocked_claim_grade_terminal_inventory","claim_grade":false}'
+  echo '{"status":"SOURCE_DEAD_GAP_NON_CLAIM_PASS","bridge_safety":"all_incoming_claim_gate_pass_non_claim","source_bridge_safety":"diagnostic_preclosure_telemetry","coordinate_path_obligation":"blocked_target_not_reached","bz_schedule_obligation":"blocked_schedule_only_non_claim","terminal_inventory_obligation":"blocked_claim_grade_terminal_inventory","claim_grade":false}'
 else
   echo 'SOURCE_DEAD_GAP_REJECT: bad fixture' >&2
   exit 1
@@ -494,7 +494,7 @@ grep -q 'K26_FULL_RUN_BUNDLE_BLOCKED_SOURCE_DEAD_CERT_MISSING' \
   "$blocked_out/status.txt"
 grep -q 'source_dead_gap_check_status=SOURCE_DEAD_GAP_NON_CLAIM_PASS' \
   "$blocked_out/status.txt"
-grep -q 'source_dead_gap_bridge_safety=accepted_non_claim' \
+grep -q 'source_dead_gap_bridge_safety=all_incoming_claim_gate_pass_non_claim' \
   "$blocked_out/status.txt"
 grep -q 'source_dead_gap_coordinate_path_obligation=blocked_coordinate_gaussian_prime_path' \
   "$blocked_out/status.txt"

@@ -191,7 +191,10 @@
           "type": "integer",
           "minimum": 0
         },
-        "unbridged_unsafe_candidate_atoms": { "const": 0 },
+        "unbridged_unsafe_candidate_atoms": {
+          "description": "Claim-facing all-incoming coordinate carry unsafe candidate gate; neutral carry is included because it can later weld to source.",
+          "const": 0
+        },
         "bridge_rejected_candidate_atoms": {
           "type": "integer",
           "minimum": 0
@@ -220,7 +223,10 @@
           "type": "integer",
           "minimum": 0
         },
-        "source_unbridged_unsafe_candidate_atoms": { "const": 0 },
+        "source_unbridged_unsafe_candidate_atoms": {
+          "description": "Source-only preclosure diagnostic telemetry; not the claim-facing bridge safety gate.",
+          "const": 0
+        },
         "source_bridge_rejected_candidate_atoms": {
           "type": "integer",
           "minimum": 0

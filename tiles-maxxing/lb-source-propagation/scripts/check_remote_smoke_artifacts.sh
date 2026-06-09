@@ -395,8 +395,8 @@ require_grep '"seam_bridge_policy":"diagnostic_allow_unbridged"' \
   "$out_dir/k26_source_run_commands.json" "K26 run commands diagnostic seam bridge"
 require_grep '"blocked_if_unbridged_coordinate_carry_atoms":false' \
   "$out_dir/k26_source_run_commands.json" "K26 run commands allow classified unbridged carry"
-require_grep '"claim_grade_requires_source_unbridged_unsafe_candidate_atoms":0' \
-  "$out_dir/k26_source_run_commands.json" "K26 run commands unsafe bridge stop condition"
+require_grep '"claim_bridge_safety_gate":"all_incoming_coordinate_carry_unsafe_candidates","claim_grade_requires_unbridged_unsafe_candidate_atoms":0,"source_unbridged_unsafe_candidate_atoms_scope":"diagnostic_preclosure_telemetry"' \
+  "$out_dir/k26_source_run_commands.json" "K26 run commands all-incoming unsafe bridge stop condition"
 require_grep '"recommended_chunk_bands":8' \
   "$out_dir/k26_source_run_commands.json" "K26 run commands chunk size"
 require_grep '"resume_existing_supported":true' \

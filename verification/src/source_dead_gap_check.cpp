@@ -402,12 +402,13 @@ std::string verify_gap(const nlohmann::json& gap) {
   if (source_with_candidates != source_dead_end + source_unsafe) {
     throw std::runtime_error("bridge safety source candidate counts do not add up");
   }
-  if (source_unsafe != 0) {
-    throw std::runtime_error("bridge safety has unsafe source unbridged candidates");
-  }
   if (total_unsafe != 0) {
     throw std::runtime_error(
-        "bridge safety has unsafe total unbridged candidates");
+        "claim bridge safety has unsafe all-incoming unbridged candidates");
+  }
+  if (source_unsafe != 0) {
+    throw std::runtime_error(
+        "diagnostic source bridge safety has unsafe source unbridged candidates");
   }
 
   const std::string target_path_provenance =
@@ -761,7 +762,8 @@ int main(int argc, char** argv) {
     const nlohmann::json gap = nlohmann::json::parse(in);
     const std::string coordinate_path_obligation = verify_gap(gap);
     std::cout << "{\"status\":\"SOURCE_DEAD_GAP_NON_CLAIM_PASS\","
-              << "\"bridge_safety\":\"accepted_non_claim\","
+              << "\"bridge_safety\":\"all_incoming_claim_gate_pass_non_claim\","
+              << "\"source_bridge_safety\":\"diagnostic_preclosure_telemetry\","
               << "\"coordinate_path_obligation\":\""
               << coordinate_path_obligation << "\","
               << "\"bz_schedule_obligation\":\"blocked_schedule_only_non_claim\","
