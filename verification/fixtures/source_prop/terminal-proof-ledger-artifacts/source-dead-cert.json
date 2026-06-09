@@ -10,7 +10,10 @@
     "build_id": "local-test",
     "bz_status": "BZ_CLEAN_DIAGNOSTIC",
     "bz_schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
-    "artifact_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    "artifact_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "support_envelope_id": "bounded-terminal-fixture",
+    "boundary_ownership": "canonical_cut",
+    "port_overhang_policy": "ceil_sqrt_k"
   },
   "terminal_source_inventory_mode": "claim_grade_accumulator",
   "k_sq": 26,

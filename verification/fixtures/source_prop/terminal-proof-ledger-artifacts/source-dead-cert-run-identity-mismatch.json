@@ -1,0 +1,71 @@
+{
+  "schema": "lb_source_dead_cert_draft_v1",
+  "certificate_id": "cert-terminal-ledger-valid",
+  "profile_id": "profile-terminal-ledger-valid",
+  "metadata": {
+    "source_mode": "ORIGIN_SOURCE",
+    "source_id": "omega",
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+    "commit_id": "wrong-commit",
+    "build_id": "local-test",
+    "bz_status": "BZ_CLEAN_DIAGNOSTIC",
+    "bz_schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "artifact_hash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "support_envelope_id": "wrong-envelope",
+    "boundary_ownership": "wrong-boundary",
+    "port_overhang_policy": "wrong-overhang"
+  },
+  "terminal_source_inventory_mode": "claim_grade_accumulator",
+  "k_sq": 26,
+  "terminal_radius": 20,
+  "negative_guard_pass": true,
+  "endpoint": {
+    "a": 0,
+    "b": 3,
+    "norm_sq": 9
+  },
+  "endpoint_atom_id": 3,
+  "source_path_provenance": "coordinate_gaussian_prime_path",
+  "source_path": [
+    {
+      "a": 0,
+      "b": 3,
+      "norm_sq": 9
+    }
+  ],
+  "terminal_source_inventory_summary": {
+    "count": 3,
+    "digest_algorithm": "sha256:lb_source_inventory_v1",
+    "digest_hex": "2edd19016f57a2405cde9a82081e3af5138330ff61ac9c7ea2665823dd5df5b3",
+    "max_norm_sq": 13,
+    "max_norm_atom_ids": [
+      8589934595
+    ]
+  },
+  "terminal_source_inventory_accumulator": {
+    "mode": "claim_grade_digest_accumulator",
+    "provenance": "terminal_component_inventory_accumulator",
+    "terminal_death_root": "terminal-root-valid",
+    "accumulator_algorithm": "sha256:lb_source_inventory_v1",
+    "complete_stream_observed": true,
+    "canonical_order": true,
+    "duplicate_free": true,
+    "retired_component_finalized": true,
+    "overflow_checked": true,
+    "listed_inventory_present": false,
+    "claim_grade_inventory_accepted": true,
+    "count": 3,
+    "digest_algorithm": "sha256:lb_source_inventory_v1",
+    "digest_hex": "2edd19016f57a2405cde9a82081e3af5138330ff61ac9c7ea2665823dd5df5b3",
+    "max_norm_sq": 13,
+    "max_norm_atom_ids": [
+      8589934595
+    ]
+  },
+  "terminal_source_inventory_replay_result_artifact": {
+    "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-result.json",
+    "name": "inventory-replay-result.json",
+    "byte_count": 619,
+    "sha256": "2ba11e9d9218d956befdf1eea185f2bd09816218de47094c4f2e210180b8f86e"
+  }
+}

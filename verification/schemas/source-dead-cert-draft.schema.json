@@ -204,6 +204,9 @@
         "source_id": { "type": "string", "minLength": 1 },
         "geometry_id": { "type": "string", "minLength": 1 },
         "commit_id": { "type": "string", "minLength": 1 },
+        "support_envelope_id": { "type": "string", "minLength": 1 },
+        "boundary_ownership": { "type": "string", "minLength": 1 },
+        "port_overhang_policy": { "type": "string", "minLength": 1 },
         "build_id": { "type": "string", "minLength": 1 },
         "bz_status": { "type": "string", "minLength": 1 },
         "bz_schedule_digest_algorithm": {

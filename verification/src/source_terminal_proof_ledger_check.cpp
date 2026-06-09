@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -52,6 +53,15 @@ std::uint64_t require_u64(const nlohmann::json& object, const char* field) {
   return value.get<std::uint64_t>();
 }
 
+std::int64_t require_i64(const nlohmann::json& object, const char* field) {
+  const nlohmann::json& value = require_field(object, field);
+  if (!value.is_number_integer()) {
+    throw std::runtime_error(std::string("field ") + field +
+                             " must be integer, got " + type_name(value));
+  }
+  return value.get<std::int64_t>();
+}
+
 bool require_bool(const nlohmann::json& object, const char* field) {
   const nlohmann::json& value = require_field(object, field);
   if (!value.is_boolean()) {
@@ -94,6 +104,186 @@ bool sha256_hex_shape(std::string_view value) {
   return std::all_of(value.begin(), value.end(), [](unsigned char ch) {
     return std::isdigit(ch) != 0 || (ch >= 'a' && ch <= 'f');
   });
+}
+
+struct Point {
+  std::int64_t a = 0;
+  std::int64_t b = 0;
+  std::uint64_t norm_sq = 0;
+
+  friend bool operator==(const Point&, const Point&) = default;
+};
+
+std::uint64_t norm_sq_checked(std::int64_t a, std::int64_t b) {
+  if (a < 0 || b < 0) {
+    throw std::runtime_error("path point has negative coordinate");
+  }
+  const unsigned __int128 norm =
+      static_cast<unsigned __int128>(a) * static_cast<unsigned __int128>(a) +
+      static_cast<unsigned __int128>(b) * static_cast<unsigned __int128>(b);
+  if (norm > std::numeric_limits<std::uint64_t>::max()) {
+    throw std::runtime_error("path point norm overflows u64");
+  }
+  return static_cast<std::uint64_t>(norm);
+}
+
+Point require_point(const nlohmann::json& object, const char* field) {
+  const nlohmann::json& raw = require_object(object, field);
+  Point point;
+  point.a = require_i64(raw, "a");
+  point.b = require_i64(raw, "b");
+  point.norm_sq = require_u64(raw, "norm_sq");
+  if (point.a < 0 || point.b < 0) {
+    throw std::runtime_error(std::string(field) +
+                             " must be in first quadrant");
+  }
+  if (norm_sq_checked(point.a, point.b) != point.norm_sq) {
+    throw std::runtime_error(std::string(field) + " norm_sq mismatch");
+  }
+  return point;
+}
+
+std::uint64_t mul_mod(std::uint64_t a,
+                      std::uint64_t b,
+                      std::uint64_t mod) {
+  return static_cast<std::uint64_t>(
+      (static_cast<unsigned __int128>(a) * b) % mod);
+}
+
+std::uint64_t pow_mod(std::uint64_t base,
+                      std::uint64_t exp,
+                      std::uint64_t mod) {
+  std::uint64_t result = 1;
+  base %= mod;
+  while (exp != 0) {
+    if ((exp & 1U) != 0) result = mul_mod(result, base, mod);
+    exp >>= 1U;
+    if (exp != 0) base = mul_mod(base, base, mod);
+  }
+  return result;
+}
+
+bool is_prime_u64(std::uint64_t n) {
+  if (n < 2) return false;
+  for (const std::uint64_t p : {2ULL, 3ULL, 5ULL, 7ULL, 11ULL, 13ULL,
+                                17ULL, 19ULL, 23ULL, 29ULL, 31ULL, 37ULL}) {
+    if (n == p) return true;
+    if (n % p == 0) return false;
+  }
+  std::uint64_t d = n - 1;
+  std::uint32_t s = 0;
+  while ((d & 1U) == 0) {
+    d >>= 1U;
+    ++s;
+  }
+  const auto witness_passes = [&](std::uint64_t a) {
+    if (a % n == 0) return true;
+    std::uint64_t x = pow_mod(a, d, n);
+    if (x == 1 || x == n - 1) return true;
+    for (std::uint32_t r = 1; r < s; ++r) {
+      x = mul_mod(x, x, n);
+      if (x == n - 1) return true;
+    }
+    return false;
+  };
+  for (const std::uint64_t a : {2ULL, 325ULL, 9375ULL, 28178ULL, 450775ULL,
+                                9780504ULL, 1795265022ULL}) {
+    if (!witness_passes(a)) return false;
+  }
+  return true;
+}
+
+std::uint64_t floor_sqrt_u64(std::uint64_t n) {
+  std::uint64_t lo = 0;
+  std::uint64_t hi = 1ULL << 32;
+  while (lo + 1 < hi) {
+    const std::uint64_t mid = lo + (hi - lo) / 2;
+    if (static_cast<unsigned __int128>(mid) * mid <= n) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+bool is_gaussian_prime_norm(std::uint64_t n) {
+  if (n == 2) return true;
+  if (is_prime_u64(n)) return (n & 3ULL) == 1ULL;
+  const std::uint64_t root = floor_sqrt_u64(n);
+  if (root * root != n) return false;
+  return (root & 3ULL) == 3ULL && is_prime_u64(root);
+}
+
+std::uint64_t dist_sq_checked(const Point& lhs, const Point& rhs) {
+  const __int128 da = static_cast<__int128>(lhs.a) - rhs.a;
+  const __int128 db = static_cast<__int128>(lhs.b) - rhs.b;
+  const __int128 dist = da * da + db * db;
+  if (dist < 0 ||
+      static_cast<unsigned __int128>(dist) >
+          std::numeric_limits<std::uint64_t>::max()) {
+    throw std::runtime_error("source path step distance overflows u64");
+  }
+  return static_cast<std::uint64_t>(dist);
+}
+
+std::vector<Point> require_source_path(const nlohmann::json& cert) {
+  const nlohmann::json& raw = require_array(cert, "source_path");
+  if (raw.empty()) {
+    throw std::runtime_error("source_path must be nonempty");
+  }
+  std::vector<Point> path;
+  path.reserve(raw.size());
+  for (const nlohmann::json& item : raw) {
+    if (!item.is_object()) {
+      throw std::runtime_error("source_path item must be object");
+    }
+    Point point;
+    point.a = require_i64(item, "a");
+    point.b = require_i64(item, "b");
+    point.norm_sq = require_u64(item, "norm_sq");
+    if (point.a < 0 || point.b < 0) {
+      throw std::runtime_error("source_path point outside first quadrant");
+    }
+    if (norm_sq_checked(point.a, point.b) != point.norm_sq) {
+      throw std::runtime_error("source_path norm_sq mismatch");
+    }
+    if (!is_gaussian_prime_norm(point.norm_sq)) {
+      throw std::runtime_error("source_path point is not Gaussian prime");
+    }
+    path.push_back(point);
+  }
+  return path;
+}
+
+void require_valid_source_path(const nlohmann::json& cert,
+                               const nlohmann::json& metadata,
+                               const nlohmann::json& geometry) {
+  const std::vector<Point> source_path = require_source_path(cert);
+  const Point endpoint = require_point(geometry, "endpoint");
+  if (!(source_path.back() == endpoint)) {
+    throw std::runtime_error("source_path does not terminate at endpoint");
+  }
+  const std::uint64_t k_sq = require_u64(geometry, "k_sq");
+  if (require_string(metadata, "source_mode") == "ORIGIN_SOURCE" &&
+      source_path.front().norm_sq > k_sq) {
+    throw std::runtime_error("ORIGIN_SOURCE path does not start at Omega-neighbor");
+  }
+  const std::uint64_t terminal_radius =
+      require_u64(geometry, "terminal_radius");
+  const unsigned __int128 terminal_radius_sq =
+      static_cast<unsigned __int128>(terminal_radius) * terminal_radius;
+  for (const Point& path_point : source_path) {
+    if (static_cast<unsigned __int128>(path_point.norm_sq) >
+        terminal_radius_sq) {
+      throw std::runtime_error("source_path point exceeds terminal radius");
+    }
+  }
+  for (std::size_t i = 1; i < source_path.size(); ++i) {
+    if (dist_sq_checked(source_path[i - 1], source_path[i]) > k_sq) {
+      throw std::runtime_error("source_path step exceeds k_sq");
+    }
+  }
 }
 
 class Sha256 {
@@ -459,10 +649,13 @@ void verify_terminal_ledger(const nlohmann::json& ledger,
   }
   const nlohmann::json& metadata = require_object(cert, "metadata");
   for (const char* field : {"source_id", "source_mode", "geometry_id",
-                            "build_id", "bz_status",
+                            "build_id", "commit_id", "support_envelope_id",
+                            "boundary_ownership", "port_overhang_policy",
+                            "bz_status",
                             "bz_schedule_digest_hex"}) {
     require_same_string(metadata, field, run_identity, field);
   }
+  require_valid_source_path(cert, metadata, geometry);
 
   const nlohmann::json& accumulator =
       require_object(cert, "terminal_source_inventory_accumulator");

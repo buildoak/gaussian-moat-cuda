@@ -75,8 +75,8 @@
     "artifact": {
       "relative_path": "terminal-proof-ledger-artifacts/source-dead-cert.json",
       "name": "source-dead-cert.json",
-      "byte_count": 2194,
-      "sha256": "3294e5fbe4761c7f8c68a255c298fe63d110645a30c43cd9554868f3e8b240a4"
+      "byte_count": 2335,
+      "sha256": "0f141a8b250aa69b9a1b10dc23cdb5a6988a6f5fb79e240c28382608758bf1df"
     }
   },
   "inventory_replay_result": {
