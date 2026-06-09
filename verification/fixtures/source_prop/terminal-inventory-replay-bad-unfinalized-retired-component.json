@@ -1,0 +1,10 @@
+{
+  "schema": "lb_source_terminal_inventory_replay_v1",
+  "evidence_id": "terminal-inventory-replay-bad-unfinalized-retired-component",
+  "domain": "coordinate_gaussian_prime_atoms",
+  "terminal_death_root": "terminal-root-valid",
+  "complete_stream_observed": true,
+  "overflow_checked": true,
+  "retired_component_finalized": false,
+  "inventory_atom_ids": [3, 4294967298, 8589934595]
+}

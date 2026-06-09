@@ -24,6 +24,7 @@ foreach(tool
     exact_global_uf
     source_dead_cert_check
     source_dead_gap_check
+    source_terminal_inventory_replay_check
     source_prop_oracle
     tile_sample_check
     span_cert_check)
@@ -81,6 +82,9 @@ add_test(NAME source_dead_cert_fixture_summary_nonclaim_valid
 add_test(NAME source_dead_cert_fixture_claim_accumulator_valid
   COMMAND source_dead_cert_check
     ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/dead-cert-claim-accumulator-valid.json)
+add_test(NAME source_terminal_inventory_replay_fixture_valid
+  COMMAND source_terminal_inventory_replay_check
+    ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/terminal-inventory-replay-valid.json)
 add_test(NAME source_dead_gap_fixture_valid
   COMMAND source_dead_gap_check
     ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/dead-gap-valid.json)
@@ -105,6 +109,7 @@ foreach(bad_source_dead_cert
     dead-cert-bad-claim-accumulator-completeness
     dead-cert-bad-claim-accumulator-flag
     dead-cert-bad-claim-accumulator-missing-replay
+    dead-cert-bad-claim-accumulator-missing-verifier-evidence
     dead-cert-bad-claim-accumulator-mode
     dead-cert-bad-digest
     dead-cert-bad-endpoint-atom-id
@@ -133,6 +138,22 @@ foreach(bad_source_dead_cert
     COMMAND source_dead_cert_check
       ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_dead_cert}.json)
   set_tests_properties(source_dead_cert_fixture_${bad_source_dead_cert}_reject
+    PROPERTIES WILL_FAIL TRUE)
+endforeach()
+foreach(bad_source_terminal_inventory_replay
+    terminal-inventory-replay-bad-composite-coordinate
+    terminal-inventory-replay-bad-duplicate
+    terminal-inventory-replay-bad-false-complete
+    terminal-inventory-replay-bad-false-overflow
+    terminal-inventory-replay-bad-missing-non-path-atom
+    terminal-inventory-replay-bad-negative-port
+    terminal-inventory-replay-bad-noncanonical
+    terminal-inventory-replay-bad-unfinalized-retired-component
+    terminal-inventory-replay-bad-wrong-terminal-root)
+  add_test(NAME source_terminal_inventory_replay_fixture_${bad_source_terminal_inventory_replay}_reject
+    COMMAND source_terminal_inventory_replay_check
+      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_terminal_inventory_replay}.json)
+  set_tests_properties(source_terminal_inventory_replay_fixture_${bad_source_terminal_inventory_replay}_reject
     PROPERTIES WILL_FAIL TRUE)
 endforeach()
 foreach(bad_source_dead_gap

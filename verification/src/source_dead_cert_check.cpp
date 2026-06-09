@@ -640,32 +640,6 @@ void require_claim_grade_accumulator_provenance(
   }
 }
 
-std::vector<std::int64_t> require_accumulator_replay_inventory(
-    const nlohmann::json& accumulator) {
-  const nlohmann::json& replay =
-      require_object(accumulator, "independent_replay");
-  if (require_string(replay, "mode") != "listed_coordinate_atom_replay") {
-    throw std::runtime_error("unsupported accumulator independent replay mode");
-  }
-  if (require_string(replay, "domain") != "coordinate_gaussian_prime_atoms") {
-    throw std::runtime_error("accumulator independent replay domain mismatch");
-  }
-  if (!require_bool(replay, "complete_stream_observed")) {
-    throw std::runtime_error(
-        "accumulator independent replay did not observe complete stream");
-  }
-  if (!require_bool(replay, "canonical_order")) {
-    throw std::runtime_error(
-        "accumulator independent replay is not canonical order");
-  }
-  if (!require_bool(replay, "duplicate_free")) {
-    throw std::runtime_error(
-        "accumulator independent replay is not duplicate-free");
-  }
-  return require_inventory_array(replay, "inventory_atom_ids",
-                                 "accumulator independent replay inventory");
-}
-
 bool has_i64(const std::vector<std::int64_t>& values, std::int64_t value) {
   return std::find(values.begin(), values.end(), value) != values.end();
 }
@@ -722,6 +696,61 @@ void require_summary_covers_source_path(
   }
   if (source_path_atom_ids_out != nullptr) {
     *source_path_atom_ids_out = std::move(source_path_atom_ids);
+  }
+}
+
+void require_terminal_inventory_replay_evidence(
+    const nlohmann::json& evidence, const nlohmann::json& accumulator,
+    const nlohmann::json& summary) {
+  if (require_string(evidence, "schema") !=
+      "lb_source_terminal_inventory_replay_result_v1") {
+    throw std::runtime_error("terminal inventory replay evidence schema mismatch");
+  }
+  if (require_string(evidence, "status") !=
+      "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS") {
+    throw std::runtime_error("terminal inventory replay evidence did not pass");
+  }
+  if (require_string(evidence, "verifier") !=
+      "source_terminal_inventory_replay_check") {
+    throw std::runtime_error("terminal inventory replay verifier mismatch");
+  }
+  if (require_string(evidence, "domain") !=
+      "coordinate_gaussian_prime_atoms") {
+    throw std::runtime_error("terminal inventory replay domain mismatch");
+  }
+  for (const char* field : {"complete_stream_observed", "canonical_order",
+                            "duplicate_free", "overflow_checked",
+                            "retired_component_finalized"}) {
+    if (!require_bool(evidence, field)) {
+      throw std::runtime_error(std::string("terminal inventory replay ") +
+                               field + " is false");
+    }
+  }
+  const std::string terminal_death_root =
+      require_string(accumulator, "terminal_death_root");
+  if (terminal_death_root.empty() ||
+      require_string(evidence, "terminal_death_root") != terminal_death_root) {
+    throw std::runtime_error(
+        "terminal inventory replay terminal death root mismatch");
+  }
+  if (require_u64(evidence, "count") != require_u64(summary, "count")) {
+    throw std::runtime_error("terminal inventory replay count mismatch");
+  }
+  if (require_string(evidence, "digest_algorithm") !=
+      require_string(summary, "digest_algorithm")) {
+    throw std::runtime_error(
+        "terminal inventory replay digest algorithm mismatch");
+  }
+  if (require_string(evidence, "digest_hex") !=
+      require_string(summary, "digest_hex")) {
+    throw std::runtime_error("terminal inventory replay digest mismatch");
+  }
+  if (require_u64(evidence, "max_norm_sq") !=
+      require_u64(summary, "max_norm_sq")) {
+    throw std::runtime_error("terminal inventory replay max norm mismatch");
+  }
+  if (require_summary_ties(evidence) != require_summary_ties(summary)) {
+    throw std::runtime_error("terminal inventory replay max norm ties mismatch");
   }
 }
 
@@ -877,51 +906,16 @@ CertStatus verify_source_dead_cert(const nlohmann::json& cert) {
         require_object(cert, "terminal_source_inventory_accumulator");
     require_terminal_inventory_accumulator_shape(
         accumulator, summary, "claim_grade_digest_accumulator", true);
+    if (has_field(accumulator, "independent_replay")) {
+      throw std::runtime_error(
+          "claim-grade accumulator nested producer replay is not accepted");
+    }
     require_claim_grade_accumulator_provenance(accumulator, summary);
-    const std::vector<std::int64_t> replay_inventory =
-        require_accumulator_replay_inventory(accumulator);
-    if (replay_inventory.empty()) {
-      throw std::runtime_error(
-          "accumulator independent replay inventory must be nonempty");
-    }
-    const std::int64_t endpoint_atom_id =
-        coordinate_atom_id_for_point(endpoint);
-    if (!std::binary_search(replay_inventory.begin(), replay_inventory.end(),
-                            endpoint_atom_id)) {
-      throw std::runtime_error(
-          "accumulator independent replay omits source_path endpoint atom");
-    }
-    for (const Point& path_point : source_path) {
-      const std::int64_t path_atom_id = coordinate_atom_id_for_point(path_point);
-      if (!std::binary_search(replay_inventory.begin(), replay_inventory.end(),
-                              path_atom_id)) {
-        throw std::runtime_error(
-            "accumulator independent replay omits source_path atom");
-      }
-    }
-    if (require_u64(summary, "count") != replay_inventory.size()) {
-      throw std::runtime_error("accumulator independent replay count mismatch");
-    }
-    if (require_string(summary, "digest_hex") !=
-        inventory_digest(replay_inventory)) {
-      throw std::runtime_error("accumulator independent replay digest mismatch");
-    }
-    std::uint64_t replay_max_norm_sq = 0;
-    const std::vector<std::int64_t> replay_ties =
-        max_norm_atom_ids(replay_inventory, replay_max_norm_sq);
-    if (static_cast<unsigned __int128>(replay_max_norm_sq) >
-        static_cast<unsigned __int128>(terminal_radius) * terminal_radius) {
-      throw std::runtime_error(
-          "accumulator independent replay max_norm_sq exceeds terminal radius");
-    }
-    if (require_u64(summary, "max_norm_sq") != replay_max_norm_sq) {
-      throw std::runtime_error(
-          "accumulator independent replay max_norm_sq mismatch");
-    }
-    if (require_summary_ties(summary) != replay_ties) {
-      throw std::runtime_error(
-          "accumulator independent replay max_norm_atom_ids mismatch");
-    }
+    const nlohmann::json& replay_evidence =
+        require_object(cert, "terminal_source_inventory_replay_evidence");
+    require_terminal_inventory_replay_evidence(replay_evidence, accumulator,
+                                               summary);
+    require_summary_covers_source_path(summary, source_path, terminal_radius);
     const std::uint64_t count = require_u64(summary, "count");
     const std::uint64_t max_norm_sq = require_u64(summary, "max_norm_sq");
     const std::vector<std::int64_t> ties = require_summary_ties(summary);
