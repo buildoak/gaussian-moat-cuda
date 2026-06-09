@@ -275,6 +275,14 @@ class ComponentLinks {
     heads_[head] = link;
   }
 
+  void add_assuming_absent(std::size_t head, std::size_t component) {
+    assert(head < heads_.size());
+    const std::size_t link = components_.size();
+    components_.push_back(component);
+    next_.push_back(heads_[head]);
+    heads_[head] = link;
+  }
+
   template <typename Fn>
   void for_each(std::size_t head, Fn&& fn) const {
     assert(head < heads_.size());
@@ -1107,9 +1115,31 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
           ++root_atoms[root];
           represented_incoming_components.for_each(
               i, [&](std::size_t component) {
-                root_incoming_components.add(root, component);
+                root_incoming_components.add_assuming_absent(root, component);
               });
         }
+        std::vector<std::size_t> root_incoming_seen_epoch(
+            incoming_components.size(), 0);
+        std::size_t root_incoming_epoch = 0;
+        auto for_each_unique_root_incoming =
+            [&](std::size_t root, const auto& fn) {
+              ++root_incoming_epoch;
+              if (root_incoming_epoch == 0) {
+                std::fill(root_incoming_seen_epoch.begin(),
+                          root_incoming_seen_epoch.end(), 0);
+                ++root_incoming_epoch;
+              }
+              root_incoming_components.for_each(
+                  root, [&](std::size_t component) {
+                    assert(component < root_incoming_seen_epoch.size());
+                    if (root_incoming_seen_epoch[component] ==
+                        root_incoming_epoch) {
+                      return;
+                    }
+                    root_incoming_seen_epoch[component] = root_incoming_epoch;
+                    fn(component);
+                  });
+            };
         auto mark_live = [&](std::size_t index) {
           if (live[index] != 0) {
             return;
@@ -1118,16 +1148,16 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
           ++live_count;
           ++root_live_atoms[dsu.find(index)];
         };
-        result.max_root_incoming_links =
-            std::max<std::uint64_t>(
-                result.max_root_incoming_links,
-                static_cast<std::uint64_t>(
-                    root_incoming_components.link_count()));
+        std::uint64_t unique_root_incoming_links = 0;
         for (std::size_t root = 0; root < dsu.size(); ++root) {
-          root_incoming_components.for_each(root, [&](std::size_t component) {
+          for_each_unique_root_incoming(root, [&](std::size_t component) {
+            ++unique_root_incoming_links;
             root_reach[root] |= incoming_components[component].reach;
           });
         }
+        result.max_root_incoming_links =
+            std::max(result.max_root_incoming_links,
+                     unique_root_incoming_links);
         for (std::size_t i = 0; i < all_atoms.size(); ++i) {
           const StaticReachBandAtom& atom = all_atoms[i];
           if (in_final_carry_window(atom.norm_sq, input.outer_radius,
@@ -1155,7 +1185,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
           if ((root_reach[root] & kStaticReachBoth) == kStaticReachBoth) {
             spanning_latched = true;
           }
-          root_incoming_components.for_each(root, [&](std::size_t component) {
+          for_each_unique_root_incoming(root, [&](std::size_t component) {
             incoming_components[component].reach |= root_reach[root];
             incoming_components[component].representative.reset();
           });
@@ -1229,12 +1259,11 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
         for (const std::size_t old_root : live_roots) {
           const std::size_t first_next = first_live_by_root[old_root];
           next_atoms[first_next].reach |= root_reach[old_root];
-          root_incoming_components.for_each(
-              old_root, [&](std::size_t component) {
-                next_represented.add(first_next, component);
-                incoming_components[component].reach |= root_reach[old_root];
-                incoming_components[component].representative = first_next;
-              });
+          for_each_unique_root_incoming(old_root, [&](std::size_t component) {
+            next_represented.add_assuming_absent(first_next, component);
+            incoming_components[component].reach |= root_reach[old_root];
+            incoming_components[component].representative = first_next;
+          });
         }
 
         all_atoms = std::move(next_atoms);
