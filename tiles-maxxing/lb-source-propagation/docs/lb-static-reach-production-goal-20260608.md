@@ -58,17 +58,20 @@ Current evidence:
 Pre-provisioned Vast instance, created by explicit user instruction before the goal loop:
 
 ```text
-instance_id=40106565
+offer_id=37375968
+instance_id=40159968
 label=gaussian-moat-cuda-lb-production-goal
 gpu=RTX 4090
 gpu_ram=24564 MiB
-host_ram_reported_mb=1031833
-driver=580.95.05
-cuda_max_good=13.0
-price_total_per_hour=0.5222222222222221
-location=The Netherlands, NL
-ssh=user@compute.invalid -p 26564
+host_ram_reported_mb=515608
+driver=590.48.01
+cuda_max_good=13.1
+nvcc=12.4
+price_total_per_hour=0.5244444444444444
+location=Japan, JP
+ssh=user@compute.invalid -p 39968
 image=pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel
+provisioned_after_local_commit=022e2e8
 ```
 
 If this instance is still active when the goal starts, reuse it and do not rent a second instance. Treat it as pre-paid readiness capacity: remote setup and light smoke checks are allowed, but production remote gates still wait for the local Waves 0-6 gates unless a coordinator explicitly records a reason to run earlier.
