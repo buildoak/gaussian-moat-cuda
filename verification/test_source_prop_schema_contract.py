@@ -276,6 +276,15 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             ],
             "^sha256:[0-9a-f]{64}$",
         )
+        for field in (
+            "support_envelope_id",
+            "boundary_ownership",
+            "port_overhang_policy",
+        ):
+            self.assertEqual(
+                schema["properties"]["metadata"]["properties"][field]["type"],
+                "string",
+            )
 
         k26_rules = [
             rule["then"]
