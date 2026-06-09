@@ -541,6 +541,15 @@ std::uint64_t coordinate_atom_norm_sq(std::int64_t id) {
   return static_cast<std::uint64_t>(norm);
 }
 
+std::uint64_t coordinate_gaussian_prime_atom_norm_sq(std::int64_t id) {
+  const std::uint64_t norm_sq = coordinate_atom_norm_sq(id);
+  if (!is_gaussian_prime_norm(norm_sq)) {
+    throw std::runtime_error(
+        "terminal inventory replay atom is not a coordinate Gaussian prime");
+  }
+  return norm_sq;
+}
+
 std::int64_t coordinate_atom_id_for_point(const Point& point) {
   if (point.a > std::numeric_limits<std::int32_t>::max() ||
       point.b > std::numeric_limits<std::uint32_t>::max()) {
@@ -571,6 +580,31 @@ std::vector<std::int64_t> max_norm_atom_ids(
     }
   }
   return ties;
+}
+
+std::vector<std::int64_t> require_canonical_replay_atom_array(
+    const nlohmann::json& parent, const char* field) {
+  const nlohmann::json& raw = require_array(parent, field);
+  std::vector<std::int64_t> ids;
+  ids.reserve(raw.size());
+  for (const nlohmann::json& item : raw) {
+    if (!item.is_number_integer()) {
+      throw std::runtime_error(std::string(field) + " item is not integer");
+    }
+    const std::int64_t id = item.get<std::int64_t>();
+    (void)coordinate_gaussian_prime_atom_norm_sq(id);
+    ids.push_back(id);
+  }
+  for (std::size_t i = 1; i < ids.size(); ++i) {
+    if (ids[i - 1] == ids[i]) {
+      throw std::runtime_error(std::string(field) + " contains duplicates");
+    }
+    if (ids[i - 1] > ids[i]) {
+      throw std::runtime_error(std::string(field) +
+                               " is not in canonical raw order");
+    }
+  }
+  return ids;
 }
 
 std::vector<std::int64_t> require_summary_ties(const nlohmann::json& summary) {
@@ -713,8 +747,70 @@ void require_summary_covers_source_path(
 }
 
 void require_terminal_inventory_replay_evidence(
-    const nlohmann::json& evidence, const nlohmann::json& accumulator,
-    const nlohmann::json& summary) {
+    const nlohmann::json& evidence, const nlohmann::json& replay_input,
+    const nlohmann::json& accumulator, const nlohmann::json& summary,
+    const std::set<std::int64_t>& required_source_path_atom_ids) {
+  if (require_string(replay_input, "schema") !=
+      "lb_source_terminal_inventory_replay_v1") {
+    throw std::runtime_error("terminal inventory replay input schema mismatch");
+  }
+  if (require_string(replay_input, "domain") !=
+      "coordinate_gaussian_prime_atoms") {
+    throw std::runtime_error("terminal inventory replay input domain mismatch");
+  }
+  const std::string terminal_death_root =
+      require_string(accumulator, "terminal_death_root");
+  if (require_string(replay_input, "terminal_death_root") !=
+          terminal_death_root ||
+      require_string(replay_input, "expected_terminal_death_root") !=
+          terminal_death_root) {
+    throw std::runtime_error(
+        "terminal inventory replay input terminal death root mismatch");
+  }
+  for (const char* field : {"complete_stream_observed", "overflow_checked",
+                            "retired_component_finalized"}) {
+    if (!require_bool(replay_input, field)) {
+      throw std::runtime_error(std::string("terminal inventory replay input ") +
+                               field + " is false");
+    }
+  }
+  const std::vector<std::int64_t> replay_ids =
+      require_canonical_replay_atom_array(replay_input, "inventory_atom_ids");
+  if (replay_ids.empty()) {
+    throw std::runtime_error("terminal inventory replay input is empty");
+  }
+  for (const std::int64_t atom_id : required_source_path_atom_ids) {
+    if (!std::binary_search(replay_ids.begin(), replay_ids.end(), atom_id)) {
+      throw std::runtime_error(
+          "terminal inventory replay omits source_path atom");
+    }
+  }
+  const std::vector<std::int64_t> expected_ids =
+      require_canonical_replay_atom_array(replay_input, "expected_atom_ids");
+  if (replay_ids != expected_ids) {
+    throw std::runtime_error(
+        "terminal inventory replay input does not match expected set");
+  }
+  const nlohmann::json& expected_summary =
+      require_object(replay_input, "expected_summary");
+  require_inventory_digest_shape(expected_summary);
+  if (require_u64(expected_summary, "count") != replay_ids.size()) {
+    throw std::runtime_error("terminal inventory replay expected count mismatch");
+  }
+  const std::string replay_digest = inventory_digest(replay_ids);
+  if (require_string(expected_summary, "digest_hex") != replay_digest) {
+    throw std::runtime_error(
+        "terminal inventory replay expected digest mismatch");
+  }
+  std::uint64_t replay_max_norm_sq = 0;
+  const std::vector<std::int64_t> replay_ties =
+      max_norm_atom_ids(replay_ids, replay_max_norm_sq);
+  if (require_u64(expected_summary, "max_norm_sq") != replay_max_norm_sq ||
+      require_summary_ties(expected_summary) != replay_ties) {
+    throw std::runtime_error(
+        "terminal inventory replay expected extrema mismatch");
+  }
+
   if (require_string(evidence, "schema") !=
       "lb_source_terminal_inventory_replay_result_v1") {
     throw std::runtime_error("terminal inventory replay evidence schema mismatch");
@@ -731,6 +827,10 @@ void require_terminal_inventory_replay_evidence(
       "coordinate_gaussian_prime_atoms") {
     throw std::runtime_error("terminal inventory replay domain mismatch");
   }
+  if (require_string(evidence, "evidence_id") !=
+      require_string(replay_input, "evidence_id")) {
+    throw std::runtime_error("terminal inventory replay evidence id mismatch");
+  }
   for (const char* field : {"complete_stream_observed", "canonical_order",
                             "duplicate_free", "overflow_checked",
                             "retired_component_finalized"}) {
@@ -739,12 +839,17 @@ void require_terminal_inventory_replay_evidence(
                                field + " is false");
     }
   }
-  const std::string terminal_death_root =
-      require_string(accumulator, "terminal_death_root");
   if (terminal_death_root.empty() ||
       require_string(evidence, "terminal_death_root") != terminal_death_root) {
     throw std::runtime_error(
         "terminal inventory replay terminal death root mismatch");
+  }
+  if (require_u64(evidence, "count") != replay_ids.size() ||
+      require_string(evidence, "digest_hex") != replay_digest ||
+      require_u64(evidence, "max_norm_sq") != replay_max_norm_sq ||
+      require_summary_ties(evidence) != replay_ties) {
+    throw std::runtime_error(
+        "terminal inventory replay result does not match replay input");
   }
   if (require_u64(evidence, "count") != require_u64(summary, "count")) {
     throw std::runtime_error("terminal inventory replay count mismatch");
@@ -831,6 +936,38 @@ nlohmann::json load_bound_replay_result_artifact(
   }
   if (sha256_hex(bytes) != expected_sha256) {
     throw std::runtime_error("replay result artifact sha256 mismatch");
+  }
+  return nlohmann::json::parse(bytes);
+}
+
+nlohmann::json load_bound_replay_input_artifact(
+    const nlohmann::json& cert, const std::filesystem::path& cert_dir) {
+  if (has_field(cert, "terminal_source_inventory_replay_input")) {
+    throw std::runtime_error(
+        "embedded terminal inventory replay input is not accepted");
+  }
+  const nlohmann::json& artifact =
+      require_object(cert, "terminal_source_inventory_replay_input_artifact");
+  const std::filesystem::path relative_path =
+      require_relative_artifact_path(artifact, "relative_path");
+  const std::string name = require_string(artifact, "name");
+  if (!sane_token(name) || name != relative_path.filename().string()) {
+    throw std::runtime_error("replay input artifact name mismatch");
+  }
+  const std::uint64_t expected_byte_count =
+      require_u64(artifact, "byte_count");
+  const std::string expected_sha256 = require_string(artifact, "sha256");
+  if (!sha256_hex_shape(expected_sha256)) {
+    throw std::runtime_error(
+        "replay input artifact sha256 must be lowercase hex");
+  }
+
+  const std::string bytes = read_file_bytes(cert_dir / relative_path);
+  if (bytes.size() != expected_byte_count) {
+    throw std::runtime_error("replay input artifact byte count mismatch");
+  }
+  if (sha256_hex(bytes) != expected_sha256) {
+    throw std::runtime_error("replay input artifact sha256 mismatch");
   }
   return nlohmann::json::parse(bytes);
 }
@@ -993,11 +1130,16 @@ CertStatus verify_source_dead_cert(const nlohmann::json& cert,
           "claim-grade accumulator nested producer replay is not accepted");
     }
     require_claim_grade_accumulator_provenance(accumulator, summary);
+    const nlohmann::json replay_input =
+        load_bound_replay_input_artifact(cert, cert_dir);
     const nlohmann::json replay_evidence =
         load_bound_replay_result_artifact(cert, cert_dir);
-    require_terminal_inventory_replay_evidence(replay_evidence, accumulator,
-                                               summary);
-    require_summary_covers_source_path(summary, source_path, terminal_radius);
+    std::set<std::int64_t> source_path_atom_ids;
+    require_summary_covers_source_path(summary, source_path, terminal_radius,
+                                       &source_path_atom_ids);
+    require_terminal_inventory_replay_evidence(
+        replay_evidence, replay_input, accumulator, summary,
+        source_path_atom_ids);
     const std::uint64_t count = require_u64(summary, "count");
     const std::uint64_t max_norm_sq = require_u64(summary, "max_norm_sq");
     const std::vector<std::int64_t> ties = require_summary_ties(summary);

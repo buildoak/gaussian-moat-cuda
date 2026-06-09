@@ -8,10 +8,11 @@ Usage:
                                 [--max-atoms N]
                                 [--timeout-seconds N]
                                 [--max-runtime-seconds N]
-                                [--tileop-threads N]
-                                [--continuation-chunk-bands N]
-                                [--resume-existing]
-                                [--cert-in PATH]
+	                                [--tileop-threads N]
+	                                [--continuation-chunk-bands N]
+	                                [--resume-existing]
+	                                [--resume-live-handoff PATH]
+	                                [--cert-in PATH]
                                 [--source-dead-gap-checker PATH]
                                 [--source-dead-checker PATH]
 
@@ -57,6 +58,7 @@ max_runtime_seconds="0"
 tileop_threads="0"
 continuation_chunk_bands="0"
 resume_existing="0"
+resume_live_handoff=""
 cert_in=""
 source_dead_gap_checker=""
 source_dead_checker=""
@@ -91,10 +93,14 @@ while [[ $# -gt 0 ]]; do
       continuation_chunk_bands="$2"
       shift 2
       ;;
-    --resume-existing)
-      resume_existing="1"
-      shift
-      ;;
+	    --resume-existing)
+	      resume_existing="1"
+	      shift
+	      ;;
+	    --resume-live-handoff)
+	      resume_live_handoff="$2"
+	      shift 2
+	      ;;
     --cert-in)
       cert_in="$2"
       shift 2
@@ -162,6 +168,10 @@ if [[ ! "$tileop_threads" =~ ^[0-9]+$ ]]; then
 fi
 if [[ ! "$continuation_chunk_bands" =~ ^[0-9]+$ ]]; then
   echo "--continuation-chunk-bands must be a nonnegative integer" >&2
+  exit 2
+fi
+if [[ -n "$resume_live_handoff" && "$continuation_chunk_bands" == "0" ]]; then
+  echo "--resume-live-handoff requires --continuation-chunk-bands" >&2
   exit 2
 fi
 
@@ -299,10 +309,13 @@ write_status() {
     echo "timeout_seconds=$timeout_seconds"
     echo "max_runtime_seconds=$max_runtime_seconds"
     echo "tileop_threads=$tileop_threads"
-    echo "elapsed_seconds=$((SECONDS - run_start_seconds))"
-    echo "continuation_chunk_bands=$continuation_chunk_bands"
-    echo "resume_existing=$resume_existing"
-    echo "non_claim=this is an executed bundle harness, not a source-dead acceptance"
+	    echo "elapsed_seconds=$((SECONDS - run_start_seconds))"
+	    echo "continuation_chunk_bands=$continuation_chunk_bands"
+	    echo "resume_existing=$resume_existing"
+	    if [[ -n "$resume_live_handoff" ]]; then
+	      echo "resume_live_handoff=$resume_live_handoff"
+	    fi
+	    echo "non_claim=this is an executed bundle harness, not a source-dead acceptance"
     if [[ -f "$out_dir/k26-source-dead-gap-check.log" ]]; then
       sed -nE 's/.*"status":"([^"]+)".*/source_dead_gap_check_status=\1/p' \
         "$out_dir/k26-source-dead-gap-check.log" | head -n 1
@@ -524,6 +537,12 @@ json_array_value() {
   sed -nE "s/.*\"${field}\":(\[[0-9, -]*\]).*/\\1/p" "$path" | head -n 1
 }
 
+live_handoff_value() {
+  local path="$1"
+  local field="$2"
+  sed -nE "s/^${field}[[:space:]]+(.+)$/\\1/p" "$path" | head -n 1
+}
+
 join_csv_range() {
   local begin="$1"
   local end="$2"
@@ -599,13 +618,29 @@ prefix_resume_ready() {
 }
 
 chunk_resume_ready() {
-  local chunk_json="$1"
-  local chunk_progress="$2"
-  local chunk_live_handoff="$3"
-  local final_chunk="$4"
+  local chunk_id="$1"
+  local chunk_json="$2"
+  local chunk_progress="$3"
+  local chunk_live_handoff="$4"
+  local final_chunk="$5"
+  local expected_r_start="$6"
+  local expected_r_final="$7"
   if [[ "$resume_existing" != "1" ||
-        ! -f "$chunk_json" ||
-        ! -f "$chunk_progress" ]]; then
+	    ! -f "$chunk_json" ||
+	    ! -f "$chunk_progress" ]]; then
+    return 1
+  fi
+  local observed_r_start observed_r_final
+  observed_r_start="$(json_number_value "$chunk_json" r_start)"
+  observed_r_final="$(json_number_value "$chunk_json" r_final)"
+  if [[ -n "$observed_r_start" && -n "$observed_r_final" &&
+        ( "$observed_r_start" != "$expected_r_start" ||
+          "$observed_r_final" != "$expected_r_final" ) ]]; then
+    write_status "K26_FULL_RUN_BUNDLE_BLOCKED_CHUNK_${chunk_id}_STALE_RESUME_METADATA"
+    echo "K26 continuation chunk ${chunk_id} existing result covers ${observed_r_start}->${observed_r_final}, expected ${expected_r_start}->${expected_r_final}" >&2
+    exit 1
+  fi
+  if [[ -z "$observed_r_start" || -z "$observed_r_final" ]]; then
     return 1
   fi
   if [[ "$final_chunk" == "1" ]]; then
@@ -661,6 +696,51 @@ run_k26_continuation() {
   local chunk_start=0
   local chunk_index=0
   local live_handoff_in="$out_dir/k26-prefix-live-handoff.txt"
+  if [[ -n "$resume_live_handoff" ]]; then
+    if [[ ! -f "$resume_live_handoff" ]]; then
+      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_MISSING"
+      echo "--resume-live-handoff file not found: $resume_live_handoff" >&2
+      exit 2
+    fi
+    local resume_k_sq resume_cut_radius resume_band_index resume_overflow
+    resume_k_sq="$(live_handoff_value "$resume_live_handoff" k_sq)"
+    resume_cut_radius="$(live_handoff_value "$resume_live_handoff" cut_radius)"
+    resume_band_index="$(live_handoff_value "$resume_live_handoff" band_index)"
+    resume_overflow="$(live_handoff_value "$resume_live_handoff" overflow_summary)"
+    if [[ "$resume_k_sq" != "26" ]]; then
+      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_K_MISMATCH"
+      echo "--resume-live-handoff must be a K26 handoff; found k_sq=${resume_k_sq:-missing}" >&2
+      exit 1
+    fi
+    if [[ ! "$resume_band_index" =~ ^[0-9]+$ ||
+          "$resume_band_index" == "0" ||
+          "$resume_band_index" -ge "$segment_count" ]]; then
+      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_BAND_MISMATCH"
+      echo "--resume-live-handoff band_index must be within 1..$((segment_count - 1)); found ${resume_band_index:-missing}" >&2
+      exit 1
+    fi
+    if [[ ! "$resume_cut_radius" =~ ^[0-9]+$ ||
+          "${radii[$resume_band_index]}" != "$resume_cut_radius" ]]; then
+      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_RADIUS_MISMATCH"
+      echo "--resume-live-handoff cut_radius=${resume_cut_radius:-missing} does not match schedule radius ${radii[$resume_band_index]} at band_index=$resume_band_index" >&2
+      exit 1
+    fi
+    if [[ "$resume_overflow" != "none" ]]; then
+      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_OVERFLOW"
+      echo "--resume-live-handoff must have overflow_summary none; found ${resume_overflow:-missing}" >&2
+      exit 1
+    fi
+    if (( resume_band_index % chunk_size != 0 )); then
+      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_CHUNK_ALIGNMENT"
+      echo "--resume-live-handoff band_index=$resume_band_index is not aligned to continuation chunk size $chunk_size" >&2
+      exit 1
+    fi
+    chunk_start="$resume_band_index"
+    chunk_index=$((chunk_start / chunk_size))
+    live_handoff_in="$resume_live_handoff"
+    echo "RESUME K26_CONTINUATION_FROM_LIVE_HANDOFF band_index=${resume_band_index} cut_radius=${resume_cut_radius} path=${resume_live_handoff}" \
+      >> "$out_dir/run.log"
+  fi
   local chunk_id chunk_end chunk_r_start chunk_r_final chunk_csv
   local chunk_json chunk_progress chunk_live_handoff
   local terminal_dead has_live_source source_carry_atoms
@@ -689,8 +769,9 @@ run_k26_continuation() {
       chunk_output_live_handoff="$chunk_live_handoff"
     fi
 
-    if chunk_resume_ready "$chunk_json" "$chunk_progress" "$chunk_live_handoff" \
-        "$final_chunk"; then
+    if chunk_resume_ready "$chunk_id" "$chunk_json" "$chunk_progress" \
+        "$chunk_live_handoff" "$final_chunk" "$chunk_r_start" \
+        "$chunk_r_final"; then
       echo "SKIP K26_CONTINUATION_CHUNK_${chunk_id}: existing complete chunk" \
         >> "$out_dir/run.log"
       action="reused"

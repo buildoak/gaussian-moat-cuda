@@ -19,11 +19,13 @@
   "k_sq": 26,
   "terminal_radius": 20,
   "negative_guard_pass": true,
-  "endpoint": { "a": 0, "b": 3, "norm_sq": 9 },
-  "endpoint_atom_id": 3,
+  "endpoint": { "a": 2, "b": 3, "norm_sq": 13 },
+  "endpoint_atom_id": 8589934595,
   "source_path_provenance": "coordinate_gaussian_prime_path",
   "source_path": [
-    { "a": 0, "b": 3, "norm_sq": 9 }
+    { "a": 0, "b": 3, "norm_sq": 9 },
+    { "a": 1, "b": 2, "norm_sq": 5 },
+    { "a": 2, "b": 3, "norm_sq": 13 }
   ],
   "terminal_source_inventory_summary": {
     "count": 3,
@@ -55,5 +57,11 @@
     "name": "inventory-replay-result.json",
     "byte_count": 619,
     "sha256": "2ba11e9d9218d956befdf1eea185f2bd09816218de47094c4f2e210180b8f86e"
+  },
+  "terminal_source_inventory_replay_input_artifact": {
+    "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-input.json",
+    "name": "inventory-replay-input.json",
+    "byte_count": 633,
+    "sha256": "eeaf2c918deb12353dfaee66d87a69440a66efc23aab155dcc2027815e53b375"
   }
 }

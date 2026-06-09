@@ -58,6 +58,7 @@
       "then": {
         "required": [
           "terminal_source_inventory_accumulator",
+          "terminal_source_inventory_replay_input_artifact",
           "terminal_source_inventory_replay_result_artifact"
         ],
         "properties": {
@@ -67,6 +68,9 @@
               "claim_grade_inventory_accepted": { "const": true }
             },
             "required": ["terminal_death_root"]
+          },
+          "terminal_source_inventory_replay_input_artifact": {
+            "required": ["relative_path", "name", "byte_count", "sha256"]
           },
           "terminal_source_inventory_replay_result_artifact": {
             "required": ["relative_path", "name", "byte_count", "sha256"]
@@ -364,6 +368,26 @@
       ]
     },
     "terminal_source_inventory_replay_result_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relative_path",
+        "name",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+\\.json$"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "byte_count": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "terminal_source_inventory_replay_input_artifact": {
       "type": "object",
       "additionalProperties": false,
       "required": [

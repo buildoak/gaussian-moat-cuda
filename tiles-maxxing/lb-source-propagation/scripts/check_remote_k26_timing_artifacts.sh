@@ -53,6 +53,16 @@ require_file() {
   fi
 }
 
+require_nonempty_file() {
+  local path="$1"
+  local label="$2"
+  require_file "$path"
+  if [[ ! -s "$path" ]]; then
+    echo "artifact check failed: ${label} is empty ($path)" >&2
+    exit 1
+  fi
+}
+
 require_grep() {
   local pattern="$1"
   local path="$2"
@@ -101,6 +111,42 @@ require_equal() {
   fi
 }
 
+require_deployed_dirty_provenance() {
+  local status_path="$out_dir/deployed_source_status.txt"
+  local diff_path="$out_dir/deployed_source_diff.patch"
+  local untracked_path="$out_dir/deployed_source_untracked.sha256"
+
+  require_file "$status_path"
+  require_file "$diff_path"
+  require_file "$untracked_path"
+
+  if [[ ! -s "$status_path" ]]; then
+    return
+  fi
+
+  if grep -Eq '^\?\? ' "$status_path"; then
+    require_nonempty_file "$untracked_path" \
+      "deployed untracked-source hash manifest for dirty provenance"
+    require_grep '^[[:xdigit:]]{64}[[:space:]]+' "$untracked_path" \
+      "deployed untracked-source hash manifest shape"
+    while IFS= read -r status_line; do
+      [[ "$status_line" == "?? "* ]] || continue
+      local rel_path="${status_line#?? }"
+      if ! grep -Fq -- " $rel_path" "$untracked_path"; then
+        echo "artifact check failed: untracked status path lacks hash manifest entry: ${rel_path}" >&2
+        exit 1
+      fi
+    done < "$status_path"
+  fi
+
+  if grep -Evq '^\?\? ' "$status_path"; then
+    require_nonempty_file "$diff_path" \
+      "deployed tracked-source diff for dirty provenance"
+    require_grep '^diff --git ' "$diff_path" \
+      "deployed tracked-source diff shape"
+  fi
+}
+
 if [[ ! -d "$out_dir" ]]; then
   echo "artifact directory not found: $out_dir" >&2
   exit 1
@@ -114,6 +160,7 @@ for artifact in \
   verification-cmake-build.log \
   k26-bundle-harness.log \
   k26-bundle-harness.err \
+  k26-full-run-args.txt \
   harness-status-summary.txt \
   status.txt \
   remote-k26-timing-probe-status.txt; do
@@ -137,12 +184,10 @@ require_grep "source_dead_gap_check" "$out_dir/verification-cmake-build.log" \
 require_grep "source_dead_cert_check" "$out_dir/verification-cmake-build.log" \
   "source-dead cert checker build"
 
-if [[ -f "$out_dir/k26-full-run-args.txt" ]]; then
-  require_grep "--source-dead-gap-checker [^[:space:]]*source_dead_gap_check" \
-    "$out_dir/k26-full-run-args.txt" "bundle gap checker argument"
-  require_grep "--source-dead-checker [^[:space:]]*source_dead_cert_check" \
-    "$out_dir/k26-full-run-args.txt" "bundle cert checker argument"
-fi
+require_grep "--source-dead-gap-checker [^[:space:]]*source_dead_gap_check" \
+  "$out_dir/k26-full-run-args.txt" "bundle gap checker argument"
+require_grep "--source-dead-checker [^[:space:]]*source_dead_cert_check" \
+  "$out_dir/k26-full-run-args.txt" "bundle cert checker argument"
 
 require_grep "^harness_exit_code=[0-9]+$" \
   "$out_dir/harness-status-summary.txt" "harness exit code summary"
@@ -191,14 +236,19 @@ done
 
 if [[ -n "$expect_head" || -n "$expect_branch" ]]; then
   require_file "$out_dir/deployed_source.txt"
+  require_deployed_dirty_provenance
 fi
 if [[ -n "$expect_head" ]]; then
   require_grep "^deployed_local_head=${expect_head}$" \
     "$out_dir/deployed_source.txt" "deployed source head"
+  require_grep "^deployed_local_head=${expect_head}$" \
+    "$out_dir/environment.txt" "environment deployed source head"
 fi
 if [[ -n "$expect_branch" ]]; then
   require_grep "^deployed_local_branch=${expect_branch}$" \
     "$out_dir/deployed_source.txt" "deployed source branch"
+  require_grep "^deployed_local_branch=${expect_branch}$" \
+    "$out_dir/environment.txt" "environment deployed source branch"
 fi
 
 echo "REMOTE_K26_TIMING_ARTIFACTS_PASS dir=$out_dir"

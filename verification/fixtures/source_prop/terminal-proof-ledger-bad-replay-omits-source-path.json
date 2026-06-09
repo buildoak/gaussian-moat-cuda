@@ -1,0 +1,120 @@
+{
+  "schema": "lb_source_terminal_proof_ledger_v1",
+  "ledger_id": "terminal-proof-ledger-bad-replay-omits-source-path",
+  "claim_label": "SOURCE_ORIGIN_DIAGNOSTIC",
+  "claim_status": "SOURCE_TERMINAL_PROOF_LEDGER_DRAFT",
+  "geometry": {
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+    "k_sq": 26,
+    "terminal_radius": 20,
+    "endpoint": {
+      "a": 0,
+      "b": 3,
+      "norm_sq": 9
+    }
+  },
+  "run_identity": {
+    "source_id": "omega",
+    "source_mode": "ORIGIN_SOURCE",
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+    "oracle_id": "tileop-local-v1",
+    "build_id": "local-test",
+    "commit_id": "abc123",
+    "support_envelope_id": "bounded-terminal-fixture",
+    "boundary_ownership": "canonical_cut",
+    "port_overhang_policy": "ceil_sqrt_k",
+    "bz_status": "BZ_CLEAN_DIAGNOSTIC",
+    "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "bz_schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "incoming_handoff": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/incoming-handoff.json",
+      "name": "incoming-handoff.json",
+      "byte_count": 924,
+      "sha256": "619f9dcc3845453fbadb2e5642f59d417925dda8feeb98c0e26d0d043c9074e5"
+    },
+    "band_index": 7,
+    "cut_radius": 1200,
+    "k_sq": 26,
+    "carry_width": 6,
+    "source_id": "omega",
+    "source_mode": "ORIGIN_SOURCE",
+    "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "oracle_id": "tileop-local-v1",
+    "build_id": "local-test",
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+    "overflow_summary": "none"
+  },
+  "chunk_ledger_artifact": {
+    "relative_path": "terminal-proof-ledger-artifacts/chunk-ledger.jsonl",
+    "name": "chunk-ledger.jsonl",
+    "byte_count": 148,
+    "sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e"
+  },
+  "bz_schedule": {
+    "status": "BZ_CLEAN_DIAGNOSTIC",
+    "digest_algorithm": "sha256:bounded_terminal_fixture_schedule_v1",
+    "digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "accepted_for_schedule": true,
+    "accepted_for_claim": false
+  },
+  "terminal_death": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/terminal-death.json",
+      "name": "terminal-death.json",
+      "byte_count": 284,
+      "sha256": "2189bad32d691784089fe43d2d4a8e2477e97c16cc8144d0eed5c9dffbd8510d"
+    },
+    "previous_handoff_sha256": "619f9dcc3845453fbadb2e5642f59d417925dda8feeb98c0e26d0d043c9074e5",
+    "terminal_death_root": "terminal-root-valid",
+    "chunk_ledger_sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e"
+  },
+  "terminal_negative_guard": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/terminal-guard.json",
+      "name": "terminal-guard.json",
+      "byte_count": 616,
+      "sha256": "be8dc86b98bbe57c16db5758155d381e2c20c0a78f5e998693b674732ea6495a"
+    }
+  },
+  "bridge_obligations": {
+    "scope": "diagnostic_source_only",
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/bridge-evidence.json",
+      "name": "bridge-evidence.json",
+      "byte_count": 1010,
+      "sha256": "aeeef874bf059d7678f7031f0ac1a92af66d7b4b54a75cdfde7a182addbe44d5"
+    },
+    "all_incoming_checked": true,
+    "all_incoming_unsafe_candidate_atoms": 0,
+    "diagnostic_source_only_unsafe_candidate_atoms": 0,
+    "source_bridge_safety_scope": "diagnostic_preclosure_telemetry"
+  },
+  "source_dead_cert": {
+    "expected_status": "SOURCE_DEAD_CERT_DRAFT_PASS",
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/source-dead-cert-replay-omits-source-path.json",
+      "name": "source-dead-cert-replay-omits-source-path.json",
+      "byte_count": 2777,
+      "sha256": "676be40522191534e9a1b8bd1b147ababe0956dac8da0e391516b2aec6141246"
+    }
+  },
+  "inventory_replay_input": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-input-omits-source-path.json",
+      "name": "inventory-replay-input-omits-source-path.json",
+      "byte_count": 757,
+      "sha256": "c3f381738315968dd20a9e325cefa8e3528d56498be0bd41fe8379994a9aa8b5"
+    }
+  },
+  "inventory_replay_result": {
+    "expected_status": "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-result-omits-source-path.json",
+      "name": "inventory-replay-result-omits-source-path.json",
+      "byte_count": 704,
+      "sha256": "f0809cfb8645f71a0b770a39a6e434e1dfc43ef79a8c9932d934bde07911fbde"
+    }
+  }
+}

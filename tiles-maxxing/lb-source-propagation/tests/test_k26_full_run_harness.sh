@@ -233,6 +233,18 @@ fi
 grep -q -- '--continuation-chunk-bands must be a nonnegative integer' \
   /tmp/k26-harness-bad-chunk.err
 
+if "$harness" \
+    --build-dir "$build_dir" \
+    --out-dir "$tmp/bad-resume-live-without-chunking" \
+    --resume-live-handoff "$tmp/no-such-handoff.txt" \
+    >/tmp/k26-harness-bad-resume-live-without-chunking.out \
+    2>/tmp/k26-harness-bad-resume-live-without-chunking.err; then
+  echo "harness accepted --resume-live-handoff without chunked continuation" >&2
+  exit 1
+fi
+grep -q -- '--resume-live-handoff requires --continuation-chunk-bands' \
+  /tmp/k26-harness-bad-resume-live-without-chunking.err
+
 bad_cache_build="$tmp/bad-cache-build"
 cp -R "$build_dir" "$bad_cache_build"
 cat > "$bad_cache_build/CMakeCache.txt" <<'CACHE'
@@ -381,6 +393,83 @@ if grep -q 'K26_CONTINUATION_CHUNK_001' "$chunk_budget_out/run.log"; then
   echo "harness started chunk 001 after chunk 000 budget reject" >&2
   exit 1
 fi
+
+stale_resume_out="$tmp/stale-resume-out"
+mkdir -p "$stale_resume_out"
+cat > "$stale_resume_out/k26-continuation-chunk-000.json" <<'JSON'
+{"schema":"lb_source_tileop_port_runner_v1","k_sq":26,"r_start":8192,"r_final":475135,"accepted":true,"terminal_source_dead":false,"has_source_carry":true,"source_carry_atoms":7}
+JSON
+cat > "$stale_resume_out/k26-continuation-chunk-000.progress.jsonl" <<'JSONL'
+{"schema":"lb_source_tileop_port_progress_v1","accepted":true,"band_index":0,"r_start":8192,"r_outer":475135,"total_ms":1000,"has_source_carry":true,"terminal_source_dead":false}
+JSONL
+echo "old wide handoff" > "$stale_resume_out/k26-continuation-chunk-000.live-handoff.txt"
+if "$harness" \
+    --build-dir "$build_dir" \
+    --out-dir "$stale_resume_out" \
+    --continuation-chunk-bands 1 \
+    --resume-existing \
+    >/tmp/k26-harness-stale-resume.out \
+    2>/tmp/k26-harness-stale-resume.err; then
+  echo "harness accepted stale chunk metadata after chunk-size change" >&2
+  exit 1
+fi
+grep -q 'K26_FULL_RUN_BUNDLE_BLOCKED_CHUNK_000_STALE_RESUME_METADATA' \
+  "$stale_resume_out/status.txt"
+grep -q 'existing result covers 8192->475135, expected 8192->122879' \
+  /tmp/k26-harness-stale-resume.err
+
+frontier_resume_out="$tmp/frontier-resume-out"
+mkdir -p "$frontier_resume_out"
+cat > "$frontier_resume_out/k26-continuation-chunk-001.live-handoff.txt" <<'HANDOFF'
+LB_SOURCE_LIVE_HANDOFF_V1
+k_sq 26
+cut_radius 475135
+carry_width 6
+band_index 2
+source_mode ORIGIN_PREFIX_PORT_WITNESS
+source_id omega
+geometry_id canonical_octant_coordinate_prefix_v1
+oracle_id tileop_port_graph_v1
+build_id local_sidecar_build
+support_envelope_id gaussian_octant_tileop_port_support_v1
+boundary_ownership_policy closed_tile_boundaries_s_plus_1_v1
+port_overhang_policy coordinate_carry_bridge_then_port_overhang_diagnostic_v1
+schedule_digest_algorithm sha256:lb_source_origin_cpu_runner_schedule_v1
+schedule_digest_hex 0000000000000000000000000000000000000000000000000000000000000000
+overflow_summary none
+carry_atoms 1
+carry_atom 1 1
+END
+HANDOFF
+if "$harness" \
+    --build-dir "$chunk_budget_build" \
+    --out-dir "$frontier_resume_out" \
+    --continuation-chunk-bands 1 \
+    --resume-existing \
+    --resume-live-handoff "$frontier_resume_out/k26-continuation-chunk-001.live-handoff.txt" \
+    --max-runtime-seconds 14000 \
+    >/tmp/k26-harness-frontier-resume.out \
+    2>/tmp/k26-harness-frontier-resume.err; then
+  echo "harness accepted frontier resume past runtime-budget rejection" >&2
+  exit 1
+fi
+grep -q 'K26_FULL_RUN_BUNDLE_BLOCKED_K26_CONTINUATION_CHUNK_002_RUNTIME_BUDGET_REJECT' \
+  "$frontier_resume_out/status.txt"
+grep -q 'resume_live_handoff=.*k26-continuation-chunk-001.live-handoff.txt' \
+  "$frontier_resume_out/status.txt"
+grep -q 'RESUME K26_CONTINUATION_FROM_LIVE_HANDOFF band_index=2 cut_radius=475135' \
+  "$frontier_resume_out/run.log"
+grep -q 'RUN K26_CONTINUATION_CHUNK_002' "$frontier_resume_out/run.log"
+if grep -q 'RUN K26_CONTINUATION_CHUNK_000' "$frontier_resume_out/run.log" ||
+    grep -q 'RUN K26_CONTINUATION_CHUNK_001' "$frontier_resume_out/run.log"; then
+  echo "frontier resume unexpectedly replayed earlier chunks" >&2
+  exit 1
+fi
+grep -q '"chunk_index":2' "$frontier_resume_out/k26-continuation-chunks.jsonl"
+grep -q '"chunk_id":"002"' "$frontier_resume_out/k26-continuation-chunks.jsonl"
+grep -q '"r_start":475135' "$frontier_resume_out/k26-continuation-chunks.jsonl"
+grep -q '"r_final":622591' "$frontier_resume_out/k26-continuation-chunks.jsonl"
+test -f "$frontier_resume_out/k26-continuation-chunk-002.live-handoff.txt"
 
 live_build="$tmp/live-build"
 cp -R "$build_dir" "$live_build"

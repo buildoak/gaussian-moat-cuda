@@ -131,6 +131,8 @@ SH
 chmod +x "$sidecar/scripts/run_k26_full_source_bundle.sh"
 
 out="$tmp/out"
+resume_live_handoff="$tmp/resume-live-handoff.txt"
+echo "resume handoff fixture" > "$resume_live_handoff"
 PATH="$fake_bin:$PATH" "$probe" \
   --repo "$repo" \
   --build-dir "$tmp/sidecar-build" \
@@ -140,6 +142,9 @@ PATH="$fake_bin:$PATH" "$probe" \
   --timeout-seconds 2 \
   --max-runtime-seconds 10 \
   --tileop-threads 6 \
+  --resume-live-handoff "$resume_live_handoff" \
+  --deployed-head abc1234 \
+  --deployed-branch test-branch \
   > "$tmp/probe.out"
 
 grep -q '^REMOTE_K26_TIMING_PROBE_PASS$' \
@@ -149,6 +154,11 @@ grep -q 'source_dead_gap_checker=.*verify-build/source_dead_gap_check' \
 grep -q 'source_dead_checker=.*verify-build/source_dead_cert_check' \
   "$out/harness.checkers"
 grep -q 'verification_build_dir=.*verify-build' "$out/environment.txt"
+grep -q '^deployed_local_head=abc1234$' "$out/environment.txt"
+grep -q '^deployed_local_branch=test-branch$' "$out/environment.txt"
+grep -q "^resume_live_handoff=$resume_live_handoff$" "$out/environment.txt"
+grep -q -- "--resume-live-handoff $resume_live_handoff" \
+  "$out/k26-full-run-args.txt"
 grep -q 'K26_FULL_RUN_BUNDLE_BLOCKED_SOURCE_DEAD_CERT_SUMMARY_ONLY_NON_CLAIM' \
   "$out/harness-status-summary.txt"
 test -f "$out/verification-cmake-configure.log"
