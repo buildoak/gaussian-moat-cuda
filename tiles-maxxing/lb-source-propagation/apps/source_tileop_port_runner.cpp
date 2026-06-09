@@ -56,6 +56,13 @@ struct Config {
   std::vector<std::uint64_t> schedule_radii;
   std::optional<std::string> live_manifest_in;
   std::optional<std::uint64_t> live_manifest_band_index;
+  std::optional<std::string> live_manifest_source_mode;
+  std::optional<std::string> live_manifest_source_id;
+  std::optional<std::string> live_manifest_geometry_id;
+  std::optional<std::string> live_manifest_build_id;
+  std::optional<std::string> live_manifest_schedule_digest_algorithm;
+  std::optional<std::string> live_manifest_schedule_digest_hex;
+  std::optional<std::string> live_manifest_overflow_summary;
   std::optional<std::string> prefix_witness_in;
   std::optional<std::string> live_manifest_out;
   std::optional<std::string> last_band_summary_out;
@@ -258,6 +265,23 @@ void usage(const char* prog) {
       << "  --live-manifest-band-index N\n"
       << "                        expected zero-based band index for the incoming\n"
       << "                        live handoff\n"
+      << "  --live-manifest-source-mode MODE\n"
+      << "                        expected source_mode for the incoming live handoff\n"
+      << "  --live-manifest-source-id ID\n"
+      << "                        expected source_id for the incoming live handoff\n"
+      << "  --live-manifest-geometry-id ID\n"
+      << "                        expected geometry_id for the incoming live handoff\n"
+      << "  --live-manifest-build-id ID\n"
+      << "                        expected build_id for the incoming live handoff\n"
+      << "  --live-manifest-schedule-digest-algorithm ID\n"
+      << "                        expected schedule_digest_algorithm for the\n"
+      << "                        incoming live handoff\n"
+      << "  --live-manifest-schedule-digest-hex HEX\n"
+      << "                        expected schedule_digest_hex for the incoming\n"
+      << "                        live handoff\n"
+      << "  --live-manifest-overflow-summary SUMMARY\n"
+      << "                        expected overflow_summary for the incoming\n"
+      << "                        live handoff\n"
       << "  --prefix-witness-in PATH\n"
       << "                        read diagnostic origin-prefix paths for\n"
       << "                        incoming source carry atoms\n"
@@ -361,6 +385,50 @@ bool parse_args(int argc, char** argv, Config& config) {
         return false;
       }
       config.live_manifest_band_index = parsed;
+    } else if (take_value("--live-manifest-source-mode", value)) {
+      if (value.empty()) {
+        std::cerr << "--live-manifest-source-mode must not be empty\n";
+        return false;
+      }
+      config.live_manifest_source_mode = value;
+    } else if (take_value("--live-manifest-source-id", value)) {
+      if (value.empty()) {
+        std::cerr << "--live-manifest-source-id must not be empty\n";
+        return false;
+      }
+      config.live_manifest_source_id = value;
+    } else if (take_value("--live-manifest-geometry-id", value)) {
+      if (value.empty()) {
+        std::cerr << "--live-manifest-geometry-id must not be empty\n";
+        return false;
+      }
+      config.live_manifest_geometry_id = value;
+    } else if (take_value("--live-manifest-build-id", value)) {
+      if (value.empty()) {
+        std::cerr << "--live-manifest-build-id must not be empty\n";
+        return false;
+      }
+      config.live_manifest_build_id = value;
+    } else if (take_value("--live-manifest-schedule-digest-algorithm",
+                          value)) {
+      if (value.empty()) {
+        std::cerr << "--live-manifest-schedule-digest-algorithm must not be "
+                     "empty\n";
+        return false;
+      }
+      config.live_manifest_schedule_digest_algorithm = value;
+    } else if (take_value("--live-manifest-schedule-digest-hex", value)) {
+      if (value.empty()) {
+        std::cerr << "--live-manifest-schedule-digest-hex must not be empty\n";
+        return false;
+      }
+      config.live_manifest_schedule_digest_hex = value;
+    } else if (take_value("--live-manifest-overflow-summary", value)) {
+      if (value.empty()) {
+        std::cerr << "--live-manifest-overflow-summary must not be empty\n";
+        return false;
+      }
+      config.live_manifest_overflow_summary = value;
     } else if (take_value("--prefix-witness-in", value)) {
       if (value.empty()) {
         std::cerr << "--prefix-witness-in must not be empty\n";
@@ -454,6 +522,36 @@ bool parse_args(int argc, char** argv, Config& config) {
       !config.live_manifest_band_index.has_value()) {
     std::cerr << "--live-manifest-band-index is required with "
                  "--live-manifest-in\n";
+    return false;
+  }
+  const auto require_live_manifest_context =
+      [&](const std::optional<std::string>& option,
+          const char* flag) -> bool {
+    if (config.live_manifest_in.has_value() && !option.has_value()) {
+      std::cerr << flag << " is required with --live-manifest-in\n";
+      return false;
+    }
+    if (!config.live_manifest_in.has_value() && option.has_value()) {
+      std::cerr << flag << " requires --live-manifest-in\n";
+      return false;
+    }
+    return true;
+  };
+  if (!require_live_manifest_context(config.live_manifest_source_mode,
+                                     "--live-manifest-source-mode") ||
+      !require_live_manifest_context(config.live_manifest_source_id,
+                                     "--live-manifest-source-id") ||
+      !require_live_manifest_context(config.live_manifest_geometry_id,
+                                     "--live-manifest-geometry-id") ||
+      !require_live_manifest_context(config.live_manifest_build_id,
+                                     "--live-manifest-build-id") ||
+      !require_live_manifest_context(
+          config.live_manifest_schedule_digest_algorithm,
+          "--live-manifest-schedule-digest-algorithm") ||
+      !require_live_manifest_context(config.live_manifest_schedule_digest_hex,
+                                     "--live-manifest-schedule-digest-hex") ||
+      !require_live_manifest_context(config.live_manifest_overflow_summary,
+                                     "--live-manifest-overflow-summary")) {
     return false;
   }
   if (!config.live_manifest_in.has_value() &&
@@ -1624,14 +1722,22 @@ int main(int argc, char** argv) {
     expected.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value);
     expected.cut_radius = config.r_start;
     expected.band_index = *config.live_manifest_band_index;
+    expected.source_mode = *config.live_manifest_source_mode;
+    expected.source_id = *config.live_manifest_source_id;
+    expected.geometry_id = *config.live_manifest_geometry_id;
     expected.carry_width =
         lb_source::ceil_sqrt(static_cast<std::uint64_t>(
             campaign::k_sq_value));
     expected.oracle_id = std::string(kOracleId);
+    expected.build_id = *config.live_manifest_build_id;
     expected.support_envelope_id = std::string(kSupportEnvelopeId);
     expected.boundary_ownership_policy =
         std::string(kBoundaryOwnershipPolicy);
     expected.port_overhang_policy = std::string(kPortOverhangPolicy);
+    expected.schedule_digest_algorithm =
+        *config.live_manifest_schedule_digest_algorithm;
+    expected.schedule_digest_hex = *config.live_manifest_schedule_digest_hex;
+    expected.overflow_summary = *config.live_manifest_overflow_summary;
     previous_live_handoff =
         read_live_handoff_or_die(*config.live_manifest_in, expected);
     emit_phase_progress(progress, "live_manifest_read", "end",

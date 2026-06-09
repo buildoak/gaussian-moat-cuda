@@ -367,6 +367,20 @@ require_grep '--live-manifest-in k26-prefix-live-handoff.txt' "$commands" \
   "K26 command continuation live handoff input"
 require_grep '--live-manifest-band-index 0' "$commands" \
   "K26 command continuation live handoff expected band index"
+require_grep '--live-manifest-source-mode ORIGIN_SOURCE' "$commands" \
+  "K26 command continuation expected source mode"
+require_grep '--live-manifest-source-id omega' "$commands" \
+  "K26 command continuation expected source id"
+require_grep '--live-manifest-geometry-id canonical_octant_coordinate_prefix_v1' "$commands" \
+  "K26 command continuation expected geometry id"
+require_grep '--live-manifest-build-id local_sidecar_build' "$commands" \
+  "K26 command continuation expected build id"
+require_grep '--live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1' "$commands" \
+  "K26 command continuation expected schedule digest algorithm"
+require_grep '--live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000' "$commands" \
+  "K26 command continuation expected schedule digest hex"
+require_grep '--live-manifest-overflow-summary none' "$commands" \
+  "K26 command continuation expected overflow summary"
 if grep -Eq -- '--manifest-(in|out)' "$commands"; then
   echo "K26_FULL_RUN_BUNDLE_REJECT: K26 command uses legacy carry manifest flags" >&2
   exit 1
