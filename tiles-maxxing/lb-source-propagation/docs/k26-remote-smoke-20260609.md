@@ -575,6 +575,47 @@ Current safe state:
 - A fresh `gpt-5.5 xhigh` paid-run pre-mortem is required before the next 4090
   run.
 
+## 2026-06-10 Frontier45 SSH-Blocked Paid Attempt
+
+Chunk `045` preparation revalidated frontier44 and found a capped market offer:
+
+- Seed artifact:
+  `../artifacts/k26-diagnostic-vast-20260609T225552Z-frontier44/`
+- Local artifact checker for frontier44:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Handoff facts: `k_sq=26`, `cut_radius=376832`, `band_index=45`,
+  `overflow_summary=none`, `carry_atoms=59325`.
+- Current source before execution:
+  `goal/lb-resumable-band-code-alignment` at `456846d`, clean worktree.
+- Dry-run offer:
+  `39709814`, host `47374`, `$0.3343/h`, below the active `$0.37/h` cap.
+- Mandatory `gpt-5.5 xhigh` paid-run pre-mortem:
+  `01KTQ9RHPTJ92Q18TAD9BFHYSQ`, status `PASS - GO`.
+
+The paid run did not reach K26 execution. Both capped create attempts failed SSH
+readiness and were destroyed by `--destroy-on-ssh-timeout`:
+
+- Attempt 1:
+  `offer_id=39709814`, `host_id=47374`, `instance_id=40316412`,
+  `reason=ssh_timeout`, destroyed.
+- Attempt 2:
+  `offer_id=37372381`, `host_id=43746`, `instance_id=40317391`,
+  `reason=ssh_timeout`, destroyed.
+- Failure ledger:
+  `../artifacts/k26-vast-failures-20260610.tsv`
+- `vastai show instances --raw` returned `[]`.
+- No frontier45 artifact bundle was produced.
+
+Current safe state remains unchanged:
+
+- Trusted frontier: `band_index=45`, `cut_radius=376832`.
+- Next paid continuation target is still chunk `045`, starting from
+  `k26-continuation-chunk-044.live-handoff.txt`.
+- The failed offers/hosts are now in the dated failure ledger and should remain
+  excluded on the next attempt.
+- A fresh `gpt-5.5 xhigh` paid-run pre-mortem is required before the next paid
+  4090 run, because market state and source tree can change.
+
 ## 2026-06-10 Frontier44 Third Market Check
 
 Another chunk `044` preparation revalidated the same accepted frontier43 seed
