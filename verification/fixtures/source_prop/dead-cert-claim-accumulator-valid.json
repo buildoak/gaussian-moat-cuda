@@ -24,13 +24,14 @@
   "terminal_source_inventory_summary": {
     "count": 3,
     "digest_algorithm": "sha256:lb_source_inventory_v1",
-    "digest_hex": "5581d7afe8168334e0a52b984f406365c56b37935a22bca28d45d75060c07e46",
-    "max_norm_sq": 9,
-    "max_norm_atom_ids": [3]
+    "digest_hex": "2edd19016f57a2405cde9a82081e3af5138330ff61ac9c7ea2665823dd5df5b3",
+    "max_norm_sq": 13,
+    "max_norm_atom_ids": [8589934595]
   },
   "terminal_source_inventory_accumulator": {
     "mode": "claim_grade_digest_accumulator",
     "provenance": "terminal_component_inventory_accumulator",
+    "terminal_death_root": "terminal-root-valid",
     "accumulator_algorithm": "sha256:lb_source_inventory_v1",
     "complete_stream_observed": true,
     "canonical_order": true,
@@ -39,18 +40,28 @@
     "overflow_checked": true,
     "listed_inventory_present": false,
     "claim_grade_inventory_accepted": true,
-    "independent_replay": {
-      "mode": "listed_coordinate_atom_replay",
-      "domain": "coordinate_gaussian_prime_atoms",
-      "complete_stream_observed": true,
-      "canonical_order": true,
-      "duplicate_free": true,
-      "inventory_atom_ids": [1, 2, 3]
-    },
     "count": 3,
     "digest_algorithm": "sha256:lb_source_inventory_v1",
-    "digest_hex": "5581d7afe8168334e0a52b984f406365c56b37935a22bca28d45d75060c07e46",
-    "max_norm_sq": 9,
-    "max_norm_atom_ids": [3]
+    "digest_hex": "2edd19016f57a2405cde9a82081e3af5138330ff61ac9c7ea2665823dd5df5b3",
+    "max_norm_sq": 13,
+    "max_norm_atom_ids": [8589934595]
+  },
+  "terminal_source_inventory_replay_evidence": {
+    "schema": "lb_source_terminal_inventory_replay_result_v1",
+    "status": "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+    "verifier": "source_terminal_inventory_replay_check",
+    "evidence_id": "terminal-inventory-replay-valid",
+    "domain": "coordinate_gaussian_prime_atoms",
+    "terminal_death_root": "terminal-root-valid",
+    "complete_stream_observed": true,
+    "canonical_order": true,
+    "duplicate_free": true,
+    "overflow_checked": true,
+    "retired_component_finalized": true,
+    "count": 3,
+    "digest_algorithm": "sha256:lb_source_inventory_v1",
+    "digest_hex": "2edd19016f57a2405cde9a82081e3af5138330ff61ac9c7ea2665823dd5df5b3",
+    "max_norm_sq": 13,
+    "max_norm_atom_ids": [8589934595]
   }
 }

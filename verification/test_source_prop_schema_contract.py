@@ -375,6 +375,10 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "terminal_source_inventory_accumulator",
             claim_rule["then"]["required"],
         )
+        self.assertIn(
+            "terminal_source_inventory_replay_evidence",
+            claim_rule["then"]["required"],
+        )
         claim_accumulator = claim_rule["then"]["properties"][
             "terminal_source_inventory_accumulator"
         ]["properties"]
@@ -385,12 +389,18 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         self.assertTrue(
             claim_accumulator["claim_grade_inventory_accepted"]["const"],
         )
-        replay = schema["properties"]["terminal_source_inventory_accumulator"][
-            "properties"
-        ]["independent_replay"]
+        replay = schema["properties"]["terminal_source_inventory_replay_evidence"]
         self.assertEqual(
-            replay["properties"]["mode"]["const"],
-            "listed_coordinate_atom_replay",
+            replay["properties"]["schema"]["const"],
+            "lb_source_terminal_inventory_replay_result_v1",
+        )
+        self.assertEqual(
+            replay["properties"]["status"]["const"],
+            "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+        )
+        self.assertEqual(
+            replay["properties"]["verifier"]["const"],
+            "source_terminal_inventory_replay_check",
         )
         self.assertEqual(
             replay["properties"]["domain"]["const"],
@@ -439,7 +449,7 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "duplicate_free",
             "retired_component_finalized",
             "overflow_checked",
-            "independent_replay",
+            "terminal_death_root",
         ):
             self.assertIn(field, claim_shape["required"])
         self.assertTrue(
@@ -447,6 +457,12 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         )
         self.assertTrue(
             claim_shape["properties"]["claim_grade_inventory_accepted"]["const"],
+        )
+        self.assertNotIn(
+            "independent_replay",
+            schema["properties"]["terminal_source_inventory_accumulator"][
+                "properties"
+            ],
         )
 
 
