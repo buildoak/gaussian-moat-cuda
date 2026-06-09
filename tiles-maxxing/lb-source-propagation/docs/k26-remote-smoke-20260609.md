@@ -487,6 +487,94 @@ Current safe state remains unchanged:
 - Next paid continuation target is still chunk `044`, starting from
   `k26-continuation-chunk-043.live-handoff.txt`.
 
+## 2026-06-10 Proof-Gate Hardening And Frontier44 Accepted Run
+
+Before the paid run, the proof blockers received worker-backed review and a
+clean provenance commit:
+
+- `gpt-5.5 xhigh` audit `01KTQ7XHG21T2VE8PWB83ZE75X` found two gaps:
+  terminal-ledger live handoff validation rejected TileOp port carry atoms, and
+  hostile bridge rejection was not exercised through the runner.
+- `gpt-5.5 high` verification worker `01KTQ818J6SVSJ9F212GS8E2JM` ran
+  bounded local proof gates.
+- `gpt-5.5 high` implementation worker `01KTQ836766VSB9B167QZHF3D8`
+  committed `8181d70` (`Allow port carry while guarding claim bridge safety`).
+- `gpt-5.5 xhigh` post-fix audit `01KTQ8EDCXQB16XWQWK5Y44QXP` returned
+  `PASS` for diagnostic/non-claim use and accepted frontier43 resume under the
+  patched code.
+- Full local gates after the patch:
+  `tiles-maxxing/lb-source-propagation/build` passed `43/43`, and
+  `verification/build` passed `156/156`.
+- Pre-run provenance was cleaned by commit `1f8f906`
+  (`Harden K26 proof gates and remote ledger`), satisfying the paid-run
+  pre-mortem warning against deploying an unpinned dirty tree.
+- `gpt-5.5 xhigh` paid-run pre-mortem `01KTQ8KVQEE18ANPV6144SS6JD` returned
+  `CONDITIONAL GO`; the dirty-tree condition was satisfied by `1f8f906`.
+
+Paid diagnostic chunk `044` then ran on Vast:
+
+- Offer: `39709814`
+- Instance: `40314631`
+- Host: `47374`
+- Live price: `$0.3407/h`, below the active `$0.37/h` cap.
+- Deployed source: `goal/lb-resumable-band-code-alignment` at `1f8f906`.
+- Deployed tree was clean:
+  `deployed_source_status.txt`, `deployed_source_diff.patch`, and
+  `deployed_source_untracked.sha256` were all zero bytes.
+- Artifact directory:
+  `../artifacts/k26-diagnostic-vast-20260609T225552Z-frontier44/`
+- Artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Remote status:
+  `REMOTE_K26_TIMING_PROBE_PASS`
+- Harness status:
+  `K26_FULL_RUN_BUNDLE_BLOCKED_K26_CONTINUATION_CHUNK_044_RUNTIME_BUDGET_REJECT`
+
+Chunk `044` facts:
+
+- `accepted=true`
+- `r_start=368640`
+- `r_final=376832`
+- `tileop_overflows=0`
+- `terminal_source_dead=false`
+- `has_source_carry=true`
+- `source_carry_atoms=43779`
+- `claim_unbridged_unsafe_candidate_atoms=0`
+- `peak_rss_bytes=1211822080`
+- `tileop_ms=396960`
+- `total_ms=436827`
+
+Output handoff:
+
+- `k26-continuation-chunk-044.live-handoff.txt`
+- `k_sq=26`
+- `cut_radius=376832`
+- `band_index=45`
+- `overflow_summary=none`
+- `carry_atoms=59325`
+
+Runtime-budget status:
+
+- `runtime_budget_completed_band_count=1`
+- `runtime_budget_last_completed_r_outer=376832`
+- `runtime_budget_projected_total_seconds=52378`
+- `runtime_budget_margin_seconds=-38378`
+
+Instance teardown:
+
+- `vastai destroy instance 40314631` was confirmed after local artifact
+  acceptance.
+- `vastai show instances --raw` returned `[]`.
+
+Current safe state:
+
+- Trusted frontier is now `band_index=45`, `cut_radius=376832`.
+- Frontier44 is accepted as diagnostic/non-claim timing evidence only.
+- Next paid continuation target is chunk `045`, starting from
+  `k26-continuation-chunk-044.live-handoff.txt`.
+- A fresh `gpt-5.5 xhigh` paid-run pre-mortem is required before the next 4090
+  run.
+
 ## 2026-06-10 Frontier44 Third Market Check
 
 Another chunk `044` preparation revalidated the same accepted frontier43 seed
