@@ -213,9 +213,20 @@ case "$status_line" in
 esac
 
 if [[ -f "$out_dir/k26-continuation-progress.jsonl" ]]; then
+  manual_progress="$out_dir/k26-continuation-progress.jsonl"
+  if [[ -f "$out_dir/k26-runtime-budget-check.meta" ]]; then
+    meta_progress="$(
+      sed -nE 's/^progress=(.*)$/\1/p' \
+        "$out_dir/k26-runtime-budget-check.meta" | head -n 1
+    )"
+    if [[ -n "$meta_progress" &&
+          -f "$out_dir/$meta_progress" ]]; then
+      manual_progress="$out_dir/$meta_progress"
+    fi
+  fi
   set +e
   "$sidecar_dir/scripts/check_k26_runtime_budget.py" \
-    --progress "$out_dir/k26-continuation-progress.jsonl" \
+    --progress "$manual_progress" \
     --chunk-ledger "$out_dir/k26-continuation-chunks.jsonl" \
     --schedule-segment-count 123 \
     --max-runtime-seconds "$max_runtime_seconds" \
@@ -223,8 +234,10 @@ if [[ -f "$out_dir/k26-continuation-progress.jsonl" ]]; then
     2> "$out_dir/k26-runtime-budget-check.manual.err"
   manual_runtime_status="$?"
   set -e
-  echo "manual_runtime_budget_exit_code=$manual_runtime_status" \
-    > "$out_dir/k26-runtime-budget-check.manual.meta"
+  {
+    echo "manual_runtime_budget_exit_code=$manual_runtime_status"
+    echo "manual_runtime_budget_progress=$(basename "$manual_progress")"
+  } > "$out_dir/k26-runtime-budget-check.manual.meta"
 fi
 
 cat > "$out_dir/remote-k26-timing-probe-status.txt" <<'STATUS'
