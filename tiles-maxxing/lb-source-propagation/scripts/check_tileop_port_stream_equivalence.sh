@@ -189,8 +189,10 @@ def parse_live(path):
     expect("LB_SOURCE_LIVE_HANDOFF_V1")
     out = {}
     for key in (
-        "k_sq", "cut_radius", "carry_width", "source_mode", "source_id",
-        "geometry_id", "build_id", "schedule_digest_algorithm",
+        "k_sq", "cut_radius", "carry_width", "band_index", "source_mode",
+        "source_id", "geometry_id", "oracle_id", "build_id",
+        "support_envelope_id", "boundary_ownership_policy",
+        "port_overhang_policy", "schedule_digest_algorithm",
         "schedule_digest_hex", "overflow_summary",
     ):
         expect(key)
@@ -232,7 +234,11 @@ for label, obj in (("materialized", mat_json), ("stream", stream_json_obj)):
 
 mat = parse_live(materialized_live)
 stream = parse_live(stream_live)
-for key in ("k_sq", "cut_radius", "carry_width", "source_mode", "geometry_id", "build_id", "overflow_summary"):
+for key in (
+    "k_sq", "cut_radius", "carry_width", "source_mode", "geometry_id",
+    "oracle_id", "build_id", "support_envelope_id",
+    "boundary_ownership_policy", "port_overhang_policy", "overflow_summary",
+):
     if mat[key] != stream[key]:
         raise SystemExit(f"handoff field mismatch {key}: {mat[key]!r} != {stream[key]!r}")
 if mat["carry_atoms"] != stream["carry_atoms"]:

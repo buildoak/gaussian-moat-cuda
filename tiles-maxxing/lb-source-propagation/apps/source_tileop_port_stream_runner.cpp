@@ -47,14 +47,21 @@ constexpr std::string_view kOverflowSummary = "none";
 constexpr std::string_view kProofStatus = "DIAGNOSTIC_NON_CLAIM";
 constexpr std::string_view kResumableMode = "resumable-band";
 constexpr std::string_view kOracleId = "tileop_port_stream_v1";
+constexpr std::string_view kLiveOracleId = "tileop_port_graph_v1";
 constexpr std::string_view kCommandId =
     "source_tileop_port_stream_runner_fixed_width_v1";
 constexpr std::string_view kHarvestStatus = "BAND_HARVEST_PROGRESS_V1";
 constexpr std::string_view kReplayStatus = "REPLAYABLE_CONTEXT_V1";
 constexpr std::string_view kSupportEnvelopeId =
     "tileop-port-carry-ceil-sqrt-k-v1";
+constexpr std::string_view kLiveSupportEnvelopeId =
+    "gaussian_octant_tileop_port_support_v1";
 constexpr std::string_view kPortIdentitySchemeId = "tileop-local-port-atom-v1";
 constexpr std::string_view kBoundaryPolicyId = "closed-tile-boundary-v1";
+constexpr std::string_view kBoundaryOwnershipPolicy =
+    "closed_tile_boundaries_s_plus_1_v1";
+constexpr std::string_view kPortOverhangPolicy =
+    "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
 
 struct Config {
   std::uint64_t r_start = 248;
@@ -446,6 +453,7 @@ std::vector<campaign::TileOp> build_tileops(
 
 lb_source::LiveHandoffV1 make_live_handoff(
     std::uint64_t cut_radius,
+    std::uint64_t band_index,
     std::string_view source_mode,
     const lb_source::LiveSeparator& separator,
     const ScheduleInfo& schedule) {
@@ -453,10 +461,15 @@ lb_source::LiveHandoffV1 make_live_handoff(
   handoff.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value);
   handoff.cut_radius = cut_radius;
   handoff.carry_width = lb_source::ceil_sqrt(handoff.k_sq);
+  handoff.band_index = band_index;
   handoff.source_mode = std::string(source_mode);
   handoff.source_id = std::string(kSourceId);
   handoff.geometry_id = std::string(kGeometryId);
+  handoff.oracle_id = std::string(kLiveOracleId);
   handoff.build_id = std::string(kBuildId);
+  handoff.support_envelope_id = std::string(kLiveSupportEnvelopeId);
+  handoff.boundary_ownership_policy = std::string(kBoundaryOwnershipPolicy);
+  handoff.port_overhang_policy = std::string(kPortOverhangPolicy);
   handoff.schedule_digest_algorithm = std::string(kScheduleDigestAlgorithm);
   handoff.schedule_digest_hex = schedule.digest_hex;
   handoff.overflow_summary = std::string(kOverflowSummary);
@@ -479,10 +492,15 @@ lb_source::StreamCheckpointV1 make_checkpoint(
   checkpoint.schedule_index = schedule_index;
   checkpoint.schedule_digest_algorithm = std::string(kScheduleDigestAlgorithm);
   checkpoint.schedule_digest_hex = schedule.digest_hex;
+  checkpoint.handoff_band_index = handoff.band_index;
   checkpoint.source_mode = source_mode;
   checkpoint.source_id = std::string(kSourceId);
   checkpoint.geometry_id = std::string(kGeometryId);
+  checkpoint.oracle_id = std::string(kLiveOracleId);
   checkpoint.build_id = std::string(kBuildId);
+  checkpoint.support_envelope_id = std::string(kLiveSupportEnvelopeId);
+  checkpoint.boundary_ownership_policy = std::string(kBoundaryOwnershipPolicy);
+  checkpoint.port_overhang_policy = std::string(kPortOverhangPolicy);
   checkpoint.overflow_summary = std::string(kOverflowSummary);
   checkpoint.handoff = handoff;
   return lb_source::canonicalize_stream_checkpoint(checkpoint);
@@ -809,6 +827,9 @@ void validate_checkpoint_binding_or_die(
   if (checkpoint.schedule_digest_hex != schedule.digest_hex) {
     fail("wrong schedule_digest_hex");
   }
+  if (checkpoint.handoff_band_index + 1 != checkpoint.schedule_index) {
+    fail("wrong band_index");
+  }
   if (checkpoint.source_mode != kFirstBandSourceMode) {
     fail("wrong source_mode");
   }
@@ -818,8 +839,20 @@ void validate_checkpoint_binding_or_die(
   if (checkpoint.geometry_id != kGeometryId) {
     fail("wrong geometry_id");
   }
+  if (checkpoint.oracle_id != kLiveOracleId) {
+    fail("wrong oracle_id");
+  }
   if (checkpoint.build_id != kBuildId) {
     fail("wrong build_id");
+  }
+  if (checkpoint.support_envelope_id != kLiveSupportEnvelopeId) {
+    fail("wrong support_envelope_id");
+  }
+  if (checkpoint.boundary_ownership_policy != kBoundaryOwnershipPolicy) {
+    fail("wrong boundary_ownership_policy");
+  }
+  if (checkpoint.port_overhang_policy != kPortOverhangPolicy) {
+    fail("wrong port_overhang_policy");
   }
   if (checkpoint.overflow_summary != kOverflowSummary) {
     fail("wrong overflow_summary");
@@ -1160,7 +1193,8 @@ int main(int argc, char** argv) {
 
     if (live_last.accepted()) {
       current_live_handoff =
-          make_live_handoff(r_outer, source_mode, live_last.outgoing, schedule);
+          make_live_handoff(r_outer, schedule_index - 1, source_mode,
+                            live_last.outgoing, schedule);
       maxima.live_frontier_atoms =
           std::max<std::uint64_t>(maxima.live_frontier_atoms,
                                   live_last.outgoing.carry_atoms.size());
