@@ -1099,6 +1099,7 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
         std::vector<std::uint8_t> live(all_atoms.size(), 0);
         ComponentLinks root_incoming_components;
         root_incoming_components.resize_heads(dsu.size());
+        std::uint64_t live_count = 0;
 
         for (std::size_t i = 0; i < all_atoms.size(); ++i) {
           const std::size_t root = dsu.find(i);
@@ -1109,6 +1110,14 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
                 root_incoming_components.add(root, component);
               });
         }
+        auto mark_live = [&](std::size_t index) {
+          if (live[index] != 0) {
+            return;
+          }
+          live[index] = 1;
+          ++live_count;
+          ++root_live_atoms[dsu.find(index)];
+        };
         result.max_root_incoming_links =
             std::max<std::uint64_t>(
                 result.max_root_incoming_links,
@@ -1124,29 +1133,18 @@ TileOpStaticReachStreamingResult process_tileop_static_reach_microband_streaming
           if (in_final_carry_window(atom.norm_sq, input.outer_radius,
                                     carry_width,
                                     atom.allow_outer_overshoot_carry)) {
-            live[i] = 1;
+            mark_live(i);
           }
         }
         for (const auto& [_, ports] : pending_o) {
           for (const PortRef& port : ports) {
             const auto it = index_by_id.find(port.id);
             if (it != index_by_id.end()) {
-              live[it->second] = 1;
+              mark_live(it->second);
             }
           }
         }
 
-        for (std::size_t i = 0; i < all_atoms.size(); ++i) {
-          if (live[i] != 0) {
-            ++root_live_atoms[dsu.find(i)];
-          }
-        }
-        std::uint64_t live_count = 0;
-        for (const std::uint8_t bit : live) {
-          if (bit != 0) {
-            ++live_count;
-          }
-        }
         result.max_live_frontier_atoms =
             std::max(result.max_live_frontier_atoms, live_count);
 
