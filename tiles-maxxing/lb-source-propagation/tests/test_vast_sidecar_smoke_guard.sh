@@ -41,7 +41,13 @@ if [[ "$1" == "create" && "$2" == "instance" ]]; then
   exit 0
 fi
 if [[ "$1" == "show" && "$2" == "instances" ]]; then
-  echo '[{"id":90001,"cur_state":"loading","intended_status":"running","actual_status":null},{"id":90002,"cur_state":"loading","intended_status":"running","actual_status":null}]'
+  if [[ "${VAST_MOCK_LIVE_OVER_CAP:-0}" == "1" ]]; then
+    echo '[{"id":90001,"dph_total":0.43,"cur_state":"loading","intended_status":"running","actual_status":null},{"id":90002,"dph_total":0.31,"cur_state":"loading","intended_status":"running","actual_status":null}]'
+  elif [[ "${VAST_MOCK_LIVE_TOTAL_HOUR_OVER_CAP:-0}" == "1" ]]; then
+    echo '[{"id":90001,"totalHour":0.43,"cur_state":"loading","intended_status":"running","actual_status":null},{"id":90002,"dph_total":0.31,"cur_state":"loading","intended_status":"running","actual_status":null}]'
+  else
+    echo '[{"id":90001,"dph_total":0.29,"cur_state":"loading","intended_status":"running","actual_status":null},{"id":90002,"dph_total":0.31,"cur_state":"loading","intended_status":"running","actual_status":null}]'
+  fi
   exit 0
 fi
 if [[ "$1" == "destroy" && "$2" == "instance" ]]; then
@@ -223,6 +229,77 @@ grep -q '^create instance 12345 ' "$VAST_MOCK_LOG"
 grep -q '^create instance 23456 ' "$VAST_MOCK_LOG"
 grep -q '^destroy instance 90001 -y' "$VAST_MOCK_LOG"
 grep -q '^destroy instance 90002 -y' "$VAST_MOCK_LOG"
+
+: > "$VAST_MOCK_LOG"
+live_over_cap_status=0
+rm -f "$tmp/live-over-cap-failures.tsv"
+PATH="$tmp/bin:$PATH" VAST_MOCK_LIVE_OVER_CAP=1 "$guard" \
+  --execute \
+  --run-remote-smoke \
+  --destroy-on-exit \
+  --failure-ledger "$tmp/live-over-cap-failures.tsv" \
+  --max-dph 0.37 \
+  --max-budget 1.50 \
+  --k-sq 26 \
+  --wait-ssh-seconds 1 \
+  --ssh-poll-seconds 1 \
+  > "$tmp/live-over-cap.log" 2>&1 || live_over_cap_status="$?"
+if [[ "${live_over_cap_status:-}" != "6" ]]; then
+  echo "expected live over-cap run to exit with status 6, got ${live_over_cap_status:-0}" >&2
+  cat "$tmp/live-over-cap.log" >&2
+  exit 1
+fi
+grep -q 'QUALIFYING_OFFER id=12345 host_id=777 dph=0.29' "$tmp/live-over-cap.log"
+grep -q 'LIVE_PRICE_OVER_CAP id=90001 field=dph_total live_dph=0.4300 max_dph=0.3700' "$tmp/live-over-cap.log"
+grep -q 'DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=90001' "$tmp/live-over-cap.log"
+grep -q 'reason=live_price_over_cap offer_id=12345 host_id=777 instance_id=90001' \
+  "$tmp/live-over-cap-failures.tsv"
+grep -q 'live_price_field=dph_total live_dph=0.43 max_dph=0.37' \
+  "$tmp/live-over-cap-failures.tsv"
+grep -q '^create instance 12345 ' "$VAST_MOCK_LOG"
+grep -q '^show instances --raw' "$VAST_MOCK_LOG"
+grep -q '^destroy instance 90001 -y' "$VAST_MOCK_LOG"
+if grep -q '^ssh ' "$VAST_MOCK_LOG"; then
+  echo "live over-cap run unexpectedly reached SSH/deploy" >&2
+  exit 1
+fi
+if grep -q '^create instance 23456 ' "$VAST_MOCK_LOG"; then
+  echo "live over-cap run unexpectedly retried another offer" >&2
+  exit 1
+fi
+
+: > "$VAST_MOCK_LOG"
+live_over_cap_no_destroy_status=0
+rm -f "$tmp/live-over-cap-no-destroy-failures.tsv"
+PATH="$tmp/bin:$PATH" VAST_MOCK_LIVE_TOTAL_HOUR_OVER_CAP=1 "$guard" \
+  --execute \
+  --run-remote-smoke \
+  --failure-ledger "$tmp/live-over-cap-no-destroy-failures.tsv" \
+  --max-dph 0.37 \
+  --max-budget 1.50 \
+  --k-sq 26 \
+  --wait-ssh-seconds 1 \
+  --ssh-poll-seconds 1 \
+  > "$tmp/live-over-cap-no-destroy.log" 2>&1 || live_over_cap_no_destroy_status="$?"
+if [[ "${live_over_cap_no_destroy_status:-}" != "6" ]]; then
+  echo "expected live over-cap no-destroy run to exit with status 6, got ${live_over_cap_no_destroy_status:-0}" >&2
+  cat "$tmp/live-over-cap-no-destroy.log" >&2
+  exit 1
+fi
+grep -q 'LIVE_PRICE_OVER_CAP id=90001 field=totalHour live_dph=0.4300 max_dph=0.3700' \
+  "$tmp/live-over-cap-no-destroy.log"
+grep -q 'DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=90001' \
+  "$tmp/live-over-cap-no-destroy.log"
+grep -q 'reason=live_price_over_cap offer_id=12345 host_id=777 instance_id=90001' \
+  "$tmp/live-over-cap-no-destroy-failures.tsv"
+grep -q 'live_price_field=totalHour live_dph=0.43 max_dph=0.37' \
+  "$tmp/live-over-cap-no-destroy-failures.tsv"
+grep -q '^create instance 12345 ' "$VAST_MOCK_LOG"
+grep -q '^destroy instance 90001 -y' "$VAST_MOCK_LOG"
+if grep -q '^ssh ' "$VAST_MOCK_LOG"; then
+  echo "live over-cap no-destroy run unexpectedly reached SSH/deploy" >&2
+  exit 1
+fi
 
 : > "$VAST_MOCK_LOG"
 create_failure_status=0

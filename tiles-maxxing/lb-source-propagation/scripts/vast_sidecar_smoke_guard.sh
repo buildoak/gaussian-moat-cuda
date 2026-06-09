@@ -45,7 +45,9 @@ Hard defaults from the LB source-propagation goal:
   --max-budget  1.50
   --k-sq        26
 
-This script destroys an instance only when --destroy-on-exit is supplied.
+This script destroys an instance only when --destroy-on-exit is supplied,
+except a just-created instance whose live price cannot be verified or exceeds
+--max-dph is always destroyed before exit.
 USAGE
 }
 
@@ -403,6 +405,81 @@ for item in json.load(sys.stdin):
         )
         break
 ' "$instance_id"
+}
+
+instance_live_price() {
+  local instance_id="$1"
+  vastai show instances --raw | python3 -c '
+import json
+import sys
+
+instance_id = int(sys.argv[1])
+price_fields = (
+    "dph_total",
+    "totalHour",
+    "total_hour",
+    "totalHourCost",
+    "total_hour_cost",
+)
+for item in json.load(sys.stdin):
+    if int(item.get("id", -1)) != instance_id:
+        continue
+    for field in price_fields:
+        value = item.get(field)
+        if value is not None and value != "":
+            print(f"{field}\t{value}")
+            raise SystemExit(0)
+    print("missing\t")
+    raise SystemExit(0)
+' "$instance_id"
+}
+
+enforce_live_price_cap() {
+  local instance_id="$1"
+  local live_price_field live_price
+  IFS=$'\t' read -r live_price_field live_price < <(instance_live_price "$instance_id" || true) || true
+  if [[ -z "${live_price_field:-}" ]]; then
+    echo "LIVE_PRICE_UNAVAILABLE id=${instance_id}" >&2
+    record_failure_ledger "live_price_unavailable"
+    echo "DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=${instance_id}" >&2
+    vastai destroy instance "$instance_id" -y >&2 || true
+    created_instance_id=""
+    exit 6
+  fi
+  if [[ "$live_price_field" == "missing" || -z "${live_price:-}" ]]; then
+    echo "LIVE_PRICE_UNAVAILABLE id=${instance_id}" >&2
+    record_failure_ledger "live_price_unavailable"
+    echo "DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=${instance_id}" >&2
+    vastai destroy instance "$instance_id" -y >&2 || true
+    created_instance_id=""
+    exit 6
+  fi
+  set +e
+  python3 - "$live_price" "$max_dph" "$instance_id" "$live_price_field" <<'PY'
+import sys
+
+price = float(sys.argv[1])
+cap = float(sys.argv[2])
+instance_id = sys.argv[3]
+field = sys.argv[4]
+if price > cap:
+    print(
+        f"LIVE_PRICE_OVER_CAP id={instance_id} field={field} live_dph={price:.4f} max_dph={cap:.4f}",
+        file=sys.stderr,
+    )
+    raise SystemExit(6)
+print(f"LIVE_PRICE_OK id={instance_id} field={field} live_dph={price:.4f} max_dph={cap:.4f}")
+PY
+  live_price_status="$?"
+  set -e
+  if [[ "$live_price_status" -ne 0 ]]; then
+    ledger_extra_fields="live_price_field=${live_price_field} live_dph=${live_price} max_dph=${max_dph}"
+    record_failure_ledger "live_price_over_cap"
+    echo "DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=${instance_id}" >&2
+    vastai destroy instance "$instance_id" -y >&2 || true
+    created_instance_id=""
+    exit "$live_price_status"
+  fi
 }
 
 wait_for_ssh_ready() {
@@ -828,6 +905,8 @@ while (( attempt <= max_create_attempts )); do
     fi
     exit 5
   fi
+
+  enforce_live_price_cap "$created_instance_id"
 
   if [[ "$wait_ssh_seconds" != "0" ]]; then
     set +e
