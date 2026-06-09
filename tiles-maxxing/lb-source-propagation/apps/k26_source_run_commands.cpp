@@ -225,7 +225,9 @@ int main() {
             << "\",\"schedule_digest_hex\":\"" << bz_schedule_digest << "\""
             << ",\"seam_bridge_policy\":\"diagnostic_allow_unbridged\""
             << ",\"blocked_if_unbridged_coordinate_carry_atoms\":false"
-            << ",\"claim_grade_requires_source_unbridged_unsafe_candidate_atoms\":0"
+            << ",\"claim_bridge_safety_gate\":\"all_incoming_coordinate_carry_unsafe_candidates\""
+            << ",\"claim_grade_requires_unbridged_unsafe_candidate_atoms\":0"
+            << ",\"source_unbridged_unsafe_candidate_atoms_scope\":\"diagnostic_preclosure_telemetry\""
             << ",\"schedule_radii_csv\":";
   emit_json_string(schedule_csv);
   std::cout << ",\"live_handoff_in\":\"k26-prefix-live-handoff.txt\","

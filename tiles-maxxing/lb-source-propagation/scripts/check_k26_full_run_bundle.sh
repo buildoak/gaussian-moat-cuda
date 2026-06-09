@@ -390,8 +390,8 @@ require_grep '"seam_bridge_policy":"diagnostic_allow_unbridged"' "$commands" \
   "K26 command diagnostic seam bridge policy"
 require_grep '"blocked_if_unbridged_coordinate_carry_atoms":false' "$commands" \
   "K26 command permits proven dead-end unbridged carry"
-require_grep '"claim_grade_requires_source_unbridged_unsafe_candidate_atoms":0' "$commands" \
-  "K26 command source unsafe bridge stop condition"
+require_grep '"claim_bridge_safety_gate":"all_incoming_coordinate_carry_unsafe_candidates","claim_grade_requires_unbridged_unsafe_candidate_atoms":0,"source_unbridged_unsafe_candidate_atoms_scope":"diagnostic_preclosure_telemetry"' "$commands" \
+  "K26 command all-incoming unsafe bridge stop condition"
 require_grep '--target-a 376039 --target-b 943460' "$commands" \
   "K26 command target bridge flags"
 require_grep '--live-manifest-in k26-prefix-live-handoff.txt' "$commands" \
@@ -719,9 +719,9 @@ require_grep '"bridge_safety":.*"seam_bridge_policy":"diagnostic_allow_unbridged
 require_grep '"bridge_safety":.*"source_coordinate_carry_atoms_with_next_band_candidates":[0-9]+' "$gap" \
   "K26 source-dead gap source candidate bridge count"
 require_grep '"bridge_safety":.*"source_unbridged_unsafe_candidate_atoms":0' "$gap" \
-  "K26 source-dead gap unsafe bridge stop condition"
+  "K26 source-dead gap all-incoming unsafe bridge stop condition"
 require_grep '"bridge_safety":.*"unbridged_unsafe_candidate_atoms":0' "$gap" \
-  "K26 source-dead gap total unsafe bridge stop condition"
+  "K26 source-dead gap total all-incoming unsafe bridge stop condition"
 require_grep '"target_path_provenance":"mixed_coordinate_port_atom_chain_non_claim"' "$gap" \
   "K26 source-dead gap target path provenance"
 require_grep '"coordinate_path_obligation":.*"required_provenance":"coordinate_gaussian_prime_path".*"observed_provenance":"mixed_coordinate_port_atom_chain_non_claim".*"per_port_coordinate_expansion":"available_summary_non_claim".*"per_port_coordinate_expansion_required_edges":[1-9][0-9]*.*"per_port_coordinate_expansion_available_edges":[1-9][0-9]*.*"per_port_coordinate_expansion_path_points_total":[1-9][0-9]*.*"claim_grade_path_accepted":false' "$gap" \

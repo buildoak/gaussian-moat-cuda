@@ -219,6 +219,18 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             ],
             0,
         )
+        self.assertIn(
+            "all-incoming",
+            bridge_safety["properties"]["unbridged_unsafe_candidate_atoms"][
+                "description"
+            ],
+        )
+        self.assertIn(
+            "diagnostic",
+            bridge_safety["properties"][
+                "source_unbridged_unsafe_candidate_atoms"
+            ]["description"],
+        )
 
     def test_source_dead_gap_schema_requires_bz_schedule_obligation(self) -> None:
         schema = load_json(DEAD_GAP_SCHEMA_PATH)
