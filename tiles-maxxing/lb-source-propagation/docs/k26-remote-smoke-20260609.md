@@ -616,6 +616,42 @@ Current safe state remains unchanged:
 - A fresh `gpt-5.5 xhigh` paid-run pre-mortem is required before the next paid
   4090 run, because market state and source tree can change.
 
+## 2026-06-10 Frontier45 Market Check After SSH Failures
+
+Chunk `045` was checked again after the SSH-failed hosts/offers were recorded in
+the dated failure ledger:
+
+- Seed artifact:
+  `../artifacts/k26-diagnostic-vast-20260609T225552Z-frontier44/`
+- Local artifact checker for frontier44:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Handoff facts: `k_sq=26`, `cut_radius=376832`, `band_index=45`,
+  `overflow_summary=none`, `carry_atoms=59325`.
+- Current source:
+  `goal/lb-resumable-band-code-alignment` at `3582265`, clean worktree.
+- `vastai show instances --raw` returned `[]`.
+
+The non-executing wrapper probe found no RTX 4090 offer satisfying the active
+cap after applying the dated failure-ledger exclusions, so no rental was
+attempted and no paid-run pre-mortem was needed.
+
+Market evidence:
+
+- Wrapper status: `NO_QUALIFYING_OFFER`
+- Nearest observed offer: `36206422`
+- Nearest host: `48012`
+- Nearest observed price: `$0.3881/h`
+- Over cap by: `$0.0181/h`
+
+Current safe state remains unchanged:
+
+- Trusted frontier: `band_index=45`, `cut_radius=376832`.
+- Next paid continuation target is still chunk `045`, starting from
+  `k26-continuation-chunk-044.live-handoff.txt`.
+- Keep excluding the dated failure-ledger hosts/offers on the next attempt.
+- A fresh `gpt-5.5 xhigh` paid-run pre-mortem is required before the next paid
+  4090 run.
+
 ## 2026-06-10 Frontier44 Third Market Check
 
 Another chunk `044` preparation revalidated the same accepted frontier43 seed
