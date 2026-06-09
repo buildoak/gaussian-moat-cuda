@@ -565,6 +565,10 @@ void verify_terminal_ledger(const nlohmann::json& ledger,
                             "geometry_id"}) {
     require_same_string(incoming, field, incoming_artifact, field);
   }
+  for (const char* field : {"commit_id", "support_envelope_id",
+                            "boundary_ownership", "port_overhang_policy"}) {
+    require_same_string(incoming_artifact, field, run_identity, field);
+  }
   require_same_string(incoming, "source_id", run_identity, "source_id");
   require_same_string(incoming, "source_mode", run_identity, "source_mode");
   require_same_string(incoming, "schedule_digest_hex", run_identity,
