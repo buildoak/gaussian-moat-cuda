@@ -17,6 +17,20 @@
 
 namespace {
 
+constexpr std::uint64_t kK26Sq = 26;
+constexpr std::uint64_t kK26TerminalRadius = 1015645;
+constexpr std::int64_t kK26EndpointA = 376039;
+constexpr std::int64_t kK26EndpointB = 943460;
+constexpr std::uint64_t kK26EndpointNormSq = 1031522101121ULL;
+constexpr std::uint64_t kK26ExpectedComponentSize = 14542615005ULL;
+constexpr std::int64_t kK26EndpointAtomId = 1615075207964004LL;
+constexpr std::string_view kK26BzStatus =
+    "BZ_REPAIRED_SCHEDULE_PASS_NON_SOURCE";
+constexpr std::string_view kK26BzDigestAlgorithm =
+    "sha256:lb_source_k26_repaired_bz_schedule_v1";
+constexpr std::string_view kK26BzDigestHex =
+    "7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95";
+
 std::string type_name(const nlohmann::json& value) {
   return std::string(value.type_name());
 }
@@ -513,6 +527,81 @@ void require_summary_ties_match(const nlohmann::json& lhs,
   }
 }
 
+bool array_has_i64(const nlohmann::json& array, std::int64_t needle) {
+  for (const nlohmann::json& item : array) {
+    if (item.is_number_integer() && item.get<std::int64_t>() == needle) {
+      return true;
+    }
+    if (item.is_number_unsigned() &&
+        item.get<std::uint64_t>() <=
+            static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) &&
+        static_cast<std::int64_t>(item.get<std::uint64_t>()) == needle) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool is_k26_terminal_claim(const std::string& claim_label,
+                           const nlohmann::json& geometry) {
+  return claim_label == "SOURCE_ORIGIN_K26" ||
+         require_string(geometry, "geometry_id") == "SOURCE_ORIGIN_K26";
+}
+
+void require_k26_terminal_geometry(const std::string& claim_label,
+                                   const nlohmann::json& geometry,
+                                   const nlohmann::json& run_identity,
+                                   const nlohmann::json& bz_schedule) {
+  if (claim_label != "SOURCE_ORIGIN_K26" ||
+      require_string(geometry, "geometry_id") != "SOURCE_ORIGIN_K26" ||
+      require_string(run_identity, "geometry_id") != "SOURCE_ORIGIN_K26") {
+    throw std::runtime_error("SOURCE_ORIGIN_K26 ledger label binding mismatch");
+  }
+  if (require_string(run_identity, "source_mode") != "ORIGIN_SOURCE") {
+    throw std::runtime_error(
+        "SOURCE_ORIGIN_K26 terminal ledger requires ORIGIN_SOURCE");
+  }
+  if (require_u64(geometry, "k_sq") != kK26Sq ||
+      require_u64(geometry, "terminal_radius") != kK26TerminalRadius) {
+    throw std::runtime_error(
+        "SOURCE_ORIGIN_K26 terminal ledger has wrong K26 constants");
+  }
+  const Point endpoint = require_point(geometry, "endpoint");
+  if (endpoint.a != kK26EndpointA || endpoint.b != kK26EndpointB ||
+      endpoint.norm_sq != kK26EndpointNormSq) {
+    throw std::runtime_error(
+        "SOURCE_ORIGIN_K26 terminal ledger endpoint is not canonical");
+  }
+  if (require_string(run_identity, "bz_status") != kK26BzStatus ||
+      require_string(bz_schedule, "status") != kK26BzStatus ||
+      require_string(bz_schedule, "digest_algorithm") != kK26BzDigestAlgorithm ||
+      require_string(bz_schedule, "digest_hex") != kK26BzDigestHex ||
+      require_string(run_identity, "bz_schedule_digest_hex") != kK26BzDigestHex) {
+    throw std::runtime_error(
+        "SOURCE_ORIGIN_K26 terminal ledger requires repaired K26 BZ schedule");
+  }
+}
+
+void require_k26_terminal_cert_metadata(const nlohmann::json& metadata) {
+  if (require_string(metadata, "bz_status") != kK26BzStatus ||
+      require_string(metadata, "bz_schedule_digest_algorithm") !=
+          kK26BzDigestAlgorithm ||
+      require_string(metadata, "bz_schedule_digest_hex") != kK26BzDigestHex) {
+    throw std::runtime_error(
+        "SOURCE_ORIGIN_K26 cert metadata requires repaired K26 BZ schedule");
+  }
+}
+
+void require_k26_terminal_summary(const nlohmann::json& summary) {
+  if (require_u64(summary, "count") != kK26ExpectedComponentSize ||
+      require_u64(summary, "max_norm_sq") != kK26EndpointNormSq ||
+      !array_has_i64(require_array(summary, "max_norm_atom_ids"),
+                     kK26EndpointAtomId)) {
+    throw std::runtime_error(
+        "SOURCE_ORIGIN_K26 terminal summary does not match Tsuchimura component");
+  }
+}
+
 void verify_terminal_ledger(const nlohmann::json& ledger,
                             const std::filesystem::path& ledger_dir) {
   if (!ledger.is_object()) throw std::runtime_error("ledger must be object");
@@ -528,11 +617,18 @@ void verify_terminal_ledger(const nlohmann::json& ledger,
   if (!sane_token(require_string(ledger, "ledger_id"))) {
     throw std::runtime_error("ledger_id is malformed");
   }
+  const std::string claim_label = require_string(ledger, "claim_label");
+  if (!sane_token(claim_label)) {
+    throw std::runtime_error("claim_label is malformed");
+  }
   if (has_field(ledger, "embedded_replay_evidence")) {
     throw std::runtime_error("embedded replay evidence is not accepted");
   }
 
   const nlohmann::json& geometry = require_object(ledger, "geometry");
+  if (claim_label != require_string(geometry, "geometry_id")) {
+    throw std::runtime_error("claim_label geometry binding mismatch");
+  }
   const nlohmann::json& run_identity =
       require_object(ledger, "run_identity");
   const nlohmann::json& bz_schedule =
@@ -547,6 +643,11 @@ void verify_terminal_ledger(const nlohmann::json& ledger,
   }
   if (!sha256_hex_shape(require_string(bz_schedule, "digest_hex"))) {
     throw std::runtime_error("BZ schedule digest is malformed");
+  }
+  const bool is_k26 = is_k26_terminal_claim(claim_label, geometry);
+  if (is_k26) {
+    require_k26_terminal_geometry(claim_label, geometry, run_identity,
+                                  bz_schedule);
   }
 
   const nlohmann::json& incoming =
@@ -659,6 +760,9 @@ void verify_terminal_ledger(const nlohmann::json& ledger,
                             "bz_schedule_digest_hex"}) {
     require_same_string(metadata, field, run_identity, field);
   }
+  if (is_k26) {
+    require_k26_terminal_cert_metadata(metadata);
+  }
   require_valid_source_path(cert, metadata, geometry);
 
   const nlohmann::json& accumulator =
@@ -726,6 +830,9 @@ void verify_terminal_ledger(const nlohmann::json& ledger,
 
   const nlohmann::json& summary =
       require_object(cert, "terminal_source_inventory_summary");
+  if (is_k26) {
+    require_k26_terminal_summary(summary);
+  }
   require_same_u64(replay, "count", summary, "count");
   require_same_string(replay, "digest_algorithm", summary, "digest_algorithm");
   require_same_string(replay, "digest_hex", summary, "digest_hex");

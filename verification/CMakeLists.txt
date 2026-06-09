@@ -167,6 +167,7 @@ foreach(bad_source_terminal_proof_ledger
     terminal-proof-ledger-bad-chunk-ledger-hash
     terminal-proof-ledger-bad-diagnostic-bridge
     terminal-proof-ledger-bad-invalid-source-path
+    terminal-proof-ledger-bad-k26-relabel
     terminal-proof-ledger-bad-missing-source-path
     terminal-proof-ledger-bad-oracle-build-identity
     terminal-proof-ledger-bad-prev-handoff-hash
