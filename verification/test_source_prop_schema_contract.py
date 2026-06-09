@@ -16,6 +16,9 @@ DEAD_GAP_SCHEMA_PATH = (
 DEAD_CERT_SCHEMA_PATH = (
     VERIFICATION_ROOT / "schemas" / "source-dead-cert-draft.schema.json"
 )
+TERMINAL_LEDGER_SCHEMA_PATH = (
+    VERIFICATION_ROOT / "schemas" / "source-terminal-proof-ledger.schema.json"
+)
 FIXTURE_ROOT = VERIFICATION_ROOT / "fixtures" / "source_prop"
 BAND_COUNT_GUARD = "composed_band_count_guard"
 
@@ -460,9 +463,45 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         self.assertTrue(
             claim_shape["properties"]["claim_grade_inventory_accepted"]["const"],
         )
+
+    def test_source_terminal_proof_ledger_schema_pins_artifact_bindings(
+        self,
+    ) -> None:
+        schema = load_json(TERMINAL_LEDGER_SCHEMA_PATH)
+        self.assertEqual(schema["properties"]["schema"]["const"],
+                         "lb_source_terminal_proof_ledger_v1")
+        self.assertIn("incoming_handoff", schema["required"])
+        self.assertIn("chunk_ledger_artifact", schema["required"])
+        self.assertIn("source_dead_cert", schema["required"])
+        self.assertIn("inventory_replay_result", schema["required"])
+
+        artifact = schema["$defs"]["artifact"]
+        self.assertEqual(
+            artifact["required"],
+            ["relative_path", "name", "byte_count", "sha256"],
+        )
+        self.assertEqual(
+            schema["properties"]["bridge_obligations"]["properties"][
+                "all_incoming_unsafe_candidate_atoms"
+            ]["const"],
+            0,
+        )
+        self.assertEqual(
+            schema["properties"]["source_dead_cert"]["properties"][
+                "expected_status"
+            ]["const"],
+            "SOURCE_DEAD_CERT_DRAFT_PASS",
+        )
+        self.assertEqual(
+            schema["properties"]["inventory_replay_result"]["properties"][
+                "expected_status"
+            ]["const"],
+            "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+        )
+        dead_cert_schema = load_json(DEAD_CERT_SCHEMA_PATH)
         self.assertNotIn(
             "independent_replay",
-            schema["properties"]["terminal_source_inventory_accumulator"][
+            dead_cert_schema["properties"]["terminal_source_inventory_accumulator"][
                 "properties"
             ],
         )

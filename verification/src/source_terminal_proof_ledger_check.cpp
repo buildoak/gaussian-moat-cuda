@@ -1,0 +1,567 @@
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+namespace {
+
+std::string type_name(const nlohmann::json& value) {
+  return std::string(value.type_name());
+}
+
+const nlohmann::json& require_field(const nlohmann::json& object,
+                                    const char* field) {
+  const auto it = object.find(field);
+  if (it == object.end()) {
+    throw std::runtime_error(std::string("missing required field: ") + field);
+  }
+  return *it;
+}
+
+bool has_field(const nlohmann::json& object, const char* field) {
+  return object.find(field) != object.end();
+}
+
+std::string require_string(const nlohmann::json& object, const char* field) {
+  const nlohmann::json& value = require_field(object, field);
+  if (!value.is_string()) {
+    throw std::runtime_error(std::string("field ") + field +
+                             " must be string, got " + type_name(value));
+  }
+  return value.get<std::string>();
+}
+
+std::uint64_t require_u64(const nlohmann::json& object, const char* field) {
+  const nlohmann::json& value = require_field(object, field);
+  if (!value.is_number_unsigned()) {
+    throw std::runtime_error(std::string("field ") + field +
+                             " must be unsigned integer, got " +
+                             type_name(value));
+  }
+  return value.get<std::uint64_t>();
+}
+
+bool require_bool(const nlohmann::json& object, const char* field) {
+  const nlohmann::json& value = require_field(object, field);
+  if (!value.is_boolean()) {
+    throw std::runtime_error(std::string("field ") + field +
+                             " must be boolean, got " + type_name(value));
+  }
+  return value.get<bool>();
+}
+
+const nlohmann::json& require_object(const nlohmann::json& object,
+                                     const char* field) {
+  const nlohmann::json& value = require_field(object, field);
+  if (!value.is_object()) {
+    throw std::runtime_error(std::string("field ") + field +
+                             " must be object, got " + type_name(value));
+  }
+  return value;
+}
+
+const nlohmann::json& require_array(const nlohmann::json& object,
+                                    const char* field) {
+  const nlohmann::json& value = require_field(object, field);
+  if (!value.is_array()) {
+    throw std::runtime_error(std::string("field ") + field +
+                             " must be array, got " + type_name(value));
+  }
+  return value;
+}
+
+bool sane_token(std::string_view value) {
+  if (value.empty() || value.size() > 256) return false;
+  for (const unsigned char ch : value) {
+    if (std::iscntrl(ch) != 0) return false;
+  }
+  return true;
+}
+
+bool sha256_hex_shape(std::string_view value) {
+  if (value.size() != 64) return false;
+  return std::all_of(value.begin(), value.end(), [](unsigned char ch) {
+    return std::isdigit(ch) != 0 || (ch >= 'a' && ch <= 'f');
+  });
+}
+
+class Sha256 {
+ public:
+  void update(const std::uint8_t* data, std::size_t size) {
+    for (std::size_t i = 0; i < size; ++i) {
+      buffer_[buffer_size_++] = data[i];
+      bit_count_ += 8;
+      if (buffer_size_ == 64) {
+        transform(buffer_.data());
+        buffer_size_ = 0;
+      }
+    }
+  }
+
+  std::array<std::uint8_t, 32> final() {
+    buffer_[buffer_size_++] = 0x80;
+    if (buffer_size_ > 56) {
+      while (buffer_size_ < 64) buffer_[buffer_size_++] = 0;
+      transform(buffer_.data());
+      buffer_size_ = 0;
+    }
+    while (buffer_size_ < 56) buffer_[buffer_size_++] = 0;
+    for (int i = 7; i >= 0; --i) {
+      buffer_[buffer_size_++] =
+          static_cast<std::uint8_t>((bit_count_ >> (i * 8)) & 0xffU);
+    }
+    transform(buffer_.data());
+
+    std::array<std::uint8_t, 32> digest{};
+    for (int i = 0; i < 8; ++i) {
+      digest[i * 4 + 0] = static_cast<std::uint8_t>((state_[i] >> 24) & 0xffU);
+      digest[i * 4 + 1] = static_cast<std::uint8_t>((state_[i] >> 16) & 0xffU);
+      digest[i * 4 + 2] = static_cast<std::uint8_t>((state_[i] >> 8) & 0xffU);
+      digest[i * 4 + 3] = static_cast<std::uint8_t>(state_[i] & 0xffU);
+    }
+    return digest;
+  }
+
+ private:
+  static std::uint32_t rotr(std::uint32_t value, int bits) {
+    return (value >> bits) | (value << (32 - bits));
+  }
+
+  void transform(const std::uint8_t block[64]) {
+    static constexpr std::uint32_t k[64] = {
+        0x428a2f98U, 0x71374491U, 0xb5c0fbcfU, 0xe9b5dba5U,
+        0x3956c25bU, 0x59f111f1U, 0x923f82a4U, 0xab1c5ed5U,
+        0xd807aa98U, 0x12835b01U, 0x243185beU, 0x550c7dc3U,
+        0x72be5d74U, 0x80deb1feU, 0x9bdc06a7U, 0xc19bf174U,
+        0xe49b69c1U, 0xefbe4786U, 0x0fc19dc6U, 0x240ca1ccU,
+        0x2de92c6fU, 0x4a7484aaU, 0x5cb0a9dcU, 0x76f988daU,
+        0x983e5152U, 0xa831c66dU, 0xb00327c8U, 0xbf597fc7U,
+        0xc6e00bf3U, 0xd5a79147U, 0x06ca6351U, 0x14292967U,
+        0x27b70a85U, 0x2e1b2138U, 0x4d2c6dfcU, 0x53380d13U,
+        0x650a7354U, 0x766a0abbU, 0x81c2c92eU, 0x92722c85U,
+        0xa2bfe8a1U, 0xa81a664bU, 0xc24b8b70U, 0xc76c51a3U,
+        0xd192e819U, 0xd6990624U, 0xf40e3585U, 0x106aa070U,
+        0x19a4c116U, 0x1e376c08U, 0x2748774cU, 0x34b0bcb5U,
+        0x391c0cb3U, 0x4ed8aa4aU, 0x5b9cca4fU, 0x682e6ff3U,
+        0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U,
+        0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U,
+    };
+
+    std::uint32_t w[64] = {};
+    for (int i = 0; i < 16; ++i) {
+      w[i] = (static_cast<std::uint32_t>(block[i * 4 + 0]) << 24) |
+             (static_cast<std::uint32_t>(block[i * 4 + 1]) << 16) |
+             (static_cast<std::uint32_t>(block[i * 4 + 2]) << 8) |
+             static_cast<std::uint32_t>(block[i * 4 + 3]);
+    }
+    for (int i = 16; i < 64; ++i) {
+      const std::uint32_t s0 =
+          rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3);
+      const std::uint32_t s1 =
+          rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10);
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+    }
+
+    std::uint32_t a = state_[0];
+    std::uint32_t b = state_[1];
+    std::uint32_t c = state_[2];
+    std::uint32_t d = state_[3];
+    std::uint32_t e = state_[4];
+    std::uint32_t f = state_[5];
+    std::uint32_t g = state_[6];
+    std::uint32_t h = state_[7];
+    for (int i = 0; i < 64; ++i) {
+      const std::uint32_t s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const std::uint32_t ch = (e & f) ^ ((~e) & g);
+      const std::uint32_t temp1 = h + s1 + ch + k[i] + w[i];
+      const std::uint32_t s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const std::uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+      const std::uint32_t temp2 = s0 + maj;
+      h = g;
+      g = f;
+      f = e;
+      e = d + temp1;
+      d = c;
+      c = b;
+      b = a;
+      a = temp1 + temp2;
+    }
+    state_[0] += a;
+    state_[1] += b;
+    state_[2] += c;
+    state_[3] += d;
+    state_[4] += e;
+    state_[5] += f;
+    state_[6] += g;
+    state_[7] += h;
+  }
+
+  std::array<std::uint8_t, 64> buffer_{};
+  std::size_t buffer_size_ = 0;
+  std::uint64_t bit_count_ = 0;
+  std::array<std::uint32_t, 8> state_{
+      0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU,
+      0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U};
+};
+
+std::string sha256_hex(const std::string& text) {
+  Sha256 sha;
+  sha.update(reinterpret_cast<const std::uint8_t*>(text.data()), text.size());
+  const auto digest = sha.final();
+  std::ostringstream out;
+  out << std::hex << std::setfill('0');
+  for (const std::uint8_t byte : digest) {
+    out << std::setw(2) << static_cast<unsigned>(byte);
+  }
+  return out.str();
+}
+
+std::string read_file_bytes(const std::filesystem::path& path) {
+  std::ifstream in(path, std::ios::binary);
+  if (!in) throw std::runtime_error("cannot open referenced artifact");
+  std::ostringstream buffer;
+  buffer << in.rdbuf();
+  if (!in.good() && !in.eof()) {
+    throw std::runtime_error("cannot read referenced artifact");
+  }
+  return buffer.str();
+}
+
+std::filesystem::path require_relative_artifact_path(
+    const nlohmann::json& artifact, const char* field) {
+  const std::string raw = require_string(artifact, field);
+  if (raw.empty()) {
+    throw std::runtime_error(std::string(field) + " must be nonempty");
+  }
+  const std::filesystem::path path(raw);
+  if (path.is_absolute()) {
+    throw std::runtime_error(std::string(field) + " must be relative");
+  }
+  const std::filesystem::path normalized = path.lexically_normal();
+  if (normalized.empty() || normalized == ".") {
+    throw std::runtime_error(std::string(field) + " must name a file");
+  }
+  for (const auto& part : normalized) {
+    if (part == "..") {
+      throw std::runtime_error(std::string(field) +
+                               " must not escape ledger directory");
+    }
+  }
+  return normalized;
+}
+
+struct BoundArtifact {
+  std::filesystem::path path;
+  std::string name;
+  std::uint64_t byte_count = 0;
+  std::string sha256;
+  std::string bytes;
+};
+
+BoundArtifact load_bound_artifact(const nlohmann::json& artifact,
+                                  const std::filesystem::path& ledger_dir) {
+  BoundArtifact bound;
+  bound.path = require_relative_artifact_path(artifact, "relative_path");
+  bound.name = require_string(artifact, "name");
+  if (!sane_token(bound.name) || bound.name != bound.path.filename().string()) {
+    throw std::runtime_error("artifact name mismatch");
+  }
+  bound.byte_count = require_u64(artifact, "byte_count");
+  bound.sha256 = require_string(artifact, "sha256");
+  if (!sha256_hex_shape(bound.sha256)) {
+    throw std::runtime_error("artifact sha256 must be lowercase hex");
+  }
+  bound.bytes = read_file_bytes(ledger_dir / bound.path);
+  if (bound.bytes.size() != bound.byte_count) {
+    throw std::runtime_error("artifact byte count mismatch");
+  }
+  if (sha256_hex(bound.bytes) != bound.sha256) {
+    throw std::runtime_error("artifact sha256 mismatch");
+  }
+  return bound;
+}
+
+nlohmann::json load_bound_json_artifact(
+    const nlohmann::json& artifact, const std::filesystem::path& ledger_dir,
+    BoundArtifact* bound_out = nullptr) {
+  BoundArtifact bound = load_bound_artifact(artifact, ledger_dir);
+  nlohmann::json parsed = nlohmann::json::parse(bound.bytes);
+  if (bound_out != nullptr) *bound_out = std::move(bound);
+  return parsed;
+}
+
+void require_same_string(const nlohmann::json& lhs, const char* lhs_field,
+                         const nlohmann::json& rhs, const char* rhs_field) {
+  if (require_string(lhs, lhs_field) != require_string(rhs, rhs_field)) {
+    throw std::runtime_error(std::string(lhs_field) + " binding mismatch");
+  }
+}
+
+void require_same_u64(const nlohmann::json& lhs, const char* lhs_field,
+                      const nlohmann::json& rhs, const char* rhs_field) {
+  if (require_u64(lhs, lhs_field) != require_u64(rhs, rhs_field)) {
+    throw std::runtime_error(std::string(lhs_field) + " binding mismatch");
+  }
+}
+
+void require_summary_ties_match(const nlohmann::json& lhs,
+                                const nlohmann::json& rhs) {
+  if (require_array(lhs, "max_norm_atom_ids") !=
+      require_array(rhs, "max_norm_atom_ids")) {
+    throw std::runtime_error("max_norm_atom_ids binding mismatch");
+  }
+}
+
+void verify_terminal_ledger(const nlohmann::json& ledger,
+                            const std::filesystem::path& ledger_dir) {
+  if (!ledger.is_object()) throw std::runtime_error("ledger must be object");
+  if (require_string(ledger, "schema") !=
+      "lb_source_terminal_proof_ledger_v1") {
+    throw std::runtime_error(
+        "schema is not lb_source_terminal_proof_ledger_v1");
+  }
+  if (require_string(ledger, "claim_status") !=
+      "SOURCE_TERMINAL_PROOF_LEDGER_DRAFT") {
+    throw std::runtime_error("terminal proof ledger claim_status is not draft");
+  }
+  if (!sane_token(require_string(ledger, "ledger_id"))) {
+    throw std::runtime_error("ledger_id is malformed");
+  }
+  if (has_field(ledger, "embedded_replay_evidence")) {
+    throw std::runtime_error("embedded replay evidence is not accepted");
+  }
+
+  const nlohmann::json& geometry = require_object(ledger, "geometry");
+  const nlohmann::json& run_identity =
+      require_object(ledger, "run_identity");
+  const nlohmann::json& bz_schedule =
+      require_object(ledger, "bz_schedule");
+  require_same_string(run_identity, "bz_schedule_digest_hex", bz_schedule,
+                      "digest_hex");
+  require_same_string(run_identity, "bz_status", bz_schedule, "status");
+  if (require_string(bz_schedule, "status") != "BZ_CLEAN_DIAGNOSTIC" &&
+      require_string(bz_schedule, "status") !=
+          "BZ_REPAIRED_SCHEDULE_PASS_NON_SOURCE") {
+    throw std::runtime_error("BZ schedule status is not accepted");
+  }
+  if (!sha256_hex_shape(require_string(bz_schedule, "digest_hex"))) {
+    throw std::runtime_error("BZ schedule digest is malformed");
+  }
+
+  const nlohmann::json& incoming =
+      require_object(ledger, "incoming_handoff");
+  BoundArtifact incoming_bound;
+  const nlohmann::json incoming_artifact = load_bound_json_artifact(
+      require_object(incoming, "artifact"), ledger_dir, &incoming_bound);
+  if (require_string(incoming_artifact, "schema") != "LiveHandoffV1") {
+    throw std::runtime_error("incoming handoff schema mismatch");
+  }
+  for (const char* field : {"band_index", "cut_radius", "k_sq"}) {
+    require_same_u64(incoming, field, incoming_artifact, field);
+  }
+  for (const char* field : {"source_id", "source_mode",
+                            "schedule_digest_hex", "oracle_id", "build_id",
+                            "geometry_id"}) {
+    require_same_string(incoming, field, incoming_artifact, field);
+  }
+  require_same_string(incoming, "source_id", run_identity, "source_id");
+  require_same_string(incoming, "source_mode", run_identity, "source_mode");
+  require_same_string(incoming, "schedule_digest_hex", run_identity,
+                      "schedule_digest_hex");
+  require_same_string(incoming, "oracle_id", run_identity, "oracle_id");
+  require_same_string(incoming, "build_id", run_identity, "build_id");
+  require_same_string(incoming, "geometry_id", geometry, "geometry_id");
+  require_same_u64(incoming, "k_sq", geometry, "k_sq");
+
+  load_bound_artifact(require_object(ledger, "chunk_ledger_artifact"),
+                      ledger_dir);
+
+  const nlohmann::json& terminal_death =
+      require_object(ledger, "terminal_death");
+  BoundArtifact death_bound;
+  const nlohmann::json death_artifact = load_bound_json_artifact(
+      require_object(terminal_death, "artifact"), ledger_dir, &death_bound);
+  if (require_string(terminal_death, "previous_handoff_sha256") !=
+      incoming_bound.sha256) {
+    throw std::runtime_error("terminal death previous handoff hash mismatch");
+  }
+  require_same_string(terminal_death, "previous_handoff_sha256",
+                      death_artifact, "previous_handoff_sha256");
+  require_same_string(terminal_death, "terminal_death_root", death_artifact,
+                      "terminal_death_root");
+
+  const nlohmann::json& bridge =
+      require_object(ledger, "bridge_obligations");
+  if (require_string(bridge, "scope") != "diagnostic_source_only") {
+    throw std::runtime_error(
+        "bridge obligations must mark source-only scope as diagnostic");
+  }
+  if (!require_bool(bridge, "all_incoming_checked")) {
+    throw std::runtime_error("bridge all-incoming check is missing");
+  }
+  if (require_u64(bridge, "all_incoming_unsafe_candidate_atoms") != 0) {
+    throw std::runtime_error("all-incoming unsafe bridge count is nonzero");
+  }
+  if (require_u64(bridge, "diagnostic_source_only_unsafe_candidate_atoms") !=
+      0) {
+    throw std::runtime_error("diagnostic source-only bridge count is nonzero");
+  }
+
+  const nlohmann::json& cert_binding =
+      require_object(ledger, "source_dead_cert");
+  if (require_string(cert_binding, "expected_status") !=
+      "SOURCE_DEAD_CERT_DRAFT_PASS") {
+    throw std::runtime_error("source-dead cert expected status mismatch");
+  }
+  BoundArtifact cert_bound;
+  const nlohmann::json cert = load_bound_json_artifact(
+      require_object(cert_binding, "artifact"), ledger_dir, &cert_bound);
+  if (require_string(cert, "schema") != "lb_source_dead_cert_draft_v1") {
+    throw std::runtime_error("source-dead cert schema mismatch");
+  }
+  if (has_field(cert, "proof_status") &&
+      require_string(cert, "proof_status") == "SUMMARY_ONLY_NON_CLAIM") {
+    throw std::runtime_error("summary-only non-claim cert is not accepted");
+  }
+  if (has_field(cert, "non_claim")) {
+    throw std::runtime_error("non-claim source-dead cert is not accepted");
+  }
+  if (has_field(cert, "terminal_source_inventory_replay_evidence")) {
+    throw std::runtime_error("embedded replay evidence is not accepted");
+  }
+  if (require_string(cert, "terminal_source_inventory_mode") !=
+      "claim_grade_accumulator") {
+    throw std::runtime_error(
+        "terminal ledger requires claim-grade accumulator cert");
+  }
+  if (!require_bool(cert, "negative_guard_pass")) {
+    throw std::runtime_error("negative guard is false");
+  }
+  if (require_string(cert, "source_path_provenance") !=
+      "coordinate_gaussian_prime_path") {
+    throw std::runtime_error("mixed coordinate/port path provenance rejected");
+  }
+  require_same_u64(cert, "k_sq", geometry, "k_sq");
+  require_same_u64(cert, "terminal_radius", geometry, "terminal_radius");
+  if (require_object(cert, "endpoint") != require_object(geometry, "endpoint")) {
+    throw std::runtime_error("endpoint binding mismatch");
+  }
+  const nlohmann::json& metadata = require_object(cert, "metadata");
+  for (const char* field : {"source_id", "source_mode", "geometry_id",
+                            "build_id", "bz_status",
+                            "bz_schedule_digest_hex"}) {
+    require_same_string(metadata, field, run_identity, field);
+  }
+
+  const nlohmann::json& accumulator =
+      require_object(cert, "terminal_source_inventory_accumulator");
+  if (require_string(accumulator, "mode") !=
+      "claim_grade_digest_accumulator") {
+    throw std::runtime_error("producer-only accumulator proof is not accepted");
+  }
+  if (has_field(accumulator, "independent_replay")) {
+    throw std::runtime_error("nested producer replay is not accepted");
+  }
+  for (const char* field : {"complete_stream_observed", "canonical_order",
+                            "duplicate_free", "retired_component_finalized",
+                            "overflow_checked",
+                            "claim_grade_inventory_accepted"}) {
+    if (!require_bool(accumulator, field)) {
+      throw std::runtime_error(std::string("accumulator ") + field +
+                               " is false");
+    }
+  }
+  if (require_bool(accumulator, "listed_inventory_present")) {
+    throw std::runtime_error("accumulator reports listed inventory");
+  }
+  require_same_string(accumulator, "terminal_death_root", terminal_death,
+                      "terminal_death_root");
+  require_same_string(accumulator, "terminal_death_root", death_artifact,
+                      "terminal_death_root");
+
+  const nlohmann::json& replay_binding =
+      require_object(ledger, "inventory_replay_result");
+  if (require_string(replay_binding, "expected_status") !=
+      "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS") {
+    throw std::runtime_error("inventory replay expected status mismatch");
+  }
+  BoundArtifact replay_bound;
+  const nlohmann::json replay = load_bound_json_artifact(
+      require_object(replay_binding, "artifact"), ledger_dir, &replay_bound);
+  const nlohmann::json& cert_replay_artifact = require_object(
+      cert, "terminal_source_inventory_replay_result_artifact");
+  if (require_string(cert_replay_artifact, "name") != replay_bound.name ||
+      require_u64(cert_replay_artifact, "byte_count") !=
+          replay_bound.byte_count ||
+      require_string(cert_replay_artifact, "sha256") != replay_bound.sha256) {
+    throw std::runtime_error(
+        "cert replay result artifact binding mismatch");
+  }
+  if (require_string(replay, "schema") !=
+          "lb_source_terminal_inventory_replay_result_v1" ||
+      require_string(replay, "status") !=
+          "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS") {
+    throw std::runtime_error("inventory replay result did not pass");
+  }
+  if (require_string(replay, "domain") !=
+      "coordinate_gaussian_prime_atoms") {
+    throw std::runtime_error("inventory replay domain mismatch");
+  }
+  for (const char* field : {"complete_stream_observed", "canonical_order",
+                            "duplicate_free", "overflow_checked",
+                            "retired_component_finalized"}) {
+    if (!require_bool(replay, field)) {
+      throw std::runtime_error(std::string("inventory replay ") + field +
+                               " is false");
+    }
+  }
+
+  const nlohmann::json& summary =
+      require_object(cert, "terminal_source_inventory_summary");
+  require_same_u64(replay, "count", summary, "count");
+  require_same_string(replay, "digest_algorithm", summary, "digest_algorithm");
+  require_same_string(replay, "digest_hex", summary, "digest_hex");
+  require_same_u64(replay, "max_norm_sq", summary, "max_norm_sq");
+  require_summary_ties_match(replay, summary);
+  require_same_u64(accumulator, "count", summary, "count");
+  require_same_string(accumulator, "digest_algorithm", summary,
+                      "digest_algorithm");
+  require_same_string(accumulator, "digest_hex", summary, "digest_hex");
+  require_same_u64(accumulator, "max_norm_sq", summary, "max_norm_sq");
+  require_summary_ties_match(accumulator, summary);
+  require_same_string(replay, "terminal_death_root", terminal_death,
+                      "terminal_death_root");
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc != 2) {
+    std::cerr << "usage: source_terminal_proof_ledger_check <ledger.json>\n";
+    return 2;
+  }
+
+  try {
+    const std::filesystem::path ledger_path(argv[1]);
+    std::ifstream in(ledger_path);
+    if (!in) throw std::runtime_error("cannot open ledger file");
+    const nlohmann::json ledger = nlohmann::json::parse(in);
+    verify_terminal_ledger(ledger, ledger_path.parent_path());
+    std::cout << "{\"status\":\"SOURCE_TERMINAL_PROOF_LEDGER_PASS\"}\n";
+    return 0;
+  } catch (const std::exception& e) {
+    std::cerr << "SOURCE_TERMINAL_PROOF_LEDGER_REJECT: " << e.what() << "\n";
+    return 1;
+  }
+}
