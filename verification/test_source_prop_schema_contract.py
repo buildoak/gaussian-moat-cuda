@@ -480,6 +480,7 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         self.assertEqual(schema["properties"]["schema"]["const"],
                          "lb_source_terminal_proof_ledger_v1")
         self.assertIn("incoming_handoff", schema["required"])
+        self.assertIn("claim_label", schema["required"])
         self.assertIn("chunk_ledger_artifact", schema["required"])
         self.assertIn("source_dead_cert", schema["required"])
         self.assertIn("inventory_replay_result", schema["required"])
@@ -506,6 +507,25 @@ class SourcePropSchemaContractTest(unittest.TestCase):
                 "expected_status"
             ]["const"],
             "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+        )
+        k26_rules = [
+            rule["then"]
+            for rule in schema["allOf"]
+            if rule.get("if", {})
+            .get("properties", {})
+            .get("claim_label", {})
+            .get("const")
+            == "SOURCE_ORIGIN_K26"
+        ]
+        self.assertEqual(len(k26_rules), 1)
+        k26_geometry = k26_rules[0]["properties"]["geometry"]["properties"]
+        self.assertEqual(k26_geometry["k_sq"]["const"], 26)
+        self.assertEqual(k26_geometry["terminal_radius"]["const"], 1015645)
+        self.assertEqual(
+            k26_rules[0]["properties"]["bz_schedule"]["properties"][
+                "digest_hex"
+            ]["const"],
+            "7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95",
         )
         dead_cert_schema = load_json(DEAD_CERT_SCHEMA_PATH)
         self.assertNotIn(

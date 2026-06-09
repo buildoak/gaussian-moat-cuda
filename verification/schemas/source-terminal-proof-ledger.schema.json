@@ -7,6 +7,7 @@
   "required": [
     "schema",
     "ledger_id",
+    "claim_label",
     "claim_status",
     "geometry",
     "run_identity",
@@ -21,6 +22,7 @@
   "properties": {
     "schema": { "const": "lb_source_terminal_proof_ledger_v1" },
     "ledger_id": { "type": "string", "minLength": 1 },
+    "claim_label": { "type": "string", "minLength": 1 },
     "claim_status": { "const": "SOURCE_TERMINAL_PROOF_LEDGER_DRAFT" },
     "geometry": {
       "type": "object",
@@ -125,6 +127,42 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "claim_label": { "const": "SOURCE_ORIGIN_K26" } }
+      },
+      "then": {
+        "properties": {
+          "geometry": {
+            "properties": {
+              "geometry_id": { "const": "SOURCE_ORIGIN_K26" },
+              "k_sq": { "const": 26 },
+              "terminal_radius": { "const": 1015645 },
+              "endpoint": {
+                "properties": {
+                  "a": { "const": 376039 },
+                  "b": { "const": 943460 },
+                  "norm_sq": { "const": 1031522101121 }
+                }
+              }
+            }
+          },
+          "bz_schedule": {
+            "properties": {
+              "status": { "const": "BZ_REPAIRED_SCHEDULE_PASS_NON_SOURCE" },
+              "digest_algorithm": {
+                "const": "sha256:lb_source_k26_repaired_bz_schedule_v1"
+              },
+              "digest_hex": {
+                "const": "7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "sha256": {
       "type": "string",
