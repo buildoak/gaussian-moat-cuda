@@ -72,6 +72,9 @@ location=Japan, JP
 ssh=user@compute.invalid -p 39968
 image=pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel
 provisioned_after_local_commit=022e2e8
+accepted_remote_commit=2562f2a
+accepted_artifact=tiles-maxxing/cuda-campaign-v2-sqrt-36/artifacts/remote-40159968/lb-static-reach-artifacts/lb-static-reach-2562f2a-2048-20260609T004020Z
+destroyed_after_artifact_pull=true
 ```
 
 If this instance is still active when the goal starts, reuse it and do not rent a second instance. Treat it as pre-paid readiness capacity: remote setup and light smoke checks are allowed, but production remote gates still wait for the local Waves 0-6 gates unless a coordinator explicitly records a reason to run earlier.
@@ -346,7 +349,7 @@ Report honestly that full CUDA build is not available on the Mac mini unless CUD
 
 ## Vast / Remote Rules
 
-- Reuse active instance `40159968` if it is still live.
+- Instance `40159968` was destroyed after artifact pull/check; do not assume it is live.
 - Do not rent another instance before checking `vastai show instances`.
 - Do not start production remote gates before local Waves 0-6 pass, unless the coordinator records a reason and the run remains within the user's explicit budget.
 - Use one instance at a time.
