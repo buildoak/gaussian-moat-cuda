@@ -55,6 +55,7 @@ struct Config {
   bool require_full_bridge = false;
   std::vector<std::uint64_t> schedule_radii;
   std::optional<std::string> live_manifest_in;
+  std::optional<std::uint64_t> live_manifest_band_index;
   std::optional<std::string> prefix_witness_in;
   std::optional<std::string> live_manifest_out;
   std::optional<std::string> last_band_summary_out;
@@ -254,6 +255,9 @@ void usage(const char* prog) {
       << "  --live-manifest-in PATH\n"
       << "                        read an LB_SOURCE_LIVE_HANDOFF_V1 checkpoint\n"
       << "                        at --r-start and resume without fresh seeding\n"
+      << "  --live-manifest-band-index N\n"
+      << "                        expected zero-based band index for the incoming\n"
+      << "                        live handoff\n"
       << "  --prefix-witness-in PATH\n"
       << "                        read diagnostic origin-prefix paths for\n"
       << "                        incoming source carry atoms\n"
@@ -350,6 +354,13 @@ bool parse_args(int argc, char** argv, Config& config) {
         return false;
       }
       config.live_manifest_in = value;
+    } else if (take_value("--live-manifest-band-index", value)) {
+      std::uint64_t parsed = 0;
+      if (!parse_uint64(value, parsed)) {
+        std::cerr << "--live-manifest-band-index must be a nonnegative integer\n";
+        return false;
+      }
+      config.live_manifest_band_index = parsed;
     } else if (take_value("--prefix-witness-in", value)) {
       if (value.empty()) {
         std::cerr << "--prefix-witness-in must not be empty\n";
@@ -437,6 +448,17 @@ bool parse_args(int argc, char** argv, Config& config) {
   if (config.seed_inner_flags && config.live_manifest_in.has_value()) {
     std::cerr << "--seed-inner-flags cannot be combined with "
                  "--live-manifest-in\n";
+    return false;
+  }
+  if (config.live_manifest_in.has_value() &&
+      !config.live_manifest_band_index.has_value()) {
+    std::cerr << "--live-manifest-band-index is required with "
+                 "--live-manifest-in\n";
+    return false;
+  }
+  if (!config.live_manifest_in.has_value() &&
+      config.live_manifest_band_index.has_value()) {
+    std::cerr << "--live-manifest-band-index requires --live-manifest-in\n";
     return false;
   }
   if (config.prefix_witness_in.has_value() &&
@@ -1601,6 +1623,7 @@ int main(int argc, char** argv) {
     lb_source::LiveHandoffExpectedContext expected;
     expected.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value);
     expected.cut_radius = config.r_start;
+    expected.band_index = *config.live_manifest_band_index;
     expected.carry_width =
         lb_source::ceil_sqrt(static_cast<std::uint64_t>(
             campaign::k_sq_value));

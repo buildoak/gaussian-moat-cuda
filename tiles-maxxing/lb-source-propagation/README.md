@@ -158,8 +158,9 @@ graph directly. Its smoke mode seeds the first band from `geo_I` inner flags and
 is intentionally labeled `GEO_I_PORT_DIAGNOSTIC`; on the tiny K36 fixture this
 source dies before the final carry shell, which is useful evidence that the
 runner reports terminal death instead of inventing a source seed.
-It can also consume `--live-manifest-in` plus `--prefix-witness-in` from the
-coordinate-fed prefix runner. In that mode it keeps the original coordinate
+It can also consume `--live-manifest-in` plus the required
+`--live-manifest-band-index` and `--prefix-witness-in` from the coordinate-fed
+prefix runner. In that mode it keeps the original coordinate
 separator as the incoming state, then adds bridge edges from coordinate carry
 atoms to first-band TileOp port atoms by looking for TileOp-band primes within
 distance `sqrt(K)` of each coordinate carry atom. Coordinate carry atoms with

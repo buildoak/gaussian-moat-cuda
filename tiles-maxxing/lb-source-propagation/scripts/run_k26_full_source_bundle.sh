@@ -611,6 +611,7 @@ run_k26_continuation() {
         --target-a 376039 \
         --target-b 943460 \
         --live-manifest-in "$out_dir/k26-prefix-live-handoff.txt" \
+        --live-manifest-band-index 0 \
         --prefix-witness-in "$out_dir/k26-prefix-witness.txt" \
         --progress-out "$out_dir/k26-continuation-progress.jsonl"
     return
@@ -682,6 +683,7 @@ run_k26_continuation() {
         --target-a 376039
         --target-b 943460
         --live-manifest-in "$live_handoff_in"
+        --live-manifest-band-index "$chunk_start"
         --progress-out "$chunk_progress"
       )
       if (( chunk_index == 0 )); then
