@@ -204,6 +204,17 @@ k26_live_manifest_context_args=(
     0000000000000000000000000000000000000000000000000000000000000000
   --live-manifest-overflow-summary none
 )
+k26_port_live_manifest_context_args=(
+  --live-manifest-source-mode ORIGIN_PREFIX_PORT_WITNESS
+  --live-manifest-source-id omega
+  --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1
+  --live-manifest-build-id local_sidecar_build
+  --live-manifest-schedule-digest-algorithm \
+    sha256:lb_source_origin_cpu_runner_schedule_v1
+  --live-manifest-schedule-digest-hex \
+    0000000000000000000000000000000000000000000000000000000000000000
+  --live-manifest-overflow-summary none
+)
 
 record_runtime_budget_diagnostic() {
   local label="$1"
@@ -684,6 +695,10 @@ run_k26_continuation() {
         >> "$out_dir/run.log"
       action="reused"
     else
+      local live_manifest_context_args=("${k26_live_manifest_context_args[@]}")
+      if (( chunk_index > 0 )); then
+        live_manifest_context_args=("${k26_port_live_manifest_context_args[@]}")
+      fi
       local args=(
         "$build_dir/source_tileop_port_runner"
         --r-start "$chunk_r_start"
@@ -696,7 +711,7 @@ run_k26_continuation() {
         --target-b 943460
         --live-manifest-in "$live_handoff_in"
         --live-manifest-band-index "$chunk_start"
-        "${k26_live_manifest_context_args[@]}"
+        "${live_manifest_context_args[@]}"
         --progress-out "$chunk_progress"
       )
       if (( chunk_index == 0 )); then

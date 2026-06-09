@@ -93,8 +93,21 @@ if [[ "$*" == *"--live-manifest-in "* &&
   exit 1
 fi
 if [[ "$*" == *"--live-manifest-in "* ]]; then
+  live_manifest_in_arg=""
+  previous_arg=""
+  for arg in "$@"; do
+    if [[ "$previous_arg" == "--live-manifest-in" ]]; then
+      live_manifest_in_arg="$arg"
+      break
+    fi
+    previous_arg="$arg"
+  done
+  expected_source_mode="ORIGIN_SOURCE"
+  if [[ "$(basename "$live_manifest_in_arg")" == k26-continuation-chunk-*.live-handoff.txt ]]; then
+    expected_source_mode="ORIGIN_PREFIX_PORT_WITNESS"
+  fi
   for required in \
-      "--live-manifest-source-mode ORIGIN_SOURCE" \
+      "--live-manifest-source-mode ${expected_source_mode}" \
       "--live-manifest-source-id omega" \
       "--live-manifest-geometry-id canonical_octant_coordinate_prefix_v1" \
       "--live-manifest-build-id local_sidecar_build" \
