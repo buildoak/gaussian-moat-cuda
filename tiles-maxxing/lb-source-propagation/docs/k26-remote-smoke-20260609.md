@@ -73,6 +73,13 @@ A follow-up market check found:
 - `RTX 4090`, `num_gpus=1`, `reliability>=0.95`, `disk_space>=40`
 - qualifying offers with `dph_total <= 0.37`: `0`
 
+Follow-up guard hardening:
+
+- `bb4fc81` makes `vast_sidecar_smoke_guard.sh` verify the live created
+  instance total price before SSH/deploy/smoke/K26.
+- If the live price cannot be verified or exceeds `--max-dph`, the wrapper
+  records the failure and destroys the just-created instance before exit.
+
 Next paid K26 attempt must either:
 
 1. wait for an offer whose `dph_total <= 0.37`, or
