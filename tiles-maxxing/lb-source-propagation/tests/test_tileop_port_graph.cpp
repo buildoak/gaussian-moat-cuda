@@ -1,4 +1,5 @@
 #include "lb_source/tileop_port_graph.h"
+#include "lb_source/tileop_live_bridge.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -108,6 +109,24 @@ struct BridgeFixture {
   lb_source::CoordinatePortBridgeResult bridge;
 };
 
+std::uint64_t ceil_sqrt_u64(std::uint64_t value) {
+  std::uint64_t root = 0;
+  while (root * root < value) {
+    ++root;
+  }
+  return root;
+}
+
+lb_source::AtomId coordinate_id(std::int64_t a, std::int64_t b) {
+  const std::optional<lb_source::AtomId> id =
+      lb_source::coordinate_atom_id(a, b);
+  if (!id.has_value()) {
+    std::cerr << "test coordinate id overflow\n";
+    std::exit(EXIT_FAILURE);
+  }
+  return *id;
+}
+
 std::optional<BridgeFixture> first_bridgeable_real_tileop() {
   const campaign::CampaignConstants constants =
       campaign::CampaignConstants::from_radii(248, 512,
@@ -172,6 +191,89 @@ void test_port_graph_reaches_adjacent_tile() {
   CHECK_TRUE(result.accepted());
   CHECK_TRUE(component_has_source(
       result.outgoing, port_id(0, 1, campaign::Face::O, 0)));
+}
+
+void test_neutral_unsafe_bridge_later_welds_into_source() {
+  const lb_source::AtomId source_id = coordinate_id(2, 3);
+  const lb_source::AtomId neutral_id = coordinate_id(5, 6);
+  constexpr std::uint64_t kNeutralNormSq = 61;
+
+  lb_source::LiveHandoffV1 handoff;
+  handoff.k_sq = campaign::k_sq_value;
+  handoff.cut_radius = 248;
+  handoff.carry_width = ceil_sqrt_u64(campaign::k_sq_value);
+  handoff.band_index = 1;
+  handoff.source_mode = "SYNTHETIC_NEUTRAL_WELD_TEST";
+  handoff.source_id = "omega";
+  handoff.geometry_id = "test_geometry";
+  handoff.oracle_id = "tileop_port_graph_v1";
+  handoff.build_id = "test_build";
+  handoff.support_envelope_id = "test_support";
+  handoff.boundary_ownership_policy = "test_boundary";
+  handoff.port_overhang_policy = "test_overhang";
+  handoff.schedule_digest_algorithm = "test_schedule";
+  handoff.schedule_digest_hex =
+      "0000000000000000000000000000000000000000000000000000000000000000";
+  handoff.overflow_summary = "none";
+  handoff.separator.carry_atoms = {
+      {source_id, 13},
+      {neutral_id, kNeutralNormSq},
+  };
+  handoff.separator.component_partition = {{source_id}, {neutral_id}};
+  handoff.separator.source_bit_per_component = {true, false};
+  handoff = lb_source::canonicalize_live_handoff(handoff);
+
+  lb_source::TileOpLiveBridgeResult bridge;
+  bridge.coordinate_carry_atoms_with_next_band_candidates = 1;
+  bridge.unbridged_coordinate_carry_atoms = 1;
+  bridge.unbridged_with_next_band_candidates = 1;
+  bridge.unbridged_unsafe_candidate_atoms = 1;
+  bridge.source_unbridged_unsafe_candidate_atoms = 0;
+  CHECK_TRUE(!lb_source::claim_bridge_safety_reject_diagnostic(bridge).empty());
+
+  lb_source::LastBandReachabilitySummaryV1 summary;
+  summary.k_sq = handoff.k_sq;
+  summary.r_start = handoff.cut_radius;
+  summary.r_outer = 512;
+  summary.carry_width = handoff.carry_width;
+  summary.source_mode = handoff.source_mode;
+  summary.source_id = handoff.source_id;
+  summary.transfer_summary_present = true;
+  summary.components = {
+      lb_source::LastBandComponentSummaryV1{
+          .boundary_atoms = {source_id, neutral_id},
+          .touches_outer_coordinate_carry = true,
+          .max_coordinate_norm_sq = kNeutralNormSq,
+          .max_coordinate_atom_ids = {neutral_id},
+          .max_support_norm_sq = kNeutralNormSq,
+          .max_support_atom_ids = {neutral_id},
+          .bridge_safety =
+              lb_source::BridgeSafetyCounters{
+                  .coordinate_carry_atoms_checked =
+                      bridge.bridged_coordinate_carry_atoms +
+                      bridge.unbridged_coordinate_carry_atoms,
+                  .coordinate_carry_atoms_bridged =
+                      bridge.bridged_coordinate_carry_atoms,
+                  .coordinate_carry_atoms_unbridged =
+                      bridge.unbridged_coordinate_carry_atoms,
+                  .coordinate_carry_atoms_without_next_band_candidates =
+                      bridge.unbridged_without_next_band_candidates,
+                  .coordinate_carry_atoms_dead_end_candidates =
+                      bridge.unbridged_dead_end_candidate_atoms,
+                  .coordinate_carry_atoms_unsafe_candidates =
+                      bridge.unbridged_unsafe_candidate_atoms,
+                  .bridge_rejected_candidate_atoms =
+                      bridge.bridge_rejected_candidate_atoms,
+              },
+      },
+  };
+
+  const lb_source::LastBandSummaryApplyResult applied =
+      lb_source::apply_last_band_summary(handoff, summary);
+  CHECK_TRUE(applied.accepted());
+  CHECK_TRUE(applied.has_source_continuation);
+  CHECK_EQ(applied.source_bridge_safety.coordinate_carry_atoms_unsafe_candidates,
+           static_cast<std::uint64_t>(1));
 }
 
 void test_port_graph_carries_outer_support_overshoot() {
@@ -332,6 +434,8 @@ void run(const char* name, void (*fn)()) {
 int main() {
   run("port_graph_reaches_adjacent_tile",
       test_port_graph_reaches_adjacent_tile);
+  run("neutral_unsafe_bridge_later_welds_into_source",
+      test_neutral_unsafe_bridge_later_welds_into_source);
   run("port_graph_carries_outer_support_overshoot",
       test_port_graph_carries_outer_support_overshoot);
   run("port_graph_rejects_port_count_mismatch",

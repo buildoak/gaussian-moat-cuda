@@ -113,9 +113,11 @@ foreach(bad_source_dead_cert
     dead-cert-bad-claim-accumulator-completeness
     dead-cert-bad-claim-accumulator-embedded-replay-no-artifact
     dead-cert-bad-claim-accumulator-flag
+    dead-cert-bad-claim-accumulator-forged-replay-result
     dead-cert-bad-claim-accumulator-missing-replay
     dead-cert-bad-claim-accumulator-missing-verifier-evidence
     dead-cert-bad-claim-accumulator-mode
+    dead-cert-bad-claim-accumulator-replay-omits-source-path
     dead-cert-bad-digest
     dead-cert-bad-endpoint-atom-id
     dead-cert-bad-endpoint-inventory
@@ -163,17 +165,44 @@ foreach(bad_source_terminal_inventory_replay
     PROPERTIES WILL_FAIL TRUE)
 endforeach()
 foreach(bad_source_terminal_proof_ledger
+    terminal-proof-ledger-bad-bridge-artifact-chunk-ledger
+    terminal-proof-ledger-bad-bridge-artifact-gate
+    terminal-proof-ledger-bad-bridge-artifact-hash
+    terminal-proof-ledger-bad-bridge-artifact-identity
+    terminal-proof-ledger-bad-bridge-artifact-incoming-handoff
+    terminal-proof-ledger-bad-bridge-artifact-missing-artifact
+    terminal-proof-ledger-bad-bridge-artifact-unsafe
     terminal-proof-ledger-bad-bz-digest
     terminal-proof-ledger-bad-chunk-ledger-hash
     terminal-proof-ledger-bad-diagnostic-bridge
+    terminal-proof-ledger-bad-forged-replay-result
+    terminal-proof-ledger-bad-incoming-handoff-carry-width
+    terminal-proof-ledger-bad-incoming-handoff-missing-separator
+    terminal-proof-ledger-bad-incoming-handoff-no-neutral
+    terminal-proof-ledger-bad-incoming-handoff-unpartitioned
     terminal-proof-ledger-bad-invalid-source-path
     terminal-proof-ledger-bad-k26-relabel
     terminal-proof-ledger-bad-missing-source-path
     terminal-proof-ledger-bad-oracle-build-identity
     terminal-proof-ledger-bad-prev-handoff-hash
+    terminal-proof-ledger-bad-replay-omits-source-path
+    terminal-proof-ledger-bad-replay-verifier
     terminal-proof-ledger-bad-replay-result-hash
     terminal-proof-ledger-bad-run-identity-mismatch
-    terminal-proof-ledger-bad-summary-nonclaim-cert)
+    terminal-proof-ledger-bad-summary-nonclaim-cert
+    terminal-proof-ledger-bad-terminal-guard-artifact-atom
+    terminal-proof-ledger-bad-terminal-guard-artifact-endpoint
+    terminal-proof-ledger-bad-terminal-guard-artifact-hash
+    terminal-proof-ledger-bad-terminal-guard-artifact-inner-radius
+    terminal-proof-ledger-bad-terminal-guard-artifact-missing-artifact
+    terminal-proof-ledger-bad-terminal-guard-artifact-norm
+    terminal-proof-ledger-bad-terminal-guard-artifact-pass
+    terminal-proof-ledger-bad-terminal-guard-artifact-radius
+    terminal-proof-ledger-bad-terminal-guard-artifact-rule
+    terminal-proof-ledger-bad-terminal-guard-artifact-root
+    terminal-proof-ledger-bad-terminal-guard-artifact-shell-boolean
+    terminal-proof-ledger-bad-terminal-guard-artifact-width
+    terminal-proof-ledger-bad-terminal-death-chunk-ledger-hash)
   add_test(NAME source_terminal_proof_ledger_fixture_${bad_source_terminal_proof_ledger}_reject
     COMMAND source_terminal_proof_ledger_check
       ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_terminal_proof_ledger}.json)

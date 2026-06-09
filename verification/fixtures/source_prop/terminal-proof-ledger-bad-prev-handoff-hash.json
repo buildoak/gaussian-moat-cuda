@@ -8,9 +8,9 @@
     "k_sq": 26,
     "terminal_radius": 20,
     "endpoint": {
-      "a": 0,
+      "a": 2,
       "b": 3,
-      "norm_sq": 9
+      "norm_sq": 13
     }
   },
   "run_identity": {
@@ -31,18 +31,20 @@
     "artifact": {
       "relative_path": "terminal-proof-ledger-artifacts/incoming-handoff.json",
       "name": "incoming-handoff.json",
-      "byte_count": 505,
-      "sha256": "9095e4d9a0a8a54675337755643541f1a2079919b4c6a353aa5ba89d5840b856"
+      "byte_count": 924,
+      "sha256": "619f9dcc3845453fbadb2e5642f59d417925dda8feeb98c0e26d0d043c9074e5"
     },
     "band_index": 7,
     "cut_radius": 1200,
     "k_sq": 26,
+    "carry_width": 6,
     "source_id": "omega",
     "source_mode": "ORIGIN_SOURCE",
     "schedule_digest_hex": "2222222222222222222222222222222222222222222222222222222222222222",
     "oracle_id": "tileop-local-v1",
     "build_id": "local-test",
-    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC"
+    "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+    "overflow_summary": "none"
   },
   "chunk_ledger_artifact": {
     "relative_path": "terminal-proof-ledger-artifacts/chunk-ledger.jsonl",
@@ -61,14 +63,29 @@
     "artifact": {
       "relative_path": "terminal-proof-ledger-artifacts/terminal-death.json",
       "name": "terminal-death.json",
-      "byte_count": 191,
-      "sha256": "10c838fa2534a7476d6efd1a4c926a059d7fdf6095b5adf43fd733568b190354"
+      "byte_count": 284,
+      "sha256": "2189bad32d691784089fe43d2d4a8e2477e97c16cc8144d0eed5c9dffbd8510d"
     },
     "previous_handoff_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-    "terminal_death_root": "terminal-root-valid"
+    "terminal_death_root": "terminal-root-valid",
+    "chunk_ledger_sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e"
+  },
+  "terminal_negative_guard": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/terminal-guard.json",
+      "name": "terminal-guard.json",
+      "byte_count": 616,
+      "sha256": "be8dc86b98bbe57c16db5758155d381e2c20c0a78f5e998693b674732ea6495a"
+    }
   },
   "bridge_obligations": {
     "scope": "diagnostic_source_only",
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/bridge-evidence.json",
+      "name": "bridge-evidence.json",
+      "byte_count": 1010,
+      "sha256": "aeeef874bf059d7678f7031f0ac1a92af66d7b4b54a75cdfde7a182addbe44d5"
+    },
     "all_incoming_checked": true,
     "all_incoming_unsafe_candidate_atoms": 0,
     "diagnostic_source_only_unsafe_candidate_atoms": 0
@@ -78,8 +95,16 @@
     "artifact": {
       "relative_path": "terminal-proof-ledger-artifacts/source-dead-cert.json",
       "name": "source-dead-cert.json",
-      "byte_count": 2335,
-      "sha256": "0f141a8b250aa69b9a1b10dc23cdb5a6988a6f5fb79e240c28382608758bf1df"
+      "byte_count": 2713,
+      "sha256": "2c2d1673438d36616851cce101d01ceea2acfc8fab24d3071d74bb1841d836a3"
+    }
+  },
+  "inventory_replay_input": {
+    "artifact": {
+      "relative_path": "terminal-proof-ledger-artifacts/inventory-replay-input.json",
+      "name": "inventory-replay-input.json",
+      "byte_count": 633,
+      "sha256": "eeaf2c918deb12353dfaee66d87a69440a66efc23aab155dcc2027815e53b375"
     }
   },
   "inventory_replay_result": {

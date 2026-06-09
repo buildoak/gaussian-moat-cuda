@@ -1,0 +1,20 @@
+{
+  "canonical_order": true,
+  "complete_stream_observed": true,
+  "count": 2,
+  "digest_algorithm": "sha256:lb_source_inventory_v1",
+  "digest_hex": "4df61a264cd6861993464e7b10edfdb60e6ca2871a37fb469ba45ba651760a5f",
+  "domain": "coordinate_gaussian_prime_atoms",
+  "duplicate_free": true,
+  "evidence_id": "terminal-ledger-replay-omits-source-path",
+  "max_norm_atom_ids": [
+    8589934595
+  ],
+  "max_norm_sq": 13,
+  "overflow_checked": true,
+  "retired_component_finalized": true,
+  "schema": "lb_source_terminal_inventory_replay_result_v1",
+  "status": "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+  "terminal_death_root": "terminal-root-valid",
+  "verifier": "source_terminal_inventory_replay_check"
+}

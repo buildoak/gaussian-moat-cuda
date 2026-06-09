@@ -15,8 +15,10 @@
     "chunk_ledger_artifact",
     "bz_schedule",
     "terminal_death",
+    "terminal_negative_guard",
     "bridge_obligations",
     "source_dead_cert",
+    "inventory_replay_input",
     "inventory_replay_result"
   ],
   "properties": {
@@ -58,12 +60,14 @@
         "band_index",
         "cut_radius",
         "k_sq",
+        "carry_width",
         "source_id",
         "source_mode",
         "schedule_digest_hex",
         "oracle_id",
         "build_id",
-        "geometry_id"
+        "geometry_id",
+        "overflow_summary"
       ],
       "properties": {
         "artifact": { "$ref": "#/$defs/artifact" }
@@ -85,24 +89,35 @@
       "required": [
         "artifact",
         "previous_handoff_sha256",
+        "chunk_ledger_sha256",
         "terminal_death_root"
       ],
       "properties": {
         "artifact": { "$ref": "#/$defs/artifact" },
         "previous_handoff_sha256": { "$ref": "#/$defs/sha256" },
+        "chunk_ledger_sha256": { "$ref": "#/$defs/sha256" },
         "terminal_death_root": { "type": "string", "minLength": 1 }
+      }
+    },
+    "terminal_negative_guard": {
+      "type": "object",
+      "required": ["artifact"],
+      "properties": {
+        "artifact": { "$ref": "#/$defs/artifact" }
       }
     },
     "bridge_obligations": {
       "type": "object",
       "required": [
         "scope",
+        "artifact",
         "all_incoming_checked",
         "all_incoming_unsafe_candidate_atoms",
         "diagnostic_source_only_unsafe_candidate_atoms"
       ],
       "properties": {
         "scope": { "const": "diagnostic_source_only" },
+        "artifact": { "$ref": "#/$defs/artifact" },
         "all_incoming_checked": { "const": true },
         "all_incoming_unsafe_candidate_atoms": { "const": 0 },
         "diagnostic_source_only_unsafe_candidate_atoms": { "const": 0 }
@@ -113,6 +128,13 @@
       "required": ["expected_status", "artifact"],
       "properties": {
         "expected_status": { "const": "SOURCE_DEAD_CERT_DRAFT_PASS" },
+        "artifact": { "$ref": "#/$defs/artifact" }
+      }
+    },
+    "inventory_replay_input": {
+      "type": "object",
+      "required": ["artifact"],
+      "properties": {
         "artifact": { "$ref": "#/$defs/artifact" }
       }
     },

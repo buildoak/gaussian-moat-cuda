@@ -87,3 +87,499 @@ Next paid K26 attempt must either:
 
 Claim-grade promotion remains blocked unless the full proof gates in the goal
 file pass.
+
+## K26 Frontier Continuation Diagnostics
+
+Later on 2026-06-09 the trusted diagnostic frontier advanced to:
+
+- Accepted seed artifact:
+  `../artifacts/k26-diagnostic-vast-20260609T184050Z-frontier40/`
+- Accepted handoff:
+  `../artifacts/k26-diagnostic-vast-20260609T184050Z-frontier40/k26-continuation-chunk-040.live-handoff.txt`
+- Handoff facts: `k_sq=26`, `cut_radius=344064`, `band_index=41`,
+  `overflow_summary=none`, `carry_atoms=53609`.
+- Local artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`.
+
+The next target band remains chunk `041`, radius interval
+`344064 -> 352256`.
+
+An attempted frontier41 run on instance `40293851` reached the correct remote
+command and started tileop, but SSH closed during artifact pull. The instance
+was destroyed, and the local artifact directory
+`../artifacts/k26-diagnostic-vast-20260609T193203Z-frontier41/` is not accepted
+evidence. Do not use it as a seed unless its artifact checker passes.
+
+Two subsequent paid connectivity retries were infrastructure failures before
+deploy or K26 execution:
+
+- Instance `40295927`, offer `31475023`, host `53663`, live price
+  `$0.2898/h`: SSH refused for the full `600s` readiness window, then the
+  instance was manually destroyed.
+- Instance `40297118`, offer `36590744`, host `70847`, live price
+  `$0.3044/h`: SSH refused for the full `600s` readiness window, then the
+  instance was manually destroyed.
+
+A final direct-SSH attempt selected offer `28758521` on host `53225`, but the
+created instance `40298659` had live total price `$0.3804/h`, above the
+`$0.37/h` cap, and the wrapper destroyed it before SSH/deploy.
+
+After cleanup, `vastai show instances --raw` returned `[]`.
+
+Current safe state:
+
+- Trusted frontier is still `band_index=41`, `cut_radius=344064`.
+- Frontier41 has no accepted artifact yet.
+- Next paid retry should exclude failed hosts `53663` and `70847`; prefer
+  direct SSH only when the live total price remains under the active cap.
+- Keep auto-destroy disabled for K26 diagnostic retries until pulled artifacts
+  pass `check_remote_k26_timing_artifacts.sh`; destroy manually after
+  acceptance or after deciding the remote state is not recoverable.
+
+## 2026-06-10 Retry Guard Hardening
+
+Commit `72da549` hardened `vast_sidecar_smoke_guard.sh` for K26 continuation
+retries:
+
+- added `--destroy-on-ssh-timeout`;
+- K26 one-shot dry-runs now recommend `--destroy-on-ssh-timeout` instead of
+  post-run `--destroy-on-exit`;
+- `--max-create-attempts > 1` is allowed with `--destroy-on-ssh-timeout`;
+- create/SSH-readiness failures are cleaned up before retry, but a post-run
+  pull/check failure keeps the instance alive for artifact recovery.
+
+Focused local gate after the patch:
+
+- `vast_sidecar_smoke_guard`: pass;
+- `remote_k26_timing_probe`: pass;
+- `remote_k26_timing_artifact_checker`: pass;
+- `k26_full_run_harness`: pass;
+- `k26_runtime_budget_checker`: pass.
+
+The current durable failure ledger is:
+
+- `../artifacts/k26-vast-failures-20260610.tsv`
+
+It records failed hosts/offers `53663/31475023`, `70847/36590744`, and
+`53225/28758521`.
+
+A 2026-06-10 dry-run with direct SSH, the failure ledger, and
+`--destroy-on-ssh-timeout` found no qualifying RTX 4090 under the active
+`$0.37/h` cap. Nearest observed offer was `$0.4010/h`; no instance was rented.
+
+Next paid retry, when the market is inside cap, should use the accepted
+frontier40 seed and this shape:
+
+```bash
+tiles-maxxing/lb-source-propagation/scripts/vast_sidecar_smoke_guard.sh \
+  --execute \
+  --direct-ssh \
+  --run-k26-timing-probe \
+  --pull-dir tiles-maxxing/lb-source-propagation/artifacts/k26-diagnostic-vast-YYYYMMDDTHHMMSSZ-frontier41 \
+  --k26-resume-seed-dir tiles-maxxing/lb-source-propagation/artifacts/k26-diagnostic-vast-20260609T184050Z-frontier40 \
+  --k26-resume-live-handoff k26-continuation-chunk-040.live-handoff.txt \
+  --k26-timing-chunk-bands 1 \
+  --k26-timeout-seconds 1200 \
+  --k26-max-runtime-seconds 14000 \
+  --k26-tileop-threads 32 \
+  --failure-ledger tiles-maxxing/lb-source-propagation/artifacts/k26-vast-failures-20260610.tsv \
+  --destroy-on-ssh-timeout \
+  --max-create-attempts 2 \
+  --max-dph 0.37 \
+  --max-budget 1.50
+```
+
+Do not add `--destroy-on-exit` to K26 diagnostic continuation retries unless
+the artifact recovery policy is explicitly changed.
+
+## 2026-06-10 Frontier41 Diagnostic Accepted
+
+One paid diagnostic continuation retry was run after the focused local gate and
+mandatory `gpt-5.5 xhigh` pre-mortem passed.
+
+Run facts:
+
+- Vast instance: `40300573`
+- Offer: `39709814`
+- Host: `47374`
+- GPU: RTX 4090, 24 GB VRAM
+- Driver/CUDA reported by `nvidia-smi`: `570.133.20` / `12.8`
+- Live total price: `$0.3407/h`, below the `$0.37/h` cap
+- Deployed local head: `72da549`
+- Deployed local branch: `goal/lb-resumable-band-code-alignment`
+- Pulled artifacts:
+  `../artifacts/k26-diagnostic-vast-20260610T004500Z-frontier41/`
+
+The instance was intentionally not destroyed by the wrapper after the run, so
+artifacts could be recovered if pull/check failed. Pull and local acceptance
+succeeded, then the instance was manually destroyed. `vastai show instances
+--raw` returned `[]` after destroy.
+
+Acceptance evidence:
+
+- Local artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Remote probe status:
+  `REMOTE_K26_TIMING_PROBE_PASS`
+- Harness status:
+  `K26_FULL_RUN_BUNDLE_BLOCKED_K26_CONTINUATION_CHUNK_041_RUNTIME_BUDGET_REJECT`
+- Expected non-claim label:
+  `Non-claim: this is not SOURCE_DEAD_CERT and not a moat result.`
+
+Chunk `041` result:
+
+- `accepted=true`
+- `r_start=344064`
+- `r_final=352256`
+- `bands_processed=1`
+- `tileop_overflows=0`
+- `terminal_source_dead=false`
+- `has_source_carry=true`
+- `source_carry_atoms=41327`
+- `peak_rss_bytes=1126432768`
+- `tileop_ms=384012`
+- `total_ms=412604`
+
+Output handoff:
+
+- `k26-continuation-chunk-041.live-handoff.txt`
+- `k_sq=26`
+- `cut_radius=352256`
+- `band_index=42`
+- `overflow_summary=none`
+- `carry_atoms=55700`
+
+Runtime-budget status:
+
+- `runtime_budget_completed_band_count=1`
+- `runtime_budget_last_completed_r_outer=352256`
+- `runtime_budget_projected_total_seconds=50751`
+- `runtime_budget_margin_seconds=-36751`
+
+Current safe state:
+
+- Trusted frontier is now `band_index=42`, `cut_radius=352256`.
+- Frontier41 is accepted as diagnostic/non-claim timing evidence only.
+- Next paid continuation target is chunk `042`, starting from
+  `k26-continuation-chunk-041.live-handoff.txt`.
+- A fresh `gpt-5.5 xhigh` paid-run pre-mortem is still required before the next
+  4090 run.
+
+## 2026-06-10 Frontier42 Diagnostic Accepted
+
+One paid diagnostic continuation retry was run after the focused local gate and
+mandatory `gpt-5.5 xhigh` pre-mortem passed.
+
+Run facts:
+
+- Vast instance: `40304740`
+- Offer: `39709814`
+- Host: `47374`
+- GPU: RTX 4090, 24 GB VRAM
+- Driver/CUDA reported by `nvidia-smi`: `570.133.20` / `12.8`
+- Live total price: `$0.3407/h`, below the `$0.37/h` cap
+- Deployed local head: `72da549`
+- Deployed local branch: `goal/lb-resumable-band-code-alignment`
+- Pulled artifacts:
+  `../artifacts/k26-diagnostic-vast-20260610T013000Z-frontier42/`
+
+The instance was intentionally not destroyed by the wrapper after the run, so
+artifacts could be recovered if pull/check failed. Pull and local acceptance
+succeeded, then the instance was manually destroyed. `vastai show instances
+--raw` returned `[]` after destroy.
+
+Acceptance evidence:
+
+- Local artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Remote probe status:
+  `REMOTE_K26_TIMING_PROBE_PASS`
+- Harness status:
+  `K26_FULL_RUN_BUNDLE_BLOCKED_K26_CONTINUATION_CHUNK_042_RUNTIME_BUDGET_REJECT`
+- Expected non-claim label:
+  `Non-claim: this is not SOURCE_DEAD_CERT and not a moat result.`
+
+Chunk `042` result:
+
+- `accepted=true`
+- `r_start=352256`
+- `r_final=360448`
+- `bands_processed=1`
+- `tileop_overflows=0`
+- `terminal_source_dead=false`
+- `has_source_carry=true`
+- `source_carry_atoms=41566`
+- `peak_rss_bytes=1151741952`
+- `tileop_ms=384621`
+- `total_ms=413855`
+
+Output handoff:
+
+- `k26-continuation-chunk-042.live-handoff.txt`
+- `k_sq=26`
+- `cut_radius=360448`
+- `band_index=43`
+- `overflow_summary=none`
+- `carry_atoms=55904`
+
+Runtime-budget status:
+
+- `runtime_budget_completed_band_count=1`
+- `runtime_budget_last_completed_r_outer=360448`
+- `runtime_budget_projected_total_seconds=50905`
+- `runtime_budget_margin_seconds=-36905`
+
+Current safe state:
+
+- Trusted frontier is now `band_index=43`, `cut_radius=360448`.
+- Frontier42 is accepted as diagnostic/non-claim timing evidence only.
+- Next paid continuation target is chunk `043`, starting from
+  `k26-continuation-chunk-042.live-handoff.txt`.
+- A fresh `gpt-5.5 xhigh` paid-run pre-mortem is still required before the next
+  4090 run.
+
+## 2026-06-10 Frontier43 Diagnostic Accepted
+
+One paid diagnostic continuation retry was run after the focused local gate and
+mandatory `gpt-5.5 xhigh` pre-mortem passed.
+
+Run facts:
+
+- Vast instance: `40309427`
+- Offer: `39709814`
+- Host: `47374`
+- GPU: RTX 4090, 24 GB VRAM
+- Driver/CUDA reported by `nvidia-smi`: `570.133.20` / `12.8`
+- Live total price: `$0.3407/h`, below the `$0.37/h` cap
+- Deployed local head: `72da549`
+- Deployed local branch: `goal/lb-resumable-band-code-alignment`
+- Pulled artifacts:
+  `../artifacts/k26-diagnostic-vast-20260610T023000Z-frontier43/`
+
+The instance was intentionally not destroyed by the wrapper after the run, so
+artifacts could be recovered if pull/check failed. Pull and local acceptance
+succeeded, then the instance was manually destroyed. `vastai show instances
+--raw` returned `[]` after destroy.
+
+Acceptance evidence:
+
+- Local artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Remote probe status:
+  `REMOTE_K26_TIMING_PROBE_PASS`
+- Harness status:
+  `K26_FULL_RUN_BUNDLE_BLOCKED_K26_CONTINUATION_CHUNK_043_RUNTIME_BUDGET_REJECT`
+- Expected non-claim label:
+  `Non-claim: this is not SOURCE_DEAD_CERT and not a moat result.`
+
+Chunk `043` result:
+
+- `accepted=true`
+- `r_start=360448`
+- `r_final=368640`
+- `bands_processed=1`
+- `tileop_overflows=0`
+- `terminal_source_dead=false`
+- `has_source_carry=true`
+- `source_carry_atoms=42906`
+- `peak_rss_bytes=1182740480`
+- `tileop_ms=392906`
+- `total_ms=420835`
+
+Output handoff:
+
+- `k26-continuation-chunk-043.live-handoff.txt`
+- `k_sq=26`
+- `cut_radius=368640`
+- `band_index=44`
+- `overflow_summary=none`
+- `carry_atoms=58266`
+
+Runtime-budget status:
+
+- `runtime_budget_completed_band_count=1`
+- `runtime_budget_last_completed_r_outer=368640`
+- `runtime_budget_projected_total_seconds=51763`
+- `runtime_budget_margin_seconds=-37763`
+
+Current safe state:
+
+- Trusted frontier is now `band_index=44`, `cut_radius=368640`.
+- Frontier43 is accepted as diagnostic/non-claim timing evidence only.
+- Next paid continuation target is chunk `044`, starting from
+  `k26-continuation-chunk-043.live-handoff.txt`.
+- A fresh `gpt-5.5 xhigh` paid-run pre-mortem is still required before the next
+  4090 run.
+
+## 2026-06-10 Frontier44 Attempt Market-Blocked
+
+A fresh focused local gate and mandatory `gpt-5.5 xhigh` paid-run pre-mortem
+passed for chunk `044`.
+
+Pre-run evidence:
+
+- Trusted seed:
+  `../artifacts/k26-diagnostic-vast-20260610T023000Z-frontier43/`
+- Accepted handoff:
+  `k26-continuation-chunk-043.live-handoff.txt`
+- Handoff facts: `k_sq=26`, `cut_radius=368640`, `band_index=44`,
+  `overflow_summary=none`, `carry_atoms=58266`.
+- Focused local gate:
+  `vast_sidecar_smoke_guard`, `remote_k26_timing_probe`,
+  `remote_k26_timing_artifact_checker`, `k26_full_run_harness`, and
+  `k26_runtime_budget_checker` all passed.
+- `git diff --check` passed.
+
+The xhigh pre-mortem returned GO for exactly one paid diagnostic chunk044 retry,
+but the paid wrapper did not rent an instance because no RTX 4090 offer
+satisfied the active `$0.37/h` cap at execution time.
+
+Market evidence:
+
+- Wrapper status: `NO_QUALIFYING_OFFER`
+- Nearest observed offer: `8932364`
+- Nearest host: `1647`
+- Nearest observed price: `$0.4010/h`
+- Over cap by: `$0.0310/h`
+- No instance was created.
+- `vastai show instances --raw` returned `[]`.
+
+Current safe state remains:
+
+- Trusted frontier: `band_index=44`, `cut_radius=368640`.
+- Next paid continuation target is still chunk `044`, starting from
+  `k26-continuation-chunk-043.live-handoff.txt`.
+- A fresh `gpt-5.5 xhigh` paid-run pre-mortem is required again before the next
+  paid attempt, because market state and source tree can change.
+
+## 2026-06-10 Frontier44 Second Market Check
+
+A later chunk `044` retry preparation revalidated the same trusted seed:
+
+- Seed artifact:
+  `../artifacts/k26-diagnostic-vast-20260610T023000Z-frontier43/`
+- Handoff facts: `k_sq=26`, `cut_radius=368640`, `band_index=44`,
+  `overflow_summary=none`, `carry_atoms=58266`.
+- Local artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Focused local gate:
+  `vast_sidecar_smoke_guard`, `remote_k26_timing_probe`,
+  `remote_k26_timing_artifact_checker`, `k26_full_run_harness`, and
+  `k26_runtime_budget_checker` all passed.
+- `git diff --check` passed.
+
+The market remained above the active cap, so no xhigh paid-run pre-mortem was
+needed and no rental was attempted.
+
+Market evidence:
+
+- Wrapper status: `NO_QUALIFYING_OFFER`
+- Nearest observed offer: `7579559`
+- Nearest host: `1647`
+- Nearest observed price: `$0.4010/h`
+- Over cap by: `$0.0310/h`
+- No instance was created.
+- `vastai show instances --raw` returned `[]`.
+
+Current safe state remains unchanged:
+
+- Trusted frontier: `band_index=44`, `cut_radius=368640`.
+- Next paid continuation target is still chunk `044`, starting from
+  `k26-continuation-chunk-043.live-handoff.txt`.
+
+## 2026-06-10 Frontier44 Third Market Check
+
+Another chunk `044` preparation revalidated the same accepted frontier43 seed
+and focused local gate:
+
+- Seed artifact:
+  `../artifacts/k26-diagnostic-vast-20260610T023000Z-frontier43/`
+- Local artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Handoff facts: `k_sq=26`, `cut_radius=368640`, `band_index=44`,
+  `overflow_summary=none`, `carry_atoms=58266`.
+- Focused local gate:
+  `vast_sidecar_smoke_guard`, `remote_k26_timing_probe`,
+  `remote_k26_timing_artifact_checker`, `k26_full_run_harness`, and
+  `k26_runtime_budget_checker` all passed.
+- `git diff --check` passed.
+
+The market was still above the active cap, so no rental was attempted.
+
+Market evidence:
+
+- Wrapper status: `NO_QUALIFYING_OFFER`
+- Nearest observed offer: `7579559`
+- Nearest host: `1647`
+- Nearest observed price: `$0.4010/h`
+- Over cap by: `$0.0310/h`
+- `vastai show instances --raw` returned `[]`.
+
+Current safe state remains unchanged:
+
+- Trusted frontier: `band_index=44`, `cut_radius=368640`.
+- Next paid continuation target is still chunk `044`, starting from
+  `k26-continuation-chunk-043.live-handoff.txt`.
+
+## 2026-06-10 Frontier44 Fourth Market Check / Local Full Gates
+
+Chunk `044` preparation again revalidated the accepted frontier43 seed and
+expanded the local gate from focused wrapper coverage to the full relevant local
+suites:
+
+- Seed artifact:
+  `../artifacts/k26-diagnostic-vast-20260610T023000Z-frontier43/`
+- Local artifact checker:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS`
+- Handoff facts: `k_sq=26`, `cut_radius=368640`, `band_index=44`,
+  `overflow_summary=none`, `carry_atoms=58266`.
+- Focused local gate:
+  `vast_sidecar_smoke_guard`, `remote_k26_timing_probe`,
+  `remote_k26_timing_artifact_checker`, `k26_full_run_harness`, and
+  `k26_runtime_budget_checker` passed (`5/5`).
+- Full LB source-propagation CTest:
+  `100% tests passed, 0 tests failed out of 42`.
+- Full verification CTest:
+  `100% tests passed, 0 tests failed out of 156`.
+- `git diff --check` passed.
+
+The market was still above the active `$0.37/h` cap, so no rental was
+attempted and no paid-run pre-mortem was needed.
+
+Market evidence:
+
+- Wrapper status: `NO_QUALIFYING_OFFER`
+- Nearest observed offer: `36206422`
+- Nearest host: `48012`
+- Nearest observed price: `$0.3881/h`
+- Over cap by: `$0.0181/h`
+- `vastai show instances --raw` returned `[]`.
+
+Current safe state remains unchanged:
+
+- Trusted frontier: `band_index=44`, `cut_radius=368640`.
+- Next paid continuation target is still chunk `044`, starting from
+  `k26-continuation-chunk-043.live-handoff.txt`.
+
+## 2026-06-10 Frontier44 Fifth Market Check
+
+A non-executing wrapper probe rechecked the chunk `044` market with the exact
+frontier43 seed and active cap, but without `--execute`, so it could not create
+an instance.
+
+Market evidence:
+
+- Wrapper status: `NO_QUALIFYING_OFFER`
+- Search filter:
+  `gpu_name=RTX_4090 cuda_vers>=12.0 disk_space>=40 num_gpus=1 dph<=0.37 reliability>=0.95`
+- Nearest observed offer: `8972506`
+- Nearest host: `1647`
+- Nearest observed price: `$0.4010/h`
+- Over cap by: `$0.0310/h`
+- `vastai show instances --raw` returned `[]`.
+
+Current safe state remains unchanged:
+
+- Trusted frontier: `band_index=44`, `cut_radius=368640`.
+- Next paid continuation target is still chunk `044`, starting from
+  `k26-continuation-chunk-043.live-handoff.txt`.

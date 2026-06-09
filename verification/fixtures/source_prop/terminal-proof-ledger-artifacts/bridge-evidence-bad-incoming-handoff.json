@@ -1,0 +1,20 @@
+{
+  "schema": "lb_source_bridge_obligations_v1",
+  "evidence_id": "terminal-ledger-bridge-valid",
+  "source_id": "omega",
+  "source_mode": "ORIGIN_SOURCE",
+  "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+  "k_sq": 26,
+  "incoming_handoff_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "chunk_ledger_sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e",
+  "claim_bridge_safety_gate": "all_incoming_coordinate_carry_unsafe_candidates",
+  "claim_bridge_safety_proof_status": "NON_CLAIM_GATE_EVIDENCE",
+  "source_bridge_safety_scope": "diagnostic_preclosure_telemetry",
+  "carry_scope": "all_incoming_coordinate_carry_atoms",
+  "closure_semantics": "neutral_carry_retained_until_after_first_band_closure",
+  "all_incoming_checked": true,
+  "all_incoming_unsafe_candidate_atoms": 0,
+  "diagnostic_source_only_unsafe_candidate_atoms": 0,
+  "hostile_fixture_id": "neutral_unsafe_bridge_later_welds_into_source",
+  "hostile_fixture_rejects_under_claim_gate": true
+}

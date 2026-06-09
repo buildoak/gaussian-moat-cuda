@@ -51,5 +51,11 @@
     "name": "terminal-inventory-replay-valid.result.json",
     "byte_count": 622,
     "sha256": "a42f76bab72fbbf1b324d67017527f09386a2cb5f9190f0f3e43c8a71125fa48"
+  },
+  "terminal_source_inventory_replay_input_artifact": {
+    "relative_path": "terminal-inventory-replay-valid.json",
+    "name": "terminal-inventory-replay-valid.json",
+    "byte_count": 718,
+    "sha256": "b6e45735dd142d43186d7ae1cdfc1a395489c3f859aedfa78a2008a4fa1882d0"
   }
 }

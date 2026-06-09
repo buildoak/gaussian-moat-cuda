@@ -18,6 +18,8 @@ sidecar_build_dir=/tmp/gm-lbsp-remote-k26
 verification_build_dir=/tmp/gm-lbsp-remote-k26-verify
 commit=fixture
 branch=ttc/lb-source-propagation
+deployed_local_head=abc1234
+deployed_local_branch=ttc/lb-source-propagation
 k_sq=26
 chunk_bands=1
 timeout_seconds=1200
@@ -93,9 +95,141 @@ cat > "$tmp/deployed_source.txt" <<'SRC'
 deployed_local_head=abc1234
 deployed_local_branch=ttc/lb-source-propagation
 SRC
+: > "$tmp/deployed_source_status.txt"
+: > "$tmp/deployed_source_diff.patch"
+: > "$tmp/deployed_source_untracked.sha256"
 "$checker" "$tmp" --expect-head abc1234 \
   --expect-branch ttc/lb-source-propagation > "$tmp/provenance-pass.log"
 grep -q "REMOTE_K26_TIMING_ARTIFACTS_PASS" "$tmp/provenance-pass.log"
+
+dirty_tracked="$tmp/dirty-tracked"
+mkdir "$dirty_tracked"
+cp "$tmp"/* "$dirty_tracked"/ 2>/dev/null || true
+cat > "$dirty_tracked/deployed_source_status.txt" <<'STATUS'
+ M tiles-maxxing/lb-source-propagation/scripts/check_remote_k26_timing_artifacts.sh
+STATUS
+cat > "$dirty_tracked/deployed_source_diff.patch" <<'PATCH'
+diff --git a/file b/file
+index 0000000..1111111 100644
+--- a/file
++++ b/file
+@@ -1 +1 @@
+-old
++new
+PATCH
+"$checker" "$dirty_tracked" --expect-head abc1234 \
+  --expect-branch ttc/lb-source-propagation > "$tmp/dirty-tracked-pass.log"
+grep -q "REMOTE_K26_TIMING_ARTIFACTS_PASS" "$tmp/dirty-tracked-pass.log"
+
+dirty_untracked="$tmp/dirty-untracked"
+mkdir "$dirty_untracked"
+cp "$tmp"/* "$dirty_untracked"/ 2>/dev/null || true
+cat > "$dirty_untracked/deployed_source_status.txt" <<'STATUS'
+?? verification/fixtures/source_prop/new-fixture.json
+STATUS
+cat > "$dirty_untracked/deployed_source_untracked.sha256" <<'HASHES'
+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  verification/fixtures/source_prop/new-fixture.json
+HASHES
+"$checker" "$dirty_untracked" --expect-head abc1234 \
+  --expect-branch ttc/lb-source-propagation > "$tmp/dirty-untracked-pass.log"
+grep -q "REMOTE_K26_TIMING_ARTIFACTS_PASS" "$tmp/dirty-untracked-pass.log"
+
+bad_missing_status="$tmp/bad-missing-status"
+mkdir "$bad_missing_status"
+cp "$tmp"/* "$bad_missing_status"/ 2>/dev/null || true
+rm "$bad_missing_status/deployed_source_status.txt"
+if "$checker" "$bad_missing_status" --expect-head abc1234 \
+    --expect-branch ttc/lb-source-propagation \
+    > "$tmp/bad-missing-status.log" 2>&1; then
+  echo "checker accepted provenance without deployed_source_status.txt" >&2
+  exit 1
+fi
+grep -q "deployed_source_status.txt" "$tmp/bad-missing-status.log"
+
+bad_missing_diff="$tmp/bad-missing-diff"
+mkdir "$bad_missing_diff"
+cp "$dirty_tracked"/* "$bad_missing_diff"/ 2>/dev/null || true
+rm "$bad_missing_diff/deployed_source_diff.patch"
+if "$checker" "$bad_missing_diff" --expect-head abc1234 \
+    --expect-branch ttc/lb-source-propagation \
+    > "$tmp/bad-missing-diff.log" 2>&1; then
+  echo "checker accepted tracked dirty provenance without deployed_source_diff.patch" >&2
+  exit 1
+fi
+grep -q "deployed_source_diff.patch" "$tmp/bad-missing-diff.log"
+
+bad_empty_diff="$tmp/bad-empty-diff"
+mkdir "$bad_empty_diff"
+cp "$dirty_tracked"/* "$bad_empty_diff"/ 2>/dev/null || true
+: > "$bad_empty_diff/deployed_source_diff.patch"
+if "$checker" "$bad_empty_diff" --expect-head abc1234 \
+    --expect-branch ttc/lb-source-propagation \
+    > "$tmp/bad-empty-diff.log" 2>&1; then
+  echo "checker accepted tracked dirty provenance with empty deployed_source_diff.patch" >&2
+  exit 1
+fi
+grep -q "tracked-source diff" "$tmp/bad-empty-diff.log"
+
+bad_missing_untracked="$tmp/bad-missing-untracked"
+mkdir "$bad_missing_untracked"
+cp "$dirty_untracked"/* "$bad_missing_untracked"/ 2>/dev/null || true
+rm "$bad_missing_untracked/deployed_source_untracked.sha256"
+if "$checker" "$bad_missing_untracked" --expect-head abc1234 \
+    --expect-branch ttc/lb-source-propagation \
+    > "$tmp/bad-missing-untracked.log" 2>&1; then
+  echo "checker accepted untracked dirty provenance without deployed_source_untracked.sha256" >&2
+  exit 1
+fi
+grep -q "deployed_source_untracked.sha256" "$tmp/bad-missing-untracked.log"
+
+bad_empty_untracked="$tmp/bad-empty-untracked"
+mkdir "$bad_empty_untracked"
+cp "$dirty_untracked"/* "$bad_empty_untracked"/ 2>/dev/null || true
+: > "$bad_empty_untracked/deployed_source_untracked.sha256"
+if "$checker" "$bad_empty_untracked" --expect-head abc1234 \
+    --expect-branch ttc/lb-source-propagation \
+    > "$tmp/bad-empty-untracked.log" 2>&1; then
+  echo "checker accepted untracked dirty provenance with empty deployed_source_untracked.sha256" >&2
+  exit 1
+fi
+grep -q "untracked-source hash manifest" "$tmp/bad-empty-untracked.log"
+
+bad_untracked_omits_path="$tmp/bad-untracked-omits-path"
+mkdir "$bad_untracked_omits_path"
+cp "$dirty_untracked"/* "$bad_untracked_omits_path"/ 2>/dev/null || true
+cat > "$bad_untracked_omits_path/deployed_source_untracked.sha256" <<'HASHES'
+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  unrelated/path.json
+HASHES
+if "$checker" "$bad_untracked_omits_path" --expect-head abc1234 \
+    --expect-branch ttc/lb-source-propagation \
+    > "$tmp/bad-untracked-omits-path.log" 2>&1; then
+  echo "checker accepted untracked dirty provenance with missing path hash" >&2
+  exit 1
+fi
+grep -q "lacks hash manifest entry" "$tmp/bad-untracked-omits-path.log"
+
+bad_missing_args="$tmp/bad-missing-args"
+mkdir "$bad_missing_args"
+cp "$tmp"/* "$bad_missing_args"/ 2>/dev/null || true
+rm "$bad_missing_args/k26-full-run-args.txt"
+if "$checker" "$bad_missing_args" > "$tmp/bad-missing-args.log" 2>&1; then
+  echo "checker accepted timing artifacts without k26-full-run-args.txt" >&2
+  exit 1
+fi
+grep -q "k26-full-run-args.txt" "$tmp/bad-missing-args.log"
+
+bad_env_head="$tmp/bad-env-head"
+mkdir "$bad_env_head"
+cp "$tmp"/* "$bad_env_head"/ 2>/dev/null || true
+perl -0pi -e 's/deployed_local_head=abc1234/deployed_local_head=wronghead/' \
+  "$bad_env_head/environment.txt"
+if "$checker" "$bad_env_head" --expect-head abc1234 \
+    --expect-branch ttc/lb-source-propagation \
+    > "$tmp/bad-env-head.log" 2>&1; then
+  echo "checker accepted mismatched environment deployed head" >&2
+  exit 1
+fi
+grep -q "environment deployed source head" "$tmp/bad-env-head.log"
 
 bad="$tmp/bad"
 mkdir "$bad"

@@ -1,0 +1,27 @@
+{
+  "schema": "lb_source_terminal_inventory_replay_v1",
+  "evidence_id": "terminal-ledger-replay-omits-source-path",
+  "domain": "coordinate_gaussian_prime_atoms",
+  "terminal_death_root": "terminal-root-valid",
+  "expected_terminal_death_root": "terminal-root-valid",
+  "complete_stream_observed": true,
+  "overflow_checked": true,
+  "retired_component_finalized": true,
+  "inventory_atom_ids": [
+    4294967298,
+    8589934595
+  ],
+  "expected_atom_ids": [
+    4294967298,
+    8589934595
+  ],
+  "expected_summary": {
+    "count": 2,
+    "digest_algorithm": "sha256:lb_source_inventory_v1",
+    "digest_hex": "4df61a264cd6861993464e7b10edfdb60e6ca2871a37fb469ba45ba651760a5f",
+    "max_norm_sq": 13,
+    "max_norm_atom_ids": [
+      8589934595
+    ]
+  }
+}

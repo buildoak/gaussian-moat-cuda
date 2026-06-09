@@ -391,6 +391,10 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "terminal_source_inventory_replay_result_artifact",
             claim_rule["then"]["required"],
         )
+        self.assertIn(
+            "terminal_source_inventory_replay_input_artifact",
+            claim_rule["then"]["required"],
+        )
         claim_accumulator = claim_rule["then"]["properties"][
             "terminal_source_inventory_accumulator"
         ]["properties"]
@@ -404,17 +408,32 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         replay_artifact = schema["properties"][
             "terminal_source_inventory_replay_result_artifact"
         ]
+        replay_input_artifact = schema["properties"][
+            "terminal_source_inventory_replay_input_artifact"
+        ]
         self.assertEqual(
             replay_artifact["required"],
+            ["relative_path", "name", "byte_count", "sha256"],
+        )
+        self.assertEqual(
+            replay_input_artifact["required"],
             ["relative_path", "name", "byte_count", "sha256"],
         )
         self.assertEqual(
             replay_artifact["properties"]["sha256"]["pattern"],
             "^[0-9a-f]{64}$",
         )
+        self.assertEqual(
+            replay_input_artifact["properties"]["sha256"]["pattern"],
+            "^[0-9a-f]{64}$",
+        )
         self.assertIn(
             "(?!/)",
             replay_artifact["properties"]["relative_path"]["pattern"],
+        )
+        self.assertIn(
+            "(?!/)",
+            replay_input_artifact["properties"]["relative_path"]["pattern"],
         )
         self.assertNotIn(
             "terminal_source_inventory_replay_evidence",
@@ -483,6 +502,7 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         self.assertIn("claim_label", schema["required"])
         self.assertIn("chunk_ledger_artifact", schema["required"])
         self.assertIn("source_dead_cert", schema["required"])
+        self.assertIn("inventory_replay_input", schema["required"])
         self.assertIn("inventory_replay_result", schema["required"])
 
         artifact = schema["$defs"]["artifact"]
@@ -496,6 +516,16 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             ]["const"],
             0,
         )
+        self.assertIn(
+            "chunk_ledger_sha256",
+            schema["properties"]["terminal_death"]["required"],
+        )
+        self.assertEqual(
+            schema["properties"]["terminal_death"]["properties"][
+                "chunk_ledger_sha256"
+            ],
+            {"$ref": "#/$defs/sha256"},
+        )
         self.assertEqual(
             schema["properties"]["source_dead_cert"]["properties"][
                 "expected_status"
@@ -507,6 +537,12 @@ class SourcePropSchemaContractTest(unittest.TestCase):
                 "expected_status"
             ]["const"],
             "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
+        )
+        self.assertEqual(
+            schema["properties"]["inventory_replay_input"]["properties"][
+                "artifact"
+            ],
+            {"$ref": "#/$defs/artifact"},
         )
         k26_rules = [
             rule["then"]

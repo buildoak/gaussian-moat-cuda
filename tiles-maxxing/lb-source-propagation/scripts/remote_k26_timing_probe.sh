@@ -10,6 +10,9 @@ Usage:
                              [--timeout-seconds N]
                              [--max-runtime-seconds N]
                              [--tileop-threads N]
+                             [--resume-live-handoff PATH]
+                             [--deployed-head HEAD]
+                             [--deployed-branch BRANCH]
 
 Run a bounded, non-claim sqrt(26) source/origin timing probe on a remote host.
 This performs no Vast API actions. It builds the LB source-propagation sidecar
@@ -31,6 +34,8 @@ Defaults:
   --timeout-seconds     1200
   --max-runtime-seconds 14000
   --tileop-threads      0 (source_tileop_port_runner hardware auto)
+  --deployed-head       optional wrapper provenance supplied by Vast guard
+  --deployed-branch     optional wrapper provenance supplied by Vast guard
 USAGE
 }
 
@@ -42,6 +47,9 @@ chunk_bands="1"
 timeout_seconds="1200"
 max_runtime_seconds="14000"
 tileop_threads="0"
+resume_live_handoff=""
+deployed_head=""
+deployed_branch=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -75,6 +83,18 @@ while [[ $# -gt 0 ]]; do
       ;;
     --tileop-threads)
       tileop_threads="$2"
+      shift 2
+      ;;
+    --resume-live-handoff)
+      resume_live_handoff="$2"
+      shift 2
+      ;;
+    --deployed-head)
+      deployed_head="$2"
+      shift 2
+      ;;
+    --deployed-branch)
+      deployed_branch="$2"
       shift 2
       ;;
     -h|--help)
@@ -112,6 +132,10 @@ require_positive_integer "$chunk_bands" "--chunk-bands"
 require_nonnegative_integer "$timeout_seconds" "--timeout-seconds"
 require_nonnegative_integer "$max_runtime_seconds" "--max-runtime-seconds"
 require_nonnegative_integer "$tileop_threads" "--tileop-threads"
+if [[ -n "$resume_live_handoff" && ! -f "$resume_live_handoff" ]]; then
+  echo "--resume-live-handoff file not found: $resume_live_handoff" >&2
+  exit 2
+fi
 
 sidecar_dir="$repo_dir/tiles-maxxing/lb-source-propagation"
 if [[ ! -f "$sidecar_dir/CMakeLists.txt" ]]; then
@@ -134,11 +158,20 @@ mkdir -p "$out_dir"
   echo "verification_build_dir=$verify_build_dir"
   echo "commit=$(git -C "$repo_dir" rev-parse --short HEAD 2>/dev/null || echo unknown)"
   echo "branch=$(git -C "$repo_dir" branch --show-current 2>/dev/null || echo unknown)"
+  if [[ -n "$deployed_head" ]]; then
+    echo "deployed_local_head=$deployed_head"
+  fi
+  if [[ -n "$deployed_branch" ]]; then
+    echo "deployed_local_branch=$deployed_branch"
+  fi
   echo "k_sq=26"
   echo "chunk_bands=$chunk_bands"
   echo "timeout_seconds=$timeout_seconds"
   echo "max_runtime_seconds=$max_runtime_seconds"
   echo "tileop_threads=$tileop_threads"
+  if [[ -n "$resume_live_handoff" ]]; then
+    echo "resume_live_handoff=$resume_live_handoff"
+  fi
   if command -v nvidia-smi >/dev/null 2>&1; then
     echo "nvidia_smi_begin"
     nvidia-smi || true
@@ -178,6 +211,9 @@ bundle_cmd=(
   --source-dead-gap-checker "$source_dead_gap_checker" \
   --source-dead-checker "$source_dead_checker"
 )
+if [[ -n "$resume_live_handoff" ]]; then
+  bundle_cmd+=(--resume-live-handoff "$resume_live_handoff")
+fi
 printf '%q ' "${bundle_cmd[@]}" > "$out_dir/k26-full-run-args.txt"
 printf '\n' >> "$out_dir/k26-full-run-args.txt"
 

@@ -1,0 +1,19 @@
+{
+  "schema": "lb_source_terminal_negative_guard_v1",
+  "evidence_id": "terminal-ledger-guard-valid",
+  "source_id": "omega",
+  "source_mode": "ORIGIN_SOURCE",
+  "geometry_id": "SOURCE_ORIGIN_DIAGNOSTIC",
+  "k_sq": 26,
+  "terminal_radius": 20,
+  "endpoint": { "a": 2, "b": 3, "norm_sq": 13 },
+  "endpoint_atom_id": 8589934595,
+  "terminal_death_root": "terminal-root-valid",
+  "guard_rule": "ceil_sqrt_k_terminal_shell",
+  "guard_width": 5,
+  "guard_inner_radius": 14,
+  "endpoint_norm_sq": 13,
+  "endpoint_inside_terminal_radius": true,
+  "endpoint_inside_guard_inner_radius": true,
+  "negative_guard_pass": true
+}
