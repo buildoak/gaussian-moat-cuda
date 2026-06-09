@@ -138,6 +138,7 @@ endforeach()
 foreach(bad_source_dead_gap
     dead-gap-bad-bridge-candidate-total
     dead-gap-bad-bridge-counts
+    dead-gap-bad-bridge-neutral-unsafe
     dead-gap-bad-bridge-source-artifact
     dead-gap-bad-bridge-source-without-ledger
     dead-gap-bad-bridge-unsafe
