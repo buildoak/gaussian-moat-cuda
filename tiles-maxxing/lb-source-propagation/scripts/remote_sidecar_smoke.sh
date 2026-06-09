@@ -146,6 +146,15 @@ ctest --test-dir "$verify_build_dir" --output-on-failure \
   --target-b 251 \
   --live-manifest-in "$out_dir/source_origin_prefix_live_handoff.txt" \
   --live-manifest-band-index 1 \
+  --live-manifest-source-mode ORIGIN_SOURCE \
+  --live-manifest-source-id omega \
+  --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 \
+  --live-manifest-build-id local_sidecar_build \
+  --live-manifest-schedule-digest-algorithm \
+    sha256:lb_source_origin_cpu_runner_schedule_v1 \
+  --live-manifest-schedule-digest-hex \
+    0000000000000000000000000000000000000000000000000000000000000000 \
+  --live-manifest-overflow-summary none \
   --prefix-witness-in "$out_dir/source_origin_prefix_witness.txt" \
   | tee "$out_dir/source_tileop_cpu_runner_manifest_smoke.json" \
       "$out_dir/source_tileop_port_runner_live_handoff_smoke.json"
