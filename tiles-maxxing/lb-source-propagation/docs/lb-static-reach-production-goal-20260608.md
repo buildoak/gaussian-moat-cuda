@@ -346,7 +346,7 @@ Report honestly that full CUDA build is not available on the Mac mini unless CUD
 
 ## Vast / Remote Rules
 
-- Reuse active instance `40106565` if it is still live.
+- Reuse active instance `40159968` if it is still live.
 - Do not rent another instance before checking `vastai show instances`.
 - Do not start production remote gates before local Waves 0-6 pass, unless the coordinator records a reason and the run remains within the user's explicit budget.
 - Use one instance at a time.
