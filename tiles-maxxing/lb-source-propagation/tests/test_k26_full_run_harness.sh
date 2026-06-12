@@ -235,6 +235,31 @@ grep -q -- '--continuation-chunk-bands must be a nonnegative integer' \
 
 if "$harness" \
     --build-dir "$build_dir" \
+    --out-dir "$tmp/bad-stop-after-chunks" \
+    --continuation-chunk-bands 1 \
+    --stop-after-chunks nope \
+    >/tmp/k26-harness-bad-stop-after-chunks.out \
+    2>/tmp/k26-harness-bad-stop-after-chunks.err; then
+  echo "harness accepted nonnumeric stop-after chunk count" >&2
+  exit 1
+fi
+grep -q -- '--stop-after-chunks must be a nonnegative integer' \
+  /tmp/k26-harness-bad-stop-after-chunks.err
+
+if "$harness" \
+    --build-dir "$build_dir" \
+    --out-dir "$tmp/bad-stop-after-chunks-without-chunking" \
+    --stop-after-chunks 1 \
+    >/tmp/k26-harness-bad-stop-after-chunks-without-chunking.out \
+    2>/tmp/k26-harness-bad-stop-after-chunks-without-chunking.err; then
+  echo "harness accepted --stop-after-chunks without chunked continuation" >&2
+  exit 1
+fi
+grep -q -- '--stop-after-chunks requires --continuation-chunk-bands' \
+  /tmp/k26-harness-bad-stop-after-chunks-without-chunking.err
+
+if "$harness" \
+    --build-dir "$build_dir" \
     --out-dir "$tmp/bad-resume-live-without-chunking" \
     --resume-live-handoff "$tmp/no-such-handoff.txt" \
     >/tmp/k26-harness-bad-resume-live-without-chunking.out \
@@ -470,6 +495,63 @@ grep -q '"chunk_id":"002"' "$frontier_resume_out/k26-continuation-chunks.jsonl"
 grep -q '"r_start":475135' "$frontier_resume_out/k26-continuation-chunks.jsonl"
 grep -q '"r_final":622591' "$frontier_resume_out/k26-continuation-chunks.jsonl"
 test -f "$frontier_resume_out/k26-continuation-chunk-002.live-handoff.txt"
+
+single_chunk_resume_out="$tmp/single-chunk-resume-out"
+mkdir -p "$single_chunk_resume_out"
+cat > "$single_chunk_resume_out/k26-continuation-chunk-001.live-handoff.txt" <<'HANDOFF'
+LB_SOURCE_LIVE_HANDOFF_V1
+k_sq 26
+cut_radius 475135
+carry_width 6
+band_index 2
+source_mode ORIGIN_PREFIX_PORT_WITNESS
+source_id omega
+geometry_id canonical_octant_coordinate_prefix_v1
+oracle_id tileop_port_graph_v1
+build_id local_sidecar_build
+support_envelope_id gaussian_octant_tileop_port_support_v1
+boundary_ownership_policy closed_tile_boundaries_s_plus_1_v1
+port_overhang_policy coordinate_carry_bridge_then_port_overhang_diagnostic_v1
+schedule_digest_algorithm sha256:lb_source_origin_cpu_runner_schedule_v1
+schedule_digest_hex 0000000000000000000000000000000000000000000000000000000000000000
+overflow_summary none
+carry_atoms 1
+carry_atom 1 1
+END
+HANDOFF
+if "$harness" \
+    --build-dir "$build_dir" \
+    --out-dir "$single_chunk_resume_out" \
+    --continuation-chunk-bands 1 \
+    --resume-existing \
+    --resume-live-handoff "$single_chunk_resume_out/k26-continuation-chunk-001.live-handoff.txt" \
+    --stop-after-chunks 1 \
+    >/tmp/k26-harness-single-chunk-resume.out \
+    2>/tmp/k26-harness-single-chunk-resume.err; then
+  echo "harness returned claim success for stop-after continuation" >&2
+  exit 1
+fi
+grep -q 'K26_FULL_RUN_BUNDLE_BLOCKED_STOP_AFTER_CHUNKS_CONTINUATION' \
+  "$single_chunk_resume_out/status.txt"
+grep -q 'stop_after_chunks=1' "$single_chunk_resume_out/status.txt"
+grep -q 'resume_live_handoff=.*k26-continuation-chunk-001.live-handoff.txt' \
+  "$single_chunk_resume_out/status.txt"
+grep -q 'RUN K26_CONTINUATION_CHUNK_002' "$single_chunk_resume_out/run.log"
+if grep -q 'RUN K26_CONTINUATION_CHUNK_003' "$single_chunk_resume_out/run.log"; then
+  echo "stop-after-chunks resume unexpectedly continued to chunk 003" >&2
+  exit 1
+fi
+grep -q '"chunk_index":2' "$single_chunk_resume_out/k26-continuation-chunks.jsonl"
+grep -q '"chunk_id":"002"' "$single_chunk_resume_out/k26-continuation-chunks.jsonl"
+if [[ "$(wc -l < "$single_chunk_resume_out/k26-continuation-chunks.jsonl" | tr -d ' ')" != "1" ]]; then
+  echo "stop-after-chunks resume wrote more than one chunk ledger row" >&2
+  exit 1
+fi
+test -f "$single_chunk_resume_out/k26-continuation-chunk-002.live-handoff.txt"
+if [[ -f "$single_chunk_resume_out/k26-continuation-chunk-003.json" ]]; then
+  echo "stop-after-chunks resume produced chunk 003 artifact" >&2
+  exit 1
+fi
 
 live_build="$tmp/live-build"
 cp -R "$build_dir" "$live_build"

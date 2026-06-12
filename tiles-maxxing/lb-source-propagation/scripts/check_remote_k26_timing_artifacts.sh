@@ -5,6 +5,7 @@ usage() {
   cat <<'USAGE'
 Usage:
   check_remote_k26_timing_artifacts.sh OUT_DIR [--expect-head HEAD]
+                                             [--expect-single-chunk N]
                                              [--expect-branch BRANCH]
 
 Validate pulled remote sqrt(26) timing-probe artifacts. This is a non-claim
@@ -22,6 +23,7 @@ out_dir="$1"
 shift
 expect_head=""
 expect_branch=""
+expect_single_chunk=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -31,6 +33,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --expect-branch)
       expect_branch="$2"
+      shift 2
+      ;;
+    --expect-single-chunk)
+      expect_single_chunk="$2"
       shift 2
       ;;
     -h|--help)
@@ -111,6 +117,49 @@ require_equal() {
   fi
 }
 
+require_nonnegative_integer() {
+  local value="$1"
+  local label="$2"
+  if ! [[ "$value" =~ ^[0-9]+$ ]]; then
+    echo "${label} must be a nonnegative integer: $value" >&2
+    exit 2
+  fi
+}
+
+require_single_chunk_ledger() {
+  local expected_chunk="$1"
+  local ledger="$out_dir/k26-continuation-chunks.jsonl"
+  require_file "$ledger"
+  python3 - "$ledger" "$expected_chunk" <<'PY'
+import json
+import sys
+
+ledger_path = sys.argv[1]
+expected = int(sys.argv[2])
+expected_id = f"{expected:03d}"
+
+with open(ledger_path, "r", encoding="utf-8") as fh:
+    rows = [json.loads(line) for line in fh if line.strip()]
+
+if len(rows) != 1:
+    print(
+        f"artifact check failed: expected exactly one K26 chunk row {expected_id}, got {len(rows)}",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+row = rows[0]
+if row.get("chunk_index") != expected or row.get("chunk_id") != expected_id:
+    print(
+        "artifact check failed: expected only K26 chunk "
+        f"{expected_id}, got chunk_index={row.get('chunk_index')} "
+        f"chunk_id={row.get('chunk_id')!r}",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+PY
+}
+
 require_deployed_dirty_provenance() {
   local status_path="$out_dir/deployed_source_status.txt"
   local diff_path="$out_dir/deployed_source_diff.patch"
@@ -150,6 +199,10 @@ require_deployed_dirty_provenance() {
 if [[ ! -d "$out_dir" ]]; then
   echo "artifact directory not found: $out_dir" >&2
   exit 1
+fi
+
+if [[ -n "$expect_single_chunk" ]]; then
+  require_nonnegative_integer "$expect_single_chunk" "--expect-single-chunk"
 fi
 
 for artifact in \
@@ -209,6 +262,10 @@ if [[ -f "$out_dir/k26-continuation-progress.jsonl" ]]; then
   require_grep "^manual_runtime_budget_exit_code=[0-9]+$" \
     "$out_dir/k26-runtime-budget-check.manual.meta" \
     "manual runtime-budget exit code"
+fi
+
+if [[ -n "$expect_single_chunk" ]]; then
+  require_single_chunk_ledger "$expect_single_chunk"
 fi
 
 if [[ -f "$out_dir/k26-source-dead-gap.json" ]]; then

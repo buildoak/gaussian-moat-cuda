@@ -139,6 +139,7 @@ PATH="$fake_bin:$PATH" "$probe" \
   --verify-build-dir "$tmp/verify-build" \
   --out-dir "$out" \
   --chunk-bands 1 \
+  --stop-after-chunks 1 \
   --timeout-seconds 2 \
   --max-runtime-seconds 10 \
   --tileop-threads 6 \
@@ -157,7 +158,10 @@ grep -q 'verification_build_dir=.*verify-build' "$out/environment.txt"
 grep -q '^deployed_local_head=abc1234$' "$out/environment.txt"
 grep -q '^deployed_local_branch=test-branch$' "$out/environment.txt"
 grep -q "^resume_live_handoff=$resume_live_handoff$" "$out/environment.txt"
+grep -q '^stop_after_chunks=1$' "$out/environment.txt"
 grep -q -- "--resume-live-handoff $resume_live_handoff" \
+  "$out/k26-full-run-args.txt"
+grep -q -- "--stop-after-chunks 1" \
   "$out/k26-full-run-args.txt"
 grep -q 'K26_FULL_RUN_BUNDLE_BLOCKED_SOURCE_DEAD_CERT_SUMMARY_ONLY_NON_CLAIM' \
   "$out/harness-status-summary.txt"

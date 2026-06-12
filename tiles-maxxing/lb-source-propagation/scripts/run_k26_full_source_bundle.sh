@@ -10,6 +10,7 @@ Usage:
                                 [--max-runtime-seconds N]
 	                                [--tileop-threads N]
 	                                [--continuation-chunk-bands N]
+	                                [--stop-after-chunks N]
 	                                [--resume-existing]
 	                                [--resume-live-handoff PATH]
 	                                [--cert-in PATH]
@@ -57,6 +58,7 @@ timeout_seconds="0"
 max_runtime_seconds="0"
 tileop_threads="0"
 continuation_chunk_bands="0"
+stop_after_chunks="0"
 resume_existing="0"
 resume_live_handoff=""
 cert_in=""
@@ -91,6 +93,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --continuation-chunk-bands)
       continuation_chunk_bands="$2"
+      shift 2
+      ;;
+    --stop-after-chunks)
+      stop_after_chunks="$2"
       shift 2
       ;;
 	    --resume-existing)
@@ -170,8 +176,16 @@ if [[ ! "$continuation_chunk_bands" =~ ^[0-9]+$ ]]; then
   echo "--continuation-chunk-bands must be a nonnegative integer" >&2
   exit 2
 fi
+if [[ ! "$stop_after_chunks" =~ ^[0-9]+$ ]]; then
+  echo "--stop-after-chunks must be a nonnegative integer" >&2
+  exit 2
+fi
 if [[ -n "$resume_live_handoff" && "$continuation_chunk_bands" == "0" ]]; then
   echo "--resume-live-handoff requires --continuation-chunk-bands" >&2
+  exit 2
+fi
+if [[ "$stop_after_chunks" != "0" && "$continuation_chunk_bands" == "0" ]]; then
+  echo "--stop-after-chunks requires --continuation-chunk-bands" >&2
   exit 2
 fi
 
@@ -311,6 +325,7 @@ write_status() {
     echo "tileop_threads=$tileop_threads"
 	    echo "elapsed_seconds=$((SECONDS - run_start_seconds))"
 	    echo "continuation_chunk_bands=$continuation_chunk_bands"
+	    echo "stop_after_chunks=$stop_after_chunks"
 	    echo "resume_existing=$resume_existing"
 	    if [[ -n "$resume_live_handoff" ]]; then
 	      echo "resume_live_handoff=$resume_live_handoff"
@@ -744,6 +759,7 @@ run_k26_continuation() {
   local chunk_id chunk_end chunk_r_start chunk_r_final chunk_csv
   local chunk_json chunk_progress chunk_live_handoff
   local terminal_dead has_live_source source_carry_atoms
+  local completed_chunk_count=0
   while (( chunk_start < segment_count )); do
     chunk_end=$((chunk_start + chunk_size))
     if (( chunk_end > segment_count )); then
@@ -834,6 +850,17 @@ run_k26_continuation() {
       "$chunk_output_live_handoff" "$chunk_json" "$chunk_progress" \
       "$terminal_dead" "$has_live_source" "$source_carry_atoms"
     enforce_chunk_runtime_budget "$chunk_id"
+
+    completed_chunk_count=$((completed_chunk_count + 1))
+    if [[ "$stop_after_chunks" != "0" &&
+          "$completed_chunk_count" -ge "$stop_after_chunks" &&
+          "$final_chunk" != "1" ]]; then
+      write_artifact_manifest
+      write_status \
+        "K26_FULL_RUN_BUNDLE_BLOCKED_STOP_AFTER_CHUNKS_CONTINUATION"
+      echo "K26 continuation stopped after ${completed_chunk_count} chunk(s) by --stop-after-chunks=${stop_after_chunks}; resume from ${chunk_live_handoff}" >&2
+      exit 3
+    fi
 
     chunk_start="$chunk_end"
     chunk_index=$((chunk_index + 1))
