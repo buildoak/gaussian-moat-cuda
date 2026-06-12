@@ -136,6 +136,58 @@ Current safe state:
   pass `check_remote_k26_timing_artifacts.sh`; destroy manually after
   acceptance or after deciding the remote state is not recoverable.
 
+## 2026-06-12 Frontier45 Accepted Diagnostic Chunk
+
+Chunk `045` was executed as a bounded diagnostic-only continuation from the
+trusted frontier44 seed:
+
+- Seed artifact:
+  `../artifacts/k26-diagnostic-vast-20260609T225552Z-frontier44/`
+- Pulled artifact:
+  `../artifacts/k26-diagnostic-vast-20260612T1246Z-chunk045/`
+- Vast instance: `40703823`, RTX 5090, live total price `$0.5556/h`.
+- Mandatory xhigh pre-mortem/audit dispatch:
+  `01KTXXDGG62CHSD91XDXM4JBGJ`.
+- The audit blocked the original command because `--chunk-bands 1` did not
+  guarantee exactly one chunk. Commit `3207153` added
+  `--stop-after-chunks 1` and local checker enforcement
+  `--expect-single-chunk 45`.
+- Deployed provenance was recorded as base `37bef81` on branch
+  `goal/lb-resumable-band-code-alignment` plus the bounded-chunk patch diff.
+- Local pulled-artifact acceptance:
+  `REMOTE_K26_TIMING_ARTIFACTS_PASS` with `--expect-head 37bef81`,
+  `--expect-branch goal/lb-resumable-band-code-alignment`, and
+  `--expect-single-chunk 45`.
+
+Run status:
+
+- Remote wrapper status: `REMOTE_K26_TIMING_PROBE_PASS`.
+- Bundle status:
+  `K26_FULL_RUN_BUNDLE_BLOCKED_K26_CONTINUATION_CHUNK_045_RUNTIME_BUDGET_REJECT`.
+- Ledger rows: exactly one, `chunk_index=45`, `chunk_id=045`.
+- Radius interval: `376832 -> 385024`.
+- Runtime: `309763 ms` for the chunk, `317 s` wrapper elapsed.
+- Runtime-budget projection after this chunk:
+  `38101 s`, over the active `14000 s` diagnostic budget.
+- `tileop_overflows_total=0`.
+- `accepted=true`, `reject=none`.
+- `terminal_source_dead=false`, `has_source_carry=true`.
+- `source_carry_atoms=45836`.
+
+New trusted diagnostic frontier:
+
+- Handoff:
+  `../artifacts/k26-diagnostic-vast-20260612T1246Z-chunk045/k26-continuation-chunk-045.live-handoff.txt`
+- Handoff facts: `k_sq=26`, `cut_radius=385024`, `carry_width=6`,
+  `band_index=46`, `overflow_summary=none`, `carry_atoms=62217`.
+- Handoff SHA-256:
+  `29cebe9ac1af0121a37017bbe446eb9ffce792b2e2b73d8789af0a97ff189a40`.
+- Chunk ledger SHA-256:
+  `36bdd8ec5a41862fe26f0cca13039aa75902f90e4d80224c7bee56fcf30e2e0b`.
+
+This remains `DIAGNOSTIC_NON_CLAIM` evidence only. It is not a source-dead
+certificate and not a moat result.
+
 ## 2026-06-10 Retry Guard Hardening
 
 Commit `72da549` hardened `vast_sidecar_smoke_guard.sh` for K26 continuation
