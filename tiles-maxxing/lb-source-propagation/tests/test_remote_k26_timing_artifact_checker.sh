@@ -261,4 +261,49 @@ if "$checker" "$bad_claim" > "$tmp/bad-claim.log" 2>&1; then
 fi
 grep -q "claim-pass token" "$tmp/bad-claim.log"
 
+single_chunk="$tmp/single-chunk"
+mkdir "$single_chunk"
+cp "$tmp"/* "$single_chunk"/ 2>/dev/null || true
+cat > "$single_chunk/k26-continuation-chunks.jsonl" <<'JSONL'
+{"schema":"lb_source_k26_continuation_chunk_v1","chunk_index":45,"chunk_id":"045"}
+JSONL
+"$checker" "$single_chunk" --expect-single-chunk 45 \
+  > "$tmp/single-chunk-pass.log"
+grep -q "REMOTE_K26_TIMING_ARTIFACTS_PASS" "$tmp/single-chunk-pass.log"
+
+bad_single_extra="$tmp/bad-single-extra"
+mkdir "$bad_single_extra"
+cp "$single_chunk"/* "$bad_single_extra"/ 2>/dev/null || true
+cat >> "$bad_single_extra/k26-continuation-chunks.jsonl" <<'JSONL'
+{"schema":"lb_source_k26_continuation_chunk_v1","chunk_index":46,"chunk_id":"046"}
+JSONL
+if "$checker" "$bad_single_extra" --expect-single-chunk 45 \
+    > "$tmp/bad-single-extra.log" 2>&1; then
+  echo "checker accepted extra chunk row with --expect-single-chunk" >&2
+  exit 1
+fi
+grep -q "expected exactly one K26 chunk row 045" \
+  "$tmp/bad-single-extra.log"
+
+bad_single_wrong="$tmp/bad-single-wrong"
+mkdir "$bad_single_wrong"
+cp "$single_chunk"/* "$bad_single_wrong"/ 2>/dev/null || true
+cat > "$bad_single_wrong/k26-continuation-chunks.jsonl" <<'JSONL'
+{"schema":"lb_source_k26_continuation_chunk_v1","chunk_index":46,"chunk_id":"046"}
+JSONL
+if "$checker" "$bad_single_wrong" --expect-single-chunk 45 \
+    > "$tmp/bad-single-wrong.log" 2>&1; then
+  echo "checker accepted wrong chunk row with --expect-single-chunk" >&2
+  exit 1
+fi
+grep -q "expected only K26 chunk 045" "$tmp/bad-single-wrong.log"
+
+if "$checker" "$single_chunk" --expect-single-chunk nope \
+    > "$tmp/bad-single-option.log" 2>&1; then
+  echo "checker accepted nonnumeric --expect-single-chunk" >&2
+  exit 1
+fi
+grep -q -- "--expect-single-chunk must be a nonnegative integer" \
+  "$tmp/bad-single-option.log"
+
 echo "remote K26 timing artifact checker self-test PASS"

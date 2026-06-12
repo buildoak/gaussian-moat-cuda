@@ -7,6 +7,7 @@ Usage:
   remote_k26_timing_probe.sh [--repo DIR] [--build-dir DIR]
                              [--verify-build-dir DIR] [--out-dir DIR]
                              [--chunk-bands N]
+                             [--stop-after-chunks N]
                              [--timeout-seconds N]
                              [--max-runtime-seconds N]
                              [--tileop-threads N]
@@ -31,6 +32,7 @@ Defaults:
   --verify-build-dir    /tmp/gm-lbsp-remote-k26-verify
   --out-dir             /workspace/lb-source-k26-timing-probe
   --chunk-bands         1
+  --stop-after-chunks   0 (disabled)
   --timeout-seconds     1200
   --max-runtime-seconds 14000
   --tileop-threads      0 (source_tileop_port_runner hardware auto)
@@ -44,6 +46,7 @@ build_dir="/tmp/gm-lbsp-remote-k26"
 verify_build_dir="/tmp/gm-lbsp-remote-k26-verify"
 out_dir="/workspace/lb-source-k26-timing-probe"
 chunk_bands="1"
+stop_after_chunks="0"
 timeout_seconds="1200"
 max_runtime_seconds="14000"
 tileop_threads="0"
@@ -71,6 +74,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --chunk-bands)
       chunk_bands="$2"
+      shift 2
+      ;;
+    --stop-after-chunks)
+      stop_after_chunks="$2"
       shift 2
       ;;
     --timeout-seconds)
@@ -129,6 +136,7 @@ require_positive_integer() {
 }
 
 require_positive_integer "$chunk_bands" "--chunk-bands"
+require_nonnegative_integer "$stop_after_chunks" "--stop-after-chunks"
 require_nonnegative_integer "$timeout_seconds" "--timeout-seconds"
 require_nonnegative_integer "$max_runtime_seconds" "--max-runtime-seconds"
 require_nonnegative_integer "$tileop_threads" "--tileop-threads"
@@ -166,6 +174,7 @@ mkdir -p "$out_dir"
   fi
   echo "k_sq=26"
   echo "chunk_bands=$chunk_bands"
+  echo "stop_after_chunks=$stop_after_chunks"
   echo "timeout_seconds=$timeout_seconds"
   echo "max_runtime_seconds=$max_runtime_seconds"
   echo "tileop_threads=$tileop_threads"
@@ -204,6 +213,7 @@ bundle_cmd=(
   --build-dir "$build_dir" \
   --out-dir "$out_dir" \
   --continuation-chunk-bands "$chunk_bands" \
+  --stop-after-chunks "$stop_after_chunks" \
   --resume-existing \
   --timeout-seconds "$timeout_seconds" \
   --max-runtime-seconds "$max_runtime_seconds" \
