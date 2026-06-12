@@ -47,7 +47,7 @@ Lower-bound source-propagation first-read:
 |---|---|
 | `current-verification-spine.md` | Active static-annulus verification gates, demoted tools, and sample policy. |
 | `cuda-band-engine-playbook.md` | Operator playbook for battle-tested CUDA band rows, resumable campaign use, and non-claim boundaries. |
-| `ub-static-annulus-run-ledger.md` | Paper-facing inventory and cleaning ledger for UB/static-annulus K26/K32/K34/K36/K37-K40 results, with TSV companion. |
+| `ub-static-annulus-run-ledger.md` | Paper-facing inventory and cleaning ledger for UB/static-annulus K26/K32/K34/K36/K37-K40 results, with TSV and HTML companions. |
 | `cuda-band-results-ledger.md` | Compact results ledger for harvested CUDA/static-annulus rows, K40 launchpad status, and known gaps. |
 | `lb-static-reach-streaming-telemetry-20260526.md` | Latest Layer 1 static-reach streaming/resident-width telemetry, RSS comparison, and 2-3 GiB memory-model warning. |
 | `attached-static-annulus-moats.md` | Attached lower-K36 and local K34 static-annulus moat evidence, with proof-status cautions. |
