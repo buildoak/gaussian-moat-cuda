@@ -19,11 +19,13 @@ Static-annulus first-read:
    it, and what it does not prove.
 3. `ub-static-annulus-run-ledger.md` - paper-facing inventory of UB/static-annulus
    run families, key rows, code provenance, gate status, and rerun queue.
-4. `ub-static-annulus-raw-run-catalog.tsv` - raw source-row catalog for inspecting
+4. `ub-static-annulus-map.html` - visual barcode and boundary-microscope view
+   over the raw source-row catalog.
+5. `ub-static-annulus-raw-run-catalog.tsv` - raw source-row catalog for inspecting
    every located summary, matrix, legacy index, audit-selection, and postflight row.
-5. `cuda-band-results-ledger.md` - compact ledger of harvested K26/K34/K36/K38/K40
+6. `cuda-band-results-ledger.md` - compact ledger of harvested K26/K34/K36/K38/K40
    static-annulus results and status labels.
-6. `attached-static-annulus-moats.md` - attached lower-K static-annulus rows and
+7. `attached-static-annulus-moats.md` - attached lower-K static-annulus rows and
    proof-status cautions.
 
 Lower-bound source-propagation first-read:
@@ -50,6 +52,7 @@ Lower-bound source-propagation first-read:
 | `current-verification-spine.md` | Active static-annulus verification gates, demoted tools, and sample policy. |
 | `cuda-band-engine-playbook.md` | Operator playbook for battle-tested CUDA band rows, resumable campaign use, and non-claim boundaries. |
 | `ub-static-annulus-run-ledger.md` | Paper-facing inventory and cleaning ledger for UB/static-annulus K26/K32/K34/K36/K37-K40 results, with TSV and HTML companions. |
+| `ub-static-annulus-map.html` | Visual barcode plus boundary microscope for inspecting static-annulus result islands and brackets. |
 | `ub-static-annulus-raw-run-catalog.tsv` | Full located source-row catalog for raw run archaeology, with an HTML viewer. |
 | `cuda-band-results-ledger.md` | Compact results ledger for harvested CUDA/static-annulus rows, K40 launchpad status, and known gaps. |
 | `lb-static-reach-streaming-telemetry-20260526.md` | Latest Layer 1 static-reach streaming/resident-width telemetry, RSS comparison, and 2-3 GiB memory-model warning. |
