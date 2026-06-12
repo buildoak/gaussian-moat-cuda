@@ -76,7 +76,7 @@ def source_scope(path: Path) -> str:
 
 
 def infer_k(path: Path, row: dict[str, str]) -> str:
-    for key in ("k", "K"):
+    for key in ("k", "K", "k_sq", "K_sq", "k2", "K2"):
         value = row.get(key, "")
         if value:
             return normalize_k(value)
