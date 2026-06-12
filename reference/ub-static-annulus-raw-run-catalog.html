@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UB Static-Annulus Raw Run Catalog</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f7f4;
+      --fg: #1f2328;
+      --muted: #59636e;
+      --line: #d0d7de;
+      --panel: #ffffff;
+      --chip: #eaeef2;
+      --accent: #0969da;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --fg: #e6edf3;
+        --muted: #8b949e;
+        --line: #30363d;
+        --panel: #161b22;
+        --chip: #21262d;
+        --accent: #58a6ff;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 13px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      backdrop-filter: blur(10px);
+      padding: 14px 18px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.2fr) repeat(5, minmax(130px, 0.4fr));
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--fg);
+      padding: 6px 9px;
+      font: inherit;
+    }
+
+    main { padding: 14px 18px 28px; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--muted);
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--chip);
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      max-height: calc(100vh - 156px);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1900px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tr:hover td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+    td { max-width: 420px; overflow-wrap: anywhere; }
+    td:nth-child(-n+22) { white-space: nowrap; }
+    td:nth-child(23) { white-space: normal; }
+
+    .empty {
+      padding: 24px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>UB Static-Annulus Raw Run Catalog</h1>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search all columns">
+      <select id="kindFilter" aria-label="Filter by row kind"></select>
+      <select id="scopeFilter" aria-label="Filter by source scope"></select>
+      <select id="kFilter" aria-label="Filter by K"></select>
+      <select id="verdictFilter" aria-label="Filter by verdict"></select>
+      <select id="snapshotFilter" aria-label="Filter snapshots">
+        <option value="no">Primary only</option>
+        <option value="">Include snapshots</option>
+        <option value="yes">Snapshots only</option>
+      </select>
+    </div>
+  </header>
+  <main>
+    <div class="meta">
+      <span class="chip" id="visibleCount">Loading...</span>
+      <span class="chip">Source: ub-static-annulus-raw-run-catalog.tsv</span>
+      <span class="chip">Default hides final snapshot duplicates</span>
+      <span class="chip">Click headers to sort</span>
+    </div>
+    <div class="table-wrap">
+      <table id="catalog"></table>
+      <div class="empty" id="empty" hidden>No matching rows.</div>
+    </div>
+  </main>
+
+  <script>
+    const table = document.querySelector("#catalog");
+    const empty = document.querySelector("#empty");
+    const visibleCount = document.querySelector("#visibleCount");
+    const search = document.querySelector("#search");
+    const kindFilter = document.querySelector("#kindFilter");
+    const scopeFilter = document.querySelector("#scopeFilter");
+    const kFilter = document.querySelector("#kFilter");
+    const verdictFilter = document.querySelector("#verdictFilter");
+    const snapshotFilter = document.querySelector("#snapshotFilter");
+    let headers = [];
+    let rows = [];
+    let sort = { column: 0, direction: 1 };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function parseTsv(text) {
+      const lines = text.trim().split(/\r?\n/);
+      headers = lines.shift().split("\t");
+      rows = lines.map((line) => line.split("\t"));
+    }
+
+    function unique(index) {
+      return [...new Set(rows.map((row) => row[index]).filter(Boolean))].sort((a, b) => {
+        const an = Number(a);
+        const bn = Number(b);
+        if (!Number.isNaN(an) && !Number.isNaN(bn)) return an - bn;
+        return a.localeCompare(b, undefined, { numeric: true });
+      });
+    }
+
+    function fill(select, label, values) {
+      select.innerHTML = `<option value="">${label}</option>` + values
+        .map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`)
+        .join("");
+    }
+
+    function compare(a, b) {
+      const an = Number(a);
+      const bn = Number(b);
+      if (!Number.isNaN(an) && !Number.isNaN(bn)) return an - bn;
+      return String(a).localeCompare(String(b), undefined, { numeric: true });
+    }
+
+    function filteredRows() {
+      const q = search.value.trim().toLowerCase();
+      return rows.filter((row) => {
+        if (kindFilter.value && row[0] !== kindFilter.value) return false;
+        if (scopeFilter.value && row[1] !== scopeFilter.value) return false;
+        if (snapshotFilter.value && row[2] !== snapshotFilter.value) return false;
+        if (kFilter.value && row[5] !== kFilter.value) return false;
+        if (verdictFilter.value && row[10] !== verdictFilter.value) return false;
+        if (q && !row.join("\t").toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => sort.direction * compare(a[sort.column], b[sort.column]));
+    }
+
+    function render() {
+      const visible = filteredRows();
+      table.innerHTML = `<thead><tr>${headers.map((header, index) => {
+        const marker = index === sort.column ? (sort.direction > 0 ? " ▲" : " ▼") : "";
+        return `<th data-index="${index}">${escapeHtml(header)}${marker}</th>`;
+      }).join("")}</tr></thead><tbody>${visible.map((row) => `<tr>${row
+        .map((cell) => `<td>${escapeHtml(cell)}</td>`)
+        .join("")}</tr>`).join("")}</tbody>`;
+      visibleCount.textContent = `${visible.length} / ${rows.length} rows`;
+      empty.hidden = visible.length !== 0;
+      table.querySelectorAll("th").forEach((th) => {
+        th.addEventListener("click", () => {
+          const column = Number(th.dataset.index);
+          if (sort.column === column) sort.direction *= -1;
+          else sort = { column, direction: 1 };
+          render();
+        });
+      });
+    }
+
+    fetch("ub-static-annulus-raw-run-catalog.tsv")
+      .then((response) => response.text())
+      .then((text) => {
+        parseTsv(text);
+        fill(kindFilter, "All row kinds", unique(0));
+        fill(scopeFilter, "All scopes", unique(1));
+        fill(kFilter, "All K", unique(5));
+        fill(verdictFilter, "All verdicts", unique(10));
+        [search, kindFilter, scopeFilter, kFilter, verdictFilter, snapshotFilter].forEach((el) => {
+          el.addEventListener("input", render);
+        });
+        render();
+      })
+      .catch((error) => {
+        visibleCount.textContent = "Load failed";
+        empty.hidden = false;
+        empty.textContent = `Could not load TSV: ${error}`;
+      });
+  </script>
+</body>
+</html>
