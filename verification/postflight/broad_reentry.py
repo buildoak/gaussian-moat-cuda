@@ -112,6 +112,33 @@ def known_test_failure(k, name, process, stderr, stdout, manifest):
             and not process.get("timed_out") and stderr.strip() == expected and not stdout.strip())
 
 
+def test_outcome(name, process, cwd, known, stdout, stderr):
+    """Record execution separately from coverage; rc=0 never proves GPU parity.
+
+    The four scopes below were checked against the current test source. In
+    particular, face_groups executes real GPU face-debug fixtures even though
+    its additional whole-TileOp comparison prints a CPU-only pending message.
+    Missing or unfamiliar markers remain UNASSESSED, never full GPU coverage.
+    This metadata does not participate in the execution or scientific gates.
+    """
+    pending = [line.strip() for line in (stdout + "\n" + stderr).splitlines()
+               if "pending gpu" in line.lower()]
+    reviewed = {
+        "test_full_tileop_parity": ("pending GPU: full 256 B parity compared CPU oracle only", "CPU_ONLY"),
+        "test_face_groups_parity": ("pending GPU: K5 face group parity compared CPU oracle only", "PARTIAL_GPU"),
+        "test_k3k4_parent_parity": ("test_k3k4_parent_parity: pending GPU K3/K4 test API. Expected symbols:", "CPU_ONLY"),
+        "test_dense_remap_adversarial": ("test_dense_remap_adversarial: pending GPU K3/K4 test API. Expected symbols:", "CPU_ONLY"),
+    }
+    marker, scope = reviewed.get(name, (None, "UNASSESSED"))
+    completed = process.get("returncode") == 0 and not process.get("timed_out")
+    return {"name": name, "returncode": process["returncode"], "cwd": str(cwd),
+            "known_nonsquare_BZ_failure": known,
+            "execution_status": "EXPECTED_REJECTION" if known else "COMPLETED" if completed else "FAILED",
+            "coverage_status": "INCOMPLETE_GPU_PARITY" if pending else "UNASSESSED",
+            "gpu_scope": scope if completed and pending == [marker] else "UNASSESSED",
+            "pending_gpu_messages": pending}
+
+
 def quota_exception(row, record, stderr, stdout, manifest):
     return (row_id(row) == "k26-span/audit" and (row["k_sq"], row["r_inner"], row["r_outer"]) == (26, 1015639, 1038321)
             and row["sample_seed"] == 17334610884164471674 and record.get("returncode") == 1
@@ -341,10 +368,11 @@ class Experiment:
                 name = test["name"]
                 working_directory = ctest_working_directory(test, build)
                 result = self.process(test["command"], logs, f"k{k}-{name}", 90, self.build_at, allow=(3,), cwd=working_directory)
-                known = known_test_failure(k, name, result, (logs / f"k{k}-{name}.stderr.log").read_text(),
-                                          (logs / f"k{k}-{name}.stdout.log").read_text(), self.m)
+                stderr = (logs / f"k{k}-{name}.stderr.log").read_text()
+                stdout = (logs / f"k{k}-{name}.stdout.log").read_text()
+                known = known_test_failure(k, name, result, stderr, stdout, self.m)
                 base.require(result["returncode"] == 0 or known, f"unexpected CUDA test failure: K{k} {name}")
-                outcomes.append({"name": name, "returncode": result["returncode"], "cwd": str(working_directory), "known_nonsquare_BZ_failure": known})
+                outcomes.append(test_outcome(name, result, working_directory, known, stdout, stderr))
                 base.write(self.out / f"tests-k{k}.json", outcomes)
             # Explicit replacement for the two recorded nonsquare BZ failures.
             if k != 36:
