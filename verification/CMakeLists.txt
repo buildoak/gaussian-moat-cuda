@@ -243,6 +243,9 @@ foreach(bad_source_dead_gap
     PROPERTIES WILL_FAIL TRUE)
 endforeach()
 if(Python3_Interpreter_FOUND)
+  add_test(NAME postflight_k36_reentry_py
+    COMMAND ${Python3_EXECUTABLE} -B -m unittest discover
+            -s ${CMAKE_CURRENT_SOURCE_DIR}/postflight -p test_k36_reentry.py)
   add_test(NAME source_prop_schema_contract_py
     COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_CURRENT_SOURCE_DIR}/test_source_prop_schema_contract.py)
