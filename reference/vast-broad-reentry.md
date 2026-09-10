@@ -12,6 +12,34 @@ Git, Python >=3.11 with mpmath==1.3.0, 48 GiB effective available RAM, and 15 Gi
 free disk. The selected 128 GB host still has a 40 GiB process-group RSS soft
 guard. Keep outputs outside the checkout. Do not send cloud credentials to it.
 
+Create `/workspace` before uploading files; the container image may not provide
+it. The prepared source archive contains one top-level `source/` directory,
+including `.git` and the complete tracked tree. Upload it as
+`/workspace/source.tar.gz`, then verify and extract into a fresh destination:
+
+```bash
+set -euo pipefail
+mkdir -p /workspace
+test ! -e /workspace/source
+test ! -L /workspace/source
+printf '%s  %s\n' EXPECTED_ARCHIVE_SHA256 /workspace/source.tar.gz \
+  | sha256sum --check --strict -
+tar --no-same-owner -xzf /workspace/source.tar.gz -C /workspace
+test "$(stat -c %u /workspace/source/.git)" = "$(id -u)"
+test "$(git -C /workspace/source rev-parse HEAD)" = FULL_COMMIT_SHA
+source_status="$(git -C /workspace/source status --porcelain --untracked-files=all)"
+test -z "$source_status"
+cd /workspace/source
+```
+
+Replace both expected hashes with the independently recorded packet values.
+Use `mkdir -p /workspace` as the pre-upload step too. Root extraction without
+`--no-same-owner` can retain the Mac's numeric owner IDs and make Git refuse the
+checkout as dubiously owned. The flag gives extracted files to the extracting
+user. The archive hash, ownership check, exact HEAD and clean status are separate
+checks; all must pass before launch. Preserve the failed extraction/attempt's
+evidence rather than overwriting an existing source directory or run directory.
+
 From the checkout, review the non-mutating plan:
 
 ```bash
@@ -46,6 +74,18 @@ Two actual nonsquare application-test failures are retained only for their
 exact unsupported-BZ signatures; explicit diagnostic smokes substitute for them.
 The complete suite must not be described as wholly green for those builds.
 
+Test names also overstate some coverage. `test_face_groups_parity` runs real
+face-encoding GPU kernels for empty/overflow fixtures and 100 nonempty tiles,
+comparing face indices, roots and representatives with CPU calculations. Its
+additional whole-face-payload comparison is unwired and skipped.
+`test_port_sort_collision` runs the real GPU sort/pack kernel on 101 fixtures.
+`test_full_tileop_parity` exercises CPU fixtures and CLI mismatch diagnostics,
+but its 1024-tile GPU byte comparison is unwired and skipped. The selected build
+also leaves the GPU comparison APIs disabled in `test_k3k4_parent_parity` and
+`test_dense_remap_adversarial`. Preserve their pending-API messages; do not report
+all selected tests as production GPU parity. Actual campaign execution and
+independent manifested sample regeneration remain separate evidence.
+
 Nonsquare rows retain runtime override provenance and canonical `REJECT`.
 External Python boundary checks and independent samples are separate diagnostics.
 The single allowlisted K26 positive quota failure remains a failed manifested
@@ -55,10 +95,23 @@ observations, not accepted audit/certificate substitutes. Completion of all 19
 executions does not imply paper acceptance of all rows.
 
 Any unexpected integrity, checker, verdict, build, or resource failure stops the
-remaining queue conservatively. No paid patch/retry loop or automatic replacement
-case occurs. This can reduce independent-family coverage; completed evidence is
-retained. Missing budget skips optional work explicitly, and a pair can remain
-incomplete if its second member reaches the minute-50 start cutoff.
+remaining queue conservatively. The runner does not patch or retry automatically.
+The operator may preserve the failed evidence, diagnose the cause, reproduce and
+test a narrow operational fix, commit it, verify a fresh packet, and retry when
+the user's explicit authorization permits it. The current experiment goal
+authorizes operational fixes and retries within the original **$1.50 across all
+attempts**, one-hour bundle limit and 90-minute rental deadline. A retry does not
+reset an existing deadline or grant a fresh spending allowance. Check the actual
+remaining time and all-attempt spend before admitting it. This authorization does
+not permit weakening mathematical acceptance or changing a scientific case to
+manufacture success.
+
+Each attempt keeps its own frozen source SHA, packet hash, output directory and
+outcome. A later code or documentation commit does not change the recorded source
+of an already deployed packet. Conservative stopping can reduce independent-family
+coverage; completed evidence is retained. Missing budget skips optional work
+explicitly, and a pair can remain incomplete if its second member reaches the
+minute-50 start cutoff.
 
 Watch atomic `result.json`, append-only `events.jsonl`, per-row `row.json`,
 `observer.jsonl`, process logs/resources, and `configuration-evidence/`. Closed
