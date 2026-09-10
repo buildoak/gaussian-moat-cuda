@@ -22,7 +22,7 @@ python3 -B verification/postflight/broad_reentry.py plan \
 On the authorized rental, with the prepared uv installation/environment:
 
 ```bash
-timeout --signal=TERM --kill-after=10s 3600s \
+timeout --signal=TERM --kill-after=10s 3590s \
   uv run --no-project --python 3.12 --with mpmath==1.3.0 \
   python -B verification/postflight/broad_reentry.py execute \
   --out /workspace/runs/UNIQUE_RUN_ID --source-sha FULL_COMMIT_SHA
@@ -32,12 +32,16 @@ Resolve the Python environment before starting this command if its download
 time belongs to bootstrap. Run in tmux and retain the launch log. The internal
 clock begins before preflight/builds: 15 minutes for builds/tests, no GPU start
 at/after minute 50, child deadlines at minute 55, bounded sealing by minute 60.
-The outer timeout is an additional process guard; neither guard stops billing.
+The outer timeout sends TERM at 3590 seconds and allows ten seconds of kill
+grace within the hour. It is an additional process guard; neither guard stops billing.
 An independently armed exact-instance rental deadline and verified collection/
 destruction remain the operator's responsibility.
 
 All five CUDA builds use four jobs in aggregate, one shared verifier and pinned
 JSON dependency source. The manifest lists exact targets and 13 CUDA test names.
+Direct test execution honors the captured CTest working directory (or its
+default build directory), rejects directories outside that K's build, and
+records the actual child directory. This is necessary for relative sibling tools.
 Two actual nonsquare application-test failures are retained only for their
 exact unsupported-BZ signatures; explicit diagnostic smokes substitute for them.
 The complete suite must not be described as wholly green for those builds.
