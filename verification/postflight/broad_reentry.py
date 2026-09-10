@@ -28,6 +28,8 @@ MANIFEST = Path(__file__).with_name("broad_bundle.json")
 BZ_ERRORS = {"bz.checked must be true", "bz.clean must be true", "bz.override_used must be false"}
 QUOTA_ERRORS = {"sample_audit.status must be PASS", "sample_count below minimum: got 0 expected >= 512",
                 "sample_audit.manifest missing", "sample_audit quotas/class_counts missing or empty"}
+PROFILE_PATH_ERRORS = {"profile.stats_v2.sample_manifest_path must not be empty",
+                       "profile.stats_v2.tile_sample_path must not be empty"}
 
 
 def load_manifest(path=MANIFEST):
@@ -151,8 +153,22 @@ def validate_profile(profile, row, cmd, sha, manifest):
         base.require(bz.get("checked") is False and bz.get("clean") is False and bz.get("override_used") is True, "nonsquare diagnostic BZ provenance changed")
 
 
-def canonical_check(row, report, process, sample_ok, known_quota=False):
+def canonical_check(row, report, process, sample_ok, known_quota=False, profile=None):
     base.require(isinstance(report.get("errors"), list), "checker errors missing")
+    if row["variant"] in {"profile-ee", "profile-full"}:
+        base.require(isinstance(profile, dict) and profile.get("telemetry_level") == "profile",
+                     "sample-free profile evidence missing")
+        stats, cmd = profile.get("stats_v2", {}), profile.get("command", [])
+        forbidden = {"--tile-sample-count", "--sample-seed", "--sample-manifest", "--tile-sample-out", "--emit-span-cert"}
+        base.require(isinstance(cmd, list) and bool(cmd) and all(isinstance(arg, str) for arg in cmd)
+                     and not any(arg.split("=", 1)[0] in forbidden for arg in cmd), "profile requested sample/certificate evidence")
+        base.require(type(stats.get("tile_samples_written")) is int and stats["tile_samples_written"] == 0
+                     and all(stats.get(key) == "" for key in ("sample_manifest_path", "tile_sample_path", "span_cert_path"))
+                     and not sample_ok and not known_quota, "profile is not explicitly sample-free")
+        expected = PROFILE_PATH_ERRORS | (BZ_ERRORS if row["k_sq"] != 36 else set())
+        base.require(process["returncode"] == 1 and not process.get("timed_out") and report.get("status") == "REJECT"
+                     and set(report["errors"]) == expected, "unexpected sample-free profile canonical rejection")
+        return "REJECT"  # Diagnostic timing only; never upgrade the canonical checker.
     if row["k_sq"] != 36:
         errors = set(report["errors"])
         allowed = BZ_ERRORS | (QUOTA_ERRORS if known_quota else set())
@@ -365,10 +381,12 @@ class Experiment:
                               folder, "postflight", 120, deadline, allow=(1,))
         report = pf.load_json(report_path)
         state["canonical_grade"] = report.get("status")
-        state["canonical_grade"] = canonical_check(row, report, result, state["sample_check_status"] == "PASS", known_quota)
+        state["canonical_grade"] = canonical_check(row, report, result, state["sample_check_status"] == "PASS", known_quota, profile)
         state["diagnostic_reason"] = "nonsquare runtime BZ unsupported; override retained" if row["k_sq"] != 36 else None
         if known_quota:
             state["diagnostic_reason"] += "; known manifest quota rejection preserved"
+        if row["variant"] in {"profile-ee", "profile-full"}:
+            state["diagnostic_reason"] = (state["diagnostic_reason"] or "") + "; sample-free timing metadata rejection preserved; no sample/certificate acceptance"
 
     def run_row(self, row, cap):
         state = next(s for s in self.rows if s["id"] == row_id(row))
