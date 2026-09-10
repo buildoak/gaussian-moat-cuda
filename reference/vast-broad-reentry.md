@@ -67,6 +67,29 @@ destruction remain the operator's responsibility.
 
 All five CUDA builds use four jobs in aggregate, one shared verifier and pinned
 JSON dependency source. The manifest lists exact targets and 13 CUDA test names.
+Fresh dependency fetching can clone substantial history and consume minutes.
+For a later authorized attempt, explicitly reuse a preserved clean dependency
+checkout rather than its build products. Add this option to both plan and execute:
+
+```bash
+--json-source /workspace/PRIOR_RUN/build-verification/_deps/nlohmann_json-src
+```
+
+The checkout must be rooted at that directory, have HEAD
+`9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03` (v3.11.3), and contain no tracked,
+untracked or ignored modifications, nor assume-unchanged/skip-worktree entries.
+The runner verifies it before configuration, passes the explicit source to all
+six CMake configurations, and records its absolute path, commit/tree and key-file
+SHA256 hashes in `json-source.json`. Keep this source immutable during the build;
+do not edit or remove the prior attempt's evidence. If transferring a separate
+dependency archive, independently verify its archive SHA256 and extract with
+`--no-same-owner` into a fresh directory, retaining `.git`. Merely cached headers
+or an unverified cache are not accepted. Without this option, the first verifier
+configure fetches normally and its checkout is identity-checked before building.
+Plan mode reports the requested path without accessing Git or fetching anything;
+execution performs the validation. This option changes neither the frozen source
+of an earlier attempt nor the original experiment deadline/spending allowance.
+
 Direct test execution honors the captured CTest working directory (or its
 default build directory), rejects directories outside that K's build, and
 records the actual child directory. This is necessary for relative sibling tools.

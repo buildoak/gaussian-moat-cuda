@@ -30,6 +30,21 @@ QUOTA_ERRORS = {"sample_audit.status must be PASS", "sample_count below minimum:
                 "sample_audit.manifest missing", "sample_audit quotas/class_counts missing or empty"}
 PROFILE_PATH_ERRORS = {"profile.stats_v2.sample_manifest_path must not be empty",
                        "profile.stats_v2.tile_sample_path must not be empty"}
+JSON_SOURCE_SHA = "9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03"  # nlohmann/json v3.11.3
+
+
+def verify_json_source(path):
+    path = Path(path).resolve(strict=True)
+    identity = base.verify_source(path, JSON_SOURCE_SHA)
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(path), *args], text=True, timeout=30).strip()
+    base.require(Path(git("rev-parse", "--show-toplevel")).resolve() == path, "JSON source must be checkout root")
+    base.require(not git("status", "--porcelain", "--untracked-files=all", "--ignored"), "JSON source has untracked/ignored modifications")
+    base.require(all(line.startswith("H ") for line in git("ls-files", "-v").splitlines()),
+                 "JSON source has assume-unchanged/skip-worktree entries")
+    return {**identity, "path": str(path), "tree": git("rev-parse", "HEAD^{tree}"),
+            "cmake_sha256": base.digest(path / "CMakeLists.txt"),
+            "header_sha256": base.digest(path / "include/nlohmann/json.hpp")}
 
 
 def load_manifest(path=MANIFEST):
@@ -295,15 +310,21 @@ class Experiment:
         logs = self.out / "logs"
         common = ["-DCMAKE_BUILD_TYPE=Release", f"-DPython3_EXECUTABLE={sys.executable}", "-DUV_EXECUTABLE=UV_EXECUTABLE-NOTFOUND"]
         vb = self.out / "build-verification"
+        supplied_json = getattr(self.args, "json_source", None)
+        json_source = Path(supplied_json).resolve() if supplied_json else vb / "_deps/nlohmann_json-src"
+        if supplied_json:
+            base.write(self.out / "json-source.json", verify_json_source(json_source))
         steps = [("verification", ROOT / "verification", vb, [], self.m["verification_targets"])]
         for k in (26, 32, 34, 36, 40):
             steps.append((f"k{k}", ROOT / base.CUDA, self.out / f"build-k{k}",
                           [f"-DK_SQ={k}", "-DCMAKE_CUDA_ARCHITECTURES=89", f"-DGAUSSIAN_MOAT_GIT_COMMIT={self.args.source_sha}"], self.m["cuda_targets"]))
         for label, source, build, flags, targets in steps:
-            if label != "verification":
-                flags += [f"-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON={vb / '_deps/nlohmann_json-src'}"]
+            if supplied_json or label != "verification":
+                flags += [f"-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON={json_source}"]
             try:
                 self.process(["cmake", "-S", str(source), "-B", str(build), *common, *flags], logs, f"configure-{label}", 300, self.build_at)
+                if label == "verification":
+                    base.write(self.out / "json-source.json", verify_json_source(json_source))
                 self.process(["cmake", "--build", str(build), "--parallel", "4", "--target", *targets], logs, f"build-{label}", 900, self.build_at)
                 base.write(self.out / f"executables-{label}.json", {t: base.digest(build / t) for t in targets})
             finally:
@@ -459,12 +480,14 @@ def main(argv=None):
     parser.add_argument("mode", choices=("plan", "execute"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--json-source", type=Path, help="optional clean nlohmann/json v3.11.3 checkout; verified before configure")
     args = parser.parse_args(argv)
     base.require(re.fullmatch(r"[a-f0-9]{40}", args.source_sha), "full source SHA required")
     args.out = args.out.resolve()
     manifest = load_manifest()
     if args.mode == "plan":
         print(json.dumps({"manifest": manifest, "source_sha": args.source_sha,
+                          "json_source_requested": str(args.json_source.resolve()) if args.json_source else None,
                           "executions": [{**r, "command": command(args.out, r, manifest)} for r in schedule(manifest)]}, indent=2))
         return 0
     base.require(platform.system() == "Linux" and not args.out.is_relative_to(ROOT), "execute requires Linux and output outside source")
