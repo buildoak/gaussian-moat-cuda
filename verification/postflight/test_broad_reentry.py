@@ -144,6 +144,72 @@ class BroadTests(unittest.TestCase):
                                     (26, "campaign_main_cuda_small_octant", 1, msg), (26, "campaign_main_cuda_small_octant", 3, msg + " corruption")):
             self.assertFalse(b.known_test_failure(k, name, {"returncode": rc}, stderr, "", self.m))
 
+    def test_execution_success_preserves_four_incomplete_gpu_scopes(self):
+        fixtures = [
+            ("test_full_tileop_parity", "pending GPU: full 256 B parity compared CPU oracle only", "CPU_ONLY", "stdout"),
+            ("test_face_groups_parity", "pending GPU: K5 face group parity compared CPU oracle only", "PARTIAL_GPU", "stdout"),
+            ("test_k3k4_parent_parity", "test_k3k4_parent_parity: pending GPU K3/K4 test API. Expected symbols:", "CPU_ONLY", "stderr"),
+            ("test_dense_remap_adversarial", "test_dense_remap_adversarial: pending GPU K3/K4 test API. Expected symbols:", "CPU_ONLY", "stderr"),
+        ]
+        for name, marker, scope, channel in fixtures:
+            with self.subTest(name=name):
+                output = {"stdout": "", "stderr": ""}
+                output[channel] = marker + "\n"
+                outcome = b.test_outcome(name, {"returncode": 0}, self.out, False, **output)
+                self.assertEqual(outcome["execution_status"], "COMPLETED")
+                self.assertEqual(outcome["coverage_status"], "INCOMPLETE_GPU_PARITY")
+                self.assertEqual(outcome["gpu_scope"], scope)
+                self.assertEqual(outcome["pending_gpu_messages"], [marker])
+                # Removing a warning is not evidence that the GPU API was wired.
+                silent = b.test_outcome(name, {"returncode": 0}, self.out, False, "", "")
+                self.assertEqual(silent["coverage_status"], "UNASSESSED")
+                self.assertEqual(silent["gpu_scope"], "UNASSESSED")
+
+    def test_unknown_pending_or_success_output_never_claims_gpu_coverage(self):
+        for name in ("unknown_test", "test_face_groups_parity"):
+            for output in ("PASS: full GPU parity!\n", "new test: PENDING GPU implementation\n"):
+                outcome = b.test_outcome(name, {"returncode": 0}, self.out, False, output, "")
+                self.assertEqual(outcome["gpu_scope"], "UNASSESSED")
+                self.assertEqual(outcome["coverage_status"],
+                                 "INCOMPLETE_GPU_PARITY" if "PENDING" in output else "UNASSESSED")
+
+    def test_coverage_metadata_does_not_promote_expected_reject_or_failure(self):
+        for process, known, expected in (({"returncode": 3}, True, "EXPECTED_REJECTION"),
+                                         ({"returncode": 1}, False, "FAILED"),
+                                         ({"returncode": 0, "timed_out": True}, False, "FAILED")):
+            outcome = b.test_outcome("test_full_tileop_parity", process, self.out, known,
+                                     "pending GPU: full 256 B parity compared CPU oracle only\n", "")
+            self.assertEqual(outcome["execution_status"], expected)
+            self.assertEqual(outcome["returncode"], process["returncode"])
+            self.assertEqual(outcome["known_nonsquare_BZ_failure"], known)
+            self.assertEqual(outcome["gpu_scope"], "UNASSESSED")
+
+    def test_build_persists_partial_coverage_in_each_test_ledger_with_fake_processes(self):
+        # Harness integration only: no compiler, GPU command, or test binary runs.
+        self.m["cuda_tests"] = ["test_face_groups_parity"]
+        experiment = b.Experiment(self.args, self.m)
+        marker = "pending GPU: K5 face group parity compared CPU oracle only\n"
+        def fake_process(cmd, logs, label, *args, **kwargs):
+            logs.mkdir(exist_ok=True)
+            if "-B" in cmd:
+                Path(cmd[cmd.index("-B") + 1]).mkdir(parents=True)
+            if label.startswith("test-list-"):
+                b.base.write(logs / f"{label}.stdout.log", {"tests": [
+                    {"name": "test_face_groups_parity", "command": ["not-executed"]}]})
+            elif label.endswith("-test_face_groups_parity"):
+                (logs / f"{label}.stdout.log").write_text(marker)
+                (logs / f"{label}.stderr.log").write_text("")
+            return {"returncode": 0}
+        with patch.object(experiment, "process", side_effect=fake_process), \
+                patch.object(b.base, "digest", return_value="fixture-only"), \
+                patch.object(b, "verify_json_source", return_value={"fixture_only": True}):
+            experiment.build()
+        for k in (26, 32, 34, 36, 40):
+            [outcome] = json.loads((self.out / f"tests-k{k}.json").read_text())
+            self.assertEqual(outcome["execution_status"], "COMPLETED")
+            self.assertEqual(outcome["coverage_status"], "INCOMPLETE_GPU_PARITY")
+            self.assertEqual(outcome["gpu_scope"], "PARTIAL_GPU")
+
     def test_known_quota_exception_cannot_cover_other_rows_or_errors(self):
         msg = self.m["known_k26_quota_stderr"]
         self.assertTrue(b.quota_exception(self.rows[0], {"returncode": 1}, msg, "", self.m))
