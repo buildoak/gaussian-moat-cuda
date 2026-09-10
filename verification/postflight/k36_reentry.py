@@ -105,15 +105,20 @@ def group_rss(pgid):
     return total
 
 
-def run_process(command, logs, label, seconds, deadline, env=None, timed=True, rss_gib=40):
+def run_process(command, logs, label, seconds, deadline, env=None, timed=True, rss_gib=40, cwd=None):
     """Persist process status even for exec errors/timeouts, independent of profiles."""
+    logs = Path(logs).absolute()
     logs.mkdir(parents=True, exist_ok=True)
     record = {"command": list(map(str, command)), "started_unix": time.time(),
               "timeout_seconds": seconds, "returncode": None, "timed_out": False,
-              "peak_group_rss_bytes": 0, "rss_guard_gib": rss_gib}
+              "peak_group_rss_bytes": 0, "rss_guard_gib": rss_gib,
+              "cwd": str(Path.cwd() if cwd is None else Path(cwd).absolute())}
     started = time.monotonic()
     process = None
     try:
+        child_cwd = Path(record["cwd"]).resolve(strict=True)
+        require(child_cwd.is_dir(), "child working directory is not a directory")
+        record["cwd"] = str(child_cwd)
         remaining = min(seconds, deadline - started)
         require(remaining > 0, "total experiment deadline exhausted")
         launched = record["command"]
@@ -122,7 +127,7 @@ def run_process(command, logs, label, seconds, deadline, env=None, timed=True, r
         record["launched_command"] = launched
         with (logs / f"{label}.stdout.log").open("w") as stdout, (logs / f"{label}.stderr.log").open("w") as stderr:
             process = subprocess.Popen(launched, stdout=stdout, stderr=stderr, env=env,
-                                       start_new_session=True)
+                                       start_new_session=True, cwd=child_cwd)
             while True:
                 record["peak_group_rss_bytes"] = max(record["peak_group_rss_bytes"], group_rss(process.pid))
                 require(record["peak_group_rss_bytes"] <= rss_gib * 2**30, f"{label}: process-group RSS soft guard exceeded")

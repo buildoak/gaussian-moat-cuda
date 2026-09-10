@@ -166,6 +166,49 @@ class BroadTests(unittest.TestCase):
         self.assertEqual(set(report["errors"]), b.BZ_ERRORS | b.QUOTA_ERRORS)
         self.assertEqual(b.canonical_check(self.rows[0], report, {"returncode": result.returncode}, False, True), "REJECT")
 
+    def test_ctest_cwd_real_sibling_command_and_recorded_directory(self):
+        build = self.out / "build-k26"
+        build.mkdir()
+        sibling = build / "sibling"
+        sibling.write_text("#!/bin/sh\nprintf 'sibling-found\\n'\n")
+        sibling.chmod(0o755)
+        test = {"properties": [{"name": "WORKING_DIRECTORY", "value": str(build)}]}
+        cwd = b.ctest_working_directory(test, build)
+        e = b.Experiment(self.args, self.m)
+        actual_run = b.base.run_process
+        def run_without_gnu_time(*args, **kwargs):
+            return actual_run(*args, **kwargs, timed=False)
+        driver = [sys.executable, "-c", "import subprocess; subprocess.run(['./sibling'], check=True)"]
+        with patch.object(b.base, "run_process", side_effect=run_without_gnu_time):
+            e.process(driver, self.out / "logs", "cwd-regression", 5, cwd=cwd)
+        self.assertEqual((self.out / "logs/cwd-regression.stdout.log").read_text(), "sibling-found\n")
+        self.assertEqual(b.pf.load_json(self.out / "logs/cwd-regression.process.json")["cwd"], str(build.resolve()))
+        # The same real program reproduces the original failure outside the build.
+        with self.assertRaises(b.base.ReentryError):
+            actual_run(driver, self.out / "logs", "wrong-cwd", 5, time.monotonic() + 5, timed=False, cwd=self.out)
+
+    def test_ctest_default_and_invalid_working_directories(self):
+        build = self.out / "build-k26"
+        build.mkdir()
+        self.assertEqual(b.ctest_working_directory({}, build), build.resolve())
+        self.assertEqual(b.ctest_working_directory({"properties": [{"name": "WORKING_DIRECTORY", "value": "."}]}, build), build.resolve())
+        (build / "outside-link").symlink_to(self.out, target_is_directory=True)
+        for value in (None, "", str(self.out), "../", "missing", "outside-link"):
+            with self.subTest(value=value), self.assertRaises((b.base.ReentryError, OSError)):
+                b.ctest_working_directory({"properties": [{"name": "WORKING_DIRECTORY", "value": value}]}, build)
+        with self.assertRaises(OSError):
+            b.ctest_working_directory({}, self.out / "missing-build")
+        with self.assertRaises(b.base.ReentryError):
+            b.ctest_working_directory({"properties": [{"name": "WORKING_DIRECTORY", "value": "."}] * 2}, build)
+
+    def test_missing_process_cwd_is_recorded_without_launch(self):
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("must not launch")), self.assertRaises(OSError):
+            b.base.run_process([sys.executable], self.out / "logs", "missing-cwd", 5,
+                               time.monotonic() + 5, timed=False, cwd=self.out / "absent")
+        record = b.pf.load_json(self.out / "logs/missing-cwd.process.json")
+        self.assertIsNone(record["returncode"])
+        self.assertEqual(record["cwd"], str(self.out / "absent"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -101,6 +101,23 @@ def quota_exception(row, record, stderr, stdout, manifest):
             and not record.get("timed_out") and stderr.strip() == manifest["known_k26_quota_stderr"] and not stdout.strip())
 
 
+def ctest_working_directory(test, build):
+    """Honor CTest's directory contract, restricted to this K's fresh build."""
+    build = Path(build).resolve(strict=True)
+    base.require(build.is_dir(), "CTest build directory missing")
+    properties = test.get("properties", [])
+    base.require(isinstance(properties, list) and all(isinstance(p, dict) for p in properties), "invalid CTest properties")
+    values = [p.get("value") for p in properties if p.get("name") == "WORKING_DIRECTORY"]
+    base.require(len(values) <= 1, "duplicate CTest WORKING_DIRECTORY")
+    # CTest defaults to the current binary directory when no property is set.
+    raw = values[0] if values else str(build)
+    base.require(isinstance(raw, str) and bool(raw), "missing CTest working directory value")
+    path = Path(raw)
+    resolved = (path if path.is_absolute() else build / path).resolve(strict=True)
+    base.require(resolved.is_dir() and resolved.is_relative_to(build), "unsafe CTest working directory outside this K build")
+    return resolved
+
+
 def validate_profile(profile, row, cmd, sha, manifest):
     shape = {k: row[k] for k in ("k_sq", "r_inner", "r_outer")}
     shape["width"] = row["r_outer"] - row["r_inner"]
@@ -240,10 +257,10 @@ class Experiment:
         base.write(pending, self.summary)
         pending.replace(self.out / "result.json")
 
-    def process(self, cmd, logs, label, seconds, deadline=None, allow=()):
-        self.event("child-start", label=label, command=list(map(str, cmd)))
+    def process(self, cmd, logs, label, seconds, deadline=None, allow=(), cwd=None):
+        self.event("child-start", label=label, command=list(map(str, cmd)), cwd=str(Path.cwd() if cwd is None else cwd))
         try:
-            result = base.run_process(cmd, logs, label, seconds, min(deadline or self.kill_at, self.kill_at), self.env)
+            result = base.run_process(cmd, logs, label, seconds, min(deadline or self.kill_at, self.kill_at), self.env, cwd=cwd)
         except base.ReentryError:
             result = pf.load_json(logs / f"{label}.process.json")
             if result.get("returncode") not in allow or result.get("timed_out") or result.get("error") != f"{label}: child exit {result.get('returncode')}":
@@ -285,11 +302,12 @@ class Experiment:
             outcomes = []
             for test in tests:
                 name = test["name"]
-                result = self.process(test["command"], logs, f"k{k}-{name}", 90, self.build_at, allow=(3,))
+                working_directory = ctest_working_directory(test, build)
+                result = self.process(test["command"], logs, f"k{k}-{name}", 90, self.build_at, allow=(3,), cwd=working_directory)
                 known = known_test_failure(k, name, result, (logs / f"k{k}-{name}.stderr.log").read_text(),
                                           (logs / f"k{k}-{name}.stdout.log").read_text(), self.m)
                 base.require(result["returncode"] == 0 or known, f"unexpected CUDA test failure: K{k} {name}")
-                outcomes.append({"name": name, "returncode": result["returncode"], "known_nonsquare_BZ_failure": known})
+                outcomes.append({"name": name, "returncode": result["returncode"], "cwd": str(working_directory), "known_nonsquare_BZ_failure": known})
                 base.write(self.out / f"tests-k{k}.json", outcomes)
             # Explicit replacement for the two recorded nonsquare BZ failures.
             if k != 36:
