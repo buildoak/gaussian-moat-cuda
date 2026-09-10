@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Deterministic preparation gates. No cloud or GPU execution."""
+import copy
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from types import SimpleNamespace
+import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+import broad_reentry as b
+
+SHA = "a" * 40
+
+
+class BroadTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.out = Path(self.temp.name) / "output"
+        self.out.mkdir()
+        self.m = b.load_manifest()
+        self.rows = b.schedule(self.m)
+        self.args = SimpleNamespace(out=self.out, source_sha=SHA)
+
+    def profile(self, row):
+        return {"radii": {"k_sq": row["k_sq"], "r_inner": row["r_inner"], "r_outer": row["r_outer"],
+                           "width": row["r_outer"] - row["r_inner"]}, "region": "full-octant", "verdict": row["expected"],
+                "build": {"commit": SHA, "cuda_arch": "sm_89", "identity": f"campaign_main_cuda:{SHA}:sm_89"},
+                "command": b.command(self.out, row, self.m), "telemetry_level": "audit" if row["variant"] == "audit" else "profile",
+                "stats_v2": {}, "early_exit_enabled": row["variant"] == "profile-ee", "early_exit_taken": False,
+                "tiles": {"active": 100, "produced": 100, "ingested": 100}, "timings_seconds": {"total": 2},
+                "chunk": {"target_tiles": 200000}, "host_tileop_counters": {"emitted_overflow_bit_count": 0},
+                "overflow_counters": {k: 0 for k in ("k1_cand_overflow_count", "k4_prime_overflow_count", "k4_group_overflow_count", "k5_port_overflow_count")},
+                "bz": {"checked": row["k_sq"] == 36, "clean": row["k_sq"] == 36, "override_used": row["k_sq"] != 36}}
+
+    def test_exact_nineteen_rows_and_corrected_negative(self):
+        self.assertEqual(len(self.rows), 19)
+        self.assertEqual(sum(r["variant"] == "audit" for r in self.rows), 9)
+        self.assertEqual(sum(r["required"] for r in self.rows), 11)
+        negative = next(r for r in self.rows if r["id"] == "k36-lower-moat")
+        self.assertEqual((negative["r_inner"], negative["r_outer"]), (72739560, 72772328))
+        self.assertEqual([r["id"] for r in self.rows if r["variant"] == "audit" and r.get("certificate")], ["k36-span"])
+        self.assertEqual([b.row_id(r) for r in self.rows[4:7]], ["k34-span/audit", "k34-span/profile-ee", "k34-span/profile-full"])
+
+    def test_plan_has_no_child_or_output_mutation(self):
+        target = self.out / "absent"
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("child launched")), redirect_stdout(io.StringIO()) as stream:
+            self.assertEqual(b.main(["plan", "--out", str(target), "--source-sha", SHA]), 0)
+        self.assertFalse(target.exists())
+        self.assertEqual(len(json.loads(stream.getvalue())["executions"]), 19)
+
+    def test_commands_audit_vs_profile_pairs_and_nonsquare_override(self):
+        for row in self.rows:
+            cmd = b.command(self.out, row, self.m)
+            self.assertEqual("--allow-uncertified-boundary-band" in cmd, row["k_sq"] != 36)
+            self.assertEqual("--no-early-exit" in cmd, row["variant"] != "profile-ee")
+            self.assertEqual("--tile-sample-count" in cmd, row["variant"] == "audit")
+            self.assertEqual("--emit-span-cert" in cmd, row["variant"] == "audit" and bool(row.get("certificate")))
+            b.validate_profile(self.profile(row), row, cmd, SHA, self.m)
+
+    def test_deadline_admission_reserves_checks(self):
+        self.assertTrue(b.admit(2900, 300, self.m))
+        self.assertFalse(b.admit(3000, 1, self.m))
+        self.assertFalse(b.admit(2900, 401, self.m))
+        self.assertEqual(b.pair_budget(self.rows[0], 3.5), (67, 240))
+
+    def test_second_pair_member_cannot_start_after_minute50(self):
+        e = b.Experiment(self.args, self.m)
+        row = next(r for r in self.rows if r["id"] == "k34-span" and r["variant"] == "profile-full")
+        with patch.object(b.time, "monotonic", return_value=e.started + 3000), patch.object(e, "process", side_effect=AssertionError("GPU start")):
+            self.assertFalse(e.run_row(row, 120))
+        self.assertFalse((self.out / "rows" / b.row_id(row)).exists())
+        self.assertEqual(next(r for r in e.rows if r["id"] == b.row_id(row))["execution_status"], "SKIPPED_BUDGET")
+
+    def test_profile_provenance_overflow_and_verdict_fail_closed(self):
+        row = self.rows[0]
+        for key, value in (("verdict", "MOAT"), ("command", ["other"]), ("early_exit_enabled", True), ("stats_v2", None)):
+            p = self.profile(row)
+            p[key] = value
+            with self.subTest(key=key), self.assertRaises(b.base.ReentryError):
+                b.validate_profile(p, row, b.command(self.out, row, self.m), SHA, self.m)
+        p = self.profile(row)
+        p["bz"]["override_used"] = False
+        with self.assertRaises(b.base.ReentryError):
+            b.validate_profile(p, row, b.command(self.out, row, self.m), SHA, self.m)
+
+    def test_nonsquare_canonical_pass_is_rejected_not_laundered(self):
+        row = self.rows[0]
+        expected = {"status": "REJECT", "errors": sorted(b.BZ_ERRORS)}
+        self.assertEqual(b.canonical_check(row, expected, {"returncode": 1}, True), "REJECT")
+        for report, rc in (({"status": "TILE_SAMPLE_AUDIT_PASS", "errors": []}, 0),
+                           ({"status": "REJECT", "errors": sorted(b.BZ_ERRORS | {"tile mismatch"})}, 1),
+                           (expected, 2)):
+            with self.assertRaises(b.base.ReentryError):
+                b.canonical_check(row, report, {"returncode": rc}, True)
+
+    def test_k36_requires_requested_grade_and_sample(self):
+        row = next(r for r in self.rows if r["id"] == "k36-span" and r["variant"] == "audit")
+        report = {"status": "SPAN_PROOF_PASS", "errors": [], "detail": {"sample_audit": "PASS", "verdict": "SPANNING"}}
+        self.assertEqual(b.canonical_check(row, report, {"returncode": 0}, True), "SPAN_PROOF_PASS")
+        with self.assertRaises(b.base.ReentryError):
+            b.canonical_check(row, report, {"returncode": 0}, False)
+
+    def test_testfailure_allowlist_requires_name_code_and_exact_signature(self):
+        msg = "ERROR: boundary band is not BZ-clean or exact BZ check is unsupported for K=26. Use --allow-uncertified-boundary-band only for non-accepted diagnostics."
+        self.assertTrue(b.known_test_failure(26, "campaign_main_cuda_small_octant", {"returncode": 3}, msg, "", self.m))
+        for k, name, rc, stderr in ((36, "campaign_main_cuda_small_octant", 3, msg), (26, "test_full_tileop_parity", 3, msg),
+                                    (26, "campaign_main_cuda_small_octant", 1, msg), (26, "campaign_main_cuda_small_octant", 3, msg + " corruption")):
+            self.assertFalse(b.known_test_failure(k, name, {"returncode": rc}, stderr, "", self.m))
+
+    def test_known_quota_exception_cannot_cover_other_rows_or_errors(self):
+        msg = self.m["known_k26_quota_stderr"]
+        self.assertTrue(b.quota_exception(self.rows[0], {"returncode": 1}, msg, "", self.m))
+        self.assertFalse(b.quota_exception(self.rows[1], {"returncode": 1}, msg, "", self.m))
+        self.assertFalse(b.quota_exception(self.rows[0], {"returncode": 1}, msg + "\nERROR: mismatch", "", self.m))
+
+    def test_pairs_compare_geometry_binary_and_actual_early_exit(self):
+        pair = [r for r in self.rows if r["id"] == "k34-span" and r["variant"] != "audit"]
+        early, full = map(self.profile, pair)
+        early["early_exit_taken"] = True
+        early["tiles"].update(ingested=5, produced=7)
+        self.assertEqual(b.pair_compare(early, full)["early_produced_not_ingested"], 2)
+        full["command"].append("--trace-spanning-path")
+        with self.assertRaises(b.base.ReentryError):
+            b.pair_compare(early, full)
+
+    def test_campaign_failure_retains_row_logs_result_and_configuration_bundle(self):
+        e = b.Experiment(self.args, self.m)
+        def fail(cmd, logs, label, seconds, *a, **kw):
+            return b.base.run_process([sys.executable, "-c", "import sys; print('evidence'); sys.exit(7)"],
+                                     logs, label, 5, time.monotonic() + 5, timed=False)
+        with patch.object(e, "process", side_effect=fail), self.assertRaises(b.base.ReentryError):
+            e.run_row(self.rows[0], 60)
+        self.assertEqual(e.rows[0]["execution_status"], "FAILED")
+        build = self.out / "build-k26"
+        build.mkdir()
+        (build / "CMakeCache.txt").write_text("failing-config")
+        e.copy_build_evidence(build, "k26")
+        with tarfile.open(b.base.collect(self.out)) as archive:
+            names = archive.getnames()
+            self.assertIn("output/configuration-evidence/k26/CMakeCache.txt", names)
+            self.assertIn("output/rows/k26-span/audit/campaign.process.json", names)
+            self.assertIn("output/rows/k26-span/audit/row.json", names)
+
+    def test_actual_k26_failed_manifest_bundle_retains_exact_reject(self):
+        historical = b.ROOT / "results/k26-k36-telemetry-calibration-20260508"
+        checker = b.ROOT / "verification/build/postflight_check"
+        profile_path = historical / "profiles/k26_k26_endpoint_last_span_.profile.json"
+        if not profile_path.exists() or not checker.exists():
+            self.skipTest("local historical/C++ integration inputs unavailable")
+        profile = b.pf.load_json(profile_path)
+        row = b.pf.build_row(profile, profile_path, "audit", "audit", False)
+        bundle = b.pf.build_bundle(profile_path, profile, row, None,
+                                  historical / "samples/k26_k26_endpoint_last_span_.sample-manifest.json",
+                                  historical / "samples/k26_k26_endpoint_last_span_.samples.jsonl", None, None, {"returncode": 1})
+        b.base.write(self.out / "bundle.json", bundle)
+        result = subprocess.run([str(checker), str(self.out / "bundle.json"), "--report", str(self.out / "report.json")], capture_output=True, text=True)
+        report = b.pf.load_json(self.out / "report.json")
+        self.assertEqual(set(report["errors"]), b.BZ_ERRORS | b.QUOTA_ERRORS)
+        self.assertEqual(b.canonical_check(self.rows[0], report, {"returncode": result.returncode}, False, True), "REJECT")
+
+
+if __name__ == "__main__":
+    unittest.main()

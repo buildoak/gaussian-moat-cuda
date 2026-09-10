@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "mode": "static-annulus",
+  "chunk_size": 200000,
+  "cuda_arch": "89",
+  "build_seconds": 900,
+  "admit_until_seconds": 3000,
+  "kill_at_seconds": 3300,
+  "seal_by_seconds": 3600,
+  "check_seconds": 120,
+  "rss_gib": 40,
+  "geometries": [
+    {"id":"k26-span","k_sq":26,"r_inner":1015639,"r_outer":1038321,"expected":"SPANNING","sample_seed":17334610884164471674,"audit_cap":60,"profile_cap":60,"pair_order":["profile-ee","profile-full"]},
+    {"id":"k26-moat","k_sq":26,"r_inner":1015639,"r_outer":1038322,"expected":"MOAT","sample_seed":17334610883957918614,"audit_cap":60},
+    {"id":"k32-span","k_sq":32,"r_inner":2823055,"r_outer":2873167,"expected":"SPANNING","sample_seed":17337052237219016866,"audit_cap":120,"profile_cap":120,"pair_order":["profile-full","profile-ee"]},
+    {"id":"k32-moat","k_sq":32,"r_inner":2823055,"r_outer":2873231,"expected":"MOAT","sample_seed":17337052237345375811,"audit_cap":120},
+    {"id":"k34-span","k_sq":34,"r_inner":79999488,"r_outer":80000512,"expected":"SPANNING","sample_seed":16743928008567568109,"audit_cap":120,"profile_cap":120,"pair_order":["profile-ee","profile-full"],"required_pair":true},
+    {"id":"k34-moat","k_sq":34,"r_inner":79998976,"r_outer":80001024,"expected":"MOAT","sample_seed":16743928021201955399,"audit_cap":120},
+    {"id":"k36-span","k_sq":36,"r_inner":80000000,"r_outer":80015782,"expected":"SPANNING","sample_seed":16743928031223673783,"audit_cap":600,"profile_cap":420,"pair_order":["profile-full","profile-ee"],"certificate":true},
+    {"id":"k36-lower-moat","k_sq":36,"r_inner":72739560,"r_outer":72772328,"expected":"MOAT","sample_seed":16743409553296819216,"audit_cap":420},
+    {"id":"k40-span","k_sq":40,"r_inner":60000000,"r_outer":60032768,"expected":"SPANNING","sample_seed":16743259005134582998,"audit_cap":600,"profile_cap":420,"pair_order":["profile-ee","profile-full"]}
+  ],
+  "cuda_tests": ["test_face_groups_parity","test_port_sort_collision","test_full_tileop_parity","test_stub_roundtrip","cuda_vs_cpu_diff_one_tile","cuda_vs_cpu_diff_parse_options","campaign_main_cuda_small_octant","campaign_main_cuda_small_octant_snapshot","test_k1_overflow_spanning","test_dispatch_multi_slab_no_stats","test_k3k4_parent_parity","test_dense_remap_adversarial","test_geo_i128_sweep"],
+  "cuda_targets": ["campaign_main_cuda","cuda_vs_cpu_diff","test_face_groups_parity","test_port_sort_collision","test_full_tileop_parity","test_stub_roundtrip","test_k1_overflow_spanning","test_dispatch_multi_slab_no_stats","test_k3k4_parent_parity","test_dense_remap_adversarial","test_geo_i128_sweep"],
+  "verification_targets": ["bz_exact_check","boundary_semantics_test","exact_global_uf","tile_sample_check","span_cert_check","postflight_check"],
+  "verification_test_regex": "^(boundary_semantics_test|bz_exact_k36_lower_(span|moat)|exact_global_uf_tiny|no_campaign_includes|span_cert_fixture_.*|tile_sample_fixture_.*|postflight_fixture_.*|postflight_check_contract_py)$",
+  "known_nonsquare_test_failures": ["campaign_main_cuda_small_octant","campaign_main_cuda_small_octant_snapshot"],
+  "known_k26_quota_stderr": "ERROR: sample class diagonal below quota: observed=62 target=85"
+}
