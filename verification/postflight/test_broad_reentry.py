@@ -108,6 +108,34 @@ class BroadTests(unittest.TestCase):
         with self.assertRaises(b.base.ReentryError):
             b.canonical_check(row, report, {"returncode": 0}, False)
 
+    def test_sample_free_profiles_preserve_exact_reject_for_k36_and_nonsquare(self):
+        for row in (r for r in self.rows if r["variant"] != "audit"):
+            p = self.profile(row)
+            p["stats_v2"] = dict(tile_samples_written=0, sample_manifest_path="", tile_sample_path="", span_cert_path="")
+            errors = b.PROFILE_PATH_ERRORS | (b.BZ_ERRORS if row["k_sq"] != 36 else set())
+            report = {"status": "REJECT", "errors": sorted(errors)}
+            with self.subTest(row=b.row_id(row)):
+                self.assertEqual(b.canonical_check(row, report, {"returncode": 1}, False, profile=p), "REJECT")
+                for extra in ("tile mismatch", "overflow", "sample_audit.status must be PASS"):
+                    with self.assertRaises(b.base.ReentryError):
+                        b.canonical_check(row, {**report, "errors": sorted(errors | {extra})}, {"returncode": 1}, False, profile=p)
+                for key, value in (("tile_samples_written", 1), ("sample_manifest_path", "evidence.json"), ("span_cert_path", None)):
+                    bad = copy.deepcopy(p)
+                    bad["stats_v2"][key] = value
+                    with self.assertRaises(b.base.ReentryError):
+                        b.canonical_check(row, report, {"returncode": 1}, False, profile=bad)
+                for flag in ("--tile-sample-count", "--emit-span-cert=proof.json", "--sample-manifest"):
+                    bad = copy.deepcopy(p)
+                    bad["command"].append(flag)
+                    with self.assertRaises(b.base.ReentryError):
+                        b.canonical_check(row, report, {"returncode": 1}, False, profile=bad)
+                for process in ({"returncode": 0}, {"returncode": 1, "timed_out": True}):
+                    with self.assertRaises(b.base.ReentryError):
+                        b.canonical_check(row, report, process, False, profile=p)
+                audit = {**row, "variant": "audit"}
+                with self.assertRaises(b.base.ReentryError):
+                    b.canonical_check(audit, report, {"returncode": 1}, False, profile=p)
+
     def test_testfailure_allowlist_requires_name_code_and_exact_signature(self):
         msg = "ERROR: boundary band is not BZ-clean or exact BZ check is unsupported for K=26. Use --allow-uncertified-boundary-band only for non-accepted diagnostics."
         self.assertTrue(b.known_test_failure(26, "campaign_main_cuda_small_octant", {"returncode": 3}, msg, "", self.m))
