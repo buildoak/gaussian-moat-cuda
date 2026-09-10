@@ -33,11 +33,26 @@ foreach(tool
   target_link_libraries(${tool} PRIVATE verification_common nlohmann_json::nlohmann_json)
 endforeach()
 
+# These executables use assert as the test oracle, including in Release builds.
+# Keep this target-local: production checker optimization/flags are unchanged.
+add_executable(boundary_assertion_probe src/boundary_assertion_probe.cpp)
+foreach(assertion_test boundary_semantics_test boundary_assertion_probe)
+  if(MSVC)
+    target_compile_options(${assertion_test} PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(${assertion_test} PRIVATE -UNDEBUG)
+  endif()
+endforeach()
+add_dependencies(boundary_semantics_test boundary_assertion_probe)
+
 add_executable(postflight_check postflight/src/postflight_check.cpp)
 target_link_libraries(postflight_check PRIVATE verification_common nlohmann_json::nlohmann_json)
 
 enable_testing()
 add_test(NAME boundary_semantics_test COMMAND boundary_semantics_test)
+add_test(NAME boundary_semantics_assertion_contract
+  COMMAND ${CMAKE_COMMAND} -DPROBE=$<TARGET_FILE:boundary_assertion_probe>
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/assertion_contract.cmake)
 add_test(NAME bz_exact_k36_lower_span
   COMMAND bz_exact_check --k-sq 36 --r-inner 73339843 --r-outer 73372611)
 add_test(NAME bz_exact_k36_lower_moat
