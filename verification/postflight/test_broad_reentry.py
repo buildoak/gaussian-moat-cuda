@@ -52,7 +52,8 @@ class BroadTests(unittest.TestCase):
     def test_plan_has_no_child_or_output_mutation(self):
         target = self.out / "absent"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("child launched")), redirect_stdout(io.StringIO()) as stream:
-            self.assertEqual(b.main(["plan", "--out", str(target), "--source-sha", SHA]), 0)
+            self.assertEqual(b.main(["plan", "--out", str(target), "--source-sha", SHA,
+                                     "--json-source", str(target / "absent-cache")]), 0)
         self.assertFalse(target.exists())
         self.assertEqual(len(json.loads(stream.getvalue())["executions"]), 19)
 
@@ -236,6 +237,81 @@ class BroadTests(unittest.TestCase):
         record = b.pf.load_json(self.out / "logs/missing-cwd.process.json")
         self.assertIsNone(record["returncode"])
         self.assertEqual(record["cwd"], str(self.out / "absent"))
+
+    def test_json_cache_rejects_wrong_dirty_ignored_and_hidden_changes(self):
+        cache = self.out / "cache"
+        cache.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(cache), *args], text=True, stderr=subprocess.DEVNULL).strip()
+        git("init")
+        (cache / "include/nlohmann").mkdir(parents=True)
+        (cache / "include/nlohmann/json.hpp").write_text("fixture header")
+        (cache / "CMakeLists.txt").write_text("fixture cmake")
+        (cache / ".gitignore").write_text("ignored\n")
+        git("add", ".")
+        git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "fixture")
+        with self.assertRaises(b.base.ReentryError):
+            b.verify_json_source(cache)  # Correct structure, wrong pinned commit.
+        with patch.object(b, "JSON_SOURCE_SHA", git("rev-parse", "HEAD")):
+            identity = b.verify_json_source(cache)
+            self.assertEqual(identity["path"], str(cache.resolve()))
+            self.assertEqual(identity["header_sha256"], b.base.digest(cache / "include/nlohmann/json.hpp"))
+            for name in ("untracked", "ignored", "CMakeLists.txt"):
+                target = cache / name
+                original = target.read_text() if target.exists() else None
+                target.write_text("modified")
+                with self.subTest(name=name), self.assertRaises(b.base.ReentryError):
+                    b.verify_json_source(cache)
+                if original is None:
+                    target.unlink()
+                else:
+                    target.write_text(original)
+            git("update-index", "--assume-unchanged", "CMakeLists.txt")
+            with self.assertRaises(b.base.ReentryError):
+                b.verify_json_source(cache)
+        with self.assertRaises(OSError):
+            b.verify_json_source(self.out / "missing-cache")
+
+    def test_json_cache_is_verified_recorded_and_supplied_to_all_six_configures(self):
+        cache = b.ROOT / "verification/build/_deps/nlohmann_json-src"
+        if not (cache / ".git").exists():
+            self.skipTest("local pinned JSON checkout unavailable")
+        identity = b.verify_json_source(cache)
+        self.assertEqual(identity["commit"], b.JSON_SOURCE_SHA)
+        self.args.json_source = cache
+        e = b.Experiment(self.args, self.m)
+        class StopBeforeTests(Exception):
+            pass
+        configures = []
+        def inspect(cmd, *args, **kwargs):
+            if cmd[0] == "ctest":
+                raise StopBeforeTests()
+            if "-S" in cmd:
+                self.assertIn(f"-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON={cache.resolve()}", cmd)
+                self.assertEqual(b.pf.load_json(self.out / "json-source.json"), identity)
+                configures.append(cmd)
+        real_digest = b.base.digest
+        def digest(path):
+            return real_digest(path) if Path(path).is_relative_to(cache) else "fixture-executable-hash"
+        with patch.object(e, "process", side_effect=inspect), patch.object(b.base, "digest", side_effect=digest), self.assertRaises(StopBeforeTests):
+            e.build()
+        self.assertEqual(len(configures), 6)
+
+    def test_actual_json_cache_configures_without_fetch_population(self):
+        cache = b.ROOT / "verification/build/_deps/nlohmann_json-src"
+        if not (cache / ".git").exists() or not b.shutil.which("cmake"):
+            self.skipTest("local pinned JSON checkout/CMake unavailable")
+        identity = b.verify_json_source(cache)
+        build = self.out / "offline-verification"
+        result = subprocess.run(["cmake", "-S", str(b.ROOT / "verification"), "-B", str(build),
+                                 "-DCMAKE_BUILD_TYPE=Release", "-DFETCHCONTENT_FULLY_DISCONNECTED=ON",
+                                 f"-DPython3_EXECUTABLE={sys.executable}",
+                                 f"-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON={identity['path']}"],
+                                text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((build / "_deps/nlohmann_json-subbuild").exists())
+        self.assertFalse((build / "_deps/nlohmann_json-src").exists())
+        self.assertIn(identity["path"], (build / "CMakeCache.txt").read_text())
 
 
 if __name__ == "__main__":
