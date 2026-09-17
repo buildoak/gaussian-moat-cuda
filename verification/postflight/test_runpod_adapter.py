@@ -289,11 +289,40 @@ class AdapterTests(unittest.TestCase):
             self.create()
         with self.assertRaises(r.AdapterError):
             self.create()
-        with self.assertRaises(r.AdapterError):
-            self.create("SECURE")
         state = r.load(self.path)
         r.reconcile(state, self.api)
         self.assertEqual(state["pods"]["COMMUNITY"]["id"], "pod1")
+        self.assertEqual(sum(m == "POST" for m, _, _ in self.api.calls), 1)
+
+    def test_first_other_cloud_create_with_pending_peer_is_bounded(self):
+        self.api.create_error = r.ApiError(500)
+        with self.assertRaises(r.ApiError):
+            self.create("SECURE")
+        self.api.create_error = None
+        state = self.create("COMMUNITY", 1010)
+        self.assertEqual(state["pods"]["SECURE"]["phase"], "PENDING")
+        self.assertEqual(state["pods"]["COMMUNITY"]["phase"], "TRACKED")
+        self.assertEqual(len(self.api.rows), 2)
+        self.assertEqual(state["forecast"], 1.28)
+        self.assertEqual((state["t0"], state["deadline"]), (1000, 4600))
+        for cloud in r.CLOUDS:
+            with self.assertRaises(r.AdapterError):
+                self.create(cloud, 1010)
+        self.assertEqual(sum(m == "POST" for m, _, _ in self.api.calls), 2)
+        self.assertEqual(r.cleanup_state(state, self.api), [])
+        self.assertEqual(self.api.rows, {})
+        self.assertTrue(all(e["phase"] == "TERMINATED" for e in state["pods"].values()))
+
+    def test_legacy_pending_peer_still_blocks_first_other_cloud_create(self):
+        state = r.load(self.path)
+        state["schema"] = 1
+        r.save(self.path, state)
+        self.api.create_error = r.ApiError(500)
+        with self.assertRaises(r.ApiError):
+            self.create("SECURE")
+        self.api.create_error = None
+        with self.assertRaises(r.AdapterError):
+            self.create("COMMUNITY", 1010)
         self.assertEqual(sum(m == "POST" for m, _, _ in self.api.calls), 1)
 
     def test_empty_ambiguous_inventory_stays_pending(self):
