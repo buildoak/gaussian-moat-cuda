@@ -34,6 +34,21 @@ QUOTA_ERRORS = {"sample_audit.status must be PASS", "sample_count below minimum:
 PROFILE_PATH_ERRORS = {"profile.stats_v2.sample_manifest_path must not be empty",
                        "profile.stats_v2.tile_sample_path must not be empty"}
 JSON_SOURCE_SHA = "9cca280a4d0ccf0c08f47a99aa71d1b0e52f8d03"  # nlohmann/json v3.11.3
+DEFAULT_GPU = "NVIDIA GeForce RTX 4090"
+# Exact nvidia-smi names; deliberately excludes Blackwell (CUDA 12.4 image).
+GPU_ARCHITECTURES = {
+    DEFAULT_GPU: "89", "NVIDIA L40": "89", "NVIDIA L40S": "89",
+    "NVIDIA RTX 6000 Ada Generation": "89",
+    "NVIDIA GeForce RTX 3090": "86", "NVIDIA GeForce RTX 3090 Ti": "86",
+    "NVIDIA A40": "86", "NVIDIA RTX A6000": "86",
+    "NVIDIA A100 80GB PCIe": "80", "NVIDIA A100-SXM4-40GB": "80",
+    "NVIDIA A100-SXM4-80GB": "80",
+}
+
+
+def gpu_architecture(expected_gpu):
+    base.require(expected_gpu in GPU_ARCHITECTURES, "unsupported expected GPU")
+    return GPU_ARCHITECTURES[expected_gpu]
 
 
 def verify_json_source(path):
@@ -212,14 +227,15 @@ def ctest_working_directory(test, build):
     return resolved
 
 
-def validate_profile(profile, row, cmd, sha, manifest):
+def validate_profile(profile, row, cmd, sha, manifest, expected_gpu=DEFAULT_GPU):
     shape = {k: row[k] for k in ("k_sq", "r_inner", "r_outer")}
     shape["width"] = row["r_outer"] - row["r_inner"]
     base.require(profile.get("radii") == shape and profile.get("region") == "full-octant", "profile geometry mismatch")
     base.require(profile.get("command") == cmd, "profile command mismatch")
     identity = profile.get("build", {})
-    base.require(identity.get("commit") == sha and identity.get("cuda_arch") == "sm_89"
-                 and identity.get("identity") == f"campaign_main_cuda:{sha}:sm_89", "profile binary/source mismatch")
+    arch = f"sm_{gpu_architecture(expected_gpu)}"
+    base.require(identity.get("commit") == sha and identity.get("cuda_arch") == arch
+                 and identity.get("identity") == f"campaign_main_cuda:{sha}:{arch}", "profile binary/source mismatch")
     base.require(profile.get("verdict") == row["expected"], "unexpected detector verdict")
     level = "audit" if row["variant"] == "audit" else "profile"
     base.require(profile.get("telemetry_level") == level and isinstance(profile.get("stats_v2"), dict), "telemetry contract mismatch")
@@ -328,14 +344,15 @@ def observe_cgroup_memory():
     return records
 
 
-def validate_gpu_identity(output):
+def validate_gpu_identity(output, expected_gpu=DEFAULT_GPU):
+    arch = gpu_architecture(expected_gpu)
     rows = [line.split(",") for line in output.splitlines() if line.strip()]
     base.require(len(rows) == 1 and len(rows[0]) == 3, "exactly one GPU identity required")
     name, uuid, memory = (value.strip() for value in rows[0])
-    base.require(name == "NVIDIA GeForce RTX 4090" and uuid.startswith("GPU-") and len(uuid) > 4,
-                 "exact NVIDIA GeForce RTX 4090 with UUID required")
+    base.require(name == expected_gpu and uuid.startswith("GPU-") and len(uuid) > 4,
+                 f"exact {expected_gpu} with UUID required")
     base.require(memory.isdigit() and int(memory) >= 23000, "24GB GPU VRAM required")
-    return {"name": name, "uuid": uuid, "memory_mib": int(memory)}
+    return {"name": name, "uuid": uuid, "memory_mib": int(memory), "cuda_arch": f"sm_{arch}"}
 
 
 class Observer:
@@ -396,6 +413,8 @@ def process_groups():
 class Experiment:
     def __init__(self, args, manifest):
         self.args, self.m, self.out = args, manifest, args.out
+        self.expected_gpu = getattr(args, "expected_gpu", DEFAULT_GPU)
+        self.cuda_arch = gpu_architecture(self.expected_gpu)
         self.started = time.monotonic()
         self.kill_at = self.started + manifest["kill_at_seconds"]
         self.build_at = self.started + manifest["build_seconds"]
@@ -415,7 +434,8 @@ class Experiment:
         self.env = os.environ.copy()
         self.env.update(PYTHONDONTWRITEBYTECODE="1", CTEST_PARALLEL_LEVEL="1")
         self.rows = [{"id": row_id(r), "required": r["required"], "execution_status": "BLOCKED_DEPENDENCY"} for r in schedule(manifest)]
-        self.summary = {"mode": "static-annulus", "rows": self.rows, "pairs": {}, "status": "INCOMPLETE"}
+        self.summary = {"mode": "static-annulus", "rows": self.rows, "pairs": {}, "status": "INCOMPLETE",
+                        "expected_gpu": self.expected_gpu, "cuda_arch": f"sm_{self.cuda_arch}"}
         self.summary["pair_status"] = {r["id"]: "PAIR_INCOMPLETE" for r in schedule(manifest) if r["variant"] != "audit"}
         self.baselines = {}
         self.built_ks = set()
@@ -501,7 +521,7 @@ class Experiment:
         steps = [("verification", ROOT / "verification", vb, [], self.m["verification_targets"])] if include_verification else []
         for k in ks:
             steps.append((f"k{k}", ROOT / base.CUDA, self.out / f"build-k{k}",
-                          [f"-DK_SQ={k}", "-DCMAKE_CUDA_ARCHITECTURES=89", f"-DGAUSSIAN_MOAT_GIT_COMMIT={self.args.source_sha}"], self.m["cuda_targets"]))
+                          [f"-DK_SQ={k}", f"-DCMAKE_CUDA_ARCHITECTURES={self.cuda_arch}", f"-DGAUSSIAN_MOAT_GIT_COMMIT={self.args.source_sha}"], self.m["cuda_targets"]))
         for label, source, build, flags, targets in steps:
             if supplied_json or label != "verification":
                 flags += [f"-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON={json_source}"]
@@ -542,7 +562,7 @@ class Experiment:
 
     def checks(self, row, folder, cmd, profile, state):
         deadline = min(time.monotonic() + self.m["check_seconds"], self.kill_at)
-        validate_profile(profile, row, cmd, self.args.source_sha, self.m)
+        validate_profile(profile, row, cmd, self.args.source_sha, self.m, self.expected_gpu)
         state["observed_verdict"] = profile["verdict"]
         state["boundary_status"] = "BUILTIN_EXACT_PASS" if row["k_sq"] == 36 else "RUNTIME_OVERRIDE_DIAGNOSTIC"
         vb = self.out / "build-verification"
@@ -690,6 +710,8 @@ def main(argv=None):
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--json-source", type=Path, help="optional clean nlohmann/json v3.11.3 checkout; verified before configure")
     parser.add_argument("--bundle", choices=("vast", "runpod"), default="vast")
+    parser.add_argument("--expected-gpu", choices=tuple(GPU_ARCHITECTURES), default=DEFAULT_GPU,
+                        help="exact nvidia-smi model required before build; selects the CUDA architecture")
     parser.add_argument("--campaign-deadline-utc", help="Runpod: shared first-create time plus 48 minutes, ISO-8601 UTC")
     parser.add_argument("--seal-deadline-utc", help="Runpod: shared first-create time plus 56 minutes, ISO-8601 UTC")
     args = parser.parse_args(argv)
@@ -700,6 +722,7 @@ def main(argv=None):
     if args.mode == "plan":
         print(json.dumps({"manifest": manifest, "source_sha": args.source_sha,
                           "bundle": args.bundle, "deadlines": deadlines,
+                          "expected_gpu": args.expected_gpu, "cuda_arch": f"sm_{gpu_architecture(args.expected_gpu)}",
                           "initial_build_ks": list(dict.fromkeys(r["k_sq"] for r in schedule(manifest) if r["required"])),
                           "json_source_requested": str(args.json_source.resolve()) if args.json_source else None,
                           "executions": [{**r, "command": command(args.out, r, manifest)} for r in schedule(manifest)]}, indent=2))
@@ -724,15 +747,14 @@ def main(argv=None):
                     "mpmath": [sys.executable, "-c", "import mpmath; print(mpmath.__version__); assert mpmath.__version__ == '1.3.0'"],
                     "gpu-processes": ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
                     "gpu-memory": ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"]}
-        if args.bundle == "runpod":
-            commands["gpu-identity"] = ["nvidia-smi", "--query-gpu=name,uuid,memory.total", "--format=csv,noheader,nounits"]
+        commands["gpu-identity"] = ["nvidia-smi", "--query-gpu=name,uuid,memory.total", "--format=csv,noheader,nounits"]
         for label, cmd in commands.items():
             experiment.process(cmd, args.out / "logs", label, 20, experiment.build_at)
         base.require(not (args.out / "logs/gpu-processes.stdout.log").read_text().strip(), "GPU not isolated")
         gpus = (args.out / "logs/gpu-memory.stdout.log").read_text().splitlines()
-        base.require(len(gpus) == 1 and int(gpus[0]) >= 23000, "one 24GB RTX4090-class GPU required")
-        if args.bundle == "runpod":
-            base.write(args.out / "gpu-identity.json", validate_gpu_identity((args.out / "logs/gpu-identity.stdout.log").read_text()))
+        base.require(len(gpus) == 1 and int(gpus[0]) >= 23000, "one GPU with at least 23000MiB VRAM required")
+        base.write(args.out / "gpu-identity.json", validate_gpu_identity(
+            (args.out / "logs/gpu-identity.stdout.log").read_text(), args.expected_gpu))
         observer.thread.start()
         if args.bundle == "runpod":
             experiment.recovery_drill()

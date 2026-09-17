@@ -87,6 +87,181 @@ class AdapterTests(unittest.TestCase):
             r.make_plan(self.path.with_name("bad.json"), {c: payload(c) for c in r.CLOUDS},
                         {"COMMUNITY": .8, "SECURE": .8}, .2)
 
+    def test_supported_models_require_exact_planned_identity(self):
+        for gpu in r.SUPPORTED_GPUS:
+            body = payload("COMMUNITY")
+            body["name"] = "fixture"
+            body["gpu"]["id"] = gpu
+            r.validate_payload(body, "COMMUNITY")
+            entry = {"payload": body, "id": None, "requested_at": 1000}
+            row = self.api.pod(body, "p1")
+            r.verify_identity(row, entry)
+            row["gpu"]["id"] = "NVIDIA L40" if gpu != "NVIDIA L40" else r.GPU
+            with self.assertRaises(r.AdapterError):
+                r.verify_identity(row, entry)
+        for gpu in ("NVIDIA H100", "RTX 4090", "NVIDIA GeForce RTX 5090"):
+            body["gpu"]["id"] = gpu
+            with self.assertRaises(r.AdapterError):
+                r.validate_payload(body, "COMMUNITY")
+
+    def test_explicit_budget_and_all_in_rate_limits(self):
+        state = r.make_plan(self.path.with_name("flex.json"), {c: payload(c) for c in r.CLOUDS},
+                            {"COMMUNITY": 2.02, "SECURE": 1.5}, .2, budget=4)
+        self.assertEqual(r.load(self.path.with_name("flex.json"))["budget"], 4)
+        for budget, rate in ((4.01, 1), (float("nan"), 1), (4, 2.03), (4, float("inf")), (4, -1)):
+            with self.assertRaises(r.AdapterError):
+                r.make_plan(self.path.with_name("bad.json"), {c: payload(c) for c in r.CLOUDS},
+                            {"COMMUNITY": rate, "SECURE": .5}, .2, budget=budget)
+        state["budget"] = 3.99
+        r.save(self.path.with_name("flex.json"), state)
+        with self.assertRaises(r.AdapterError):
+            r.load(self.path.with_name("flex.json"))
+
+    def test_legacy_schema_stays_readable_and_restrictive(self):
+        state = r.load(self.path)
+        state["schema"] = 1
+        state.pop("limits_sha256")
+        for entry in state["pods"].values():
+            entry.pop("planned_payload")
+            entry.pop("planned_payload_sha256")
+        r.save(self.path, state)
+        self.create()
+        state = r.load(self.path)
+        self.assertEqual(state["schema"], 1)
+        state["budget"] = 4
+        r.save(self.path, state)
+        with self.assertRaises(r.AdapterError):
+            r.load(self.path)
+
+    def reject_create(self, cloud="COMMUNITY", now=1000):
+        self.api.fail_status = 400
+        try:
+            with self.assertRaises(r.ApiError):
+                self.create(cloud, now)
+        finally:
+            self.api.fail_status = None
+
+    def test_explicit_placement_retry_preserves_clock_history_and_other_host(self):
+        self.create("SECURE")
+        self.reject_create()
+        replacement = payload("COMMUNITY")
+        replacement["gpu"]["id"] = "NVIDIA L40"
+        replacement["dataCenterIds"] = ["test-dc"]
+        state = r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                              retry_payload=replacement, retry_hourly=.4)
+        entry = state["pods"]["COMMUNITY"]
+        self.assertEqual(len(self.api.rows), 2)
+        self.assertEqual(entry["payload"]["gpu"]["id"], "NVIDIA L40")
+        self.assertEqual(entry["planned_payload"]["gpu"]["id"], r.GPU)
+        self.assertEqual(entry["attempts"][0]["request"]["gpu"]["id"], r.GPU)
+        self.assertEqual(entry["attempts"][0]["rate"], .34)
+        self.assertEqual(entry["attempts"][1]["rate"], .4)
+        self.assertEqual(state["forecast"], .4 + .74 + .2)
+        self.assertEqual((state["t0"], state["deadline"]), (1000, 4600))
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                          retry_payload=replacement, retry_hourly=.4)
+
+    def test_placement_retry_cannot_change_fixed_fields_or_exceed_budget(self):
+        self.reject_create()
+        for mutate, rate in ((lambda p: p.update(disk=30), .34),
+                             (lambda p: p["gpu"].update(minRamPerGpu=48), .34),
+                             (lambda p: p.update(image="other@sha256:" + "b" * 64), .34),
+                             (lambda p: None, 1.5)):
+            replacement = payload("COMMUNITY")
+            mutate(replacement)
+            with self.assertRaises(r.AdapterError):
+                r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                              retry_payload=replacement, retry_hourly=rate)
+        self.assertEqual(len(r.load(self.path)["pods"]["COMMUNITY"]["attempts"]), 1)
+
+    def test_placement_retry_ambiguous_and_matching_inventory_block(self):
+        self.api.fail_status = 503
+        with self.assertRaises(r.ApiError):
+            self.create()
+        self.api.fail_status = None
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                          retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        state = r.load(self.path)
+        state["pods"]["COMMUNITY"].update(phase="REJECTED", error_status=400)
+        r.save(self.path, state)
+        row = self.api.pod(state["pods"]["COMMUNITY"]["payload"], "existing")
+        self.api.rows["existing"] = row
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                          retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        self.assertEqual(len(state["pods"]["COMMUNITY"]["attempts"]), 1)
+
+    def test_four_requests_max_and_original_window(self):
+        self.reject_create()
+        real_api = self.api
+        def reject_post(method, path, body=None):
+            if method == "POST":
+                raise r.ApiError(400)
+            return real_api(method, path, body)
+        for tick in (1005, 1010, 1015):
+            with self.assertRaises(r.ApiError):
+                r.create_once(self.path, "COMMUNITY", reject_post, now=lambda: tick,
+                              retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1020,
+                          retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        state = r.load(self.path)
+        self.assertEqual(len(state["pods"]["COMMUNITY"]["attempts"]), 4)
+        self.assertEqual(state["t0"], 1000)
+        self.reject_create("SECURE", 1020)
+        self.arm(1300)
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "SECURE", self.api, now=lambda: 1300,
+                          retry_payload=payload("SECURE"), retry_hourly=.74)
+
+    def test_retry_checks_all_inventory_pages_and_blocks_pending_peer(self):
+        self.reject_create()
+        name = r.load(self.path)["pods"]["COMMUNITY"]["payload"]["name"]
+        calls = []
+        def pages(method, path, body=None):
+            calls.append((method, path))
+            self.assertEqual(method, "GET")
+            if "cursor=" not in path:
+                return 200, {"pods": [], "pagination": {"hasNextPage": True, "nextCursor": "next"}}
+            return 200, {"pods": [{"id": "late", "name": name}], "pagination": {"hasNextPage": False}}
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", pages, now=lambda: 1010,
+                          retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        self.assertEqual(len(calls), 2)
+        state = r.load(self.path)
+        state["pods"]["SECURE"]["phase"] = "PENDING"
+        r.save(self.path, state)
+        before = self.path.read_bytes()
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                          retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_history_payload_and_forecast_tampering_rejected(self):
+        self.reject_create()
+        original = r.load(self.path)
+        for mutate in (lambda s: s.update(forecast=.01),
+                       lambda s: s["pods"]["COMMUNITY"]["attempts"][0]["request"].update(disk=100),
+                       lambda s: s["pods"]["COMMUNITY"]["planned_payload"].update(disk=100)):
+            state = copy.deepcopy(original)
+            mutate(state)
+            r.save(self.path, state)
+            with self.assertRaises(r.AdapterError):
+                r.load(self.path)
+
+    def test_legacy_rejects_generic_retry_without_changing_state(self):
+        self.reject_create()
+        state = r.load(self.path)
+        state["schema"] = 1
+        r.save(self.path, state)
+        original = self.path.read_bytes()
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                          retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        self.assertEqual(self.path.read_bytes(), original)
+
     def test_create_intent_fsynced_before_post(self):
         original = self.api
         def check(method, path, body=None):
