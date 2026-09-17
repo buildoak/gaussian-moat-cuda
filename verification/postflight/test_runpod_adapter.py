@@ -216,7 +216,7 @@ class AdapterTests(unittest.TestCase):
             r.create_once(self.path, "SECURE", self.api, now=lambda: 1300,
                           retry_payload=payload("SECURE"), retry_hourly=.74)
 
-    def test_retry_checks_all_inventory_pages_and_blocks_pending_peer(self):
+    def test_retry_checks_all_inventory_pages_and_allows_pending_peer(self):
         self.reject_create()
         name = r.load(self.path)["pods"]["COMMUNITY"]["payload"]["name"]
         calls = []
@@ -231,13 +231,39 @@ class AdapterTests(unittest.TestCase):
                           retry_payload=payload("COMMUNITY"), retry_hourly=.34)
         self.assertEqual(len(calls), 2)
         state = r.load(self.path)
-        state["pods"]["SECURE"]["phase"] = "PENDING"
-        r.save(self.path, state)
-        before = self.path.read_bytes()
+        self.api.create_error = r.ApiError(500)
+        with self.assertRaises(r.ApiError):
+            self.create("SECURE")
+        self.api.create_error = None
+        replacement = payload("COMMUNITY")
+        replacement["gpu"]["minRamPerGpu"] = 52
+        state = r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                             retry_payload=replacement, retry_hourly=.34)
+        self.assertEqual(len(self.api.rows), 2)
+        self.assertEqual(state["pods"]["SECURE"]["phase"], "PENDING")
+        for cloud in r.CLOUDS:
+            with self.assertRaises(r.AdapterError):
+                r.create_once(self.path, cloud, self.api, now=lambda: 1010,
+                              retry_payload=payload(cloud), retry_hourly=.34)
+        self.assertEqual(len(self.api.rows), 2)
+        self.assertEqual(r.cleanup_state(state, self.api), [])
+        self.assertEqual(self.api.rows, {})
+
+    def test_schema2_52gb_filter_and_legacy_64gb_floor(self):
+        body = payload("COMMUNITY")
+        body["gpu"]["minRamPerGpu"] = 52
+        r.validate_payload(body, "COMMUNITY")
+        body["gpu"]["minRamPerGpu"] = 48
         with self.assertRaises(r.AdapterError):
-            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
-                          retry_payload=payload("COMMUNITY"), retry_hourly=.34)
-        self.assertEqual(self.path.read_bytes(), before)
+            r.validate_payload(body, "COMMUNITY")
+        state = r.load(self.path)
+        state["schema"] = 1
+        entry = state["pods"]["COMMUNITY"]
+        entry["payload"]["gpu"]["minRamPerGpu"] = 52
+        entry["payload_sha256"] = r.digest(entry["payload"])
+        r.save(self.path, state)
+        with self.assertRaises(r.AdapterError):
+            r.load(self.path)
 
     def test_history_payload_and_forecast_tampering_rejected(self):
         self.reject_create()
