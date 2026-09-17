@@ -439,9 +439,10 @@ class Experiment:
     def __init__(self, args, manifest):
         overrides = operational_overrides(args)
         manifest = apply_operational_overrides(manifest, overrides)
-        self.args, self.m, self.out = args, manifest, args.out
         self.expected_gpu = getattr(args, "expected_gpu", DEFAULT_GPU)
         self.cuda_arch = gpu_architecture(self.expected_gpu)
+        manifest = {**manifest, "cuda_arch": self.cuda_arch}
+        self.args, self.m, self.out = args, manifest, args.out
         self.started = time.monotonic()
         self.kill_at = self.started + manifest["kill_at_seconds"]
         self.build_at = self.started + manifest["build_seconds"]
@@ -754,6 +755,7 @@ def main(argv=None):
     manifest = load_runpod_manifest() if args.bundle == "runpod" else load_manifest()
     overrides = operational_overrides(args)
     manifest = apply_operational_overrides(manifest, overrides)
+    manifest = {**manifest, "cuda_arch": gpu_architecture(args.expected_gpu)}
     deadlines = deadline_identity(args)
     if args.mode == "plan":
         print(json.dumps({"manifest": manifest, "source_sha": args.source_sha,

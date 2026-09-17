@@ -267,9 +267,12 @@ class BroadTests(unittest.TestCase):
                 b.main(["plan", "--out", str(self.out / "absent"), "--source-sha", SHA, "--expected-gpu", gpu])
                 planned = json.loads(stream.getvalue())
                 self.assertEqual((planned["expected_gpu"], planned["cuda_arch"]), (gpu, f"sm_{arch}"))
+                self.assertEqual(planned["manifest"]["cuda_arch"], arch)
                 args = SimpleNamespace(out=self.out / gpu, source_sha=SHA, expected_gpu=gpu)
                 args.out.mkdir()
                 e = b.Experiment(args, self.m)
+                self.assertEqual(e.m["cuda_arch"], arch)
+                self.assertEqual(self.m["cuda_arch"], "89")  # Generic bundle stays a template.
                 e.m = copy.deepcopy(e.m)
                 e.m["cuda_tests"] = []
                 configured = []
@@ -290,6 +293,36 @@ class BroadTests(unittest.TestCase):
                     with self.assertRaisesRegex(b.base.ReentryError, "probe"):
                         e.checks(row, self.out, [], {}, {})
                 self.assertEqual(check.call_args.args[-1], gpu)
+
+    def test_runpod_serialized_manifest_matches_selected_gpu_before_host_checks(self):
+        template = b.load_runpod_manifest()
+        for gpu, arch in ((b.DEFAULT_GPU, "89"), ("NVIDIA A100-SXM4-80GB", "80"), ("NVIDIA H100 NVL", "90")):
+            with self.subTest(gpu=gpu):
+                target = self.out / arch
+                args = self.runpod_args()
+                flags = ["--bundle", "runpod", "--out", str(target), "--source-sha", SHA,
+                         "--campaign-deadline-utc", args.campaign_deadline_utc,
+                         "--seal-deadline-utc", args.seal_deadline_utc]
+                if gpu != b.DEFAULT_GPU:
+                    flags += ["--expected-gpu", gpu]
+                with redirect_stdout(io.StringIO()) as stream:
+                    self.assertEqual(b.main(["plan", *flags]), 0)
+                planned = json.loads(stream.getvalue())
+                expected = {**template, "cuda_arch": arch}
+                self.assertEqual(planned["manifest"], expected)
+                # Deliberately fail the first host gate: no GPU/build/remote work.
+                with patch.object(b.platform, "system", return_value="Linux"), \
+                        patch.object(b.time, "time", return_value=b.parse_utc("2026-09-17T12:05:00Z")), \
+                        patch.object(b.base, "verify_source", return_value={}), \
+                        patch.object(b.base, "effective_memory", return_value={"effective_available_bytes": 0}), \
+                        patch.object(b.Experiment, "build", side_effect=AssertionError("host gate bypassed")), \
+                        patch.object(b.base, "collect", return_value="fixture"), redirect_stdout(io.StringIO()):
+                    self.assertEqual(b.main(["execute", *flags]), 1)
+                self.assertEqual(b.pf.load_json(target / "planned-manifest.json"), expected)
+                result = b.pf.load_json(target / "result.json")
+                self.assertEqual(result["cuda_arch"], f"sm_{arch}")
+                self.assertIn("effective memory below 48GiB", result["error"])
+        self.assertEqual(b.load_runpod_manifest(), template)
 
     def test_wrong_actual_gpu_fails_before_build(self):
         target = self.out / "execute"

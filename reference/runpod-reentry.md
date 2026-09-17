@@ -283,3 +283,39 @@ between batches, while CPU sampling/composition continues. Final profiles and
 samples appear only near campaign completion; sparse stage progress remains
 unimplemented. Single paired timings are observations, not controlled cloud
 benchmarks. After the status-history clarity fix, 99 local tests pass.
+
+## Premium-host operational observations — September 17, 2026
+
+Source `59c23d6` exercised successful native builds on Community `NVIDIA H100
+NVL` (`sm_90`) and Secure `NVIDIA A100-SXM4-80GB` (`sm_80`). K36 build logs
+recorded 24.8 and 98.3 seconds respectively. These are host/setup observations,
+not a GPU or cloud speed ranking: CPU allocation, compilation, setup and CPU
+composition/sampling also affect elapsed time. A higher rental price does not
+establish faster end-to-end execution. Static-annulus geometry, sample/cert
+requirements and canonical verification grades remain unchanged.
+
+Bootstrap's `BOOTSTRAP_READY` and generic `plan` establish setup readiness;
+they do not select the actual GPU or authorize execution caps. Review a plan
+with the same `--expected-gpu`, explicit allowances and absolute deadlines as
+the intended `execute` invocation. In deployed `59c23d6`, the nested
+`planned-manifest.json` retained default `cuda_arch:89` despite correct native
+build selection. Distinguish that metadata defect from bootstrap's generic
+readiness plan: inspect the selected plan's top-level GPU/architecture,
+`gpu-identity.json`, configure/build commands and emitted profiles to establish
+what was selected and actually exercised.
+The follow-up runner correction binds both serialized manifests to the selected
+architecture; regressions cover H100, A100 and the default4090. All105 local
+adapter/broad/K36 tests pass. It does not rewrite the deployed59c23d6 evidence.
+
+Observers must handle cgroup v1 as well as v2. These hosts exposed memory
+through `memory.usage_in_bytes`, `memory.limit_in_bytes` and `memory.failcnt`
+under `/sys/fs/cgroup/memory`. An absent v2 `memory.current`/`memory.events`
+reading is missing telemetry, not zero usage or proof of unlimited RAM. Keep
+the independent >=48GiB effective-available-memory admission gate.
+
+SSH/rsync mirroring can fail transiently while the durable tmux workload
+continues. Mark local observations stale, check process/event progress when
+connectivity returns, and resume collection independently; do not restart
+compute or its clock merely to repair a transfer. Successful later mirroring
+does not replace final archive/hash verification. These observations alone
+do not establish complete scientific coverage, final harvest or rental cleanup.
