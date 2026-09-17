@@ -361,7 +361,12 @@ def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=F
             guard_live(state, current)
         else:
             require(entry["phase"] == "PLANNED", "create already attempted; reconcile, never retry POST")
-        require(not any(e["phase"] == "PENDING" for e in state["pods"].values()), "resolve ambiguous creation before another Pod")
+        # A first request in the other cloud cannot duplicate an ambiguous Pod:
+        # both cloud slots are already included in the shared forecast. Placement
+        # retries still wait for every ambiguous request to resolve.
+        require(not any(e["phase"] == "PENDING" for e in state["pods"].values()) or
+                (state["schema"] == 2 and entry["phase"] == "PLANNED"),
+                "resolve ambiguous creation before another placement retry")
         require(not any(e.get("price_exceeded") for e in state["pods"].values()), "quoted price exceeded")
         if state["t0"] is None:
             state.update(t0=current, deadline=current + RENTAL_SECONDS, cleanup_at=current + CLEANUP_SECONDS)
