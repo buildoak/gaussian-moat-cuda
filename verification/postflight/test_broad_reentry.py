@@ -106,7 +106,8 @@ class BroadTests(unittest.TestCase):
         args = self.runpod_args()
         manifest = b.load_runpod_manifest()
         self.assertEqual(b.operational_overrides(args), {})
-        for field, maximum in (("repair_build_seconds", 300), ("lower_moat_timeout_seconds", 900)):
+        for field, maximum in (("repair_build_seconds", 300), ("lower_moat_timeout_seconds", 900),
+                               ("optional_build_seconds", 300)):
             for value in (0, maximum + 1, True):
                 setattr(args, field, value)
                 with self.assertRaises(b.base.ReentryError):
@@ -144,9 +145,12 @@ class BroadTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as stream:
             b.main(["plan", "--bundle", "runpod", "--out", str(self.out / "absent"), "--source-sha", SHA,
                     "--campaign-deadline-utc", args.campaign_deadline_utc, "--seal-deadline-utc", args.seal_deadline_utc,
-                    "--repair-build-seconds", "300", "--lower-moat-timeout-seconds", "900"])
+                    "--repair-build-seconds", "300", "--lower-moat-timeout-seconds", "900",
+                    "--optional-build-seconds", "300"])
         plan = json.loads(stream.getvalue())
-        self.assertEqual(plan["operational_overrides"], {"repair_build_seconds": 300, "lower_moat_timeout_seconds": 900})
+        self.assertEqual(plan["operational_overrides"], {"repair_build_seconds": 300, "lower_moat_timeout_seconds": 900,
+                                                       "optional_build_seconds": 300})
+        self.assertEqual(plan["manifest"]["operational_overrides"], plan["operational_overrides"])
         self.assertEqual(plan["deadlines"], b.deadline_identity(args))
         self.assertEqual(b.row_id(plan["executions"][0]), "k36-span/audit")
         self.assertEqual(plan["executions"][0]["audit_cap"], 600)
@@ -379,17 +383,77 @@ class BroadTests(unittest.TestCase):
         self.assertIn("boundary_semantics_assertion_contract", verification_tests[0][-1])
 
     def test_optional_build_requires_build_campaign_and_checker_budget(self):
-        e = self.runpod_experiment()
-        row = next(r for r in b.schedule(e.m) if r["id"] == "k26-span" and r["variant"] == "audit")
-        e.m["execution_order"] = [row]
-        for state in e.rows:
-            if state["required"]:
-                state["execution_status"] = "COMPLETED"
-        needed = 180 + row["audit_cap"] + e.m["check_seconds"]
-        with patch.object(b.time, "monotonic", return_value=e.child_deadline - needed + 1), \
-                patch.object(e, "build", side_effect=AssertionError("optional build admitted without reserve")):
-            e.queue()
-        self.assertEqual(next(s for s in e.rows if s["id"] == b.row_id(row))["execution_status"], "SKIPPED_BUDGET")
+        for allowance in (180, 300):
+            with self.subTest(allowance=allowance):
+                e = self.runpod_experiment()
+                self.assertEqual(e.optional_build_seconds, 180)
+                e.optional_build_seconds = allowance
+                row = next(r for r in b.schedule(e.m) if r["id"] == "k26-span" and r["variant"] == "audit")
+                e.m["execution_order"] = [row]
+                for state in e.rows:
+                    if state["required"]:
+                        state["execution_status"] = "COMPLETED"
+                needed = allowance + row["audit_cap"] + e.m["check_seconds"]
+                with patch.object(b.time, "monotonic", return_value=e.child_deadline - needed + 1), \
+                        patch.object(e, "build", side_effect=AssertionError("optional build admitted without reserve")):
+                    e.queue()
+                self.assertEqual(next(s for s in e.rows if s["id"] == b.row_id(row))["execution_status"], "SKIPPED_BUDGET")
+
+    def test_optional_build_reservation_stage_deadline_and_postbuild_recheck(self):
+        for explicit in (False, True):
+            for overrun in (False, True):
+                with self.subTest(explicit=explicit, overrun=overrun):
+                    args = self.runpod_args()
+                    args.out = self.out / f"optional-{explicit}-{overrun}"
+                    args.out.mkdir()
+                    if explicit:
+                        args.optional_build_seconds = 300
+                    with patch.object(b.time, "time", return_value=b.parse_utc("2026-09-17T12:05:00Z")):
+                        e = b.Experiment(args, b.load_runpod_manifest())
+                    allowance = 300 if explicit else 180
+                    self.assertEqual(e.optional_build_seconds, allowance)
+                    if explicit:
+                        self.assertEqual(e.m["operational_overrides"]["optional_build_seconds"], allowance)
+                        self.assertEqual(e.summary["operational_overrides"]["optional_build_seconds"], allowance)
+                    row = next(r for r in b.schedule(e.m) if b.row_id(r) == "k26-span/audit")
+                    e.m["execution_order"] = [row]
+                    e.m["cuda_tests"] = ["test_geo_i128_sweep"]
+                    for state in e.rows:
+                        if state["required"]:
+                            state["execution_status"] = "COMPLETED"
+                    needed = row["audit_cap"] + e.m["check_seconds"]
+                    start = e.child_deadline - allowance - needed
+                    clock = [start]
+                    stages = []
+                    def process(cmd, logs, label, seconds, deadline, **kwargs):
+                        logs.mkdir(exist_ok=True)
+                        stages.append((label, seconds, deadline))
+                        if label == "configure-k26":
+                            Path(cmd[cmd.index("-B") + 1]).mkdir()
+                        if label == "test-list-k26":
+                            b.base.write(logs / f"{label}.stdout.log", {"tests": [
+                                {"name": "test_geo_i128_sweep", "command": ["fixture"]}]})
+                        if label == "k26-test_geo_i128_sweep":
+                            (logs / f"{label}.stdout.log").write_text("fixture")
+                            (logs / f"{label}.stderr.log").write_text("")
+                        if label == "diagnostic-smoke-k26":
+                            clock[0] = start + allowance + (1 if overrun else 0)
+                        return {"returncode": 0}
+                    with patch.object(b.time, "monotonic", side_effect=lambda: clock[0]), \
+                            patch.object(e, "process", side_effect=process), \
+                            patch.object(b.base, "digest", return_value="fixture"), \
+                            patch.object(e, "run_row", return_value=True) as run_row:
+                        e.queue()
+                    self.assertTrue(stages)
+                    self.assertTrue(all(deadline == start + allowance for _, _, deadline in stages))
+                    self.assertIn(("k26-test_geo_i128_sweep", 90, start + allowance), stages)
+                    self.assertLessEqual(start + allowance, e.child_deadline)
+                    self.assertEqual(run_row.call_count, 0 if overrun else 1)
+                    events = [json.loads(line) for line in (args.out / "events.jsonl").read_text().splitlines()]
+                    admitted = next(event for event in events if event["event"] == "optional-build-admitted")
+                    self.assertEqual(admitted["reserved_seconds"], allowance + needed)
+                    if overrun:
+                        self.assertEqual(next(s for s in e.rows if s["id"] == b.row_id(row))["execution_status"], "SKIPPED_BUDGET")
 
     def test_safe_recovery_drill_records_real_timeout_cleanup_and_fresh_success(self):
         # Real disposable local Python children, no CUDA/cloud/build commands.

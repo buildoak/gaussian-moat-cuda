@@ -319,3 +319,20 @@ connectivity returns, and resume collection independently; do not restart
 compute or its clock merely to repair a transfer. Successful later mirroring
 does not replace final archive/hash verification. These observations alone
 do not establish complete scientific coverage, final harvest or rental cleanup.
+
+The A100 completed all required rows, then exhausted the default 180-second
+optional build-and-test allowance during K26. Its last test had only 0.695 s
+left; the exact same binary passed separately in 0.82 s under its normal
+90-second cap. Preserve the failed attempt; a passing isolated test neither
+rewrites it nor supplies the unrun K26/K40 scientific rows. For a future
+reviewed slow-host run, `--optional-build-seconds 300` explicitly reserves a
+larger shared build/test allowance before admission and records the override.
+The default remains 180 s; campaign and checker reservations and the original
+absolute cutoff still apply. This repair is locally tested, not a claim of a
+second complete A100 GPU run.
+
+Do not read the adapter's legacy `gpu_memory_gb` field as physical VRAM: it
+copies provider `gpu.memory`, which reported 150/251 here, matching allocated
+host-memory limits rather than the 95,830/81,920 MiB visible devices. Use
+`gpu-identity.json`/`nvidia-smi` for device memory and the independent cgroup
+admission check for usable host RAM.

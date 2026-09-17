@@ -143,7 +143,8 @@ def deadline_identity(args):
 
 def operational_overrides(args):
     overrides = {}
-    for name, maximum in (("repair_build_seconds", 300), ("lower_moat_timeout_seconds", 900)):
+    for name, maximum in (("repair_build_seconds", 300), ("lower_moat_timeout_seconds", 900),
+                          ("optional_build_seconds", 300)):
         value = getattr(args, name, None)
         if value is not None:
             base.require(getattr(args, "bundle", "vast") == "runpod", "operational repair limits require --bundle runpod")
@@ -441,6 +442,7 @@ class Experiment:
         manifest = apply_operational_overrides(manifest, overrides)
         self.expected_gpu = getattr(args, "expected_gpu", DEFAULT_GPU)
         self.cuda_arch = gpu_architecture(self.expected_gpu)
+        self.optional_build_seconds = overrides.get("optional_build_seconds", 180)
         manifest = {**manifest, "cuda_arch": self.cuda_arch}
         self.args, self.m, self.out = args, manifest, args.out
         self.started = time.monotonic()
@@ -544,7 +546,7 @@ class Experiment:
         logs = self.out / "logs"
         if ks is None:
             ks = list(dict.fromkeys(r["k_sq"] for r in schedule(self.m) if r["required"]))
-        deadline = self.build_at if include_verification else min(time.monotonic() + 180, self.kill_at)
+        deadline = self.build_at if include_verification else min(time.monotonic() + self.optional_build_seconds, self.kill_at)
         common = ["-DCMAKE_BUILD_TYPE=Release", f"-DPython3_EXECUTABLE={sys.executable}", "-DUV_EXECUTABLE=UV_EXECUTABLE-NOTFOUND"]
         vb = self.out / "build-verification"
         supplied_json = getattr(self.args, "json_source", None)
@@ -706,14 +708,14 @@ class Experiment:
                 campaigns, checks = pair_budget(row, baseline)
                 cap, needed = campaigns / 2, campaigns + checks
             needs_build = bool(self.deadlines and row["k_sq"] not in self.built_ks)
-            if not self.admits(needed + (180 if needs_build else 0)):
+            if not self.admits(needed + (self.optional_build_seconds if needs_build else 0)):
                 for skipped in group:
                     next(s for s in self.rows if s["id"] == row_id(skipped)).update(execution_status="SKIPPED_BUDGET")
                 self.event("admission-skip", id=row["id"], needed_seconds=needed)
                 i += len(group)
                 continue
             if needs_build:
-                self.event("optional-build-admitted", k_sq=row["k_sq"], reserved_seconds=180 + needed)
+                self.event("optional-build-admitted", k_sq=row["k_sq"], reserved_seconds=self.optional_build_seconds + needed)
                 self.build([row["k_sq"]], include_verification=False)
                 # Measured build duration can consume a reservation. Recheck,
                 # never launch a campaign solely on an earlier admission.
@@ -749,6 +751,7 @@ def main(argv=None):
     parser.add_argument("--seal-deadline-utc", help="Runpod: shared first-create time plus 56 minutes, ISO-8601 UTC")
     parser.add_argument("--repair-build-seconds", type=int, help="Runpod explicit repair only: fresh build allowance 1..300s, bounded by original campaign deadline")
     parser.add_argument("--lower-moat-timeout-seconds", type=int, help="Runpod explicit operational cap 1..900s for selected lower K36 audit; no scientific changes")
+    parser.add_argument("--optional-build-seconds", type=int, help="Runpod explicit optional build-and-test allowance 1..300s (default 180), reserved before admission within original campaign deadline")
     args = parser.parse_args(argv)
     base.require(re.fullmatch(r"[a-f0-9]{40}", args.source_sha), "full source SHA required")
     args.out = args.out.resolve()
