@@ -84,7 +84,8 @@ def api_call(method, path, body=None):
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(API + path, data=data, method=method,
                                      headers={"Authorization": "Bearer " + key,
-                                              "Content-Type": "application/json"})
+                                              "Content-Type": "application/json",
+                                              "User-Agent": "gaussian-moat-runpod/1"})
     try:
         with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
             raw = response.read(2_000_001)
@@ -271,7 +272,11 @@ def reconcile(state, api=api_call):
 def guard_live(state, now):
     record = state.get("guard") or {}
     require(type(record.get("pid")) is int and 0 <= now - record.get("heartbeat", 0) <= 30, "independent guard is not freshly armed")
-    require(record.get("healthy") is True, "guard has not confirmed inventory access")
+    require(record.get("healthy") is True and record.get("errors") == [], "guard has not confirmed error-free inventory access")
+    success = record.get("last_success")
+    require(type(success) in (int, float) and math.isfinite(success) and
+            0 <= now - success <= 30 and success <= record["heartbeat"],
+            "guard inventory reconciliation is stale or absent")
     try:
         os.kill(record["pid"], 0)
     except OSError:
@@ -403,17 +408,24 @@ def guard(path, api=api_call, now=time.time, monotonic=time.monotonic, sleep=tim
                     # wall clock catches up and granting extra paid time.
                     current = wall_anchor = previous
                     mono_anchor = monotonic()
-                state["guard"] = {"pid": os.getpid(), "heartbeat": current, "healthy": False}
+                last_success = (state.get("guard") or {}).get("last_success")
+                state["guard"] = {"pid": os.getpid(), "heartbeat": current, "healthy": False,
+                                  "last_success": last_success, "errors": []}
                 errors = []
                 try:
                     reconcile(state, api)
                     state["guard"]["healthy"] = True
+                    state["guard"]["last_success"] = current
                 except AdapterError as exc:
                     errors.append(str(exc))
                 due = state["t0"] is not None and current >= state["cleanup_at"]
                 overpriced = any(e.get("price_exceeded") for e in state["pods"].values())
                 if due or overpriced:
                     errors.extend(cleanup_state(state, api))
+                state["guard"]["errors"] = errors
+                if errors:
+                    state["guard"]["healthy"] = False
+                    armed = False
                 save(path, state)
                 if not armed and state["guard"]["healthy"]:
                     emit("ARMED", campaign=state["campaign"], pid=os.getpid())
