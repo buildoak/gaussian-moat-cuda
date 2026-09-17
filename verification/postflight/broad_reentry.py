@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import argparse
+import copy
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -25,6 +27,7 @@ import postflight_orchestrate as pf
 
 ROOT = base.ROOT
 MANIFEST = Path(__file__).with_name("broad_bundle.json")
+RUNPOD_MANIFEST = Path(__file__).with_name("runpod_bundle.json")
 BZ_ERRORS = {"bz.checked must be true", "bz.clean must be true", "bz.override_used must be false"}
 QUOTA_ERRORS = {"sample_audit.status must be PASS", "sample_count below minimum: got 0 expected >= 512",
                 "sample_audit.manifest missing", "sample_audit quotas/class_counts missing or empty"}
@@ -64,6 +67,8 @@ def load_manifest(path=MANIFEST):
 
 
 def schedule(manifest):
+    if manifest.get("bundle") == "runpod":
+        return copy.deepcopy(manifest["execution_order"])
     core, optional = [], []
     for geometry in manifest["geometries"]:
         core.append({**geometry, "variant": "audit", "required": True})
@@ -72,6 +77,51 @@ def schedule(manifest):
                     for variant in geometry["pair_order"]]
             (core if geometry.get("required_pair") else optional).extend(pair)
     return core + optional
+
+
+def load_runpod_manifest(path=RUNPOD_MANIFEST):
+    """Frozen selection over existing geometries; scientific flags stay owned above."""
+    selection = pf.load_json(path)
+    expected = {"schema_version": 1, "mode": "static-annulus",
+                "required": ["k36-lower-moat/audit", "k36-span/audit", "k34-span/audit",
+                             "k34-span/profile-ee", "k34-span/profile-full", "k32-span/audit",
+                             "k32-span/profile-full", "k32-span/profile-ee"],
+                "optional": ["k36-span/profile-full", "k36-span/profile-ee", "k26-span/audit",
+                             "k26-span/profile-ee", "k26-span/profile-full", "k40-span/audit",
+                             "k40-span/profile-ee", "k40-span/profile-full"]}
+    base.require(selection == expected, "Runpod frozen selection changed")
+    m = load_manifest()
+    available = {row_id(r): r for r in schedule(m)}
+    m["bundle"] = "runpod"
+    m["execution_order"] = [{**copy.deepcopy(available[name]), "required": required}
+                            for key, required in (("required", True), ("optional", False))
+                            for name in selection[key]]
+    m["verification_test_regex"] = m["verification_test_regex"].replace(
+        "boundary_semantics_test|", "boundary_semantics_test|boundary_semantics_assertion_contract|")
+    return m
+
+
+def parse_utc(value):
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        base.require(parsed.tzinfo is not None and parsed.utcoffset().total_seconds() == 0,
+                     "deadline must explicitly specify UTC")
+        return parsed.timestamp()
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise base.ReentryError("deadline must be an ISO-8601 UTC timestamp") from exc
+
+
+def deadline_identity(args):
+    campaign = getattr(args, "campaign_deadline_utc", None)
+    seal = getattr(args, "seal_deadline_utc", None)
+    if getattr(args, "bundle", "vast") != "runpod":
+        base.require(campaign is None and seal is None, "absolute deadlines require --bundle runpod")
+        return None
+    base.require(campaign is not None and seal is not None, "Runpod requires campaign and seal UTC deadlines")
+    campaign, seal = parse_utc(campaign), parse_utc(seal)
+    base.require(seal - campaign == 480, "Runpod seal deadline must be campaign deadline plus eight minutes")
+    return {"campaign_deadline_unix": campaign, "seal_deadline_unix": seal,
+            "create_request_unix": campaign - 2880, "build_deadline_unix": campaign - 1680}
 
 
 def row_id(row):
@@ -242,6 +292,52 @@ def pair_compare(early, full):
             "early_produced_not_ingested": early["tiles"]["produced"] - early["tiles"]["ingested"]}
 
 
+def cgroup_memory_paths(root=Path("/sys/fs/cgroup"), membership=Path("/proc/self/cgroup")):
+    """Observe the current memory group and ancestors, retaining path provenance."""
+    groups = {root, root / "memory"}
+    try:
+        for line in membership.read_text().splitlines():
+            _, controllers, relative = line.split(":", 2)
+            if controllers == "" or "memory" in controllers.split(","):
+                mount = root if controllers == "" else root / "memory"
+                # A namespace-relative /../../host path must never escape the mount.
+                relative_path = Path(relative.lstrip("/"))
+                if ".." in relative_path.parts:
+                    continue
+                current = mount / relative_path
+                while current.is_relative_to(mount):
+                    groups.add(current)
+                    current = current.parent
+    except (OSError, ValueError):
+        pass
+    return sorted(groups)
+
+
+def observe_cgroup_memory():
+    records = []
+    for group in cgroup_memory_paths():
+        record = {"path": str(group)}
+        for name in ("memory.events", "memory.current", "memory.max", "memory.usage_in_bytes",
+                     "memory.limit_in_bytes", "memory.failcnt"):
+            try:
+                record[name] = (group / name).read_text()[:16384]
+            except OSError:
+                pass
+        if len(record) > 1:
+            records.append(record)
+    return records
+
+
+def validate_gpu_identity(output):
+    rows = [line.split(",") for line in output.splitlines() if line.strip()]
+    base.require(len(rows) == 1 and len(rows[0]) == 3, "exactly one GPU identity required")
+    name, uuid, memory = (value.strip() for value in rows[0])
+    base.require(name == "NVIDIA GeForce RTX 4090" and uuid.startswith("GPU-") and len(uuid) > 4,
+                 "exact NVIDIA GeForce RTX 4090 with UUID required")
+    base.require(memory.isdigit() and int(memory) >= 23000, "24GB GPU VRAM required")
+    return {"name": name, "uuid": uuid, "memory_mib": int(memory)}
+
+
 class Observer:
     """One-second host/GPU snapshots; no credentials or full environment dump."""
     def __init__(self, out, stop_at):
@@ -257,6 +353,7 @@ class Observer:
                 tick = time.monotonic()
                 record = {"unix": time.time(), "monotonic": tick}
                 record["process_groups"] = process_groups()
+                record["cgroup_memory"] = observe_cgroup_memory()
                 for name, path in (("cpu_stat", "/proc/stat"), ("loadavg", "/proc/loadavg"),
                                    ("memory_events", "/sys/fs/cgroup/memory.events"), ("memory_current", "/sys/fs/cgroup/memory.current")):
                     try:
@@ -302,13 +399,38 @@ class Experiment:
         self.started = time.monotonic()
         self.kill_at = self.started + manifest["kill_at_seconds"]
         self.build_at = self.started + manifest["build_seconds"]
+        self.admit_at = self.started + manifest["admit_until_seconds"]
+        self.seal_at = self.started + manifest["seal_by_seconds"]
+        self.deadlines = deadline_identity(args)
+        if self.deadlines:
+            # Convert once: retries inherit UTC deadlines, wall-clock adjustment
+            # during a run cannot silently grant more execution time.
+            now = time.time()
+            base.require(self.deadlines["create_request_unix"] <= now, "Runpod create time is in the future")
+            base.require(now < self.deadlines["campaign_deadline_unix"], "campaign deadline already exhausted")
+            self.kill_at = self.started + self.deadlines["campaign_deadline_unix"] - now
+            self.admit_at = self.kill_at
+            self.seal_at = self.started + self.deadlines["seal_deadline_unix"] - now
+            self.build_at = min(self.build_at, self.started + self.deadlines["build_deadline_unix"] - now)
         self.env = os.environ.copy()
         self.env.update(PYTHONDONTWRITEBYTECODE="1", CTEST_PARALLEL_LEVEL="1")
         self.rows = [{"id": row_id(r), "required": r["required"], "execution_status": "BLOCKED_DEPENDENCY"} for r in schedule(manifest)]
         self.summary = {"mode": "static-annulus", "rows": self.rows, "pairs": {}, "status": "INCOMPLETE"}
+        self.summary["pair_status"] = {r["id"]: "PAIR_INCOMPLETE" for r in schedule(manifest) if r["variant"] != "audit"}
         self.baselines = {}
+        self.built_ks = set()
+        # run_process grants TERM five seconds before KILL; contain that grace
+        # inside the shared scientific deadline, not after minute 48.
+        self.child_deadline = self.kill_at - (5 if self.deadlines else 0)
+        if self.deadlines:
+            self.summary["deadlines"] = self.deadlines
+
+    def admits(self, needed):
+        now = time.monotonic()
+        return now < self.admit_at and now + needed <= self.child_deadline
 
     def event(self, kind, **values):
+        self.summary["required_core_complete"] = all(r["execution_status"] == "COMPLETED" for r in self.rows if r["required"])
         with (self.out / "events.jsonl").open("a") as stream:
             stream.write(json.dumps({"event": kind, "unix": time.time(), "elapsed": time.monotonic() - self.started, **values}) + "\n")
         pending = self.out / "result.json.pending"
@@ -318,7 +440,7 @@ class Experiment:
     def process(self, cmd, logs, label, seconds, deadline=None, allow=(), cwd=None):
         self.event("child-start", label=label, command=list(map(str, cmd)), cwd=str(Path.cwd() if cwd is None else cwd))
         try:
-            result = base.run_process(cmd, logs, label, seconds, min(deadline or self.kill_at, self.kill_at), self.env, cwd=cwd)
+            result = base.run_process(cmd, logs, label, seconds, min(deadline or self.kill_at, self.child_deadline), self.env, cwd=cwd)
         except base.ReentryError:
             result = pf.load_json(logs / f"{label}.process.json")
             if result.get("returncode") not in allow or result.get("timed_out") or result.get("error") != f"{label}: child exit {result.get('returncode')}":
@@ -333,41 +455,77 @@ class Experiment:
             if (build / name).is_file():
                 shutil.copyfile(build / name, target / name.replace("/", "_"))
 
-    def build(self):
+    def recovery_drill(self):
+        """Bounded non-GPU timeout, group cleanup proof, then a fresh success."""
+        logs = self.out / "recovery-drill"
+        deadline = min(time.monotonic() + 25, self.build_at, self.child_deadline)
+        base.require(deadline - time.monotonic() >= 10, "insufficient time for recovery drill")
+        self.event("recovery-drill-start")
+        timed_out = False
+        try:
+            base.run_process([sys.executable, "-c", "import os,time; print(os.getpgrp(), flush=True); time.sleep(60)"],
+                             logs, "timeout", 1, deadline, self.env, timed=False)
+        except base.ReentryError:
+            record = pf.load_json(logs / "timeout.process.json")
+            base.require(record.get("timed_out") is True and record.get("returncode") is not None,
+                         "recovery drill failed for a reason other than the expected timeout")
+            timed_out = True
+        base.require(timed_out, "recovery drill unexpectedly completed without timeout")
+        pgid = int((logs / "timeout.stdout.log").read_text().strip())
+        base.require(pgid > 1, "invalid recovery drill process group")
+        try:
+            os.killpg(pgid, 0)
+        except ProcessLookupError:
+            pass
+        else:
+            raise base.ReentryError("recovery drill process group survived timeout")
+        base.run_process([sys.executable, "-c", "print('RECOVERY_SUCCESS')"], logs, "success", 5,
+                         deadline, self.env, timed=False)
+        base.require((logs / "success.stdout.log").read_text().strip() == "RECOVERY_SUCCESS",
+                     "recovery success output missing")
+        base.write(logs / "result.json", {"status": "PASS", "timeout_captured": True,
+                                         "process_group_gone": pgid, "fresh_success": True})
+        self.event("recovery-drill-complete")
+
+    def build(self, ks=None, include_verification=True):
         logs = self.out / "logs"
+        if ks is None:
+            ks = list(dict.fromkeys(r["k_sq"] for r in schedule(self.m) if r["required"]))
+        deadline = self.build_at if include_verification else min(time.monotonic() + 180, self.kill_at)
         common = ["-DCMAKE_BUILD_TYPE=Release", f"-DPython3_EXECUTABLE={sys.executable}", "-DUV_EXECUTABLE=UV_EXECUTABLE-NOTFOUND"]
         vb = self.out / "build-verification"
         supplied_json = getattr(self.args, "json_source", None)
         json_source = Path(supplied_json).resolve() if supplied_json else vb / "_deps/nlohmann_json-src"
         if supplied_json:
             base.write(self.out / "json-source.json", verify_json_source(json_source))
-        steps = [("verification", ROOT / "verification", vb, [], self.m["verification_targets"])]
-        for k in (26, 32, 34, 36, 40):
+        steps = [("verification", ROOT / "verification", vb, [], self.m["verification_targets"])] if include_verification else []
+        for k in ks:
             steps.append((f"k{k}", ROOT / base.CUDA, self.out / f"build-k{k}",
                           [f"-DK_SQ={k}", "-DCMAKE_CUDA_ARCHITECTURES=89", f"-DGAUSSIAN_MOAT_GIT_COMMIT={self.args.source_sha}"], self.m["cuda_targets"]))
         for label, source, build, flags, targets in steps:
             if supplied_json or label != "verification":
                 flags += [f"-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON={json_source}"]
             try:
-                self.process(["cmake", "-S", str(source), "-B", str(build), *common, *flags], logs, f"configure-{label}", 300, self.build_at)
+                self.process(["cmake", "-S", str(source), "-B", str(build), *common, *flags], logs, f"configure-{label}", 300, deadline)
                 if label == "verification":
                     base.write(self.out / "json-source.json", verify_json_source(json_source))
-                self.process(["cmake", "--build", str(build), "--parallel", "4", "--target", *targets], logs, f"build-{label}", 900, self.build_at)
+                self.process(["cmake", "--build", str(build), "--parallel", "4", "--target", *targets], logs, f"build-{label}", 900, deadline)
                 base.write(self.out / f"executables-{label}.json", {t: base.digest(build / t) for t in targets})
             finally:
                 self.copy_build_evidence(build, label)
-        self.process(["ctest", "--test-dir", str(vb), "--output-on-failure", "--timeout", "60", "-R", self.m["verification_test_regex"]],
-                     logs, "verification-tests", 180, self.build_at)
-        for k in (26, 32, 34, 36, 40):
+        if include_verification:
+            self.process(["ctest", "--test-dir", str(vb), "--output-on-failure", "--timeout", "60", "-R", self.m["verification_test_regex"]],
+                         logs, "verification-tests", 180, deadline)
+        for k in ks:
             build = self.out / f"build-k{k}"
-            self.process(["ctest", "--test-dir", str(build), "--show-only=json-v1"], logs, f"test-list-k{k}", 10, self.build_at)
+            self.process(["ctest", "--test-dir", str(build), "--show-only=json-v1"], logs, f"test-list-k{k}", 10, deadline)
             tests = json.loads((logs / f"test-list-k{k}.stdout.log").read_text())["tests"]
             base.require({t["name"] for t in tests} == set(self.m["cuda_tests"]), "CUDA test inventory changed")
             outcomes = []
             for test in tests:
                 name = test["name"]
                 working_directory = ctest_working_directory(test, build)
-                result = self.process(test["command"], logs, f"k{k}-{name}", 90, self.build_at, allow=(3,), cwd=working_directory)
+                result = self.process(test["command"], logs, f"k{k}-{name}", 90, deadline, allow=(3,), cwd=working_directory)
                 stderr = (logs / f"k{k}-{name}.stderr.log").read_text()
                 stdout = (logs / f"k{k}-{name}.stdout.log").read_text()
                 known = known_test_failure(k, name, result, stderr, stdout, self.m)
@@ -378,7 +536,8 @@ class Experiment:
             if k != 36:
                 self.process([str(build / "campaign_main_cuda"), "--k-sq", str(k), "--r-inner", "100", "--r-outer", "500",
                               "--region", "full-octant", "--no-early-exit", "--allow-uncertified-boundary-band", "--timing"],
-                             logs, f"diagnostic-smoke-k{k}", 30, self.build_at)
+                             logs, f"diagnostic-smoke-k{k}", 30, deadline)
+            self.built_ks.add(k)
         self.event("builds-and-tests-complete")
 
     def checks(self, row, folder, cmd, profile, state):
@@ -439,7 +598,7 @@ class Experiment:
 
     def run_row(self, row, cap):
         state = next(s for s in self.rows if s["id"] == row_id(row))
-        if time.monotonic() - self.started >= self.m["admit_until_seconds"]:
+        if time.monotonic() >= self.admit_at or (self.deadlines and not self.admits(cap + self.m["check_seconds"])):
             state.update(execution_status="SKIPPED_BUDGET", reason="GPU start cutoff reached")
             self.event("start-cutoff", id=row_id(row))
             return False
@@ -475,6 +634,14 @@ class Experiment:
         while i < len(rows):
             row = rows[i]
             group = [row] if row["variant"] == "audit" else rows[i:i + 2]
+            if self.deadlines and not row["required"] and any(
+                    r["required"] and r["execution_status"] != "COMPLETED" for r in self.rows):
+                for skipped in group:
+                    next(s for s in self.rows if s["id"] == row_id(skipped)).update(
+                        execution_status="BLOCKED_DEPENDENCY", reason="required core incomplete")
+                self.event("optional-blocked", id=row["id"], reason="required core incomplete")
+                i += len(group)
+                continue
             if len(group) == 1:
                 cap, needed = row["audit_cap"], row["audit_cap"] + self.m["check_seconds"]
             else:
@@ -485,17 +652,30 @@ class Experiment:
                     continue
                 campaigns, checks = pair_budget(row, baseline)
                 cap, needed = campaigns / 2, campaigns + checks
-            if not admit(time.monotonic() - self.started, needed, self.m):
+            needs_build = bool(self.deadlines and row["k_sq"] not in self.built_ks)
+            if not self.admits(needed + (180 if needs_build else 0)):
                 for skipped in group:
                     next(s for s in self.rows if s["id"] == row_id(skipped)).update(execution_status="SKIPPED_BUDGET")
                 self.event("admission-skip", id=row["id"], needed_seconds=needed)
                 i += len(group)
                 continue
+            if needs_build:
+                self.event("optional-build-admitted", k_sq=row["k_sq"], reserved_seconds=180 + needed)
+                self.build([row["k_sq"]], include_verification=False)
+                # Measured build duration can consume a reservation. Recheck,
+                # never launch a campaign solely on an earlier admission.
+                if not self.admits(needed):
+                    for skipped in group:
+                        next(s for s in self.rows if s["id"] == row_id(skipped)).update(execution_status="SKIPPED_BUDGET")
+                    self.event("admission-skip", id=row["id"], needed_seconds=needed)
+                    i += len(group)
+                    continue
             self.event("admitted", id=row["id"], count=len(group), reserved_seconds=needed)
             completed = [self.run_row(member, cap) for member in group]
             if len(group) == 2 and all(completed):
                 path = self.out / "rows" / row["id"]
                 self.summary["pairs"][row["id"]] = pair_compare(pf.load_json(path / "profile-ee/profile.json"), pf.load_json(path / "profile-full/profile.json"))
+                self.summary["pair_status"][row["id"]] = "PAIR_COMPLETE"
                 self.event("pair-complete", id=row["id"])
             i += len(group)
         self.summary["status"] = "EXECUTION_TARGET_COMPLETE" if all(s["execution_status"] == "COMPLETED" for s in self.rows) else "PARTIAL"
@@ -509,19 +689,25 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--json-source", type=Path, help="optional clean nlohmann/json v3.11.3 checkout; verified before configure")
+    parser.add_argument("--bundle", choices=("vast", "runpod"), default="vast")
+    parser.add_argument("--campaign-deadline-utc", help="Runpod: shared first-create time plus 48 minutes, ISO-8601 UTC")
+    parser.add_argument("--seal-deadline-utc", help="Runpod: shared first-create time plus 56 minutes, ISO-8601 UTC")
     args = parser.parse_args(argv)
     base.require(re.fullmatch(r"[a-f0-9]{40}", args.source_sha), "full source SHA required")
     args.out = args.out.resolve()
-    manifest = load_manifest()
+    manifest = load_runpod_manifest() if args.bundle == "runpod" else load_manifest()
+    deadlines = deadline_identity(args)
     if args.mode == "plan":
         print(json.dumps({"manifest": manifest, "source_sha": args.source_sha,
+                          "bundle": args.bundle, "deadlines": deadlines,
+                          "initial_build_ks": list(dict.fromkeys(r["k_sq"] for r in schedule(manifest) if r["required"])),
                           "json_source_requested": str(args.json_source.resolve()) if args.json_source else None,
                           "executions": [{**r, "command": command(args.out, r, manifest)} for r in schedule(manifest)]}, indent=2))
         return 0
     base.require(platform.system() == "Linux" and not args.out.is_relative_to(ROOT), "execute requires Linux and output outside source")
     base.require(not args.out.with_name(args.out.name + ".evidence.tar.gz").exists(), "archive already exists")
-    base.fresh(args.out)
     experiment = Experiment(args, manifest)
+    base.fresh(args.out)
     observer = Observer(args.out, experiment.kill_at)
     old_term = signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt("SIGTERM")))
     try:
@@ -538,12 +724,18 @@ def main(argv=None):
                     "mpmath": [sys.executable, "-c", "import mpmath; print(mpmath.__version__); assert mpmath.__version__ == '1.3.0'"],
                     "gpu-processes": ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
                     "gpu-memory": ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"]}
+        if args.bundle == "runpod":
+            commands["gpu-identity"] = ["nvidia-smi", "--query-gpu=name,uuid,memory.total", "--format=csv,noheader,nounits"]
         for label, cmd in commands.items():
             experiment.process(cmd, args.out / "logs", label, 20, experiment.build_at)
         base.require(not (args.out / "logs/gpu-processes.stdout.log").read_text().strip(), "GPU not isolated")
         gpus = (args.out / "logs/gpu-memory.stdout.log").read_text().splitlines()
         base.require(len(gpus) == 1 and int(gpus[0]) >= 23000, "one 24GB RTX4090-class GPU required")
+        if args.bundle == "runpod":
+            base.write(args.out / "gpu-identity.json", validate_gpu_identity((args.out / "logs/gpu-identity.stdout.log").read_text()))
         observer.thread.start()
+        if args.bundle == "runpod":
+            experiment.recovery_drill()
         experiment.build()
         experiment.queue()
         return 0 if experiment.summary["status"] == "EXECUTION_TARGET_COMPLETE" else 1
@@ -556,10 +748,10 @@ def main(argv=None):
             observer.close()
         experiment.event("sealing", elapsed_seconds=time.monotonic() - experiment.started)
         try:
-            remaining = experiment.started + manifest["seal_by_seconds"] - time.monotonic()
+            remaining = experiment.seal_at - time.monotonic()
             base.require(remaining > 0, "sealing deadline already exhausted")
             def seal_timeout(*_):
-                raise TimeoutError("minute60 sealing deadline; preserve raw closed evidence")
+                raise TimeoutError("sealing deadline; preserve raw closed evidence")
             old_alarm = signal.signal(signal.SIGALRM, seal_timeout)
             signal.setitimer(signal.ITIMER_REAL, remaining)
             try:
