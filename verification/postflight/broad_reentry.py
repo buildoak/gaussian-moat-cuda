@@ -139,6 +139,29 @@ def deadline_identity(args):
             "create_request_unix": campaign - 2880, "build_deadline_unix": campaign - 1680}
 
 
+def operational_overrides(args):
+    overrides = {}
+    for name, maximum in (("repair_build_seconds", 300), ("lower_moat_timeout_seconds", 900)):
+        value = getattr(args, name, None)
+        if value is not None:
+            base.require(getattr(args, "bundle", "vast") == "runpod", "operational repair limits require --bundle runpod")
+            base.require(type(value) is int and 1 <= value <= maximum, f"{name} must be in 1..{maximum}")
+            overrides[name] = value
+    return overrides
+
+
+def apply_operational_overrides(manifest, overrides):
+    if not overrides:
+        return manifest
+    manifest = copy.deepcopy(manifest)
+    manifest["operational_overrides"] = overrides.copy()
+    if "lower_moat_timeout_seconds" in overrides:
+        rows = [r for r in manifest["execution_order"] if row_id(r) == "k36-lower-moat/audit"]
+        base.require(len(rows) == 1, "one selected lower K36 audit required")
+        rows[0]["audit_cap"] = overrides["lower_moat_timeout_seconds"]
+    return manifest
+
+
 def row_id(row):
     return row["id"] + "/" + row["variant"]
 
@@ -412,6 +435,8 @@ def process_groups():
 
 class Experiment:
     def __init__(self, args, manifest):
+        overrides = operational_overrides(args)
+        manifest = apply_operational_overrides(manifest, overrides)
         self.args, self.m, self.out = args, manifest, args.out
         self.expected_gpu = getattr(args, "expected_gpu", DEFAULT_GPU)
         self.cuda_arch = gpu_architecture(self.expected_gpu)
@@ -431,11 +456,16 @@ class Experiment:
             self.admit_at = self.kill_at
             self.seal_at = self.started + self.deadlines["seal_deadline_unix"] - now
             self.build_at = min(self.build_at, self.started + self.deadlines["build_deadline_unix"] - now)
+            if "repair_build_seconds" in overrides:
+                self.build_at = min(self.started + overrides["repair_build_seconds"], self.kill_at)
+                self.deadlines["effective_repair_build_deadline_unix"] = now + self.build_at - self.started
         self.env = os.environ.copy()
         self.env.update(PYTHONDONTWRITEBYTECODE="1", CTEST_PARALLEL_LEVEL="1")
         self.rows = [{"id": row_id(r), "required": r["required"], "execution_status": "BLOCKED_DEPENDENCY"} for r in schedule(manifest)]
         self.summary = {"mode": "static-annulus", "rows": self.rows, "pairs": {}, "status": "INCOMPLETE",
                         "expected_gpu": self.expected_gpu, "cuda_arch": f"sm_{self.cuda_arch}"}
+        if overrides:
+            self.summary["operational_overrides"] = overrides
         self.summary["pair_status"] = {r["id"]: "PAIR_INCOMPLETE" for r in schedule(manifest) if r["variant"] != "audit"}
         self.baselines = {}
         self.built_ks = set()
@@ -714,14 +744,19 @@ def main(argv=None):
                         help="exact nvidia-smi model required before build; selects the CUDA architecture")
     parser.add_argument("--campaign-deadline-utc", help="Runpod: shared first-create time plus 48 minutes, ISO-8601 UTC")
     parser.add_argument("--seal-deadline-utc", help="Runpod: shared first-create time plus 56 minutes, ISO-8601 UTC")
+    parser.add_argument("--repair-build-seconds", type=int, help="Runpod explicit repair only: fresh build allowance 1..300s, bounded by original campaign deadline")
+    parser.add_argument("--lower-moat-timeout-seconds", type=int, help="Runpod explicit operational cap 1..900s for selected lower K36 audit; no scientific changes")
     args = parser.parse_args(argv)
     base.require(re.fullmatch(r"[a-f0-9]{40}", args.source_sha), "full source SHA required")
     args.out = args.out.resolve()
     manifest = load_runpod_manifest() if args.bundle == "runpod" else load_manifest()
+    overrides = operational_overrides(args)
+    manifest = apply_operational_overrides(manifest, overrides)
     deadlines = deadline_identity(args)
     if args.mode == "plan":
         print(json.dumps({"manifest": manifest, "source_sha": args.source_sha,
                           "bundle": args.bundle, "deadlines": deadlines,
+                          "operational_overrides": overrides,
                           "expected_gpu": args.expected_gpu, "cuda_arch": f"sm_{gpu_architecture(args.expected_gpu)}",
                           "initial_build_ks": list(dict.fromkeys(r["k_sq"] for r in schedule(manifest) if r["required"])),
                           "json_source_requested": str(args.json_source.resolve()) if args.json_source else None,

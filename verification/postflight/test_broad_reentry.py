@@ -93,6 +93,50 @@ class BroadTests(unittest.TestCase):
         self.assertEqual(len(planned["executions"]), 16)
         self.assertFalse(target.exists())
 
+    def test_explicit_repair_overrides_bounds_and_unchanged_science(self):
+        args = self.runpod_args()
+        manifest = b.load_runpod_manifest()
+        self.assertEqual(b.operational_overrides(args), {})
+        for field, maximum in (("repair_build_seconds", 300), ("lower_moat_timeout_seconds", 900)):
+            for value in (0, maximum + 1, True):
+                setattr(args, field, value)
+                with self.assertRaises(b.base.ReentryError):
+                    b.operational_overrides(args)
+            setattr(args, field, maximum)
+        overrides = b.operational_overrides(args)
+        repaired = b.apply_operational_overrides(manifest, overrides)
+        original_rows, repaired_rows = b.schedule(manifest), b.schedule(repaired)
+        self.assertEqual(original_rows[0]["audit_cap"], 420)
+        self.assertEqual(repaired_rows[0]["audit_cap"], 900)
+        self.assertEqual(b.command(self.out, original_rows[0], manifest), b.command(self.out, repaired_rows[0], repaired))
+        repaired_rows[0]["audit_cap"] = 420
+        self.assertEqual(original_rows, repaired_rows)
+        epoch = b.parse_utc("2026-09-17T12:00:00Z")
+        with patch.object(b.time, "time", return_value=epoch + 30 * 60), patch.object(b.time, "monotonic", return_value=100):
+            e = b.Experiment(args, manifest)
+        self.assertEqual(e.build_at, 400)
+        self.assertEqual(e.kill_at, 100 + 18 * 60)
+        self.assertEqual(e.seal_at, e.kill_at + 480)
+        self.assertEqual(e.summary["operational_overrides"], overrides)
+        self.assertEqual(e.deadlines["build_deadline_unix"], epoch + 1200)
+        with patch.object(b.time, "time", return_value=epoch + 47 * 60), patch.object(b.time, "monotonic", return_value=100):
+            late = b.Experiment(args, manifest)
+        self.assertEqual(late.build_at, late.kill_at)
+        args.bundle = "vast"
+        with self.assertRaises(b.base.ReentryError):
+            b.operational_overrides(args)
+
+    def test_repair_plan_records_override_without_changing_deadlines(self):
+        args = self.runpod_args()
+        with redirect_stdout(io.StringIO()) as stream:
+            b.main(["plan", "--bundle", "runpod", "--out", str(self.out / "absent"), "--source-sha", SHA,
+                    "--campaign-deadline-utc", args.campaign_deadline_utc, "--seal-deadline-utc", args.seal_deadline_utc,
+                    "--repair-build-seconds", "300", "--lower-moat-timeout-seconds", "900"])
+        plan = json.loads(stream.getvalue())
+        self.assertEqual(plan["operational_overrides"], {"repair_build_seconds": 300, "lower_moat_timeout_seconds": 900})
+        self.assertEqual(plan["deadlines"], b.deadline_identity(args))
+        self.assertEqual(plan["executions"][0]["audit_cap"], 900)
+
     def test_runpod_retry_inherits_deadlines_and_expired_fails_before_child(self):
         first, retry = self.runpod_experiment(5), self.runpod_experiment(19)
         self.assertEqual(first.kill_at - first.started, 43 * 60)
