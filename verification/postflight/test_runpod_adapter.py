@@ -133,6 +133,92 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaises(r.AdapterError):
             r.load(self.path)
 
+    def cumulative_plan(self, rates=None):
+        self.path = self.path.with_name("cumulative.json")
+        state = r.make_plan(self.path, {c: payload(c) for c in r.CLOUDS},
+                            rates or {"COMMUNITY": 2.5, "SECURE": 3.0}, .2, budget=6, prior_spend=.15)
+        self.arm()
+        return state
+
+    def test_explicit_cumulative_budget_accounts_prior_spend(self):
+        state = self.cumulative_plan()
+        self.assertEqual(state["schema"], 3)
+        self.assertEqual(state["forecast"], 5.5 + .2 + .15)
+        self.assertEqual(r.load(self.path)["prior_spend"], .15)
+        self.assertEqual(r.summary(state)["budget_usd"], 6)
+        self.assertEqual(r.summary(state)["prior_spend_usd"], .15)
+        state["prior_spend"] = .01
+        state["forecast"] = 5.5 + .2 + .01
+        r.save(self.path, state)
+        with self.assertRaises(r.AdapterError):
+            r.load(self.path)
+
+    def test_cumulative_limits_reject_nonfinite_and_overbudget_values(self):
+        valid = dict(budget=6, rates={"COMMUNITY": 2.5, "SECURE": 3}, reserve=.2, prior_spend=.15)
+        for changes in ({"prior_spend": -.01}, {"prior_spend": float("nan")},
+                        {"prior_spend": float("inf")}, {"prior_spend": True},
+                        {"budget": 6.01}, {"budget": 0}, {"budget": float("inf")},
+                        {"budget": float("nan")}, {"prior_spend": .31},
+                        {"rates": {"COMMUNITY": 0, "SECURE": 1}},
+                        {"rates": {"COMMUNITY": -1, "SECURE": 1}},
+                        {"rates": {"COMMUNITY": float("nan"), "SECURE": 1}},
+                        {"rates": {"COMMUNITY": float("inf"), "SECURE": 1}},
+                        {"rates": {"COMMUNITY": 5.8, "SECURE": .1}}):
+            with self.subTest(changes=changes), self.assertRaises(r.AdapterError):
+                r.validate_limits(**(valid | changes))
+        with self.assertRaises(r.AdapterError):
+            r.make_plan(self.path.with_name("implicit.json"), {c: payload(c) for c in r.CLOUDS},
+                        valid["rates"], .2, budget=6)
+        self.assertEqual(r.load(self.path)["schema"], 2)
+        self.assertEqual(r.load(self.path)["budget"], 1.5)
+
+    def test_cumulative_retry_contains_budget_preserves_clock_pending_safety(self):
+        self.cumulative_plan({"COMMUNITY": 2, "SECURE": 2})
+        self.reject_create()
+        before = self.path.read_bytes()
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                          retry_payload=payload("COMMUNITY"), retry_hourly=3.7)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.api.create_error = r.ApiError(500)
+        with self.assertRaises(r.ApiError):
+            self.create("SECURE", 1010)
+        self.api.create_error = None
+        state = r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1020,
+                              retry_payload=payload("COMMUNITY"), retry_hourly=3.5)
+        self.assertEqual(state["forecast"], 5.5 + .2 + .15)
+        self.assertEqual(state["prior_spend"], .15)
+        self.assertEqual((state["t0"], state["deadline"]), (1000, 4600))
+        self.assertEqual(len(self.api.rows), 2)
+        for cloud in r.CLOUDS:
+            with self.assertRaises(r.AdapterError):
+                self.create(cloud, 1020)
+            with self.assertRaises(r.AdapterError):
+                r.create_once(self.path, cloud, self.api, now=lambda: 1020,
+                              retry_payload=payload(cloud), retry_hourly=1)
+        self.assertEqual(len(self.api.rows), 2)
+
+    def test_cli_cumulative_plan_includes_prior_spend_and_pending_reserve(self):
+        files = {}
+        for cloud, gpu in (("COMMUNITY", "NVIDIA H100 NVL"), ("SECURE", "NVIDIA A100-SXM4-80GB")):
+            files[cloud] = self.path.with_name(cloud + ".json")
+            body = payload(cloud)
+            body["gpu"]["id"] = gpu
+            r.save(files[cloud], body)
+        path = self.path.with_name("cli-cumulative.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = r.main(["plan", "--state", str(path), "--budget", "6", "--prior-spend", ".15",
+                             "--extra-reserve", ".90", "--community-hourly", "2.60", "--secure-hourly", "1.60",
+                             "--community-payload", str(files["COMMUNITY"]), "--secure-payload", str(files["SECURE"])])
+        self.assertEqual(result, 0)
+        state = r.load(path)
+        self.assertEqual(state["schema"], 3)
+        self.assertAlmostEqual(state["forecast"], 5.25)
+        self.assertIsNone(state["t0"])
+        self.assertEqual(state["extra_reserve"], .9)
+        self.assertEqual(state["prior_spend"], .15)
+        self.assertEqual(self.api.calls, [])
+
     def reject_create(self, cloud="COMMUNITY", now=1000):
         self.api.fail_status = 400
         try:

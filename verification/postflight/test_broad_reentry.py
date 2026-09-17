@@ -67,15 +67,24 @@ class BroadTests(unittest.TestCase):
         rows = b.schedule(manifest)
         self.assertEqual(len(rows), 16)
         self.assertEqual(sum(r["required"] for r in rows), 8)
-        self.assertEqual([b.row_id(r) for r in rows[:2]], ["k36-lower-moat/audit", "k36-span/audit"])
-        self.assertEqual([b.row_id(r) for r in rows[8:10]], ["k36-span/profile-full", "k36-span/profile-ee"])
+        required = ["k36-span/audit", "k36-lower-moat/audit", "k34-span/audit",
+                    "k34-span/profile-ee", "k34-span/profile-full", "k32-span/audit",
+                    "k32-span/profile-full", "k32-span/profile-ee"]
+        optional = ["k36-span/profile-full", "k36-span/profile-ee", "k26-span/audit",
+                    "k26-span/profile-ee", "k26-span/profile-full", "k40-span/audit",
+                    "k40-span/profile-ee", "k40-span/profile-full"]
+        self.assertEqual([b.row_id(r) for r in rows if r["required"]], required)
+        self.assertEqual([b.row_id(r) for r in rows], required + optional)
+        original_by_id = {b.row_id(r): r for r in b.schedule(original)}
+        for row in rows:
+            self.assertEqual(row, {**original_by_id[b.row_id(row)], "required": b.row_id(row) in required})
         self.assertEqual(list(dict.fromkeys(r["k_sq"] for r in rows if r["required"])), [36, 34, 32])
         self.assertIn("boundary_semantics_assertion_contract", manifest["verification_test_regex"])
         rows[0]["r_inner"] = 1
-        self.assertEqual(b.schedule(manifest)[0]["r_inner"], 72739560)
+        self.assertEqual(b.schedule(manifest)[0]["r_inner"], 80000000)
         self.assertEqual(original, b.load_manifest())
         changed = json.loads(b.RUNPOD_MANIFEST.read_text())
-        changed["required"][0] = "k36-span/audit"
+        changed["required"][0] = "k36-lower-moat/audit"
         target = self.out / "mutated.json"
         b.base.write(target, changed)
         with self.assertRaises(b.base.ReentryError):
@@ -106,10 +115,14 @@ class BroadTests(unittest.TestCase):
         overrides = b.operational_overrides(args)
         repaired = b.apply_operational_overrides(manifest, overrides)
         original_rows, repaired_rows = b.schedule(manifest), b.schedule(repaired)
-        self.assertEqual(original_rows[0]["audit_cap"], 420)
-        self.assertEqual(repaired_rows[0]["audit_cap"], 900)
-        self.assertEqual(b.command(self.out, original_rows[0], manifest), b.command(self.out, repaired_rows[0], repaired))
-        repaired_rows[0]["audit_cap"] = 420
+        lower = next(r for r in original_rows if b.row_id(r) == "k36-lower-moat/audit")
+        repaired_lower = next(r for r in repaired_rows if b.row_id(r) == "k36-lower-moat/audit")
+        self.assertEqual(b.row_id(repaired_rows[0]), "k36-span/audit")
+        self.assertEqual(original_rows[0], repaired_rows[0])
+        self.assertEqual(lower["audit_cap"], 420)
+        self.assertEqual(repaired_lower["audit_cap"], 900)
+        self.assertEqual(b.command(self.out, lower, manifest), b.command(self.out, repaired_lower, repaired))
+        repaired_lower["audit_cap"] = 420
         self.assertEqual(original_rows, repaired_rows)
         epoch = b.parse_utc("2026-09-17T12:00:00Z")
         with patch.object(b.time, "time", return_value=epoch + 30 * 60), patch.object(b.time, "monotonic", return_value=100):
@@ -135,7 +148,24 @@ class BroadTests(unittest.TestCase):
         plan = json.loads(stream.getvalue())
         self.assertEqual(plan["operational_overrides"], {"repair_build_seconds": 300, "lower_moat_timeout_seconds": 900})
         self.assertEqual(plan["deadlines"], b.deadline_identity(args))
-        self.assertEqual(plan["executions"][0]["audit_cap"], 900)
+        self.assertEqual(b.row_id(plan["executions"][0]), "k36-span/audit")
+        self.assertEqual(plan["executions"][0]["audit_cap"], 600)
+        lower = next(r for r in plan["executions"] if b.row_id(r) == "k36-lower-moat/audit")
+        self.assertEqual(lower["audit_cap"], 900)
+
+    def test_runpod_optional_rows_require_every_core_row_complete(self):
+        required = [b.row_id(r) for r in b.schedule(b.load_runpod_manifest()) if r["required"]]
+        for incomplete in required:
+            with self.subTest(incomplete=incomplete):
+                e = self.runpod_experiment()
+                e.m["execution_order"] = [r for r in b.schedule(e.m) if not r["required"]]
+                for state in e.rows:
+                    if state["required"]:
+                        state["execution_status"] = "FAILED" if state["id"] == incomplete else "COMPLETED"
+                with patch.object(e, "build", side_effect=AssertionError("optional build before core")), \
+                        patch.object(e, "run_row", side_effect=AssertionError("optional row before core")):
+                    e.queue()
+                self.assertTrue(all(s["execution_status"] == "BLOCKED_DEPENDENCY" for s in e.rows if not s["required"]))
 
     def test_runpod_retry_inherits_deadlines_and_expired_fails_before_child(self):
         first, retry = self.runpod_experiment(5), self.runpod_experiment(19)
@@ -201,6 +231,7 @@ class BroadTests(unittest.TestCase):
             "89": ["NVIDIA GeForce RTX 4090", "NVIDIA L40", "NVIDIA L40S", "NVIDIA RTX 6000 Ada Generation"],
             "86": ["NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3090 Ti", "NVIDIA A40", "NVIDIA RTX A6000"],
             "80": ["NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-40GB", "NVIDIA A100-SXM4-80GB"],
+            "90": ["NVIDIA H100 NVL", "NVIDIA H100 PCIe", "NVIDIA H100 80GB HBM3"],
         }
         self.assertEqual(set(b.GPU_ARCHITECTURES), {gpu for models in expected.values() for gpu in models})
         row = self.rows[0]
@@ -221,7 +252,8 @@ class BroadTests(unittest.TestCase):
                     b.validate_profile(profile, row, b.command(self.out, row, self.m), SHA, self.m, gpu)
                     for field in ("cuda_arch", "identity"):
                         wrong = copy.deepcopy(profile)
-                        wrong["build"][field] = "sm_90" if field == "cuda_arch" else f"campaign_main_cuda:{SHA}:sm_90"
+                        wrong_arch = "sm_89" if arch == "90" else "sm_90"
+                        wrong["build"][field] = wrong_arch if field == "cuda_arch" else f"campaign_main_cuda:{SHA}:{wrong_arch}"
                         with self.assertRaises(b.base.ReentryError):
                             b.validate_profile(wrong, row, b.command(self.out, row, self.m), SHA, self.m, gpu)
         for unsupported in ("NVIDIA GeForce RTX 5090", "NVIDIA RTX PRO 6000 Blackwell Server Edition", "NVIDIA H100"):
@@ -229,12 +261,13 @@ class BroadTests(unittest.TestCase):
                 b.validate_gpu_identity(f"{unsupported}, GPU-abc, 96000", unsupported)
 
     def test_explicit_gpu_plan_and_build_architecture(self):
-        for gpu, arch in ((b.DEFAULT_GPU, "89"), ("NVIDIA A40", "86"), ("NVIDIA A100 80GB PCIe", "80")):
+        for gpu, arch in ((b.DEFAULT_GPU, "89"), ("NVIDIA A40", "86"), ("NVIDIA A100 80GB PCIe", "80"),
+                          ("NVIDIA H100 NVL", "90"), ("NVIDIA H100 PCIe", "90"), ("NVIDIA H100 80GB HBM3", "90")):
             with self.subTest(gpu=gpu), redirect_stdout(io.StringIO()) as stream:
                 b.main(["plan", "--out", str(self.out / "absent"), "--source-sha", SHA, "--expected-gpu", gpu])
                 planned = json.loads(stream.getvalue())
                 self.assertEqual((planned["expected_gpu"], planned["cuda_arch"]), (gpu, f"sm_{arch}"))
-                args = SimpleNamespace(out=self.out / arch, source_sha=SHA, expected_gpu=gpu)
+                args = SimpleNamespace(out=self.out / gpu, source_sha=SHA, expected_gpu=gpu)
                 args.out.mkdir()
                 e = b.Experiment(args, self.m)
                 e.m = copy.deepcopy(e.m)
@@ -250,7 +283,8 @@ class BroadTests(unittest.TestCase):
                     return {"returncode": 0}
                 with patch.object(e, "process", side_effect=process), patch.object(b.base, "digest", return_value="fixture"):
                     e.build([36], include_verification=False)
-                self.assertIn(f"-DCMAKE_CUDA_ARCHITECTURES={arch}", configured[0])
+                self.assertEqual([flag for flag in configured[0] if flag.startswith("-DCMAKE_CUDA_ARCHITECTURES=")],
+                                 [f"-DCMAKE_CUDA_ARCHITECTURES={arch}"])
                 row = self.rows[0]
                 with patch.object(b, "validate_profile", side_effect=b.base.ReentryError("probe")) as check:
                     with self.assertRaisesRegex(b.base.ReentryError, "probe"):

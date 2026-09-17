@@ -32,7 +32,8 @@ GPU = "NVIDIA GeForce RTX 4090"
 SUPPORTED_GPUS = frozenset((GPU, "NVIDIA L40", "NVIDIA L40S", "NVIDIA RTX 6000 Ada Generation",
                           "NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3090 Ti", "NVIDIA A40",
                           "NVIDIA RTX A6000", "NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-40GB",
-                          "NVIDIA A100-SXM4-80GB"))
+                          "NVIDIA A100-SXM4-80GB", "NVIDIA H100 NVL", "NVIDIA H100 PCIe",
+                          "NVIDIA H100 80GB HBM3"))
 MAX_HOURLY = 2.02  # All-in running quote; operator checks compute itself is <= $2/hour.
 MAX_REQUESTS = 4
 HTTP_TIMEOUT = 15
@@ -135,22 +136,27 @@ def locked(path):
 
 def load(path):
     state = json.loads(path.read_text())
-    require(state.get("schema") in (1, 2) and set(state.get("pods", {})) == set(CLOUDS), "invalid campaign state")
+    require(state.get("schema") in (1, 2, 3) and set(state.get("pods", {})) == set(CLOUDS), "invalid campaign state")
     if state["schema"] == 1:
         require(state["budget"] == 1.50, "campaign limits changed")
     else:
-        validate_limits(state["budget"], {c: e["rate"] for c, e in state["pods"].items()}, state["extra_reserve"])
-        require(state["limits_sha256"] == digest({"budget": state["budget"], "duration": state["duration"],
-                "extra_reserve": state["extra_reserve"]}), "campaign limits changed")
+        validate_limits(state["budget"], {c: e["rate"] for c, e in state["pods"].items()}, state["extra_reserve"],
+                        state["prior_spend"] if state["schema"] == 3 else None)
+        limits = {"budget": state["budget"], "duration": state["duration"], "extra_reserve": state["extra_reserve"]}
+        if state["schema"] == 3:
+            limits["prior_spend"] = state["prior_spend"]
+        require(state["limits_sha256"] == digest(limits), "campaign limits changed")
     require(state["duration"] == RENTAL_SECONDS, "campaign limits changed")
-    require(sum(e["rate"] for e in state["pods"].values()) + state["extra_reserve"] == state["forecast"] <= state["budget"], "campaign forecast changed")
+    prior_spend = state["prior_spend"] if state["schema"] == 3 else 0
+    require(sum(e["rate"] for e in state["pods"].values()) + state["extra_reserve"] + prior_spend ==
+            state["forecast"] <= state["budget"], "campaign forecast changed")
     for cloud, entry in state["pods"].items():
         validate_payload(entry["payload"], cloud)
         if state["schema"] == 1:
             require(entry["payload"]["gpu"]["id"] == GPU, "legacy campaign GPU changed")
             require(entry["payload"]["gpu"]["minRamPerGpu"] >= 64, "legacy RAM placement filter must be at least 64GB")
         require(hashlib.sha256(json.dumps(entry["payload"], sort_keys=True).encode()).hexdigest() == entry["payload_sha256"], "create payload changed after planning")
-        if state["schema"] == 2:
+        if state["schema"] >= 2:
             require(len(entry["attempts"]) <= MAX_REQUESTS, "create attempt limit exceeded")
             require(digest(entry["planned_payload"]) == entry["planned_payload_sha256"], "original payload changed")
             for attempt in entry["attempts"]:
@@ -191,16 +197,26 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def validate_limits(budget, rates, reserve):
-    require(math.isfinite(budget) and 0 < budget <= 4.00, "explicit campaign budget must be positive and at most $4")
-    require(math.isfinite(reserve) and reserve >= 0.10, "at least $0.10 explicit fee reserve required")
-    require(set(rates) == set(CLOUDS) and all(math.isfinite(r) and 0 < r <= MAX_HOURLY for r in rates.values()),
-            "positive finite all-in hourly quotes capped at $2.02 required")
-    require(sum(rates.values()) + reserve <= budget, "two-host forecast plus reserve exceeds campaign budget")
+def validate_limits(budget, rates, reserve, prior_spend=None):
+    cumulative = prior_spend is not None
+    maximum_budget = 6.00 if cumulative else 4.00
+    require(type(budget) in (int, float) and math.isfinite(budget) and 0 < budget <= maximum_budget,
+            "positive budget required; maximum $6 with explicit prior spend, otherwise $4")
+    require(type(reserve) in (int, float) and math.isfinite(reserve) and reserve >= 0.10,
+            "at least $0.10 explicit fee reserve required")
+    prior_spend = prior_spend if cumulative else 0
+    require(type(prior_spend) in (int, float) and math.isfinite(prior_spend) and prior_spend >= 0,
+            "finite nonnegative prior spend required")
+    maximum_rate = budget - prior_spend - reserve if cumulative else MAX_HOURLY
+    require(set(rates) == set(CLOUDS) and
+            all(type(r) in (int, float) and math.isfinite(r) and 0 < r <= maximum_rate for r in rates.values()),
+            "positive finite all-in hourly quotes within the campaign's rate ceiling required")
+    require(sum(rates.values()) + reserve + prior_spend <= budget,
+            "prior spend plus two-host forecast and reserve exceeds campaign budget")
 
 
-def make_plan(path, payloads, rates, reserve, budget=1.50):
-    validate_limits(budget, rates, reserve)
+def make_plan(path, payloads, rates, reserve, budget=1.50, prior_spend=None):
+    validate_limits(budget, rates, reserve, prior_spend)
     campaign = "gm-" + uuid.uuid4().hex[:16]
     pods = {}
     for cloud in CLOUDS:
@@ -215,6 +231,10 @@ def make_plan(path, payloads, rates, reserve, budget=1.50):
              "limits_sha256": digest({"budget": budget, "duration": RENTAL_SECONDS, "extra_reserve": reserve}),
              "extra_reserve": reserve, "forecast": sum(rates.values()) + reserve,
              "t0": None, "deadline": None, "cleanup_at": None, "guard": None, "pods": pods}
+    if prior_spend is not None:
+        state.update(schema=3, prior_spend=prior_spend, forecast=state["forecast"] + prior_spend,
+                     limits_sha256=digest({"budget": budget, "duration": RENTAL_SECONDS,
+                                           "extra_reserve": reserve, "prior_spend": prior_spend}))
     with locked(path):
         require(not path.exists(), "state already exists; reuse its immutable campaign")
         save(path, state)
@@ -336,7 +356,7 @@ def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=F
                 replacement = json.loads(json.dumps(entry["payload"]))
                 replacement["gpu"]["minRamPerGpu"] = 64
             else:
-                require(state["schema"] == 2, "legacy campaigns do not allow placement substitution")
+                require(state["schema"] >= 2, "legacy campaigns do not allow placement substitution")
                 replacement = json.loads(json.dumps(retry_payload))
                 replacement["name"] = entry["payload"]["name"]
                 validate_payload(replacement, cloud)
@@ -350,7 +370,8 @@ def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=F
                         "placement retry may change only GPU, RAM filter, data centers and quote")
                 rates = {c: e["rate"] for c, e in state["pods"].items()}
                 rates[cloud] = retry_hourly
-                validate_limits(state["budget"], rates, state["extra_reserve"])
+                validate_limits(state["budget"], rates, state["extra_reserve"],
+                                state["prior_spend"] if state["schema"] == 3 else None)
             rows = list_all_pods(api)
             require(not any(row.get("name") == entry["payload"]["name"] for row in rows), "rejected create has a matching Pod; reconcile instead")
             entry["payload"] = replacement
@@ -359,17 +380,18 @@ def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=F
                 entry["ram_retry_used"] = True
             else:
                 entry["rate"] = retry_hourly
-                state["forecast"] = sum(e["rate"] for e in state["pods"].values()) + state["extra_reserve"]
+                state["forecast"] = (sum(e["rate"] for e in state["pods"].values()) + state["extra_reserve"] +
+                                     (state["prior_spend"] if state["schema"] == 3 else 0))
             current = now()
             guard_live(state, current)
         else:
             require(entry["phase"] == "PLANNED", "create already attempted; reconcile, never retry POST")
-        # Each schema2 cloud owns one budgeted slot. A pending peer cannot make
+        # Each schema2/3 cloud owns one budgeted slot. A pending peer cannot make
         # this cloud duplicate a Pod: this target is either never attempted or
         # definitively rejected and checked absent above. A PENDING target never
         # reaches this point.
         require(not any(e["phase"] == "PENDING" for e in state["pods"].values()) or
-                (state["schema"] == 2 and entry["phase"] in ("PLANNED", "REJECTED")),
+                (state["schema"] >= 2 and entry["phase"] in ("PLANNED", "REJECTED")),
                 "resolve ambiguous creation before another placement retry")
         require(not any(e.get("price_exceeded") for e in state["pods"].values()), "quoted price exceeded")
         if state["t0"] is None:
@@ -449,6 +471,7 @@ def cleanup_state(state, api=api_call):
 
 def summary(state):
     return {"campaign": state["campaign"], "t0": state["t0"], "deadline": state["deadline"],
+            "budget_usd": state["budget"], "prior_spend_usd": state.get("prior_spend", 0),
             "cleanup_at": state["cleanup_at"], "forecast_usd": state["forecast"],
             "guard": state["guard"], "pods": {c: {k: e.get(k) for k in
             ("phase", "id", "status", "ssh", "price_exceeded", "payload_sha256", "gpu_memory_gb",
@@ -522,9 +545,10 @@ def main(argv=None):
     parser.add_argument("--community-hourly", type=float)
     parser.add_argument("--secure-hourly", type=float)
     parser.add_argument("--extra-reserve", type=float, default=0.20)
-    parser.add_argument("--budget", type=float, default=1.50, help="explicit total campaign ceiling, at most $4 (default $1.50)")
+    parser.add_argument("--budget", type=float, default=1.50, help="total ceiling: up to $6 with --prior-spend, otherwise $4 (default $1.50)")
+    parser.add_argument("--prior-spend", type=float, help="explicit conservative prior campaign charges; enables cumulative budget accounting")
     parser.add_argument("--retry-payload", type=Path, help="explicit placement replacement after definitive HTTP400")
-    parser.add_argument("--retry-hourly", type=float, help="replacement all-in hourly quote, capped at $2.02")
+    parser.add_argument("--retry-hourly", type=float, help="replacement all-in hourly quote within saved campaign limits")
     parser.add_argument("--retry-rejected-ram64", action="store_true", help="one explicit retry after reviewed HTTP400 and empty inventory; never ambiguous creates")
     args = parser.parse_args(argv)
     try:
@@ -533,7 +557,8 @@ def main(argv=None):
             require(all((args.community_payload, args.secure_payload, args.community_hourly, args.secure_hourly)), "plan requires both payload files and hourly quotes")
             state = make_plan(args.state, {"COMMUNITY": json.loads(args.community_payload.read_text()),
                 "SECURE": json.loads(args.secure_payload.read_text())},
-                {"COMMUNITY": args.community_hourly, "SECURE": args.secure_hourly}, args.extra_reserve, args.budget)
+                {"COMMUNITY": args.community_hourly, "SECURE": args.secure_hourly}, args.extra_reserve,
+                args.budget, args.prior_spend)
         elif args.command == "create":
             require(args.cloud is not None, "create requires --cloud")
             state = create_once(args.state, args.cloud, retry_rejected_ram64=args.retry_rejected_ram64,
