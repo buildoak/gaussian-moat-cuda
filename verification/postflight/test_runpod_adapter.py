@@ -175,6 +175,44 @@ class AdapterTests(unittest.TestCase):
                               retry_payload=replacement, retry_hourly=rate)
         self.assertEqual(len(r.load(self.path)["pods"]["COMMUNITY"]["attempts"]), 1)
 
+    def test_successful_retry_clears_current_failure_and_preserves_rejection(self):
+        problem = {"title": "No capacity", "detail": "no instances"}
+        def reject(method, path, body=None):
+            raise r.ApiError(400, problem)
+        with self.assertRaises(r.ApiError):
+            r.create_once(self.path, "COMMUNITY", reject, now=lambda: 1000)
+        rejected = copy.deepcopy(r.load(self.path)["pods"]["COMMUNITY"]["attempts"][0])
+        state = r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010,
+                              retry_payload=payload("COMMUNITY"), retry_hourly=.34)
+        entry = state["pods"]["COMMUNITY"]
+        self.assertEqual(entry["phase"], "TRACKED")
+        self.assertNotIn("error_status", entry)
+        self.assertNotIn("problem", entry)
+        current = r.summary(state)["pods"]["COMMUNITY"]
+        self.assertIsNone(current["error_status"])
+        self.assertIsNone(current["problem"])
+        self.assertEqual(entry["attempts"][0], rejected)
+        self.assertEqual(rejected["error_status"], 400)
+        self.assertEqual(rejected["problem"], problem)
+        self.assertEqual(entry["attempts"][1]["response_status"], 201)
+        persisted = r.load(self.path)["pods"]["COMMUNITY"]
+        self.assertEqual(persisted, entry)
+
+    def test_reconciled_allocation_clears_current_failure_preserves_history(self):
+        self.api.create_error = r.ApiError(500, {"detail": "ambiguous creation"})
+        with self.assertRaises(r.ApiError):
+            self.create()
+        state = r.load(self.path)
+        history = copy.deepcopy(state["pods"]["COMMUNITY"]["attempts"])
+        r.reconcile(state, self.api)
+        entry = state["pods"]["COMMUNITY"]
+        self.assertEqual(entry["phase"], "TRACKED")
+        self.assertNotIn("error_status", entry)
+        self.assertNotIn("problem", entry)
+        self.assertEqual(entry["attempts"], history)
+        self.assertEqual(history[0]["error_status"], 500)
+        self.assertEqual(history[0]["problem"], {"detail": "ambiguous creation"})
+
     def test_placement_retry_ambiguous_and_matching_inventory_block(self):
         self.api.fail_status = 503
         with self.assertRaises(r.ApiError):

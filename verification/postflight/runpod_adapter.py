@@ -284,6 +284,8 @@ def reconcile(state, api=api_call):
             entry["phase"] = "TRACKED"
             entry["status"] = row["status"]
             entry["ssh"] = ssh_endpoint(row)
+            entry.pop("error_status", None)
+            entry.pop("problem", None)
             entry["gpu_memory_gb"] = row.get("gpu", {}).get("memory")
             entry["actual_cost_hourly"] = row.get("cost")
             cost = row.get("cost")
@@ -385,6 +387,8 @@ def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=F
             require(code == 201, "unexpected create status; reconcile without retry")
             verify_identity(row, entry)
             entry.update(id=row["id"], phase="TRACKED", status=row["status"], ssh=ssh_endpoint(row))
+            entry.pop("error_status", None)
+            entry.pop("problem", None)
             entry["gpu_memory_gb"] = row.get("gpu", {}).get("memory")
             entry["actual_cost_hourly"] = row.get("cost")
             attempt.update(response_status=201, id=row["id"])
