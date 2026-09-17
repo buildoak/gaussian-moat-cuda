@@ -233,3 +233,32 @@ catalog availability must be checked again, and matching placement must succeed
 without weakening the effective-memory requirement or resetting an existing
 attempt's clock. Once an attempt's create window expires, a new rental attempt
 requires an explicit fresh-window decision rather than editing its state.
+
+## Flexible-GPU checkpoint — September 17, 2026
+
+A later authorized campaign allocated one Community RTX 3090, compiled
+`sm_86`, and passed the unchanged effective-memory gate (57.42 GiB available).
+An initial lower-K36 audit timed out at 420 seconds. A separately hashed fresh
+attempt used the explicit 300-second build / 900-second lower-audit repair
+allowances and completed the same lower geometry in 561.5 seconds. No scientific
+implementation or acceptance gate changed. The original hour was preserved.
+
+Seven of eight Community core executions completed: lower K36 full ingest plus
+512-sample agreement, K32/K34 audits and both timing pairs. K36 positive lacked
+its full remaining reservation; all optional rows stayed blocked. Expected
+nonsquare-boundary rejection grades were retained. A Secure create returned
+HTTP500 without an ID and was not retried; repeated inventory remained empty
+for that slot. This is partial execution, not two-cloud validation.
+
+Both attempt archives and their 280/405 internal hashes were verified locally.
+The exact Community Pod was terminated; authenticated GET404, empty complete
+Pod inventory and empty network-volume inventory confirmed known-resource
+cleanup. The unresolved Secure intent remains watched independently.
+
+Operational lessons: calibrate allowances before rental for the selected GPU;
+capture actual power limits/throttle flags without changing host settings;
+and do not infer campaign completion from low VRAM. Dispatch buffers are freed
+between batches, while CPU sampling/composition continues. Final profiles and
+samples appear only near campaign completion; sparse stage progress remains
+unimplemented. Single paired timings are observations, not controlled cloud
+benchmarks. After the status-history clarity fix, 99 local tests pass.
