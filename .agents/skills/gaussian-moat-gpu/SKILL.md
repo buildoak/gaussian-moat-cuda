@@ -23,6 +23,10 @@ batch work is `static-annulus`; do not add source/origin machinery implicitly.
   bundle, build/test hazards, deadlines, observation files, and collection.
 - [K36 reentry](../../../reference/k36-vast-reentry.md): smaller reproduction
   workflow, source packaging, bootstrap, and host checks.
+- [Runpod reentry](../../../reference/runpod-reentry.md): direct v2 lifecycle
+  adapter, guarded creation, selective shared-clock bundle and current live
+  validation limits. Read this before Runpod execution; catalog stock does not
+  establish a host meeting the RAM filter.
 
 Read the runbook that matches the task; reuse its runner instead of inventing
 another harness. Historical rental authorizations, offers, budgets, image pins,
