@@ -148,6 +148,7 @@ def load(path):
         validate_payload(entry["payload"], cloud)
         if state["schema"] == 1:
             require(entry["payload"]["gpu"]["id"] == GPU, "legacy campaign GPU changed")
+            require(entry["payload"]["gpu"]["minRamPerGpu"] >= 64, "legacy RAM placement filter must be at least 64GB")
         require(hashlib.sha256(json.dumps(entry["payload"], sort_keys=True).encode()).hexdigest() == entry["payload_sha256"], "create payload changed after planning")
         if state["schema"] == 2:
             require(len(entry["attempts"]) <= MAX_REQUESTS, "create attempt limit exceeded")
@@ -165,8 +166,8 @@ def validate_payload(payload, cloud):
     require(payload.get("cloud") == cloud, "payload cloud mismatch")
     gpu = payload.get("gpu", {})
     require(gpu.get("id") in SUPPORTED_GPUS and gpu.get("count") == 1, "exactly one supported GPU required")
-    require(type(gpu.get("minRamPerGpu")) is int and gpu["minRamPerGpu"] >= 64,
-            "RAM placement filter must be at least 64GB; verify 48GiB effective remotely")
+    require(type(gpu.get("minRamPerGpu")) is int and gpu["minRamPerGpu"] >= 52,
+            "RAM placement filter must be at least 52GB; verify 48GiB effective remotely")
     require(re.fullmatch(r"[^\s]+@sha256:[0-9a-f]{64}", payload.get("image", "")), "digest-pinned image required")
     require(payload.get("startSsh") is True and payload.get("ports") == ["22/tcp"], "direct SSH required; expose only 22/tcp")
     require(not payload.get("templateId") and not payload.get("registry"), "explicit public image required; no template inheritance")
@@ -361,11 +362,12 @@ def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=F
             guard_live(state, current)
         else:
             require(entry["phase"] == "PLANNED", "create already attempted; reconcile, never retry POST")
-        # A first request in the other cloud cannot duplicate an ambiguous Pod:
-        # both cloud slots are already included in the shared forecast. Placement
-        # retries still wait for every ambiguous request to resolve.
+        # Each schema2 cloud owns one budgeted slot. A pending peer cannot make
+        # this cloud duplicate a Pod: this target is either never attempted or
+        # definitively rejected and checked absent above. A PENDING target never
+        # reaches this point.
         require(not any(e["phase"] == "PENDING" for e in state["pods"].values()) or
-                (state["schema"] == 2 and entry["phase"] == "PLANNED"),
+                (state["schema"] == 2 and entry["phase"] in ("PLANNED", "REJECTED")),
                 "resolve ambiguous creation before another placement retry")
         require(not any(e.get("price_exceeded") for e in state["pods"].values()), "quoted price exceeded")
         if state["t0"] is None:
