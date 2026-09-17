@@ -56,9 +56,17 @@ operator process), with output redirected to the private campaign log:
 python3 -B verification/postflight/runpod_adapter.py guard --state /ABS/campaign.json
 ```
 
-Require ARMED and a live PID/healthy recent heartbeat before creation. The
+Require ARMED, a live PID, and a healthy error-free inventory reconciliation
+within 30 seconds (`last_success`), as well as a fresh heartbeat, before
+creation. An HTTP403/502 or any reconciliation error blocks creation even if
+the heartbeat is current or an earlier inventory check succeeded. Initial
+errors never emit ARMED; a later successful check can arm the guard. The
 guard watches the campaign file before the first Pod exists. It reconciles
 pending creates after controller failure and learns newly returned IDs.
+API errors never disable deadline cleanup attempts. Requests identify this
+client as `gaussian-moat-runpod/1`; a public-schema HTTP200 does not establish
+authenticated API health. If live behavior disagrees with these gates, verify
+the exact launched script path/SHA before trusting an earlier ARMED log.
 
 ```sh
 python3 -B verification/postflight/runpod_adapter.py create --state /ABS/campaign.json --cloud COMMUNITY

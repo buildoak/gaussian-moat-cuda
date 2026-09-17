@@ -72,7 +72,8 @@ class AdapterTests(unittest.TestCase):
 
     def arm(self, now=1000):
         state = r.load(self.path)
-        state["guard"] = {"pid": os.getpid(), "heartbeat": now, "healthy": True}
+        state["guard"] = {"pid": os.getpid(), "heartbeat": now, "healthy": True,
+                          "last_success": now, "errors": []}
         r.save(self.path, state)
 
     def create(self, cloud="COMMUNITY", now=1000):
@@ -311,6 +312,72 @@ class AdapterTests(unittest.TestCase):
         self.assertNotIn("SECRET", result["detail"])
         self.assertNotIn("another-secret", result["detail"])
         self.assertNotIn("third-secret", result["detail"])
+
+    def test_initial_api_errors_never_arm_or_allow_create(self):
+        for status in (403, 502):
+            self.api.fail_status = status
+            with contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(InterruptedError):
+                r.guard(self.path, self.api, now=lambda: 1000, monotonic=lambda: 0,
+                        sleep=lambda _: (_ for _ in ()).throw(InterruptedError()))
+            record = r.load(self.path)["guard"]
+            self.assertFalse(record["healthy"])
+            self.assertTrue(record["errors"])
+            self.assertNotIn('"event": "ARMED"', output.getvalue())
+            with self.assertRaises(r.AdapterError):
+                self.create()
+        self.assertFalse(any(method == "POST" for method, _, _ in self.api.calls))
+
+    def test_resumed_success_arms_after_initial_failure(self):
+        self.api.fail_status = 502
+        ticks = [1000]
+        def advance(_):
+            if ticks[0] == 1000:
+                self.api.fail_status = None
+                ticks[0] = 1005
+            else:
+                raise InterruptedError()
+        with contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(InterruptedError):
+            r.guard(self.path, self.api, now=lambda: ticks[0], monotonic=lambda: 0, sleep=advance)
+        record = r.load(self.path)["guard"]
+        self.assertEqual(record["last_success"], 1005)
+        self.assertEqual(record["errors"], [])
+        self.assertTrue(record["healthy"])
+        self.assertEqual(output.getvalue().count('"event": "ARMED"'), 1)
+        self.create(now=1005)
+
+    def test_last_good_inventory_does_not_override_new_error(self):
+        self.api.fail_status = 403
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(InterruptedError):
+            r.guard(self.path, self.api, now=lambda: 1005, monotonic=lambda: 0,
+                    sleep=lambda _: (_ for _ in ()).throw(InterruptedError()))
+        record = r.load(self.path)["guard"]
+        self.assertEqual(record["last_success"], 1000)
+        self.assertEqual(record["heartbeat"], 1005)
+        with self.assertRaises(r.AdapterError):
+            self.create(now=1005)
+        record.update(healthy=True, errors=[], heartbeat=1100)
+        with self.assertRaises(r.AdapterError):
+            r.guard_live({"guard": record}, 1100)
+
+    def test_unhealthy_guard_still_attempts_due_cleanup(self):
+        self.create()
+        self.api.fail_status = 403
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(InterruptedError):
+            r.guard(self.path, self.api, now=lambda: 4360, monotonic=lambda: 0,
+                    sleep=lambda _: (_ for _ in ()).throw(InterruptedError()))
+        self.assertIn(("GET", "/pods/pod1", None), self.api.calls)
+        self.assertFalse(r.load(self.path)["guard"]["healthy"])
+
+    def test_http_request_has_truthful_user_agent(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value = response
+        response.status = 200
+        response.read.return_value = b"{}"
+        with mock.patch.dict(os.environ, {"RUNPOD_API_KEY": "test"}), \
+             mock.patch.object(r.urllib.request, "urlopen", return_value=response) as opener:
+            r.api_call("GET", "/pods")
+        request = opener.call_args.args[0]
+        self.assertEqual(request.get_header("User-agent"), "gaussian-moat-runpod/1")
 
 
 if __name__ == "__main__":
