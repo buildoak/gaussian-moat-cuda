@@ -135,10 +135,34 @@ compiler, build flags and binary hashes. Prepare Python >=3.11 with mpmath1.3.0
 environment and verified optional JSON source before starting selected builds.
 The separately reviewed `verification/postflight/runpod_bootstrap.sh` provides
 the project's host/bootstrap checks using Python 3.11 and a pinned uv binary;
-inspect its live interface before use. Bootstrap is bounded by original minute
-10; initial builds by minute20. A fresh-build repair after that cutoff must stop
-rather than reset the clock. Later reserve remains available for collection or
-transfer repairs.
+inspect its live interface before use. Default cutoffs remain original minute
+10 for bootstrap and minute20 for initial builds. Without an explicit bounded
+repair override, a fresh build after minute20 must stop. Later reserve remains
+available for collection or transfer repairs.
+
+For a reviewed operational repair, the broad runner accepts two optional flags
+only with `--bundle runpod`:
+
+- `--repair-build-seconds N` accepts 1..300 seconds from this runner's start,
+  including host checks, recovery drill, build and tests. It replaces the
+  default build cutoff for this attempt and is capped by the original absolute
+  science deadline. It does not extend bootstrap's minute-10 cutoff.
+- `--lower-moat-timeout-seconds N` accepts 1..900 seconds and replaces only the
+  `k36-lower-moat/audit` execution cap (default 420 seconds). It leaves geometry,
+  command flags, evidence requirements and other row caps unchanged. Admission
+  still reserves checker time within the original science deadline.
+
+Neither flag is automatic. Record the repair reason, failed attempt path,
+exact source SHA and packet hash, and explicitly selected flag values before
+launch; preserve the failed evidence and use a fresh attempt/output directory.
+Review `plan` with those same flags and unchanged absolute campaign/seal
+deadlines. The plan and result record `operational_overrides`; execution also
+records the effective repair build deadline. Preserve source identity checks,
+math, geometry, and all scientific acceptance gates. These allowances consume
+remaining time; they neither establish a general GPU speed expectation nor
+authorize implicit cap growth or repeated allowance resets. Science still ends
+at original minute48, sealing at minute56, and rental cleanup retains the
+original one-hour deadline and guard.
 
 Noninteractive SSH can omit `/usr/local/cuda/bin` even when CUDA 12.4 is
 installed. Bootstrap now prefixes the image's trusted CUDA/NVIDIA directories
