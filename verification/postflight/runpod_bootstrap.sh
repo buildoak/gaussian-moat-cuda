@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Fresh-host setup only; no credentials or provider lifecycle actions.
 set -euo pipefail
+# Noninteractive SSH may omit the pinned image's CUDA/NVIDIA tool directories.
+export PATH="/usr/local/cuda/bin:/usr/local/nvidia/bin:${PATH:-/usr/bin:/bin}"
 if [[ $# != 5 ]]; then
   echo 'usage: bash runpod_bootstrap.sh SOURCE_SHA SOURCE_ARCHIVE_SHA JSON_ARCHIVE_SHA CAMPAIGN_DEADLINE_UTC SEAL_DEADLINE_UTC' >&2
   exit 2

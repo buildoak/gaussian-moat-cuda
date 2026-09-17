@@ -26,8 +26,10 @@ explicit cloud, `startSsh:true`, `ports:["22/tcp"]`, at least 10GB container
 disk, and `mounts:{"persistent":{"size":40,"path":"/workspace"}}`.
 No templates or independent network volumes. `env` may contain only public
 SSH keys (`PUBLIC_KEY`/`SSH_PUBLIC_KEY`), never credentials. Do not include
-secrets in startup commands either. Prefer `gpu.minRamPerGpu:128`; 64GB is an
-allowed placement filter if needed, but a filter does not establish capacity.
+secrets in startup commands either. Schema-2 plans permit
+`gpu.minRamPerGpu` >=52GB; prefer more RAM when placement allows it. Schema-1
+campaigns retain their >=64GB filter. Decimal placement GB is not available
+GiB, and a filter does not establish capacity.
 On-host checks still require >=48GiB effective available RAM, >=15GiB disk,
 one actual idle explicitly selected GPU, at least 23000MiB VRAM and working
 tools. Never weaken those gates. Supported CUDA 12.4 alternatives are L40/L40S
@@ -106,8 +108,12 @@ New schema-2 plans also permit a reviewed alternative through
 The quote is all-in running cost; independently check GPU compute is <=$2/hour.
 This requires definitive HTTP400, no allocated ID, and no matching Pod in the
 full inventory. Only GPU model, RAM filter and data-center selection may change;
-image/storage/SSH remain fixed. At most four explicit requests per cloud, no
-unresolved ambiguous request, and the original T0 and total budget survive.
+image/storage/SSH remain fixed. At most four explicit requests per cloud, and
+the original T0 and total budget survive. A PENDING target can never be retried.
+In schema 2, a PENDING peer cloud does not block the independent target's first
+request or reviewed HTTP400 retry: that target must still be PLANNED or
+definitively REJECTED with no ID and no exact-name inventory match. Schema 1
+still blocks creation while either cloud has an ambiguous pending request.
 Every request, hash and quote is retained. A successfully allocated Pod is not
 eligible for replacement through this path. Schema-1 campaigns retain their
 original 4090-only contract. Prepare alternatives before starting the clock.
@@ -133,6 +139,17 @@ inspect its live interface before use. Bootstrap is bounded by original minute
 10; initial builds by minute20. A fresh-build repair after that cutoff must stop
 rather than reset the clock. Later reserve remains available for collection or
 transfer repairs.
+
+Noninteractive SSH can omit `/usr/local/cuda/bin` even when CUDA 12.4 is
+installed. Bootstrap now prefixes the image's trusted CUDA/NVIDIA directories
+before checking tools. A separate SSH/tmux launch does not inherit bootstrap's
+environment: explicitly export
+`PATH="/usr/local/cuda/bin:/usr/local/nvidia/bin:$PATH"` in the runner's launch
+shell too, before invoking Python/uv. Retain the extracted uv tool directory
+in PATH when using that binary. If bootstrap fails before source extraction,
+the same attempt may retry after fixing PATH only if the original minute-10
+deadline and all fresh-destination/hash checks still pass; do not reset its
+clock or overwrite an already extracted checkout.
 
 Pass the original shared absolute clock to the Runpod-enabled broad runner;
 do not use the old full-hour-after-bootstrap invocation. Follow its frozen
@@ -171,7 +188,7 @@ Contracts: [v2 OpenAPI](https://api.runpod.io/v2/openapi.json),
 [storage](https://docs.runpod.io/pods/storage/types). The Vast guard must not
 be substituted: Runpod IDs, SSH fields, lifecycle states and cleanup differ.
 
-## Live validation checkpoint — September 17, 2026
+## Historical initial-attempt checkpoint — September 17, 2026
 
 Local verification passed 29 adapter tests and 50 broad/K36 runner tests.
 Authenticated inventory/catalog/guard requests succeeded with the explicit
