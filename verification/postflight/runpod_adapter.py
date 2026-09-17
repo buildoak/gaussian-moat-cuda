@@ -6,7 +6,7 @@
 """Small operator-side Runpod v2 adapter. Never upload this process's credentials.
 
 Local guards contain spending; they are not a provider-enforced cost cap.
-Creation is attempted at most once per cloud, including ambiguous responses.
+Ambiguous creation is never retried. Explicit placement retries are bounded.
 """
 
 import argparse
@@ -29,6 +29,12 @@ import uuid
 API = "https://api.runpod.io/v2"
 CLOUDS = ("COMMUNITY", "SECURE")
 GPU = "NVIDIA GeForce RTX 4090"
+SUPPORTED_GPUS = frozenset((GPU, "NVIDIA L40", "NVIDIA L40S", "NVIDIA RTX 6000 Ada Generation",
+                          "NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3090 Ti", "NVIDIA A40",
+                          "NVIDIA RTX A6000", "NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-40GB",
+                          "NVIDIA A100-SXM4-80GB"))
+MAX_HOURLY = 2.02  # All-in running quote; operator checks compute itself is <= $2/hour.
+MAX_REQUESTS = 4
 HTTP_TIMEOUT = 15
 RENTAL_SECONDS = 3600
 CLEANUP_SECONDS = 3360
@@ -129,12 +135,25 @@ def locked(path):
 
 def load(path):
     state = json.loads(path.read_text())
-    require(state.get("schema") == 1 and set(state.get("pods", {})) == set(CLOUDS), "invalid campaign state")
-    require(state["budget"] == 1.50 and state["duration"] == RENTAL_SECONDS, "campaign limits changed")
+    require(state.get("schema") in (1, 2) and set(state.get("pods", {})) == set(CLOUDS), "invalid campaign state")
+    if state["schema"] == 1:
+        require(state["budget"] == 1.50, "campaign limits changed")
+    else:
+        validate_limits(state["budget"], {c: e["rate"] for c, e in state["pods"].items()}, state["extra_reserve"])
+        require(state["limits_sha256"] == digest({"budget": state["budget"], "duration": state["duration"],
+                "extra_reserve": state["extra_reserve"]}), "campaign limits changed")
+    require(state["duration"] == RENTAL_SECONDS, "campaign limits changed")
     require(sum(e["rate"] for e in state["pods"].values()) + state["extra_reserve"] == state["forecast"] <= state["budget"], "campaign forecast changed")
     for cloud, entry in state["pods"].items():
         validate_payload(entry["payload"], cloud)
+        if state["schema"] == 1:
+            require(entry["payload"]["gpu"]["id"] == GPU, "legacy campaign GPU changed")
         require(hashlib.sha256(json.dumps(entry["payload"], sort_keys=True).encode()).hexdigest() == entry["payload_sha256"], "create payload changed after planning")
+        if state["schema"] == 2:
+            require(len(entry["attempts"]) <= MAX_REQUESTS, "create attempt limit exceeded")
+            require(digest(entry["planned_payload"]) == entry["planned_payload_sha256"], "original payload changed")
+            for attempt in entry["attempts"]:
+                require(digest(attempt["request"]) == attempt["payload_sha256"], "attempt payload changed")
     if state["t0"] is not None:
         require(state["deadline"] == state["t0"] + RENTAL_SECONDS and
                 state["cleanup_at"] == state["t0"] + CLEANUP_SECONDS, "campaign deadline changed")
@@ -145,7 +164,7 @@ def validate_payload(payload, cloud):
     require(isinstance(payload, dict), "payload must be an object")
     require(payload.get("cloud") == cloud, "payload cloud mismatch")
     gpu = payload.get("gpu", {})
-    require(gpu.get("id") == GPU and gpu.get("count") == 1, "exactly one RTX 4090 required")
+    require(gpu.get("id") in SUPPORTED_GPUS and gpu.get("count") == 1, "exactly one supported GPU required")
     require(type(gpu.get("minRamPerGpu")) is int and gpu["minRamPerGpu"] >= 64,
             "RAM placement filter must be at least 64GB; verify 48GiB effective remotely")
     require(re.fullmatch(r"[^\s]+@sha256:[0-9a-f]{64}", payload.get("image", "")), "digest-pinned image required")
@@ -167,10 +186,20 @@ def validate_payload(payload, cloud):
     require(set(payload) <= allowed, "unapproved create payload fields")
 
 
-def make_plan(path, payloads, rates, reserve):
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def validate_limits(budget, rates, reserve):
+    require(math.isfinite(budget) and 0 < budget <= 4.00, "explicit campaign budget must be positive and at most $4")
     require(math.isfinite(reserve) and reserve >= 0.10, "at least $0.10 explicit fee reserve required")
-    require(all(math.isfinite(r) and r > 0 for r in rates.values()), "positive finite hourly quotes required")
-    require(sum(rates.values()) + reserve <= 1.50, "two-host forecast plus reserve exceeds $1.50")
+    require(set(rates) == set(CLOUDS) and all(math.isfinite(r) and 0 < r <= MAX_HOURLY for r in rates.values()),
+            "positive finite all-in hourly quotes capped at $2.02 required")
+    require(sum(rates.values()) + reserve <= budget, "two-host forecast plus reserve exceeds campaign budget")
+
+
+def make_plan(path, payloads, rates, reserve, budget=1.50):
+    validate_limits(budget, rates, reserve)
     campaign = "gm-" + uuid.uuid4().hex[:16]
     pods = {}
     for cloud in CLOUDS:
@@ -179,8 +208,10 @@ def make_plan(path, payloads, rates, reserve):
         payload["name"] = campaign + "-" + cloud.lower()
         pods[cloud] = {"payload": payload, "rate": rates[cloud], "phase": "PLANNED", "id": None,
                        "requested_at": None, "attempts": [], "ram_retry_used": False,
+                       "planned_payload": json.loads(json.dumps(payload)), "planned_payload_sha256": digest(payload),
                        "payload_sha256": hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()}
-    state = {"schema": 1, "campaign": campaign, "budget": 1.50, "duration": RENTAL_SECONDS,
+    state = {"schema": 2, "campaign": campaign, "budget": budget, "duration": RENTAL_SECONDS,
+             "limits_sha256": digest({"budget": budget, "duration": RENTAL_SECONDS, "extra_reserve": reserve}),
              "extra_reserve": reserve, "forecast": sum(rates.values()) + reserve,
              "t0": None, "deadline": None, "cleanup_at": None, "guard": None, "pods": pods}
     with locked(path):
@@ -216,7 +247,7 @@ def verify_identity(row, entry):
     payload = entry["payload"]
     require(row.get("name") == payload["name"] and row.get("cloud") == payload["cloud"] and
             row.get("image") == payload["image"], "Pod name/cloud/image mismatch")
-    require(row.get("gpu", {}).get("id") == GPU and row["gpu"].get("count") == 1, "Pod GPU mismatch")
+    require(row.get("gpu", {}).get("id") == payload["gpu"]["id"] and row["gpu"].get("count") == 1, "Pod GPU mismatch")
     require(row.get("status") in STATES and not row.get("cluster"), "invalid Pod state/ownership")
     require(not row.get("mounts", {}).get("network"), "unexpected independent volume")
     try:
@@ -283,22 +314,49 @@ def guard_live(state, now):
         raise AdapterError("independent guard process is absent") from None
 
 
-def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=False):
+def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=False,
+                retry_payload=None, retry_hourly=None):
     with locked(path):
         state = load(path)
         current = now()
         guard_live(state, current)
         entry = state["pods"][cloud]
-        if retry_rejected_ram64:
+        require(not (retry_rejected_ram64 and retry_payload is not None), "choose only one explicit retry mode")
+        require((retry_payload is None) == (retry_hourly is None), "placement retry requires payload and all-in hourly quote")
+        if retry_rejected_ram64 or retry_payload is not None:
             require(entry["phase"] == "REJECTED" and entry.get("error_status") == 400 and entry["id"] is None,
-                    "RAM retry requires a definitively rejected HTTP400 with no allocated ID")
-            require(not entry["ram_retry_used"] and entry["payload"]["gpu"]["minRamPerGpu"] == 128,
-                    "only one explicit 128-to-64GB retry is allowed")
+                    "retry requires a definitively rejected HTTP400 with no allocated ID")
+            require(len(entry["attempts"]) < MAX_REQUESTS, "at most four explicit create requests per cloud")
+            if retry_rejected_ram64:
+                require(not entry["ram_retry_used"] and entry["payload"]["gpu"]["minRamPerGpu"] == 128,
+                        "only one explicit 128-to-64GB retry is allowed")
+                replacement = json.loads(json.dumps(entry["payload"]))
+                replacement["gpu"]["minRamPerGpu"] = 64
+            else:
+                require(state["schema"] == 2, "legacy campaigns do not allow placement substitution")
+                replacement = json.loads(json.dumps(retry_payload))
+                replacement["name"] = entry["payload"]["name"]
+                validate_payload(replacement, cloud)
+                def fixed_fields(body):
+                    fixed = json.loads(json.dumps(body))
+                    fixed.pop("dataCenterIds", None)
+                    fixed["gpu"].pop("id", None)
+                    fixed["gpu"].pop("minRamPerGpu", None)
+                    return fixed
+                require(fixed_fields(replacement) == fixed_fields(entry["payload"]),
+                        "placement retry may change only GPU, RAM filter, data centers and quote")
+                rates = {c: e["rate"] for c, e in state["pods"].items()}
+                rates[cloud] = retry_hourly
+                validate_limits(state["budget"], rates, state["extra_reserve"])
             rows = list_all_pods(api)
             require(not any(row.get("name") == entry["payload"]["name"] for row in rows), "rejected create has a matching Pod; reconcile instead")
-            entry["payload"]["gpu"]["minRamPerGpu"] = 64
-            entry["payload_sha256"] = hashlib.sha256(json.dumps(entry["payload"], sort_keys=True).encode()).hexdigest()
-            entry["ram_retry_used"] = True
+            entry["payload"] = replacement
+            entry["payload_sha256"] = digest(replacement)
+            if retry_rejected_ram64:
+                entry["ram_retry_used"] = True
+            else:
+                entry["rate"] = retry_hourly
+                state["forecast"] = sum(e["rate"] for e in state["pods"].values()) + state["extra_reserve"]
             current = now()
             guard_live(state, current)
         else:
@@ -311,6 +369,7 @@ def create_once(path, cloud, api=api_call, now=time.time, retry_rejected_ram64=F
         # Save the attempt BEFORE any possible network side effect, including DNS.
         entry.update(phase="PENDING", requested_at=current)
         attempt = {"requested_at": current, "payload_sha256": entry["payload_sha256"],
+                   "rate": entry["rate"],
                    "request": json.loads(json.dumps(entry["payload"]))}
         entry["attempts"].append(attempt)
         save(path, state)
@@ -452,6 +511,9 @@ def main(argv=None):
     parser.add_argument("--community-hourly", type=float)
     parser.add_argument("--secure-hourly", type=float)
     parser.add_argument("--extra-reserve", type=float, default=0.20)
+    parser.add_argument("--budget", type=float, default=1.50, help="explicit total campaign ceiling, at most $4 (default $1.50)")
+    parser.add_argument("--retry-payload", type=Path, help="explicit placement replacement after definitive HTTP400")
+    parser.add_argument("--retry-hourly", type=float, help="replacement all-in hourly quote, capped at $2.02")
     parser.add_argument("--retry-rejected-ram64", action="store_true", help="one explicit retry after reviewed HTTP400 and empty inventory; never ambiguous creates")
     args = parser.parse_args(argv)
     try:
@@ -460,10 +522,12 @@ def main(argv=None):
             require(all((args.community_payload, args.secure_payload, args.community_hourly, args.secure_hourly)), "plan requires both payload files and hourly quotes")
             state = make_plan(args.state, {"COMMUNITY": json.loads(args.community_payload.read_text()),
                 "SECURE": json.loads(args.secure_payload.read_text())},
-                {"COMMUNITY": args.community_hourly, "SECURE": args.secure_hourly}, args.extra_reserve)
+                {"COMMUNITY": args.community_hourly, "SECURE": args.secure_hourly}, args.extra_reserve, args.budget)
         elif args.command == "create":
             require(args.cloud is not None, "create requires --cloud")
-            state = create_once(args.state, args.cloud, retry_rejected_ram64=args.retry_rejected_ram64)
+            state = create_once(args.state, args.cloud, retry_rejected_ram64=args.retry_rejected_ram64,
+                                retry_payload=json.loads(args.retry_payload.read_text()) if args.retry_payload else None,
+                                retry_hourly=args.retry_hourly)
         elif args.command == "guard":
             return guard(args.state)
         else:

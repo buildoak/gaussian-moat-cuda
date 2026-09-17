@@ -6,9 +6,12 @@ This adapter is operator-side lifecycle plumbing, not a scientific runner.
 
 ## Authorized limits and preparation
 
-One RTX 4090 in COMMUNITY and one in SECURE; $1.50 forecast allocation across
-both; one shared 60-minute clock from the first create POST. No replacement
-Pods, automatic creation retry, GPU substitution, or reset clock. Terminate
+One GPU in COMMUNITY and one in SECURE; $1.50 default forecast allocation across
+both; one shared 60-minute clock from the first create POST. On September 17
+the user broadened eligible hardware from RTX 4090 to a suitable NVIDIA
+alternative costing at most $2/GPU-hour. The total budget remains separately
+authorized: `--budget` is a limit, not permission to spend it. No replacement
+Pods, automatic creation retry, or reset clock. Terminate
 even when evidence collection is incomplete. The guard begins termination at
 minute 56 to reserve four minutes for provider confirmation. It continues
 cleanup attempts and emits DEADLINE_EXCEEDED if provider/local failure defeats
@@ -18,7 +21,7 @@ being unavailable.
 Before spending, refresh official v2 catalog availability/pricing, confirm
 funding, pin and inspect the actual development image (CUDA compiler and SSH
 startup), prepare exact source and dependency packet hashes, and run local
-adapter/runner tests. Payloads must use an image digest, one exact RTX 4090,
+adapter/runner tests. Payloads must use an image digest, one exact supported GPU,
 explicit cloud, `startSsh:true`, `ports:["22/tcp"]`, at least 10GB container
 disk, and `mounts:{"persistent":{"size":40,"path":"/workspace"}}`.
 No templates or independent network volumes. `env` may contain only public
@@ -26,7 +29,15 @@ SSH keys (`PUBLIC_KEY`/`SSH_PUBLIC_KEY`), never credentials. Do not include
 secrets in startup commands either. Prefer `gpu.minRamPerGpu:128`; 64GB is an
 allowed placement filter if needed, but a filter does not establish capacity.
 On-host checks still require >=48GiB effective available RAM, >=15GiB disk,
-one actual idle RTX 4090, 24GB VRAM and working tools. Never weaken those gates.
+one actual idle explicitly selected GPU, at least 23000MiB VRAM and working
+tools. Never weaken those gates. Supported CUDA 12.4 alternatives are L40/L40S
+and RTX6000 Ada (`sm_89`); RTX3090/Ti, A40 and RTXA6000 (`sm_86`); and the
+listed A100 PCIe/SXM4 variants (`sm_80`). Use exact model names from live CLI
+help and catalog; do not infer a Blackwell-compatible build from newer drivers.
+Pass `--expected-gpu 'EXACT MODEL'` to the broad runner. It checks hardware
+before building and binds profile identity to the selected architecture.
+Different GPU models confound a pure Community-versus-Secure speed comparison;
+report hardware-qualified observations, not a cloud-only speed ranking.
 
 ## Operator CLI
 
@@ -45,7 +56,8 @@ python3 -B verification/postflight/runpod_adapter.py plan \
 Those prices are examples, not fresh quotes. Each hourly input is a conservative
 upper bound for its selected Pod's running charges. The explicit extra reserve
 must cover storage/transfer and other fees not in those quotes; minimum $0.10.
-The one-hour sum plus reserve must fit $1.50. The API's returned `cost` is also
+The one-hour sum plus reserve must fit the authorized budget ($1.50 by default).
+The API's returned `cost` is also
 checked against its planned rate; an excess triggers guard cleanup. This is
 forecast containment, not authoritative invoicing.
 
@@ -88,6 +100,17 @@ confirms no exact-name Pod and no ID was returned. It preserves the original
 request/hash/error in attempt history and the original T0/budget. Other
 HTTP/transport failures cannot use this path. Creation remains limited to the
 original first five minutes; no automatic RAM relaxation is implemented.
+
+New schema-2 plans also permit a reviewed alternative through
+`create --state /ABS/campaign.json --cloud SECURE --retry-payload /ABS/alternative.json --retry-hourly 0.54`.
+The quote is all-in running cost; independently check GPU compute is <=$2/hour.
+This requires definitive HTTP400, no allocated ID, and no matching Pod in the
+full inventory. Only GPU model, RAM filter and data-center selection may change;
+image/storage/SSH remain fixed. At most four explicit requests per cloud, no
+unresolved ambiguous request, and the original T0 and total budget survive.
+Every request, hash and quote is retained. A successfully allocated Pod is not
+eligible for replacement through this path. Schema-1 campaigns retain their
+original 4090-only contract. Prepare alternatives before starting the clock.
 
 The read-only `inspect` prints saved state; `reconcile` refreshes it from API.
 Only use its validated `ssh.host`, `ssh.port`, `ssh.username` after RUNNING.

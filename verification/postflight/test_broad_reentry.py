@@ -152,6 +152,88 @@ class BroadTests(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(b.base.ReentryError):
                 b.validate_gpu_identity(output)
 
+    def test_explicit_gpu_models_architectures_and_profile_identity(self):
+        expected = {
+            "89": ["NVIDIA GeForce RTX 4090", "NVIDIA L40", "NVIDIA L40S", "NVIDIA RTX 6000 Ada Generation"],
+            "86": ["NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3090 Ti", "NVIDIA A40", "NVIDIA RTX A6000"],
+            "80": ["NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-40GB", "NVIDIA A100-SXM4-80GB"],
+        }
+        self.assertEqual(set(b.GPU_ARCHITECTURES), {gpu for models in expected.values() for gpu in models})
+        row = self.rows[0]
+        for arch, models in expected.items():
+            for gpu in models:
+                with self.subTest(gpu=gpu):
+                    identity = b.validate_gpu_identity(f"{gpu}, GPU-abc, 24564", gpu)
+                    self.assertEqual(identity["cuda_arch"], f"sm_{arch}")
+                    wrong_gpu = "NVIDIA A40" if gpu != "NVIDIA A40" else b.DEFAULT_GPU
+                    with self.assertRaises(b.base.ReentryError):
+                        b.validate_gpu_identity(f"{wrong_gpu}, GPU-abc, 24564", gpu)
+                    for bad in (f"{gpu}, GPU-abc, 22999", f"{gpu}, , 24564",
+                                f"{gpu}, GPU-abc, 24564\n{gpu}, GPU-def, 24564"):
+                        with self.assertRaises(b.base.ReentryError):
+                            b.validate_gpu_identity(bad, gpu)
+                    profile = self.profile(row)
+                    profile["build"].update(cuda_arch=f"sm_{arch}", identity=f"campaign_main_cuda:{SHA}:sm_{arch}")
+                    b.validate_profile(profile, row, b.command(self.out, row, self.m), SHA, self.m, gpu)
+                    for field in ("cuda_arch", "identity"):
+                        wrong = copy.deepcopy(profile)
+                        wrong["build"][field] = "sm_90" if field == "cuda_arch" else f"campaign_main_cuda:{SHA}:sm_90"
+                        with self.assertRaises(b.base.ReentryError):
+                            b.validate_profile(wrong, row, b.command(self.out, row, self.m), SHA, self.m, gpu)
+        for unsupported in ("NVIDIA GeForce RTX 5090", "NVIDIA RTX PRO 6000 Blackwell Server Edition", "NVIDIA H100"):
+            with self.assertRaises(b.base.ReentryError):
+                b.validate_gpu_identity(f"{unsupported}, GPU-abc, 96000", unsupported)
+
+    def test_explicit_gpu_plan_and_build_architecture(self):
+        for gpu, arch in ((b.DEFAULT_GPU, "89"), ("NVIDIA A40", "86"), ("NVIDIA A100 80GB PCIe", "80")):
+            with self.subTest(gpu=gpu), redirect_stdout(io.StringIO()) as stream:
+                b.main(["plan", "--out", str(self.out / "absent"), "--source-sha", SHA, "--expected-gpu", gpu])
+                planned = json.loads(stream.getvalue())
+                self.assertEqual((planned["expected_gpu"], planned["cuda_arch"]), (gpu, f"sm_{arch}"))
+                args = SimpleNamespace(out=self.out / arch, source_sha=SHA, expected_gpu=gpu)
+                args.out.mkdir()
+                e = b.Experiment(args, self.m)
+                e.m = copy.deepcopy(e.m)
+                e.m["cuda_tests"] = []
+                configured = []
+                def process(cmd, logs, label, *args, **kwargs):
+                    logs.mkdir(exist_ok=True)
+                    if label == "configure-k36":
+                        configured.append(cmd)
+                        Path(cmd[cmd.index("-B") + 1]).mkdir()
+                    if label == "test-list-k36":
+                        b.base.write(logs / f"{label}.stdout.log", {"tests": []})
+                    return {"returncode": 0}
+                with patch.object(e, "process", side_effect=process), patch.object(b.base, "digest", return_value="fixture"):
+                    e.build([36], include_verification=False)
+                self.assertIn(f"-DCMAKE_CUDA_ARCHITECTURES={arch}", configured[0])
+                row = self.rows[0]
+                with patch.object(b, "validate_profile", side_effect=b.base.ReentryError("probe")) as check:
+                    with self.assertRaisesRegex(b.base.ReentryError, "probe"):
+                        e.checks(row, self.out, [], {}, {})
+                self.assertEqual(check.call_args.args[-1], gpu)
+
+    def test_wrong_actual_gpu_fails_before_build(self):
+        target = self.out / "execute"
+        def process(cmd, logs, label, *args, **kwargs):
+            logs.mkdir(exist_ok=True)
+            output = {"gpu-processes": "", "gpu-memory": "49140\n",
+                      "gpu-identity": "NVIDIA A40, GPU-abc, 49140\n"}.get(label, "fixture")
+            (logs / f"{label}.stdout.log").write_text(output)
+            return {"returncode": 0}
+        with patch.object(b.platform, "system", return_value="Linux"), \
+                patch.object(b.os, "sched_getaffinity", return_value={0}, create=True), \
+                patch.object(b.base, "verify_source", return_value={}), \
+                patch.object(b.base, "effective_memory", return_value={"effective_available_bytes": 48 * 2**30}), \
+                patch.object(b.shutil, "disk_usage", return_value=SimpleNamespace(free=16 * 2**30)), \
+                patch.object(b.Experiment, "process", side_effect=process), \
+                patch.object(b.Experiment, "build", side_effect=AssertionError("built mismatched GPU")) as build, \
+                patch.object(b.base, "collect", return_value="fixture"), redirect_stdout(io.StringIO()):
+            self.assertEqual(b.main(["execute", "--out", str(target), "--source-sha", SHA,
+                                     "--expected-gpu", "NVIDIA L40S"]), 1)
+        build.assert_not_called()
+        self.assertIn("exact NVIDIA L40S", b.pf.load_json(target / "result.json")["error"])
+
     def test_nested_cgroup_observer_paths_include_all_ancestors(self):
         root = self.out / "cgroup"
         membership = self.out / "membership"
@@ -215,7 +297,9 @@ class BroadTests(unittest.TestCase):
             self.assertEqual(b.main(["plan", "--out", str(target), "--source-sha", SHA,
                                      "--json-source", str(target / "absent-cache")]), 0)
         self.assertFalse(target.exists())
-        self.assertEqual(len(json.loads(stream.getvalue())["executions"]), 19)
+        planned = json.loads(stream.getvalue())
+        self.assertEqual(len(planned["executions"]), 19)
+        self.assertEqual((planned["expected_gpu"], planned["cuda_arch"]), (b.DEFAULT_GPU, "sm_89"))
 
     def test_commands_audit_vs_profile_pairs_and_nonsquare_override(self):
         for row in self.rows:
