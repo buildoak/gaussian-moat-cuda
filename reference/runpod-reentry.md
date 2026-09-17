@@ -147,3 +147,25 @@ Contracts: [v2 OpenAPI](https://api.runpod.io/v2/openapi.json),
 [SSH](https://docs.runpod.io/pods/configuration/use-ssh),
 [storage](https://docs.runpod.io/pods/storage/types). The Vast guard must not
 be substituted: Runpod IDs, SSH fields, lifecycle states and cleanup differ.
+
+## Live validation checkpoint — September 17, 2026
+
+Local verification passed 29 adapter tests and 50 broad/K36 runner tests.
+Authenticated inventory/catalog/guard requests succeeded with the explicit
+client identifier; Python's default identifier was rejected with HTTP403.
+The existing guard correctly refused to arm during API failure. Its clock
+rollback/restart behavior was independently corrected and regression-tested.
+
+Both Community and Secure rejected single-4090 placement at 128GB, then at
+64GB host RAM, with definitive HTTP400 capacity errors. Every retry preserved
+the original campaign clock and rejected-request history. No Pod ID was issued.
+Post-attempt inventory and network volumes were empty, with zero recorded spend.
+This demonstrates API/placement handling, not live cleanup of an allocated Pod.
+
+No remote bootstrap, CUDA build, scientific case, sample/certificate check,
+resource profile or artifact transfer ran. Those remain unvalidated host gates.
+Do not call the recipe fully battle-tested or the experiment complete. Current
+catalog availability must be checked again, and matching placement must succeed
+without weakening the effective-memory requirement or resetting an existing
+attempt's clock. Once an attempt's create window expires, a new rental attempt
+requires an explicit fresh-window decision rather than editing its state.
