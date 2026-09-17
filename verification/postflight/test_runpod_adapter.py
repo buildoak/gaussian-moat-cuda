@@ -1,0 +1,317 @@
+import contextlib
+import copy
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+import urllib.error
+
+import runpod_adapter as r
+
+
+def payload(cloud):
+    return {"cloud": cloud, "image": "runpod/test@sha256:" + "a" * 64,
+            "gpu": {"id": r.GPU, "count": 1, "minRamPerGpu": 64},
+            "disk": 20, "mounts": {"persistent": {"size": 40, "path": "/workspace"}},
+            "ports": ["22/tcp"], "startSsh": True, "env": {"PUBLIC_KEY": "ssh-ed25519 AAAA fixture"}}
+
+
+class Fake:
+    def __init__(self):
+        self.rows = {}
+        self.calls = []
+        self.create_error = None
+        self.fail_status = None
+        self.delete_ambiguous = False
+        self.now = 1000
+
+    def pod(self, body, ident):
+        return {**copy.deepcopy(body), "id": ident, "status": "RUNNING", "actions": ["terminate", "stop"],
+                "createdAt": r.stamp(self.now), "cost": .34 if body["cloud"] == "COMMUNITY" else .74,
+                "ssh": {"proxy": None, "direct": {"host": "203.0.113.5", "port": 2211, "username": "root"}}}
+
+    def __call__(self, method, path, body=None):
+        self.calls.append((method, path, body))
+        if self.fail_status:
+            raise r.ApiError(self.fail_status)
+        if method == "POST" and path == "/pods":
+            row = self.pod(body, "pod" + str(len(self.rows) + 1))
+            self.rows[row["id"]] = row
+            if self.create_error:
+                raise self.create_error
+            return 201, copy.deepcopy(row)
+        if method == "GET" and path.startswith("/pods?"):
+            return 200, {"pods": copy.deepcopy(list(self.rows.values())), "pagination": {"hasNextPage": False, "nextCursor": None}}
+        ident = path.split("/")[2]
+        if ident not in self.rows:
+            raise r.ApiError(404)
+        if method == "GET":
+            return 200, copy.deepcopy(self.rows[ident])
+        if method == "POST" and path.endswith("/action"):
+            if body != {"action": "terminate"}:
+                raise AssertionError("unexpected mutation")
+            del self.rows[ident]
+            if self.delete_ambiguous:
+                raise r.ApiError()
+            return 204, None
+        raise AssertionError((method, path))
+
+
+class AdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = Path(self.temp.name) / "campaign.json"
+        self.api = Fake()
+        self.state = r.make_plan(self.path, {c: payload(c) for c in r.CLOUDS},
+                                 {"COMMUNITY": .34, "SECURE": .74}, .20)
+        self.arm()
+
+    def arm(self, now=1000):
+        state = r.load(self.path)
+        state["guard"] = {"pid": os.getpid(), "heartbeat": now, "healthy": True}
+        r.save(self.path, state)
+
+    def create(self, cloud="COMMUNITY", now=1000):
+        return r.create_once(self.path, cloud, self.api, now=lambda: now)
+
+    def test_plan_is_local_and_shared_budget(self):
+        self.assertEqual(self.state["forecast"], 1.28)
+        self.assertIsNone(self.state["t0"])
+        self.assertEqual(self.api.calls, [])
+        with self.assertRaises(r.AdapterError):
+            r.make_plan(self.path.with_name("bad.json"), {c: payload(c) for c in r.CLOUDS},
+                        {"COMMUNITY": .8, "SECURE": .8}, .2)
+
+    def test_create_intent_fsynced_before_post(self):
+        original = self.api
+        def check(method, path, body=None):
+            if method == "POST":
+                persisted = r.load(self.path)
+                self.assertEqual(persisted["pods"]["COMMUNITY"]["phase"], "PENDING")
+                self.assertEqual(persisted["deadline"], 4600)
+            return original(method, path, body)
+        state = r.create_once(self.path, "COMMUNITY", check, now=lambda: 1000)
+        self.assertEqual(state["pods"]["COMMUNITY"]["id"], "pod1")
+
+    def test_two_hosts_share_original_clock(self):
+        self.create()
+        self.arm(1010)
+        state = self.create("SECURE", 1010)
+        self.assertEqual(state["t0"], 1000)
+        self.assertEqual(state["deadline"], 4600)
+        self.assertEqual(len(self.api.rows), 2)
+        with self.assertRaises(r.AdapterError):
+            self.create("SECURE", 1010)
+
+    def test_ambiguous_create_never_reposts_and_reconciles(self):
+        self.api.create_error = r.ApiError()
+        with self.assertRaises(r.ApiError):
+            self.create()
+        with self.assertRaises(r.AdapterError):
+            self.create()
+        with self.assertRaises(r.AdapterError):
+            self.create("SECURE")
+        state = r.load(self.path)
+        r.reconcile(state, self.api)
+        self.assertEqual(state["pods"]["COMMUNITY"]["id"], "pod1")
+        self.assertEqual(sum(m == "POST" for m, _, _ in self.api.calls), 1)
+
+    def test_empty_ambiguous_inventory_stays_pending(self):
+        self.api.fail_status = 500
+        with self.assertRaises(r.ApiError):
+            self.create()
+        self.api.fail_status = None
+        state = r.load(self.path)
+        r.reconcile(state, self.api)
+        self.assertEqual(state["pods"]["COMMUNITY"]["phase"], "PENDING")
+        self.assertTrue(r.cleanup_state(state, self.api))
+
+    def test_guard_missing_or_unhealthy_blocks_create(self):
+        for record in (None, {"pid": os.getpid(), "heartbeat": 1000, "healthy": False},
+                       {"pid": os.getpid(), "heartbeat": 900, "healthy": True}):
+            state = r.load(self.path)
+            state["guard"] = record
+            r.save(self.path, state)
+            with self.assertRaises(r.AdapterError):
+                self.create()
+        self.assertEqual(self.api.calls, [])
+
+    def test_late_and_clock_rollback_create_rejected(self):
+        self.create()
+        for now in (1400, 999):
+            self.arm(now)
+            with self.assertRaises(r.AdapterError):
+                self.create("SECURE", now)
+        self.assertEqual(len(self.api.rows), 1)
+
+    def test_state_deadline_and_payload_mutation_rejected(self):
+        self.create()
+        state = r.load(self.path)
+        state["deadline"] += 1
+        r.save(self.path, state)
+        with self.assertRaises(r.AdapterError):
+            r.load(self.path)
+        state["deadline"] -= 1
+        state["pods"]["SECURE"]["payload"]["gpu"]["minRamPerGpu"] = 128
+        r.save(self.path, state)
+        with self.assertRaises(r.AdapterError):
+            r.load(self.path)
+
+    def test_wrong_id_and_duplicate_name_never_terminate(self):
+        state = self.create()
+        row = self.api.rows.pop("pod1")
+        row["id"] = "other"
+        self.api.rows["other"] = row
+        self.assertTrue(r.cleanup_state(state, self.api))
+        self.assertIn("other", self.api.rows)
+        self.assertFalse(any(path.endswith("/action") for _, path, _ in self.api.calls))
+        self.api.rows["pod1"] = {**row, "id": "pod1"}
+        with self.assertRaises(r.AdapterError):
+            r.reconcile(state, self.api)
+
+    def test_terminate_204_followed_by_404_and_absence(self):
+        state = self.create()
+        self.assertEqual(r.cleanup_state(state, self.api), [])
+        self.assertEqual(state["pods"]["COMMUNITY"]["phase"], "TERMINATED")
+        self.assertEqual(self.api.rows, {})
+        self.assertEqual(r.cleanup_state(state, self.api), [])
+
+    def test_ambiguous_termination_reconciles_without_wrong_target(self):
+        state = self.create()
+        self.api.delete_ambiguous = True
+        self.assertTrue(r.cleanup_state(state, self.api))
+        self.assertEqual(r.cleanup_state(state, self.api), [])
+        self.assertEqual(state["pods"]["COMMUNITY"]["phase"], "TERMINATED")
+
+    def test_auth_and_ratelimit_never_confirm_cleanup(self):
+        state = self.create()
+        for code in (401, 429):
+            self.api.fail_status = code
+            self.assertTrue(r.cleanup_state(state, self.api))
+            self.assertNotEqual(state["pods"]["COMMUNITY"]["phase"], "TERMINATED")
+
+    def test_pagination_follows_cursor_even_empty_page(self):
+        calls = []
+        def pages(method, path):
+            calls.append(path)
+            if len(calls) == 1:
+                return 200, {"pods": [], "pagination": {"hasNextPage": True, "nextCursor": "x/+"}}
+            return 200, {"pods": [{"id": "p1"}], "pagination": {"hasNextPage": False, "nextCursor": None}}
+        self.assertEqual(r.list_all_pods(pages), [{"id": "p1"}])
+        self.assertIn("cursor=x%2F%2B", calls[1])
+
+    def test_invalid_pagination_rejected(self):
+        def repeat(*_):
+            return 200, {"pods": [], "pagination": {"hasNextPage": True, "nextCursor": "x"}}
+        with self.assertRaises(r.AdapterError):
+            r.list_all_pods(repeat)
+
+    def test_ssh_direct_only_and_validation(self):
+        state = self.create()
+        self.assertEqual(state["pods"]["COMMUNITY"]["ssh"]["port"], 2211)
+        row = self.api.rows["pod1"]
+        row["ssh"]["direct"] = None
+        self.assertIsNone(r.ssh_endpoint(row))
+        row["ssh"]["direct"] = {"host": "$(bad)", "port": 22, "username": "root"}
+        with self.assertRaises(r.AdapterError):
+            r.ssh_endpoint(row)
+
+    def test_payload_rejects_credentials_network_volume_wrong_gpu_ram(self):
+        for mutate in (lambda p: p["env"].update(RUNPOD_API_KEY="secret"),
+                       lambda p: p["mounts"].update(network=[{"volumeId": "v"}]),
+                       lambda p: p["gpu"].update(count=2),
+                       lambda p: p["gpu"].update(minRamPerGpu=41)):
+            body = payload("COMMUNITY")
+            mutate(body)
+            with self.assertRaises(r.AdapterError):
+                r.validate_payload(body, "COMMUNITY")
+
+    def test_guard_terminates_partial_at_original_cutoff(self):
+        self.create()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(r.guard(self.path, self.api, now=lambda: 4360,
+                                     monotonic=lambda: 0, sleep=lambda _: self.fail("must terminate")), 0)
+        self.assertEqual(self.api.rows, {})
+
+    def test_guard_monotonic_contains_wall_clock_rollback(self):
+        self.create()
+        walls = iter([4350, 4350, 1000])
+        monos = iter([0, 0, 11])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(r.guard(self.path, self.api, now=lambda: next(walls),
+                                     monotonic=lambda: next(monos), sleep=lambda _: None), 0)
+        self.assertEqual(self.api.rows, {})
+
+    def test_price_overrun_immediate_guard_cleanup(self):
+        self.create()
+        self.api.rows["pod1"]["cost"] = 1.60
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(r.guard(self.path, self.api, now=lambda: 1010,
+                                     monotonic=lambda: 0, sleep=lambda _: self.fail("must terminate")), 0)
+
+    def test_guard_restart_after_clock_rollback_advances_durable_time(self):
+        self.create()
+        self.arm(4355)
+        monos = iter([0, 0, 0, 6])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(r.guard(self.path, self.api, now=lambda: 1000,
+                                     monotonic=lambda: next(monos), sleep=lambda _: None), 0)
+        self.assertEqual(self.api.rows, {})
+
+    def test_http_errors_and_cli_do_not_expose_secrets(self):
+        secret = "SECRET_TOKEN_SENTINEL"
+        with mock.patch.dict(os.environ, {"RUNPOD_API_KEY": secret}), \
+             mock.patch.object(r.urllib.request, "urlopen", side_effect=urllib.error.HTTPError("url", 401, secret, {}, None)):
+            with self.assertRaises(r.ApiError) as caught:
+                r.api_call("GET", "/pods")
+            self.assertNotIn(secret, str(caught.exception))
+        with mock.patch.object(r, "create_once", side_effect=r.ApiError(401)), contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(r.main(["create", "--state", str(self.path), "--cloud", "COMMUNITY"]), 1)
+        self.assertNotIn(secret, output.getvalue())
+
+    def test_explicit_ram_retry_only_after_definitive_400(self):
+        state = r.load(self.path)
+        entry = state["pods"]["COMMUNITY"]
+        entry["payload"]["gpu"]["minRamPerGpu"] = 128
+        entry["payload_sha256"] = r.hashlib.sha256(json.dumps(entry["payload"], sort_keys=True).encode()).hexdigest()
+        r.save(self.path, state)
+        self.api.fail_status = 400
+        with self.assertRaises(r.ApiError):
+            self.create()
+        state = r.load(self.path)
+        self.assertEqual(state["pods"]["COMMUNITY"]["phase"], "REJECTED")
+        self.api.fail_status = None
+        state = r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010, retry_rejected_ram64=True)
+        entry = state["pods"]["COMMUNITY"]
+        self.assertEqual(entry["payload"]["gpu"]["minRamPerGpu"], 64)
+        self.assertEqual(entry["attempts"][0]["request"]["gpu"]["minRamPerGpu"], 128)
+        self.assertEqual(entry["attempts"][0]["error_status"], 400)
+        self.assertEqual(len(entry["attempts"]), 2)
+        self.assertEqual(state["t0"], 1000)
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1010, retry_rejected_ram64=True)
+
+    def test_ram_retry_cannot_bypass_ambiguous_failure(self):
+        self.api.fail_status = 503
+        with self.assertRaises(r.ApiError):
+            self.create()
+        self.api.fail_status = None
+        with self.assertRaises(r.AdapterError):
+            r.create_once(self.path, "COMMUNITY", self.api, now=lambda: 1000, retry_rejected_ram64=True)
+
+    def test_problem_fields_are_bounded_and_redacted(self):
+        with mock.patch.dict(os.environ, {"RUNPOD_API_KEY": "SECRET"}):
+            result = r.safe_problem(json.dumps({"detail": "capacity SECRET Bearer another-secret token=third-secret",
+                                                "title": "No capacity", "unrelated": "hidden"}))
+        self.assertEqual(set(result), {"detail", "title"})
+        self.assertNotIn("SECRET", result["detail"])
+        self.assertNotIn("another-secret", result["detail"])
+        self.assertNotIn("third-secret", result["detail"])
+
+
+if __name__ == "__main__":
+    unittest.main()

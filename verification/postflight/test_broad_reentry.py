@@ -49,6 +49,166 @@ class BroadTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in self.rows if r["variant"] == "audit" and r.get("certificate")], ["k36-span"])
         self.assertEqual([b.row_id(r) for r in self.rows[4:7]], ["k34-span/audit", "k34-span/profile-ee", "k34-span/profile-full"])
 
+    def runpod_args(self):
+        return SimpleNamespace(out=self.out, source_sha=SHA, bundle="runpod",
+                               campaign_deadline_utc="2026-09-17T12:48:00Z",
+                               seal_deadline_utc="2026-09-17T12:56:00Z")
+
+    def runpod_experiment(self, minute=5):
+        args = self.runpod_args()
+        epoch = b.parse_utc("2026-09-17T12:00:00Z")
+        with patch.object(b.time, "time", return_value=epoch + minute * 60), \
+                patch.object(b.time, "monotonic", return_value=100):
+            return b.Experiment(args, b.load_runpod_manifest())
+
+    def test_runpod_frozen_selection_and_independent_copies(self):
+        original = b.load_manifest()
+        manifest = b.load_runpod_manifest()
+        rows = b.schedule(manifest)
+        self.assertEqual(len(rows), 16)
+        self.assertEqual(sum(r["required"] for r in rows), 8)
+        self.assertEqual([b.row_id(r) for r in rows[:2]], ["k36-lower-moat/audit", "k36-span/audit"])
+        self.assertEqual([b.row_id(r) for r in rows[8:10]], ["k36-span/profile-full", "k36-span/profile-ee"])
+        self.assertEqual(list(dict.fromkeys(r["k_sq"] for r in rows if r["required"])), [36, 34, 32])
+        self.assertIn("boundary_semantics_assertion_contract", manifest["verification_test_regex"])
+        rows[0]["r_inner"] = 1
+        self.assertEqual(b.schedule(manifest)[0]["r_inner"], 72739560)
+        self.assertEqual(original, b.load_manifest())
+        changed = json.loads(b.RUNPOD_MANIFEST.read_text())
+        changed["required"][0] = "k36-span/audit"
+        target = self.out / "mutated.json"
+        b.base.write(target, changed)
+        with self.assertRaises(b.base.ReentryError):
+            b.load_runpod_manifest(target)
+
+    def test_runpod_plan_no_mutations_and_explicit_absolute_deadlines(self):
+        target = self.out / "absent"
+        args = self.runpod_args()
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("child launched")), redirect_stdout(io.StringIO()) as stream:
+            self.assertEqual(b.main(["plan", "--bundle", "runpod", "--out", str(target), "--source-sha", SHA,
+                                     "--campaign-deadline-utc", args.campaign_deadline_utc,
+                                     "--seal-deadline-utc", args.seal_deadline_utc]), 0)
+        planned = json.loads(stream.getvalue())
+        self.assertEqual(planned["initial_build_ks"], [36, 34, 32])
+        self.assertEqual(len(planned["executions"]), 16)
+        self.assertFalse(target.exists())
+
+    def test_runpod_retry_inherits_deadlines_and_expired_fails_before_child(self):
+        first, retry = self.runpod_experiment(5), self.runpod_experiment(19)
+        self.assertEqual(first.kill_at - first.started, 43 * 60)
+        self.assertEqual(retry.kill_at - retry.started, 29 * 60)
+        self.assertEqual(retry.build_at - retry.started, 60)
+        self.assertEqual(retry.seal_at - retry.kill_at, 480)
+        self.assertEqual(retry.kill_at - retry.child_deadline, 5)
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("child launched")):
+            for minute in (48, 57, -1):
+                with self.subTest(minute=minute), self.assertRaises(b.base.ReentryError):
+                    self.runpod_experiment(minute)
+        args = self.runpod_args()
+        for value in ("2026-09-17T12:56:00", "2026-09-17T12:56:00+04:00", "bad"):
+            with self.subTest(value=value), self.assertRaises(b.base.ReentryError):
+                b.parse_utc(value)
+        args.seal_deadline_utc = "2026-09-17T12:57:00Z"
+        with self.assertRaises(b.base.ReentryError):
+            b.deadline_identity(args)
+        args.bundle = "vast"
+        with self.assertRaises(b.base.ReentryError):
+            b.deadline_identity(args)
+
+    def test_runpod_pair_admission_reserves_both_checks_and_no_partial_start(self):
+        e = self.runpod_experiment()
+        pair = [r for r in b.schedule(e.m) if r["id"] == "k36-span" and r["variant"] != "audit"]
+        e.m["execution_order"] = pair
+        e.rows = [{"id": b.row_id(r), "required": False, "execution_status": "BLOCKED_DEPENDENCY"} for r in pair]
+        e.summary["rows"] = e.rows
+        e.built_ks.add(36)
+        e.baselines["k36-span"] = 265.7
+        campaigns, checks = b.pair_budget(pair[0], 265.7)
+        self.assertEqual(checks, 240)
+        with patch.object(b.time, "monotonic", return_value=e.child_deadline - campaigns - checks + 1), \
+                patch.object(e, "run_row", side_effect=AssertionError("partial pair launched")):
+            e.queue()
+        self.assertTrue(all(r["execution_status"] == "SKIPPED_BUDGET" for r in e.rows))
+        self.assertEqual(e.summary["pair_status"]["k36-span"], "PAIR_INCOMPLETE")
+
+    def test_runpod_scientific_process_contains_termination_grace(self):
+        e = self.runpod_experiment()
+        with patch.object(b.base, "run_process", return_value={"returncode": 0, "elapsed_seconds": 0}) as runner:
+            e.process(["not-launched"], self.out, "fixture", 10000)
+        self.assertEqual(runner.call_args.args[4], e.kill_at - 5)
+
+    def test_runpod_second_pair_member_rechecks_its_checker_reserve(self):
+        e = self.runpod_experiment()
+        row = next(r for r in b.schedule(e.m) if r["id"] == "k36-span" and r["variant"] == "profile-ee")
+        with patch.object(b.time, "monotonic", return_value=e.child_deadline - 120), \
+                patch.object(e, "process", side_effect=AssertionError("campaign started without check reserve")):
+            self.assertFalse(e.run_row(row, 100))
+        self.assertEqual(e.summary["pair_status"]["k36-span"], "PAIR_INCOMPLETE")
+
+    def test_runpod_exact_gpu_identity(self):
+        self.assertEqual(b.validate_gpu_identity("NVIDIA GeForce RTX 4090, GPU-abc, 24564\n")["uuid"], "GPU-abc")
+        for output in ("NVIDIA RTX 3090, GPU-abc, 24564", "NVIDIA GeForce RTX 4090, GPU-abc, 12000",
+                       "NVIDIA GeForce RTX 4090, , 24564", "NVIDIA GeForce RTX 4090, GPU-a, 24564\nNVIDIA GeForce RTX 4090, GPU-b, 24564"):
+            with self.subTest(output=output), self.assertRaises(b.base.ReentryError):
+                b.validate_gpu_identity(output)
+
+    def test_nested_cgroup_observer_paths_include_all_ancestors(self):
+        root = self.out / "cgroup"
+        membership = self.out / "membership"
+        membership.write_text("0::/nested/container\n")
+        paths = b.cgroup_memory_paths(root, membership)
+        self.assertIn(root / "nested/container", paths)
+        self.assertIn(root / "nested", paths)
+        self.assertIn(root, paths)
+        membership.write_text("0::/../../outside\n")
+        self.assertTrue(all(p.is_relative_to(root) for p in b.cgroup_memory_paths(root, membership)))
+
+    def test_runpod_builds_only_required_ks_and_assertion_contract(self):
+        e = self.runpod_experiment()
+        e.m["cuda_tests"] = []
+        configured, verification_tests = [], []
+        def fake_process(cmd, logs, label, *args, **kwargs):
+            logs.mkdir(exist_ok=True)
+            if "-B" in cmd:
+                Path(cmd[cmd.index("-B") + 1]).mkdir(parents=True)
+                configured.append(label)
+            if label.startswith("test-list-"):
+                b.base.write(logs / f"{label}.stdout.log", {"tests": []})
+            if label == "verification-tests":
+                verification_tests.append(cmd)
+            return {"returncode": 0}
+        with patch.object(e, "process", side_effect=fake_process), \
+                patch.object(b.base, "digest", return_value="fixture-only"), \
+                patch.object(b, "verify_json_source", return_value={"fixture_only": True}):
+            e.build()
+        self.assertEqual(configured, ["configure-verification", "configure-k36", "configure-k34", "configure-k32"])
+        self.assertEqual(e.built_ks, {36, 34, 32})
+        self.assertIn("boundary_semantics_assertion_contract", verification_tests[0][-1])
+
+    def test_optional_build_requires_build_campaign_and_checker_budget(self):
+        e = self.runpod_experiment()
+        row = next(r for r in b.schedule(e.m) if r["id"] == "k26-span" and r["variant"] == "audit")
+        e.m["execution_order"] = [row]
+        for state in e.rows:
+            if state["required"]:
+                state["execution_status"] = "COMPLETED"
+        needed = 180 + row["audit_cap"] + e.m["check_seconds"]
+        with patch.object(b.time, "monotonic", return_value=e.child_deadline - needed + 1), \
+                patch.object(e, "build", side_effect=AssertionError("optional build admitted without reserve")):
+            e.queue()
+        self.assertEqual(next(s for s in e.rows if s["id"] == b.row_id(row))["execution_status"], "SKIPPED_BUDGET")
+
+    def test_safe_recovery_drill_records_real_timeout_cleanup_and_fresh_success(self):
+        # Real disposable local Python children, no CUDA/cloud/build commands.
+        e = b.Experiment(self.args, self.m)
+        e.recovery_drill()
+        result = b.pf.load_json(self.out / "recovery-drill/result.json")
+        self.assertEqual(result["status"], "PASS")
+        self.assertTrue(b.pf.load_json(self.out / "recovery-drill/timeout.process.json")["timed_out"])
+        self.assertEqual(b.pf.load_json(self.out / "recovery-drill/success.process.json")["returncode"], 0)
+        with self.assertRaises(ProcessLookupError):
+            b.os.killpg(result["process_group_gone"], 0)
+
     def test_plan_has_no_child_or_output_mutation(self):
         target = self.out / "absent"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("child launched")), redirect_stdout(io.StringIO()) as stream:
