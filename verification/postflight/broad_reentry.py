@@ -43,6 +43,8 @@ GPU_ARCHITECTURES = {
     "NVIDIA A40": "86", "NVIDIA RTX A6000": "86",
     "NVIDIA A100 80GB PCIe": "80", "NVIDIA A100-SXM4-40GB": "80",
     "NVIDIA A100-SXM4-80GB": "80",
+    "NVIDIA H100 NVL": "90", "NVIDIA H100 PCIe": "90",
+    "NVIDIA H100 80GB HBM3": "90",
 }
 
 
@@ -98,7 +100,7 @@ def load_runpod_manifest(path=RUNPOD_MANIFEST):
     """Frozen selection over existing geometries; scientific flags stay owned above."""
     selection = pf.load_json(path)
     expected = {"schema_version": 1, "mode": "static-annulus",
-                "required": ["k36-lower-moat/audit", "k36-span/audit", "k34-span/audit",
+                "required": ["k36-span/audit", "k36-lower-moat/audit", "k34-span/audit",
                              "k34-span/profile-ee", "k34-span/profile-full", "k32-span/audit",
                              "k32-span/profile-full", "k32-span/profile-ee"],
                 "optional": ["k36-span/profile-full", "k36-span/profile-ee", "k26-span/audit",

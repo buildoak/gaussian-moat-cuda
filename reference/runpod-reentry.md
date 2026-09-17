@@ -164,6 +164,27 @@ authorize implicit cap growth or repeated allowance resets. Science still ends
 at original minute48, sealing at minute56, and rental cleanup retains the
 original one-hour deadline and guard.
 
+A later explicitly authorized fresh window may use cumulative schema3:
+`plan --budget 6 --prior-spend 0.15 --extra-reserve 0.90 ...`.
+Supplying `--prior-spend` opts into cumulative accounting; prior charges,
+both new full-hour quotes and reserve must fit the total. These values are
+examples from a specific authorization, not permission for future spending.
+Schema1/2 plans retain their earlier limits. Schema3 permits higher hourly
+quotes only within its saved cumulative budget; it does not reset an old
+campaign or enable retrying a PENDING create. Keep any old unresolved intent
+and guard separate, reserve its exposure, and record explicit authorization
+for replacement Pods/new time window. Empty inventory alone does not resolve
+that old intent. A genuinely late creation timestamp can require manual
+exact-resource reconciliation because the old identity window is bounded.
+
+Supported Hopper alternatives are exact `NVIDIA H100 NVL`, `NVIDIA H100 PCIe`
+and `NVIDIA H100 80GB HBM3`, compiled natively for `sm_90` with the pinned CUDA
+12.4 toolchain; actual host build/test success remains mandatory. For the
+fresh missing-coverage pass, the Runpod bundle runs positive K36 first, then
+lower K36 and the unchanged K34/K32 core. Earlier immutable bundles retain
+their original order. Use the explicit lower-audit allowance when planned
+from the observed 3090 timing; it does not change the scientific command.
+
 Noninteractive SSH can omit `/usr/local/cuda/bin` even when CUDA 12.4 is
 installed. Bootstrap now prefixes the image's trusted CUDA/NVIDIA directories
 before checking tools. A separate SSH/tmux launch does not inherit bootstrap's
