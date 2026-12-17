@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+type: software
+title: "Gaussian Moat CUDA"
+message: >-
+  If you use this implementation, please cite the software revision you
+  used. If you build on the TileOp construction, please also cite the
+  manuscript Independent Tile Operators for Gaussian Moat Computation.
+  CITING.md maps the original experiments to their source revisions.
+authors:
+  - family-names: Oak
+    given-names: Nick
+    website: "https://www.nickoak.com/"
+version: "2026.12.17-rc.1"
+commit: "32a1c4f9b09a51d51e10989d65a7d2dde80d28ef"
+repository-code: "https://github.com/buildoak/gaussian-moat-cuda"
+url: "https://github.com/buildoak/gaussian-moat-cuda/tree/32a1c4f9b09a51d51e10989d65a7d2dde80d28ef"
+license: MIT
+abstract: >-
+  CUDA and C++ implementation of a Gaussian-prime annulus crossing test.
+  Each tile computes connectivity on its own. Ordered shared contacts
+  and radial marks allow a streaming composition of the reports.
+  Separate CPU programs check coordinate paths and sampled tiles.
+keywords:
+  - Gaussian primes
+  - Gaussian moat
+  - TileOp
+  - graph connectivity
+  - CUDA
