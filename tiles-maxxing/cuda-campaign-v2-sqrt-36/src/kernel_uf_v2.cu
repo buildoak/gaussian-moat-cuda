@@ -46,18 +46,21 @@ static __device__ __forceinline__ int gpu_uf_index(
   return static_cast<int>(idx);
 }
 
-static __device__ __forceinline__ uint16_t atomic_find_root(uint16_t* parent, uint16_t x) {
-  uint16_t r = x;
+// One block owns a tile. All parent accesses during linking and compression
+// are atomic. A no-op 16-bit CAS returns the current value without changing it.
+// This also works with CUDA 12.4, whose atomic_ref excludes 16-bit objects.
+static __device__ __forceinline__ std::uint16_t read_parent(
+    std::uint16_t* parent, std::uint16_t i) {
+  return atomicCAS(&parent[i], i, i);
+}
+
+static __device__ __forceinline__ std::uint16_t atomic_find_root(
+    std::uint16_t* parent, std::uint16_t i) {
   while (true) {
-    uint16_t p = parent[r];
-    if (p == r) break;
-    // Path splitting: point to grandparent
-    uint16_t gp = parent[p];
-    // Use atomicCAS for safe path compression
-    atomicCAS(reinterpret_cast<unsigned short*>(&parent[r]), r, gp);
-    r = p;
+    const auto p = read_parent(parent, i);
+    if (p == i) return i;
+    i = p;  // A non-root link always points to a smaller index.
   }
-  return r;
 }
 
 static __device__ __forceinline__ bool atomic_union(uint16_t* parent, uint16_t x, uint16_t y) {
@@ -142,27 +145,6 @@ static __device__ __forceinline__ bool on_any_face_strip_uf(
          (-c <= rel_col - s && rel_col - s <= c);
 }
 
-static __device__ __forceinline__ void atomic_or_u8(std::uint8_t* ptr,
-                                                    std::uint8_t value) {
-  auto* word_ptr = reinterpret_cast<unsigned int*>(
-      reinterpret_cast<std::uintptr_t>(ptr) & ~std::uintptr_t{3});
-  const unsigned int shift = static_cast<unsigned int>(
-      (reinterpret_cast<std::uintptr_t>(ptr) & 3U) * 8U);
-  const unsigned int mask = static_cast<unsigned int>(value) << shift;
-  unsigned int old_value = *word_ptr;
-  while (true) {
-    const unsigned int assumed = old_value;
-    const unsigned int desired = assumed | mask;
-    if (desired == assumed) {
-      return;
-    }
-    old_value = atomicCAS(word_ptr, assumed, desired);
-    if (old_value == assumed) {
-      return;
-    }
-  }
-}
-
 __global__ void kernel_uf_v2(const std::uint32_t* __restrict__ d_bitmap,
                              const std::uint16_t* __restrict__ d_row_prefix,
                              const std::uint32_t* __restrict__ d_prime_pos,
@@ -223,7 +205,12 @@ __global__ void kernel_uf_v2(const std::uint32_t* __restrict__ d_bitmap,
       tile_prime_geo_bits[i] = 0;
     }
   }
+  // Reduce the two mark bits on typed words, then publish each byte once.
+  __shared__ unsigned int group_bits[MAX_GROUPS_PER_TILE];
   if (tile_group_flags != nullptr) {
+    for (int i = tid; i < MAX_GROUPS_PER_TILE; i += UF_BLOCK_THREADS) {
+      group_bits[i] = 0;
+    }
     for (int i = tid; i < 256; i += UF_BLOCK_THREADS) {
       tile_group_flags[i] = 0;
     }
@@ -273,7 +260,13 @@ __global__ void kernel_uf_v2(const std::uint32_t* __restrict__ d_bitmap,
   __syncthreads();
 
   for (int i = tid; i < bounded; i += UF_BLOCK_THREADS) {
-    tile_parent[i] = atomic_find_root(tile_parent, static_cast<std::uint16_t>(i));
+    // Links are now frozen. Only this thread shortens the link at i, but
+    // another thread may still traverse i on its way to the same root.
+    const auto index = static_cast<std::uint16_t>(i);
+    const auto p = read_parent(tile_parent, index);
+    if (p == index) continue;
+    const auto root = atomic_find_root(tile_parent, p);
+    if (root != p) atomicCAS(&tile_parent[i], p, root);
   }
   __syncthreads();
 
@@ -341,14 +334,18 @@ __global__ void kernel_uf_v2(const std::uint32_t* __restrict__ d_bitmap,
 
   for (int i = tid; i < bounded; i += UF_BLOCK_THREADS) {
     const std::uint16_t label = tile_wire_label_by_raw_root[tile_parent[i]];
-    if (label == 0 || label > 256) {
+    if (label == 0 || label > MAX_GROUPS_PER_TILE) {
       continue;
     }
     const std::uint8_t bits =
         tile_prime_geo_bits == nullptr ? 0 : (tile_prime_geo_bits[i] & 0x3U);
     if (bits != 0) {
-      atomic_or_u8(tile_group_flags + (label - 1), bits);
+      atomicOr(&group_bits[label - 1], static_cast<unsigned int>(bits));
     }
+  }
+  __syncthreads();
+  for (int i = tid; i < MAX_GROUPS_PER_TILE; i += UF_BLOCK_THREADS) {
+    tile_group_flags[i] = static_cast<std::uint8_t>(group_bits[i]);
   }
 }
 
