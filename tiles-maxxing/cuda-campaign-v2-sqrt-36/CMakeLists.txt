@@ -59,6 +59,13 @@ add_library(campaign_cuda STATIC
   src/kernel_face_sort_pack.cu
   src/host_driver.cpp
 )
+
+# The ordinary 256-byte wire stays unchanged. The diagnostic builds a
+# second record stream and is dormant until --source32 is requested.
+if(SOURCE32)
+  target_sources(campaign_cuda PRIVATE src/source32.cu)
+  target_compile_definitions(campaign_cuda PUBLIC SOURCE32=1)
+endif()
 target_include_directories(campaign_cuda
   PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include

@@ -33,6 +33,9 @@ foreach(tool
   target_link_libraries(${tool} PRIVATE verification_common nlohmann_json::nlohmann_json)
 endforeach()
 
+add_executable(source32_check EXCLUDE_FROM_ALL source32/check.cpp)
+target_link_libraries(source32_check PRIVATE verification_common nlohmann_json::nlohmann_json)
+
 # These executables use assert as the test oracle, including in Release builds.
 # Keep this target-local: production checker optimization/flags are unchanged.
 add_executable(boundary_assertion_probe src/boundary_assertion_probe.cpp)

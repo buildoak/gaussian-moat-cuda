@@ -48,6 +48,9 @@
 #include "cuda_campaign/integer_bz.h"
 #include "cuda_campaign/sample_rank.h"
 #include "tileop_internal.h"
+#ifdef SOURCE32
+#include "source32_run.h"
+#endif
 
 #ifndef GAUSSIAN_MOAT_GIT_COMMIT
 #define GAUSSIAN_MOAT_GIT_COMMIT "unknown"
@@ -342,6 +345,9 @@ struct RunStats {
   std::uint64_t tile_samples_written = 0;
   bool early_exit_taken = false;
   AnalyticalTileStats analytical;
+#ifdef SOURCE32
+  std::unique_ptr<source32::Run> census;
+#endif
   cuda_campaign::DispatchStats dispatch;
 };
 
@@ -351,6 +357,9 @@ struct SampleCandidate {
   std::uint64_t pressure_score = 0;
   campaign::TileCoord coord{};
   campaign::TileOp tileop{};
+#ifdef SOURCE32
+  std::shared_ptr<const campaign::Source32Tile> census;
+#endif
 };
 
 struct SampleClassCompare {
@@ -372,10 +381,17 @@ class SampleReservoir {
  public:
   explicit SampleReservoir(std::size_t capacity) : capacity_(capacity) {}
 
-  void consider(const SampleCandidate& candidate) {
+  void consider(const SampleCandidate& candidate
+#ifdef SOURCE32
+                , const campaign::Source32Tile* census
+#endif
+                ) {
     if (capacity_ == 0) return;
     if (heap_.size() < capacity_) {
       heap_.push_back(candidate);
+#ifdef SOURCE32
+      if (census) heap_.back().census = std::make_shared<campaign::Source32Tile>(*census);
+#endif
       std::push_heap(heap_.begin(), heap_.end(), SampleClassCompare{});
       return;
     }
@@ -383,6 +399,9 @@ class SampleReservoir {
     if (!better(candidate, heap_.front())) return;
     std::pop_heap(heap_.begin(), heap_.end(), SampleClassCompare{});
     heap_.back() = candidate;
+#ifdef SOURCE32
+    if (census) heap_.back().census = std::make_shared<campaign::Source32Tile>(*census);
+#endif
     std::push_heap(heap_.begin(), heap_.end(), SampleClassCompare{});
   }
 
@@ -435,6 +454,9 @@ void print_help(const char* prog) {
       << "  --tile-sample-count=N  Stratified audit sample target; default 512\n"
       << "  --sample-seed=N        Override deterministic sample seed\n"
       << "  --exact-integer-bz     Require an exact clean boundary check for any K\n"
+#ifdef SOURCE32
+      << "  --source32 --source32-out <path>  Count from the checked K32 disk (diagnostic)\n"
+#endif
       << "  --allow-uncertified-boundary-band\n"
       << "                         Allow diagnostics without a clean BZ record\n"
       << "  --overflow-diagnostics Capture first overflow tiles in profile output\n"
@@ -816,6 +838,9 @@ void accumulate_stage_timings(
   dst.face_sort_pack_seconds += src.face_sort_pack_seconds;
   dst.overflow_summary_seconds += src.overflow_summary_seconds;
   dst.d2h_seconds += src.d2h_seconds;
+#ifdef SOURCE32
+  dst.source32_seconds += src.source32_seconds;
+#endif
 }
 
 std::int64_t milliseconds(Duration duration) {
@@ -1007,7 +1032,11 @@ class StratifiedTileSampler {
                 bool has_i,
                 bool has_o,
                 std::uint64_t r_inner,
-                std::uint64_t r_outer) {
+                std::uint64_t r_outer
+#ifdef SOURCE32
+                , const campaign::Source32Tile* census
+#endif
+                ) {
     const std::uint64_t pressure = tile_pressure_score(op);
     std::array<bool, static_cast<std::size_t>(SampleClass::kCount)> member{};
     member[static_cast<std::size_t>(SampleClass::kGeoI)] = has_i;
@@ -1030,7 +1059,12 @@ class StratifiedTileSampler {
           pressure,
           coord,
           op,
+#ifdef SOURCE32
+          {},
+      }, census);
+#else
       });
+#endif
     }
   }
 
@@ -1154,7 +1188,11 @@ void account_tile_stats_and_samples(
     if (has_i) ++stats.geo_i_tiles;
     if (has_o) ++stats.geo_o_tiles;
     if (sampler != nullptr) {
-      sampler->consider(coord, op, has_i, has_o, r_inner, r_outer);
+      sampler->consider(coord, op, has_i, has_o, r_inner, r_outer
+#ifdef SOURCE32
+                        , stats.census ? &stats.census->record(idx) : nullptr
+#endif
+                        );
     }
   }
 }
@@ -1623,8 +1661,10 @@ void write_sample_artifacts(
     const std::size_t quota = quotas.at(name).get<std::size_t>();
     const std::size_t population = populations.at(name).get<std::size_t>();
     const std::size_t emitted = class_counts.at(name).get<std::size_t>();
-    const bool exhausted =
-        emitted < quota && (population <= emitted || global_population_exhausted);
+    // When the grid has fewer than 512 jobs we may have taken the whole
+    // population even if the fallback stratum exceeded its own quota.
+    const bool exhausted = global_population_exhausted ||
+                           (emitted < quota && population <= emitted);
     quota_status[name] = {
         {"quota", quota},
         {"population", population},
@@ -1985,9 +2025,16 @@ bool flush_batch(ColumnBatch& batch,
 
   std::vector<campaign::TileOp> tileops(batch.tiles.size());
   cuda_campaign::DispatchStats batch_stats;
+#ifdef SOURCE32
+  auto* census = stats.census ? stats.census->begin_batch(batch.tiles.size()) : nullptr;
+#endif
   auto cuda_start = Clock::now();
   dispatcher.dispatch(batch.tiles.data(), batch.tiles.size(), tileops.data(),
-                      &batch_stats);
+                      &batch_stats
+#ifdef SOURCE32
+                      , census
+#endif
+                      );
   timings.cuda += Clock::now() - cuda_start;
 
   stats.produced_tiles += static_cast<std::uint64_t>(batch.tiles.size());
@@ -2005,6 +2052,9 @@ bool flush_batch(ColumnBatch& batch,
     const std::span<const campaign::TileOp> column_tileops(
         tileops.data() + static_cast<std::ptrdiff_t>(offset),
         column.tile_count);
+#ifdef SOURCE32
+    if (stats.census) stats.census->ingest(column.i, column_tileops, offset);
+#endif
 
     auto comp_start = Clock::now();
     compositor.ingest_column(column.i, column_tileops);
@@ -2193,6 +2243,10 @@ int main(int argc, char** argv) {
   bool span_cert_if_spanning = false;
   std::optional<std::string> sample_manifest_path;
   std::optional<std::string> tile_sample_path;
+#ifdef SOURCE32
+  bool source32_enabled = false;
+  std::optional<std::string> source32_path;
+#endif
   std::optional<std::uint64_t> sample_seed_arg;
   std::optional<std::size_t> tile_sample_count_arg;
   std::size_t chunk_size = kDefaultChunkSize;
@@ -2268,6 +2322,14 @@ int main(int argc, char** argv) {
       chunk_size = static_cast<std::size_t>(v);
     } else if (a == "--no-early-exit") {
       no_early_exit = true;
+#ifdef SOURCE32
+    } else if (a == "--source32") {
+      if (source32_enabled) return 2;
+      source32_enabled = true;
+    } else if (take_val("--source32-out", val)) {
+      if (source32_path || val.empty()) return 2;
+      source32_path = val;
+#endif
     } else if (a == "--overlap-compositor") {
       overlap_compositor = true;
     } else if (a == "--overflow-diagnostics") {
@@ -2345,6 +2407,14 @@ int main(int argc, char** argv) {
     }
   }
 
+
+#ifdef SOURCE32
+  if (source32_enabled != source32_path.has_value() ||
+      (source32_enabled && (!k_sq || !r_inner || !r_outer || !region_spec))) {
+    std::cerr << "Error: source32 requires both options and a complete geometry\n";
+    return 2;
+  }
+#endif
   if (!k_sq.has_value() && !r_inner.has_value() && !r_outer.has_value() &&
       !region_spec.has_value() && !snapshot_out_path.has_value() &&
       !out_alias_path.has_value() && !profile_path.has_value()) {
@@ -2442,6 +2512,27 @@ int main(int argc, char** argv) {
     }
   }
 
+
+#ifdef SOURCE32
+  if (source32_enabled) {
+    if (*k_sq != 32 || *r_inner != 101 || *r_outer < 478 || *r_outer > 2823061 ||
+        *region_spec != "full-octant" || !no_early_exit || snapshot_path ||
+        telemetry_level != TelemetryLevel::kAudit || !profile_path ||
+        tile_sample_count != 512 || !exact_integer_bz || allow_uncertified_boundary_band) {
+      std::cerr << "Error: source32 requires K32, [101, R] with 478 <= R <= 2823061, "
+                << "full-octant, --no-early-exit, --profile, --exact-integer-bz, "
+                << "512 audit samples and no snapshot\n";
+      return 2;
+    }
+    try {
+      source32::check_output(*source32_path, {profile_path, tile_sample_path,
+                                               sample_manifest_path, span_cert_path});
+    } catch (const std::exception& e) {
+      std::cerr << "Error: " << e.what() << "\n";
+      return 2;
+    }
+  }
+#endif
   if (overlap_compositor && snapshot_path.has_value()) {
     std::cerr << "Error: --overlap-compositor cannot be used with "
               << "--snapshot-out/--out; snapshot mode is serial\n";
@@ -2577,6 +2668,10 @@ int main(int argc, char** argv) {
   campaign::ComponentCensus component_census;
 
   try {
+
+#ifdef SOURCE32
+    if (source32_enabled) run_stats.census = std::make_unique<source32::Run>(grid);
+#endif
     cuda_campaign::DispatchConfig config;
     config.host_chunk_tiles = chunk_size;
     config.overflow_diagnostics = overflow_diagnostics;
@@ -2744,6 +2839,22 @@ int main(int argc, char** argv) {
                              *k_sq, *r_inner, *r_outer, *region_spec,
                              run_stats);
     }
+#ifdef SOURCE32
+    if (run_stats.census) {
+      const auto& d = run_stats.dispatch;
+      const auto count = static_cast<std::uint64_t>(grid.total_tiles);
+      if (run_stats.produced_tiles != count || run_stats.ingested_tiles != count ||
+          d.tiles != count || run_stats.emitted_overflow_tileops ||
+          d.k1_cand_overflow_count || d.k4_prime_overflow_count ||
+          d.k4_group_overflow_count || d.k5_port_overflow_count ||
+          (verdict != campaign::Verdict::kMoat && verdict != campaign::Verdict::kSpanning))
+        throw std::runtime_error("incomplete or overflowing source32 run");
+      run_stats.census->write(*source32_path, *r_outer, count,
+                              verdict == campaign::Verdict::kSpanning,
+                              d.stage_timings.source32_seconds,
+                              sampler->selected_samples());
+    }
+#endif
   } catch (const std::exception& e) {
     std::cerr << "Error in CUDA streaming campaign: " << e.what() << "\n";
     return 5;

@@ -18,6 +18,9 @@
 #include "cuda_campaign/compact_buffers.cuh"
 #include "cuda_campaign/constants.cuh"
 #include "cuda_campaign/uf_buffers.cuh"
+#ifdef SOURCE32
+#include "cuda_campaign/source32.cuh"
+#endif
 
 namespace cuda_campaign {
 
@@ -325,7 +328,8 @@ std::size_t pooled_device_bytes_for_tiles(std::size_t tiles, int ring_slots) {
 }
 
 std::size_t device_slab_tiles_for(const DispatchConfig& config,
-                                  std::size_t remaining_tiles) {
+                                  std::size_t remaining_tiles,
+                                  std::size_t extra_per_slot_tile) {
   if (remaining_tiles == 0) return 0;
   if (config.device_slab_tiles != 0) {
     return std::min(config.device_slab_tiles, remaining_tiles);
@@ -340,8 +344,10 @@ std::size_t device_slab_tiles_for(const DispatchConfig& config,
   if (free_bytes > config.device_safety_bytes) {
     budget = std::min(budget, free_bytes - config.device_safety_bytes);
   }
-  const std::size_t per_tile =
-      pooled_device_bytes_for_tiles(1, config.ring_slots);
+  const std::size_t per_tile = checked_add(
+      pooled_device_bytes_for_tiles(1, config.ring_slots),
+      checked_bytes(config.ring_slots, extra_per_slot_tile, "extra outputs"),
+      "device slab");
   if (per_tile == 0 || budget < per_tile) {
     throw std::runtime_error("CUDA dispatch budget cannot fit one device slab");
   }
@@ -428,6 +434,13 @@ struct HostRingSlot {
   PinnedBuffer<campaign::TileCoord> coords;
   PinnedBuffer<campaign::TileOp> tileops;
   DeviceBuffer<TileOp> d_tileops;
+#ifdef SOURCE32
+  // Like the TileOp, the census may still be travelling to the host while
+  // the compute stream reuses the K4 workspace for the next slab.
+  PinnedBuffer<campaign::Source32Tile> census;
+  DeviceBuffer<campaign::Source32Tile> d_census;
+  campaign::Source32Tile* census_output = nullptr;
+#endif
   Event h2d_done;
   Event compute_done;
   Event d2h_done;
@@ -454,6 +467,9 @@ struct ComputeStageTimers {
   TimedEventPair mr;
   TimedEventPair compact;
   TimedEventPair uf;
+#ifdef SOURCE32
+  std::unique_ptr<TimedEventPair> census;
+#endif
   TimedEventPair face_encode;
   TimedEventPair face_sort_pack;
   TimedEventPair overflow_summary;
@@ -481,6 +497,12 @@ void drain_pending_d2h(HostRingSlot& slot,
              "cudaEventSynchronize(d2h_done)");
   std::memcpy(output_tileops + pending.global_offset, slot.tileops.get(),
               pending.tiles * sizeof(campaign::TileOp));
+#ifdef SOURCE32
+  if (slot.census_output != nullptr) {
+    std::memcpy(slot.census_output + pending.global_offset, slot.census.get(),
+                pending.tiles * sizeof(campaign::Source32Tile));
+  }
+#endif
   pending = PendingD2H{};
 }
 
@@ -512,6 +534,12 @@ void collect_compute_stage_timings(
                              "cudaEventElapsedTime(compact)");
   accumulate_elapsed_seconds(timers.uf, stage_timings.uf_seconds,
                              "cudaEventElapsedTime(uf)");
+#ifdef SOURCE32
+  if (timers.census != nullptr) {
+    accumulate_elapsed_seconds(*timers.census, stage_timings.source32_seconds,
+                               "cudaEventElapsedTime(source32)");
+  }
+#endif
   accumulate_elapsed_seconds(timers.face_encode,
                              stage_timings.face_encode_seconds,
                              "cudaEventElapsedTime(face_encode)");
@@ -1092,7 +1120,11 @@ class TileBatchDispatcher::Impl {
   void dispatch(const campaign::TileCoord* tiles,
                 std::size_t count,
                 campaign::TileOp* output_tileops,
+#ifdef SOURCE32
+                DispatchStats* stats, campaign::Source32Tile* source32);
+#else
                 DispatchStats* stats);
+#endif
 
  private:
   DispatchConfig config_;
@@ -1102,7 +1134,12 @@ class TileBatchDispatcher::Impl {
 void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
                                          std::size_t count,
                                          campaign::TileOp* output_tileops,
+#ifdef SOURCE32
+                                         DispatchStats* stats,
+                                         campaign::Source32Tile* source32) {
+#else
                                          DispatchStats* stats) {
+#endif
   if (count == 0) {
     if (stats != nullptr) {
       *stats = DispatchStats{};
@@ -1135,10 +1172,19 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
     if (collect_stage_timings) {
       compute_stage_timers = std::make_unique<ComputeStageTimers>();
     }
+    std::size_t extra_per_slot_tile = 0;
+#ifdef SOURCE32
+    if (source32 != nullptr) {
+      extra_per_slot_tile = sizeof(campaign::Source32Tile);
+      if (collect_stage_timings) {
+        compute_stage_timers->census = std::make_unique<TimedEventPair>();
+      }
+    }
+#endif
     const std::size_t max_requested_slab =
         std::min(config_.host_chunk_tiles, count);
     const std::size_t device_slab_capacity =
-        device_slab_tiles_for(config_, max_requested_slab);
+        device_slab_tiles_for(config_, max_requested_slab, extra_per_slot_tile);
     std::vector<std::unique_ptr<HostRingSlot>> ring;
     std::vector<PendingD2H> pending(
         static_cast<std::size_t>(config_.ring_slots));
@@ -1147,14 +1193,25 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
       ring.emplace_back(std::make_unique<HostRingSlot>(config_.host_chunk_tiles,
                                                        device_slab_capacity,
                                                        collect_stage_timings));
+#ifdef SOURCE32
+      if (source32 != nullptr) {
+        ring.back()->census.allocate(device_slab_capacity);
+        ring.back()->d_census.allocate(device_slab_capacity);
+        ring.back()->census_output = source32;
+      }
+#endif
     }
     DeviceWorkspace workspace(device_slab_capacity);
 
     DispatchStats local_stats{};
     local_stats.tiles = count;
     local_stats.host_chunk_tiles = config_.host_chunk_tiles;
-    local_stats.pinned_host_bytes =
-        pinned_bytes_for_tiles(config_.host_chunk_tiles, config_.ring_slots);
+    const auto extra_per_slot = checked_bytes(
+        device_slab_capacity, extra_per_slot_tile, "pinned extra outputs");
+    local_stats.pinned_host_bytes = checked_add(
+        pinned_bytes_for_tiles(config_.host_chunk_tiles, config_.ring_slots),
+        checked_bytes(config_.ring_slots, extra_per_slot, "pinned ring"),
+        "pinned host");
     local_stats.stream_count = 3;
     const char* group_dump_path = std::getenv("CUDA_CAMPAIGN_GROUP_DUMP");
     const bool group_dump_abort =
@@ -1203,9 +1260,12 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
         local_stats.phase1_peak_bytes =
             std::max(local_stats.phase1_peak_bytes,
                      phase1_bytes_for_tiles(slab_tiles));
+        const auto phase2_bytes = checked_add(
+            phase2_bytes_for_tiles(slab_tiles),
+            checked_bytes(slab_tiles, extra_per_slot_tile, "phase2 outputs"),
+            "phase2");
         local_stats.phase2_peak_bytes =
-            std::max(local_stats.phase2_peak_bytes,
-                     phase2_bytes_for_tiles(slab_tiles));
+            std::max(local_stats.phase2_peak_bytes, phase2_bytes);
         local_stats.slabs += 1;
 
         HostRingSlot& slot =
@@ -1322,6 +1382,20 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
           record_timing_stop(compute_stage_timers->uf, streams.compute.get(),
                              "cudaEventRecord(uf stop)");
         }
+#ifdef SOURCE32
+        if (source32 != nullptr) {
+          auto* timer = collect_stage_timings
+                            ? compute_stage_timers->census.get()
+                            : nullptr;
+          if (timer) record_timing_start(*timer, streams.compute.get(),
+                                         "cudaEventRecord(source32 start)");
+          launch_source32(k1k4.uf, slot.d_census.get(), num_tiles,
+                          streams.compute.get());
+          check_last_launch("dispatch launch_source32");
+          if (timer) record_timing_stop(*timer, streams.compute.get(),
+                                        "cudaEventRecord(source32 stop)");
+        }
+#endif
 
         K1K5Buffers k1k5{};
         k1k5.k1k4 = k1k4;
@@ -1528,6 +1602,14 @@ void TileBatchDispatcher::Impl::dispatch(const campaign::TileCoord* tiles,
                                    cudaMemcpyDeviceToHost,
                                    streams.d2h.get()),
                    "cudaMemcpyAsync(dispatch tileops D2H)");
+#ifdef SOURCE32
+        if (source32 != nullptr) {
+          check_cuda(cudaMemcpyAsync(slot.census.get(), slot.d_census.get(),
+                                     slab_tiles * sizeof(campaign::Source32Tile),
+                                     cudaMemcpyDeviceToHost, streams.d2h.get()),
+                     "cudaMemcpyAsync(dispatch source32 D2H)");
+        }
+#endif
         if (slot.d2h_timing != nullptr) {
           record_timing_stop(*slot.d2h_timing, streams.d2h.get(),
                              "cudaEventRecord(d2h stop)");
@@ -1594,8 +1676,14 @@ TileBatchDispatcher::~TileBatchDispatcher() = default;
 void TileBatchDispatcher::dispatch(const campaign::TileCoord* tiles,
                                    std::size_t count,
                                    campaign::TileOp* output_tileops,
+#ifdef SOURCE32
+                                   DispatchStats* stats,
+                                   campaign::Source32Tile* source32) {
+  impl_->dispatch(tiles, count, output_tileops, stats, source32);
+#else
                                    DispatchStats* stats) {
   impl_->dispatch(tiles, count, output_tileops, stats);
+#endif
 }
 
 void dispatch_tile_batch(const campaign::TileCoord* tiles,
