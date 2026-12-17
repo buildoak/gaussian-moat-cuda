@@ -38,6 +38,9 @@ def main():
     p.add_argument("--stop-unix", type=int, help="absolute UTC stop, seconds since epoch")
     args = p.parse_args()
     require(re.fullmatch("[0-9a-f]{40}", args.source_sha), "supply the full build commit")
+    # The full profile check needs the architecture even on a fresh build.
+    # Fail before spending a scan on an unsupported GPU name.
+    paper.broad.gpu_architecture(args.expected_gpu)
     folder = args.out.resolve() / args.case
     vb = args.checks.resolve()
     driver = args.driver.resolve()

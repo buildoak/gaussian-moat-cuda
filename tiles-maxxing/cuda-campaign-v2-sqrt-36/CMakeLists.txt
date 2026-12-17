@@ -289,6 +289,11 @@ add_test(NAME cuda_vs_cpu_diff_parse_options
     --m4
     --k5
     --verbose)
+add_test(NAME campaign_main_cuda_reject_lost_prime
+  COMMAND campaign_main_cuda --k-sq=${K_SQ}
+    --r-inner 99 --r-outer 478 --region full-octant)
+set_tests_properties(campaign_main_cuda_reject_lost_prime PROPERTIES
+  PASS_REGULAR_EXPRESSION "CUDA sieve requires R_inner >= 100")
 add_test(NAME campaign_main_cuda_small_octant
   COMMAND campaign_main_cuda
     --k-sq=${K_SQ}

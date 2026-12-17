@@ -48,9 +48,9 @@ inline constexpr const char* kFj64WitnessTableSha256 =
 //   * prefilter_inner == 2 * R_inner * ceil_isqrt(K_SQ) + 1   (ceil, NOT floor)
 //   * prefilter_outer == 2 * R_outer * ceil_isqrt(K_SQ) + 1   (ceil, NOT floor)
 //   * R_inner > floor_isqrt(2 * K_SQ)   (Adjacent Octants Lemma, blueprint §2)
-//   * R_outer - R_inner > S*floor_isqrt(2) + 2*ceil_isqrt(K_SQ)
-//       approximated conservatively at integer level
-//       (annulus-thickness assertion, blueprint §2)
+// With strict=true also require W > S*ceil_isqrt(2) + 2*ceil_isqrt(K_SQ).
+// The two campaign executables instead check the squared bound before
+// construction, rounding up only the cross term's square root.
 struct CampaignConstants {
   // Core radii
   std::uint64_t R_inner = 0;
@@ -93,11 +93,10 @@ struct CampaignConstants {
   //
   // If `strict` is true, the annulus-thickness soundness precondition
   //   (R_outer - R_inner) > S*sqrt(2) + 2*sqrt(K)
-  // is enforced at construction time (library-level gate per audit rec
-  // (3)). If `strict` is false (default), the check is skipped so tiny-
-  // radius unit tests can still construct instances — the same gate is
-  // still enforced by `campaign_main` before emitting a verdict. Any new
-  // entry point that produces a real verdict SHOULD use strict=true.
+  // is enforced using verify_annulus_thickness(). The default skips that
+  // optional test. Both campaign CLIs check annulus_thickness_ok() before
+  // construction. A harness producing a verdict must enforce the inequality
+  // even if it uses neither of those checks.
   //
   // Throws std::invalid_argument on any invariant violation. The throw
   // surface is small — campaign_main validates CLI before calling.
@@ -136,18 +135,14 @@ struct CampaignConstants {
   static std::string mr_witness_set_sha256();
 
   // -------------------------------------------------------------------------
-  // Soundness preconditions (optional, not enforced by from_radii)
+  // Optional conservative width test
   // -------------------------------------------------------------------------
 
   // Check the annulus thickness precondition for Theorem 11 Case A.2
   // (blueprint §2): R_outer - R_inner > S*sqrt(2) + 2*sqrt(K).
   //
-  // This is a soundness gate for the *campaign verdict*, not a structural
-  // precondition for Grid / TileOp machinery. `from_radii` does NOT
-  // enforce it so tiny-radius unit tests can exercise the primitives.
-  //
-  // campaign_main calls this at production init and refuses to emit a
-  // verdict when false.
+  // Enforced by from_radii only for strict=true. The standalone CLIs
+  // can accept smaller widths using the squared bound described above.
   bool verify_annulus_thickness() const noexcept;
 };
 

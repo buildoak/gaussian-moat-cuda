@@ -111,10 +111,9 @@ CampaignConstants CampaignConstants::from_radii(std::uint64_t R_inner,
   //    machinery. Tiny-radius tests (e.g. R_inner=10000, R_outer=10032
   //    at width 32) exercise the primitives with this relaxed setting.
   //
-  //  * strict=true: enforced library-side (audit rec (3)). Used by
-  //    campaign_main and any other entry point that produces a real
-  //    verdict. Ensures alternative harnesses (CUDA port, integration
-  //    tests that purport to emit verdicts) cannot bypass the gate.
+  //  * strict=true: round both square roots up before multiplying.
+  //    The CPU and CUDA applications check W^2 > 2*S^2 +
+  //    4*S*ceil_isqrt(2*K) + 4*K themselves, then use strict=false.
   if (strict && !c.verify_annulus_thickness()) {
     std::ostringstream msg;
     msg << "annulus too thin: (R_outer - R_inner) = "

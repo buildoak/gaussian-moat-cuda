@@ -344,6 +344,8 @@ An exact counterexample to general BZ sufficiency is `K=36`, `R_inner=1000`, `R_
 
 **Implementation and proof scope.** The pipeline computes radial marks. Theorem 11 uses their radial bounds directly. The full-annulus negative consequence requires only the inclusion of all possible crossing endpoints in these collars, by triangle inequality; it needs no lattice-witness equality or BZ premise. A witness-based implementation could answer a different crossing question and is not substituted here. Paper §4.6 supplies the explicit first-hit/last-entry proof and strict origin-radius bound.
 
+**Domain of the CUDA sieve.** A graph argument can start with any exact list of primes. How far in can we take the particular sieve that deletes off-axis norms divisible by any prime through 10,000? At integer inner radius 100, equality means a norm of 10,000, which is composite. Every off-axis prime in the ring is therefore larger than every sieving prime. On the axis the coordinate 100 is itself composite and the axis rule is separate. At radius 99 the sieve would delete a prime, (57,82), since 57² + 82² = 9,973. Even a clean BZ check cannot repair a missing vertex. The release CUDA driver and constant upload require `R_inner ≥ 100`. See `formal/TileOp/SieveEdge.lean` for the sharp threshold, with correct roots and primality tests. The paper's large experiments all use `R_inner > 100`. This restriction is specific to the sieve and does not apply to the mathematical definition of a tile.
+
 **Annulus thickness assumption.** R_outer − R_inner > S√2 + 2√K. This bound serves two purposes:
 
 - geo_I ∩ geo_O = ∅ (requires R_outer − R_inner > 2√K alone).

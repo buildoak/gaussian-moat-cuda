@@ -431,7 +431,8 @@ void print_help(const char* prog) {
       << "Options:\n"
       << "  --help                 Show this help and exit\n"
       << "  --k-sq=N               Squared step bound K (must match compile-time K_SQ)\n"
-      << "  --r-inner=R            Inner radius of the annulus (positive integer)\n"
+      << "  --r-inner=R            Inner radius (integer >= "
+      << cuda_campaign::MIN_SIEVE_RADIUS << ")\n"
       << "  --r-outer=R            Outer radius (R_inner < R <= "
       << cuda_campaign::MAX_SIEVE_RADIUS << ")\n"
       << "  --region <spec>        'full-octant' or a path to a region JSON file\n"
@@ -2554,6 +2555,11 @@ int main(int argc, char** argv) {
 
   if (*r_inner == 0 || *r_outer <= *r_inner) {
     std::cerr << "Error: require 0 < R_inner < R_outer\n";
+    return 2;
+  }
+  if (*r_inner < cuda_campaign::MIN_SIEVE_RADIUS) {
+    std::cerr << "Error: CUDA sieve requires R_inner >= "
+              << cuda_campaign::MIN_SIEVE_RADIUS << "\n";
     return 2;
   }
   if (*r_outer > cuda_campaign::MAX_SIEVE_RADIUS) {

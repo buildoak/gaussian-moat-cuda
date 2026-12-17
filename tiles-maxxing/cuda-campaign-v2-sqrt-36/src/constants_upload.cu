@@ -148,6 +148,9 @@ void verify_fj64_sha256() {
 
 DeviceCampaignConstants make_device_constants(
     const campaign::CampaignConstants& constants) {
+  if (constants.R_inner < MIN_SIEVE_RADIUS) {
+    throw std::invalid_argument("CUDA sieve requires R_inner >= 100");
+  }
   if (constants.R_outer > MAX_SIEVE_RADIUS) {
     throw std::invalid_argument("R_outer exceeds the int32 CUDA sieve halo limit");
   }

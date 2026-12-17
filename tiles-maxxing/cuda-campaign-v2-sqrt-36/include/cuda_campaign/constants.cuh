@@ -34,6 +34,11 @@ inline constexpr std::uint64_t MAX_SIEVE_RADIUS =
 inline constexpr int SPLIT_PRIMES_COUNT = 609;
 inline constexpr int INERT_PRIMES_COUNT = 619;
 inline constexpr int SIEVE_LIMIT = 10000;
+// K1 crosses out multiples, including a sieving prime itself. At a
+// radius of 99 the off-axis point (57,82) has prime norm 9973 and
+// would be lost. The boundary value 100^2 is composite.
+inline constexpr std::uint64_t MIN_SIEVE_RADIUS = 100;
+static_assert(MIN_SIEVE_RADIUS * MIN_SIEVE_RADIUS == SIEVE_LIMIT);
 
 inline constexpr int BITMAP_ROWS = SIDE_EXP;
 inline constexpr int BITMAP_WORDS_PER_ROW = (SIDE_EXP + 31) / 32;
