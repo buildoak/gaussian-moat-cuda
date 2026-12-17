@@ -54,6 +54,11 @@ summary:hover{text-decoration:underline}
 .utility button{font-size:14px}
 .utility p,.solution p{max-width:66ch;padding:4px 0 18px}
 .solution p{font-size:17px;line-height:1.57}
+.solution h3{margin:16px 0 5px}
+.solution p+p{color:var(--green)}
+.pencil{border-left:3px solid #bf4821;background:#fff6ee;margin-top:18px;padding:12px 16px}
+.pencil b{color:var(--red);font-size:.94em}
+.pencil p{max-width:70ch;margin:4px 0}
 .page-turn{margin-top:14px}
 .page-turn a{font-weight:600;display:inline-block;min-height:44px;padding:10px 14px;border:1px solid var(--rule);border-radius:5px;font-size:15px;line-height:1.4;text-wrap:balance}
 .page-turn a:last-child{background:#123e40;color:white;text-align:right;border-color:#123e40}
@@ -86,25 +91,28 @@ footer a{color:var(--green)}
   .utility button{margin-bottom:8px}
 }
 @media print{
-  @page{size:A4;margin:16mm 18mm}
+  @page{size:A4;margin:15mm 18mm 17mm;
+    @bottom-left{content:"Nick Oak   /   Gaussian moat";font:9pt system-ui,sans-serif;color:#496168}
+    @bottom-right{content:"github.com/buildoak/gaussian-moat-cuda";font:9pt system-ui,sans-serif;color:#496168}}
   :root{background:white;font-size:11pt}
   main{padding:0}
   body{border:none}
   aside,.page-turn,button,iframe,template,footer,.mobile,.utility{display:none!important}
   .grid{display:block;padding-top:0}
   .mast{margin-bottom:7mm;padding-top:0}
-  h1{font-size:18pt}
-  h2{font-size:24pt}
+  h1{font:normal 18pt/1.11 Georgia,serif}
+  h2{font:normal 24pt/1.12 Georgia,serif}
   .byline{font-size:9.5pt}
   section,section[hidden]{display:block!important;break-after:page}
   section:last-child{break-after:auto}
-  .ask,section .ask{font-size:14pt;line-height:1.24;margin:4mm 0}
+  .ask,section .ask{font:normal 13.5pt/1.24 Georgia,serif;margin:4mm 0}
+  .pencil{margin:3.5mm 0 0;padding:2.5mm 4mm;line-height:1.32;font-size:11pt}
   .try{font-size:11pt;margin:3mm 0}
   figure{margin:0}
   .still,.still[hidden],.solution,.solution[hidden]{display:block!important}
   .still img{max-height:105mm;width:100%;height:auto;object-fit:contain}
   figcaption{font-size:9.5pt}
-  .solution p{font-size:11.5pt;padding:2mm 0 0}
+  .solution p{font-size:11pt;line-height:1.33;padding:1.6mm 0 0}
   .solution h3{margin:4mm 0 0;font-size:11.5pt}
 }
 .utility{gap:8px;padding:10px 0}
@@ -589,7 +597,8 @@ if(parent!==window) new ResizeObserver(()=&gt;parent.postMessage({
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-four">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-four"><h3>What happened?</h3><p>From zero I get stuck at (17, 42), short of radius 46. If you let me begin on (19, 44), I can get across in five jumps. The narrower question about a particular ring becomes rather useful when even a free start doesn’t help.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>Square the two coordinates of (17, 42) and add. Do I have to take a square root to see what happened when I moved the finish?</p></div>
+<div class="solution" id="explain-four"><h3>What happened?</h3><p>From zero I get stuck at (17, 42), short of radius 46. If you let me begin on (19, 44), I can get across in five jumps. The narrower question about a particular ring becomes rather useful when even a free start doesn’t help.</p><p>45² = 2,025. My sum is 2,053. Then comes 46² = 2,116. I was in the last two units of the ring ending at 47. Now I’m short of them.</p></div>
 <div class="page-turn">
 <span></span>
 <a href="#errors">One mistake →</a>
@@ -952,7 +961,8 @@ if (parent !== window) {
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-errors">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-errors"><h3>What happened?</h3><p>The jump we lost was the only way to reach a finish in the smaller ring. On the larger one we invented a landing at (19, 42). Go two more units up and we can finish on (19, 44), a perfectly good prime. Checking the ends of a walk isn’t going to be enough.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>Fold the paper over the answer. Can you tell me a factor of 19² + 42² just by looking at the last digits?</p></div>
+<div class="solution" id="explain-errors"><h3>What happened?</h3><p>The jump we lost was the only way to reach a finish in the smaller ring. On the larger one we invented a landing at (19, 42). Go two more units up and we can finish on (19, 44), a perfectly good prime. Checking the ends of a walk isn’t going to be enough.</p><p>The two squares end in 1 and 4. The sum ends in 5. I just asked an impala to land on a multiple of five.</p></div>
 <div class="page-turn">
 <a href="#four">← The first prime</a>
 <a href="#letters">Two farmers →</a>
@@ -1476,7 +1486,8 @@ if(parent!==window &amp;&amp; typeof ResizeObserver!=='undefined') new ResizeObs
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-letters">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-letters"><h3>What happened?</h3><p>The farmers agree on which port comes first, which second and which third. Their private names for the groups can be completely different. In column four the two runs have identical lists and marks. One got across in column three. The other never will. I have to keep one more bit.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>Can I erase just the vertical red jump and still get from one red dot to the other?</p></div>
+<div class="solution" id="explain-letters"><h3>What happened?</h3><p>The farmers agree on which port comes first, which second and which third. Their private names for the groups can be completely different. In column four the two runs have identical lists and marks. One got across in column three. The other never will. I have to keep one more bit.</p><p>Yes. Go via (19, 36). Each jump has length √2. Try doing the same thing to the first or the last red jump.</p></div>
 <div class="page-turn">
 <a href="#errors">← One mistake</a>
 <a href="#ports">Six bytes →</a>
@@ -1789,7 +1800,8 @@ if(parent!==window) new ResizeObserver(()=&gt;parent.postMessage({
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-ports">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-ports"><h3>What happened?</h3><p>On one farm the fifth entry used to be the sixth. On the other it was always fifth. I just built a road between two groups of 63 and 21 primes. I also lost a real road. I needed the repetition to tell me that two different gates went to the same place.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>How many questions of the form “Can I get from here to there?” could I get wrong by connecting two groups of 63 and 21 primes?</p></div>
+<div class="solution" id="explain-ports"><h3>What happened?</h3><p>On one farm the fifth entry used to be the sixth. On the other it was always fifth. I just built a road between two groups of 63 and 21 primes. I also lost a real road. I needed the repetition to tell me that two different gates went to the same place.</p><p>Pair each of the 63 primes with each of the 21. A single extra connection would give me 1,323 wrong answers, even if I only ask in one direction.</p></div>
 <div class="page-turn">
 <a href="#letters">← Two farmers</a>
 <a href="#bridge">A false prime →</a>
@@ -1967,7 +1979,8 @@ if('ResizeObserver' in window)new ResizeObserver(resize).observe(document.queryS
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-bridge">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-bridge"><h3>What happened?</h3><p>The norm of the middle dot is 9,046,733 × 80,823,503,689. If both of my programs stop at the first test they can agree down to the last jump. Both will be wrong.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>In the picture, take P as the origin of your drawing. Z is at (1, −5) and Q at (6, −6). Which of the three possible jumps fit a limit of √40?</p></div>
+<div class="solution" id="explain-bridge"><h3>What happened?</h3><p>The norm of the middle dot is 9,046,733 × 80,823,503,689. If both of my programs stop at the first test they can agree down to the last jump. Both will be wrong.</p><p>I get 26, 26 and 72 for the squared distances. The two short jumps that go through Z would both do. Check the landing.</p></div>
 <div class="page-turn">
 <a href="#ports">← Six bytes</a>
 <a href="#seam">Starting again →</a>
@@ -2243,7 +2256,8 @@ if(parent!==window&amp;&amp;typeof ResizeObserver!=='undefined')new ResizeObserv
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-seam">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-seam"><h3>What happened?</h3><p>To get to a prime at distance √257 I have to go out to √373 and come back. I need the connection between two old primes I hadn’t reached at 16. Give me all four prime starts and I get there too early. Let me keep only the one I got to and I never get there.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>On the way back I go from (4, 15) to (2, 15). Were both of these primes in my old disk? Would I rediscover the jump by trying all the new jumps?</p></div>
+<div class="solution" id="explain-seam"><h3>What happened?</h3><p>To get to a prime at distance √257 I have to go out to √373 and come back. I need the connection between two old primes I hadn’t reached at 16. Give me all four prime starts and I get there too early. Let me keep only the one I got to and I never get there.</p><p>241 and 229 are both less than 256. The jump is legal and it has two old ends. I won’t see it if I insist that at least one end has to be new.</p></div>
 <div class="page-turn">
 <a href="#bridge">← A false prime</a>
 <a href="#turn">Seventeen →</a>
@@ -2451,7 +2465,8 @@ redraw();
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-turn">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-turn"><h3>What happened?</h3><p>Even if you let me take as many jumps as I like, sixteen units won’t do. With seventeen I have 480 ways of getting there in 43 jumps. An eighteenth gives me another 240. Fortunately I can ask the farmer on the left for his report.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>The left fence is 49 units to the left of my starting prime. At jump 38 one of my shortest walks has taken me 66 units to the left of the start. Where am I?</p></div>
+<div class="solution" id="explain-turn"><h3>What happened?</h3><p>Even if you let me take as many jumps as I like, sixteen units won’t do. With seventeen I have 480 ways of getting there in 43 jumps. An eighteenth gives me another 240. Fortunately I can ask the farmer on the left for his report.</p><p>Seventeen units beyond the fence. My original margin was five. I have to borrow twelve more. The hard part is showing that every conceivable walk needs this much land.</p></div>
 <div class="page-turn">
 <a href="#seam">← Starting again</a>
 <a href="#exit">The one jump →</a>
@@ -3002,7 +3017,8 @@ choose(dots.indexOf(point.P));
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-exit">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-exit"><h3>What happened?</h3><p>At 39 we have a complete component of four primes. At 40 there is just one way into it from outside, from P to A. At 50 a second entrance opens up. There is no need to trust my recollection of the walk. We can check every possible neighbour of the four primes.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>Try making a jump of squared length 42 on a sheet of graph paper. What values would you try for the larger square?</p></div>
+<div class="solution" id="explain-exit"><h3>What happened?</h3><p>At 39 we have a complete component of four primes. At 40 there is just one way into it from outside, from P to A. At 50 a second entrance opens up. There is no need to trust my recollection of the walk. We can check every possible neighbour of the four primes.</p><p>Try 36, 25 and 16. The remainders are 6, 17 and 26. None is a square. With both squares at most 16 I can’t make 42. A circle can move even when the list of jumps doesn’t.</p></div>
 <div class="page-turn">
 <a href="#turn">← Seventeen</a>
 <a href="#finish">Half a unit →</a>
@@ -3466,7 +3482,8 @@ if('ResizeObserver' in window)new ResizeObserver(resize).observe(document.queryS
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-finish">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-finish"><h3>What happened?</h3><p>The three possible finishes in this drawing lie on a straight line. I can use any of the three at the integer width 184,847. Half a unit farther out, only T is left of these three. Proving that there isn’t some other finish on the far side of the ring is a much bigger calculation.</p></div>
+<div class="pencil"><b>One for a pencil</b><p>T has coordinates (599 595 644, 609 775 515). To get U, add 41 to the smaller number and take 41 off the larger. Which prime is farther from zero?</p></div>
+<div class="solution" id="explain-finish"><h3>What happened?</h3><p>The three possible finishes in this drawing lie on a straight line. I can use any of the three at the integer width 184,847. Half a unit farther out, only T is left of these three. Proving that there isn’t some other finish on the far side of the ring is a much bigger calculation.</p><p>T. Transferring 41 towards the smaller number keeps the sum fixed and brings the numbers closer together. The sum of their squares decreases. V goes farther along that same line.</p></div>
 <div class="page-turn">
 <a href="#exit">← The one jump</a>
 <a href="#four">Back to the start ↑</a>

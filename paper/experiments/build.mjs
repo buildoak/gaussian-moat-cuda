@@ -31,7 +31,8 @@ function page(q,i) {
 <button class="answer" type="button" aria-expanded="false" aria-controls="explain-${q.id}">What happened?</button>
 <button class="restart" type="button">Start again</button>
 </div>
-<div class="solution" id="explain-${q.id}"><h3>What happened?</h3><p>${escape(q.answer)}</p></div>
+<div class="pencil"><b>One for a pencil</b><p>${escape(q.pencil)}</p></div>
+<div class="solution" id="explain-${q.id}"><h3>What happened?</h3><p>${escape(q.answer)}</p><p>${escape(q.hint)}</p></div>
 <div class="page-turn">
 ${prev ? `<a href="#${prev.id}">← ${escape(prev.chapter)}</a>` : '<span></span>'}
 <a href="#${next.id}">${i+1<n ? escape(next.chapter)+' →' : 'Back to the start ↑'}</a>
