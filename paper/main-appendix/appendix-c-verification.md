@@ -77,6 +77,8 @@ The last inequality justifies omitting components without ports; it is stronger 
 
 In fact **we cross out every start**. The off-axis norms lie between $48^2$ and $54^2$. On the axis there is no prime congruent to 3 modulo 4 from 48 to 54. The earlier driver accepted the input. The erroneous mask cannot give a crossing. This example concerns a call outside the documented sieve domain. The release driver and the upload of device constants now both refuse an inner radius below 100. None of the large annular experiments depends on the change.
 
+I went back one commit before this change and tried it on the GPU. `MOAT`. The independent program rejected the report from tile $(0,0)$. I then moved the circles to 99 and 478. We lose $(57,82)$, whose norm is $9\,973$. This time the GPU said `SPANNING`. **All four reports agreed with the independent program.** A TileOp can be quite correct about the connections it was asked to report while being built on the wrong set of primes. That is why I want the check on the input as well. At 100 and 478 both builds gave a crossing and all four reports agreed again. Appendix F describes a separate proof of the 75 jumps and the disappearance of the forty starts.
+
 **The other end of the range.** The implementation also retains $R_{\mathrm{inner}}>\sqrt{2K}$. Halo coordinates must fit the signed 32-bit sieve arithmetic, excluding its signed minimum. Norms, squared radius bounds, signed differences and collar-test products must fit their respective 64- or 128-bit representations. Allowing $R_{\mathrm{outer}}$ to fit is not sufficient. A closed square may begin on the outer circle. Its halo ends a whole tile side and a collar farther out. In the zero-offset grid the exact condition for every halo coordinate to fit is
 $$
  \left\lfloor R_{\mathrm{outer}}/S\right\rfloor S + S + C \le 2^{31}-1 .
@@ -222,6 +224,12 @@ Mathematical permission to stop is separate from the available audit route. The 
 Its boundary evidence illustrates why a pass label alone is insufficient. The original command enabled the runtime BZ override because the embedded check does not handle nonsquare K40. Postflight instead selects a separate BZ log, which reports one integer candidate in each interval and no Gaussian-prime norms using 50-decimal-digit arithmetic. The checker requires its selected record to be checked, clean and marked as not overridden. The external record's synthesized `override_used=false` satisfies that field check; it does not erase the original runtime override.
 
 **Independent check of the K40 arithmetic.** On recomputing the two intervals with exact integers, the inner interval contains only $731\,025\,012\,524\,989\,651$ and the outer only $731\,473\,325\,851\,695\,567$. Both are $3\bmod 4$. A square is 0 or 1 modulo 4. Neither candidate is a sum of two squares. The Lean proof `Boundary.k40_no_norm` checks the intervals and this exclusion independently.
+
+**Repeating the run.** Source `9380e08b4d70` checks exactly those two integers in the application. The December run has no override. All active tiles were produced and consumed, with no early exit. Both the sample comparison and the separate address checks passed. The postflight record still warns that the distributions of candidate and prime counts are unavailable from the reports. Three separate GPU comparisons on 512 evenly spaced addresses checked local parents, geometry flags and complete reports against the campaign's CPU routines.
+
+Which reports did we choose for independent reconstruction? Compare the 87 general selections in the May sample with the 87 in December. The former came from 16 columns between indices $131\,023$ and $131\,054$. The latter came from 87 columns between $24\,001$ and $2\,361\,258$. Here both seed and rule changed. The fixed-seed comparison is in Appendix C.3.
+
+There were 67 high-pressure tiles in common, nine from the axis and nine from the diagonal. At all 85 common addresses the two executions gave identical reported data. The two files therefore let us recompute 939 distinct TileOps. See `paper/evidence/release/overlap.py` for a comparison by address and Appendix D.2 for the clocks.
 
 A prime in this shell belongs to the outer collar exactly when $n\ge731\,473\,325\,851\,695\,567$. Thus, subject to the complete-execution assumptions of Theorem 4.14, the negative implies
 $$

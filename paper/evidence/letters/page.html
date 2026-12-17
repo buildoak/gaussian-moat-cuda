@@ -69,6 +69,24 @@ pre b{color:var(--ink)}
 pre .hot{font-weight:700;text-decoration:underline}
 #plain{display:none}
 #plain p{margin:10px 0}
+#desk{display:grid;grid-template-columns:minmax(264px,0.92fr) minmax(304px,1.08fr);gap:clamp(14px,3vw,42px);padding:10px 0 18px}
+#desk .farms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+#desk .farms button{display:grid;align-content:center;gap:8px;padding:14px 6px;min-height:130px;font-size:14px}
+#desk .farms b{font:normal 29px/1 Georgia,serif}
+#desk .farms small{font-size:13px;font-weight:400}
+#desk button[aria-pressed=false]{border:1px dashed #7b969a;background:#f2f6f5;color:#38565e}
+#desk button[aria-pressed=false]:hover{border-color:var(--teal);color:var(--teal);background:#e4f0ed}
+#desk button[aria-pressed=true]:hover{background:#006958}
+#desk .stack{display:block;width:100%;margin-bottom:12px}
+#desk .sample{display:flex;gap:6px;flex-wrap:wrap}
+#desk .sample button{padding:6px 11px;font-size:14px}
+#desk p{max-width:34em}
+#desk #mailCount{font-size:15px;color:var(--teal);font-weight:bold;margin-bottom:6px}
+#desk details{margin:1em 0 .4em;border-top:1px solid var(--border);padding-top:.6em}
+#desk details p{font-size:15px}
+#desk summary{margin-bottom:10px}
+@media(max-width:726px){#desk{grid-template-columns:1fr}#desk .farms button{min-height:99px;gap:5px;padding:10px 4px}}
+@media(max-width:420px){.modes button{min-width:0!important;padding:4px 1px!important;font-size:13px!important}.modes{gap:1px!important}}
 @media(max-width:800px){.records{grid-template-columns:1fr}#work,#work.run{gap:8px;grid-template-columns:1fr}#map{max-width:460px}.choice strong{font-size:14px}.footer{display:block}.footer button{margin-top:13px;width:100%}.chooser{gap:4px}h1{font-size:26px}}
 @media(max-width:520px){main{padding:11px 8px}.modes b{display:none}.modes{gap:2px}.modes button{font-size:14px;padding:6px 3px}th,td{font-size:14px;padding:4px 2px}pre{font-size:12px}#panel{padding:0 4px}}
 @media print{.live{display:none!important}#plain{display:block}}
@@ -80,6 +98,7 @@ pre .hot{font-weight:700;text-decoration:underline}
 <nav class="modes" aria-label="Read the two letters">
 <button data-step="0"><b>1</b> Strip</button><button data-step="1"><b>2</b> Detour</button>
 <button data-step="2"><b>3</b> Letters</button><button data-step="3"><b>4</b> Sweep</button>
+<button data-step="4"><b>5</b> Pick</button>
 </nav>
 <div class="choice"><strong id="ask"></strong>
 <div class="chooser" id="ports" role="group" aria-label="Select a port">
@@ -95,6 +114,36 @@ pre .hot{font-weight:700;text-decoration:underline}
 <div id="move" hidden><div class="row"><button id="back" aria-label="Previous column">←</button><strong id="col"></strong><button id="forth" aria-label="Next column">→</button><button id="reset">First</button></div></div>
 <div id="panel" aria-live="polite" aria-atomic="true"></div>
 </div></section>
+<section id="desk" hidden aria-label="Choose the letters to open">
+<div>
+<div class="farms" role="group" aria-label="Toggle individual letters">
+<button data-tile="C"><b>C</b><span>(2, 7) · group 2</span><small></small></button>
+<button data-tile="A"><b>A</b><span>(3, 7) · group 2</span><small></small></button>
+<button data-tile="D"><b>D</b><span>(2, 6) · group 1</span><small></small></button>
+<button data-tile="B"><b>B</b><span>(3, 6) · group 2</span><small></small></button>
+</div>
+<button class="stack" id="pile"></button>
+<div class="sample">
+<button data-pick="AB">Two</button>
+<button data-pick="BCD+">All except A</button>
+<button data-pick="AD">Two corners</button>
+<button data-pick="">Clear</button>
+</div>
+</div>
+<div>
+<div aria-live="polite" aria-atomic="true">
+<p id="mailCount"></p>
+<h2 id="mailTitle"></h2>
+<p id="mailText"></p>
+</div>
+<p>Four farmers can see (15, 34). Each button names the group containing this prime on that farm. The reader gets the entire letter, including all the other groups.</p>
+<details><summary>Which letters do I need?</summary>
+<p>At 47, B tells A how to get to the inner band. D has the same information, but can only pass it to A through a neighbour. If B is missing, give D a hand by opening C.</p>
+<p>Try taking away A. Read every other letter. Even C can see the finish at (17, 42). But on C that prime is in group 3. We need the detour on A to connect it to (15, 34).</p>
+<p>In short, A with B, or A with both C and D. Try moving the circle out by one unit.</p>
+</details>
+</div>
+</section>
 <details id="bytes" hidden><summary>Open both envelopes. All 256 bytes, in hexadecimal.</summary>
 <div id="hex"></div>
 </details>

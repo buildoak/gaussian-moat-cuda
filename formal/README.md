@@ -14,11 +14,13 @@ To try just this part with Lean **4.22.0**, start at the repository root and run
 
 ```sh
 cd formal
-lake build TileOp.Theorem TileOp.HeightSharp TileOp.LivePorts
+lake build TileOp.Theorem TileOp.HeightSharp TileOp.LivePorts TileOp.Latch
 lake env lean Read.lean
 ```
 
-There are two exercises at the end. One takes a path of seven primes and asks what the frontier can tell us before it has done any work. The other asks what we can deduce when we have the negative answer. Try removing the condition that we've accepted all the columns.
+There are two exercises at the end. In the first, three columns have told me nothing yet. What happens if I read one more? [Latch.lean](TileOp/Latch.lean) lets me do something even better. [Choose any subset of 28 letters](../paper/evidence/letters/). Two will do if you pick the right two. You may run out of luck with 27.
+
+The other asks what we can deduce when we have the negative answer. Try removing the condition that we've accepted all the columns.
 
 ## Run the proofs
 

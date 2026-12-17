@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
-const {farms,mail,sweep,decode}=Function(read('model.js')+';return {farms,mail,sweep,decode}')();
+const {farms,mail,sweep,decode,lettersOnly}=Function(read('model.js')+';return {farms,mail,sweep,decode,lettersOnly}')();
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const prime=Array(58*58+1).fill(true);
 prime[0]=prime[1]=false;
@@ -126,6 +126,21 @@ assert.deepEqual([...s.right.values()],[[1],[1,2,3],[1,2,3,4],[4,5],[5]]);
 assert.deepEqual(narrow.saved.slice(1).map(x=>Number(x.yes)),[0,0,0,1,1,1,1]);
 assert(!wide.saved.some(x=>x.yes));
 assert(!narrow.saved.slice(5).some(x=>x.marks.includes(3)));
+assert.equal(narrow.tiles.length,28);
+for(const [chosen,others,found,count] of [
+  ['AB',false,true,2],['ACD',false,true,3],
+  ['BCD',true,false,27],['AD',true,false,26],['AC',true,false,26]
+]) assert.deepEqual(lettersOnly(narrow,chosen,others),{found,count});
+// Every other family is sandwiched between these extremes for the same four addresses.
+for(let mask=0;mask<16;mask++) {
+  const chosen=Array.from('ABCD').filter((_,k)=>(mask>>k)&1);
+  const [a,b,c,d]=Array.from('ABCD',x=>chosen.includes(x));
+  for(const others of [false,true]){
+    assert.equal(lettersOnly(narrow,chosen,others).found,a && (b || (c && d)));
+    assert.equal(lettersOnly(wide,chosen,others).found,false);
+  }
+}
+console.log('28 reports, two minimal ways through. A with B, or A with C and D.');
 for(const [k,v] of [[0,194],[4,0],[4,129],[228,1]]) {
   const z=letters(narrow,3).slice();z[k]=v;
   assert.throws(()=>decode(z));

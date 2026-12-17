@@ -6,6 +6,8 @@ For instance, I can ask about the path in Figure 26 and get a proof that there i
 
 The sources are in [the accompanying repository](https://github.com/buildoak/gaussian-moat-cuda), under `formal/TileOp`. We use Lean 4.22 and its standard library. From `formal`, `python3 check.py` builds the library from source in an empty directory. It checks declarations with trust level zero and lists axiom dependencies, including those of the private lemmas, with `--verbose`. Only propositional extensionality, classical choice and soundness of quotient types are allowed. The long coordinate lists have separate commands (§F.3).
 
+If you have the paper open at §4, try `python3 check.py --statements`. The last part of the output follows the paper in order. At the end of `Read.lean` there are two exercises. In the first I have just read three columns and my bit is still zero. Read one more column. In the second, I say that the impala is confined to a disk. Change `a.columns` in the negative hypothesis to an arbitrary number of columns. Where does the proof stop?
+
 ## F.1. From the lattice to a bit
 
 Read `Theorem.lean` first. Within the namespace `TileOp`, `Annulus` contains the four integers $K,r,R,S$ and the hypotheses of §4.1. For example, the condition that the width exceed $S\sqrt 2+2\sqrt K$ is an exact comparison involving the squares of three nonnegative quantities. There are no floating-point radii. A prime has two signed coordinates. A vertex belongs to the closed annulus, even when it occurs on a walk of length zero.
@@ -47,6 +49,20 @@ Take $K=4$ and the inner circle of radius 35. There are nine possible starting p
 Here we can do more than prove that a correct computation must give a correct answer. In `FourCut.lean`, `packed_span` and `packed_moat` start with the mathematical prime sets and prove opposite answers through the packed reports. Both geometries are small enough for a second proof by listing the relevant finite sets. `Four.lean` treats the example at radii 46 and 58 and proves the maximum from the origin. These computations do not use the large-radius CUDA sieve. `FourLoss.lean` repeats the experiment after omitting the jump and after admitting the composite point of §1.5. It checks the reachable sets, including the connection to $(19,44)$ in the six-point walk.
 
 Which bytes did we get? In `Letters.lean`, `facing` finds the ten primes of §3.2.5 in three ports of sizes 2, 6 and 2. Read `forced` and `alternative` for the two jumps we cannot do without and the one we can. Then `letters`, `causes` and `single_byte` give the four reports, the primes responsible for the marks and the change at offset 212 in both pairs. The program accompanying the picture can write out a separate set of statements for Lean to check. This time the numbers on the right of the equalities come from the program.
+
+**Two out of 28.** Let me open any subset of the letters for radii 35 and 47. I shall match ports on common sides of squares whose letters I have opened, just as in §3.4.2. I may use every group in each of those letters.
+
+![The seven jumps at left use the first port between $B$ and $A$. The dashed lines are the grid lines through $(15,35)$. Each farmer has two extra units on each side. At right, just the group of $(15,34)$ in each of the four letters and the ports containing the prime. Read the same walk with $D,C,A$. The middle farmer supplies the two matches without asking the impala to make an extra jump.](../figures/latch.svg){width=100%}
+
+Write $A$ for the assertion that I opened the letter from $A$, and similarly for the other three. When can I join the marks? Exactly when
+$$
+A\ \land\ \bigl(B\ \lor\ (C\land D)\bigr).
+$$
+You can check this in five experiments. The two sets $\{A,B\}$ and $\{A,C,D\}$ work. Now read everything except $A$. Read everything except $B,C$. Read everything except $B,D$. None of these three collections works. Any smaller collection contained in one of the three will fail too, since adding a correct letter cannot undo a connection.
+
+There are five ways of choosing from the four letters which work, and I am at liberty to do as I please with the other 24. That gives $5\cdot2^{24}=83\,886\,080$ successful choices. This is a statement about what the reader of the letters can deduce by the prescribed matches. All $2^{28}$ choices describe the very same annulus.
+
+In `Latch.lean`, `which` proves the equivalence. It assumes the correct bytes only at the chosen addresses. When the letters arrive in complete columns, `latch` gives the first positive answer on reading column three, the fourth column. It does not assume anything about the contents of the unopened letters.
 
 In `FixedWidth.lean`, `packed_pattern` proves the twelve answers in Appendix C.1, all the way to the packed reports. The useful general argument is `crossing_subannulus`. In `Illustrations.lean`, `gap` and `attained` check the distance between the six highlighted primes in §1.5 and the whole component of zero, including all reflections. The two primes at the vertical cut of §2.2 have Lucas certificates in the same file.
 
@@ -96,7 +112,7 @@ The second starts with an array of columns, each a list of intervals. In `Island
 
 With the complete Lean toolchain, run `python3 -B formal/island/verify.py` from the repository root. We read $107\,865$ columns containing $829\,875$ intervals. The compiled Lean program returned true. This last step is a measurement. The kernel proves the implication and does not evaluate these millions of tests. Notice that the proof does not require us to reconstruct the author's intended picture. If we can supply *any* picture that passes the test, we have a separation.
 
-**How to repair a hole by making it bigger.** There are five legal jumps to $66\,899\,419i$. Follow the jumps in the other direction and keep going until there is nowhere new to go. We get the eleven primes and 22 jumps of Figure 42, including every way in and out. This time we can afford to check all 415 sites in the union of their jump disks in the kernel (`Puncture.lean`).
+**How to repair a hole by making it bigger.** There are five legal jumps to $66\,899\,419i$. Follow the jumps in the other direction and keep going until there is nowhere new to go. We get the eleven primes and 22 jumps of Figure 43, including every way in and out. This time we can afford to check all 415 sites in the union of their jump disks in the kernel (`Puncture.lean`).
 
 ![The component of $66\,899\,419i$ in the full plane. The vertical line is the imaginary axis. A filled dot means a coloured prime. An open dot is still a prime. We have drawn every jump between two different primes in this component. The five jumps in red are the ones that spoil the test in the middle drawing.](../figures/puncture.svg){width=100%}
 

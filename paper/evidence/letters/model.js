@@ -165,3 +165,15 @@ function sweep(inbox) {
   for (const batch of columns) states.push(openColumn(states.at(-1),batch));
   return states;
 }
+// Which subfamilies of the 28 letters already establish a crossing?
+// Only join matching ports on common sides. A missing letter says nothing.
+const quadrant=new Map([['3,7','A'],['3,6','B'],['2,7','C'],['2,6','D']]);
+function lettersOnly(run,chosen,alsoOthers) {
+  const subset=mail(run.tiles).filter(({i,j})=>{
+    const name=quadrant.get(i+','+j);
+    return name ? chosen.includes(name) : alsoOthers;
+  });
+  let s={i:-1,right:new Map(),marks:[],yes:false};
+  for(let i=0;i<=6;i++) s=openColumn(s,subset.filter(t=>t.i===i));
+  return {found:s.yes,count:subset.length};
+}

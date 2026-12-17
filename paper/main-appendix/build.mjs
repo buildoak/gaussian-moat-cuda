@@ -52,8 +52,8 @@ for (const name of ['assets', 'generated']) fs.mkdirSync(name, {recursive:true})
 // Store each number with its example so that individual modules retain the full paper numbering.
 const example = 'detached-example.svg';
 const ids = JSON.parse(read('figure-ids.json'));
-need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:42}, (_,i) => i+1).join(),
-  'Use exactly one figure master per number from 1 to 42.');
+need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:43}, (_,i) => i+1).join(),
+  'Use exactly one figure master per number from 1 to 43.');
 const protectedFiles = ['build.mjs', 'build.sh', 'check-assembly.mjs', 'figure-ids.json',
   ...selected.map(n => n + '.md'), ...Object.keys(ids).map(n => '../figures/' + n)];
 const inputs = Object.fromEntries(protectedFiles.map(f => [f,hash(f)]));
@@ -128,7 +128,7 @@ function moduleSource(name) {
   }).join('\n');
 }
 const sources = selected.map(name => ({name, body:moduleSource(name)}));
-if (!only) need(Object.values(ids).every(n => all.has(n)), 'All 42 figures must be present.');
+if (!only) need(Object.values(ids).every(n => all.has(n)), 'All 43 figures must be present.');
 
 // LaTeX supplied to Pandoc is embedded verbatim in paper.tex. Only the usual
 // TeX distribution fonts are needed in the standalone source archive.

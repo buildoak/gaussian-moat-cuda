@@ -1,13 +1,14 @@
 import TileOp.Theorem
 import TileOp.HeightSharp
 import TileOp.LivePorts
+import TileOp.Latch
 
 /-!
 # Read §4 with Lean
 
 From formal/, run
 
-    lake build TileOp.Theorem TileOp.HeightSharp TileOp.LivePorts
+    lake build TileOp.Theorem TileOp.HeightSharp TileOp.LivePorts TileOp.Latch
     lake env lean Read.lean
 
 Try this in an editor too. Each #check prints the statement in the library
@@ -78,14 +79,16 @@ open TileOp
 #check Annulus.word_complete
 #print axioms Annulus.reported_of_packets
 
--- Exercise 1. Does the bit at the start tell me how this will end?
--- No. There is a seven-prime walk even though the initial bit is clear.
-#check Annulus.tiny_path
-example : Annulus.tiny.Reported 0 false ∧ Annulus.tiny.crossing := by
-  constructor
-  · apply (Annulus.tiny.reported_iff Annulus.tiny.ideal 0 false).mpr
-    exact ⟨fun h => False.elim (Bool.false_ne_true h), fun h => False.elim h⟩
-  · exact Annulus.tiny.positive Annulus.tiny.ideal (Annulus.tiny_span Annulus.tiny.ideal)
+-- Exercise 1. I have processed three columns and I still have a zero.
+-- Am I entitled to stop? Try replacing 3 by 4 in the first line.
+open TileOp.Annulus.FourCut
+#check Latch.which
+#print axioms Latch.which
+#check Latch.latch
+example : ¬ (narrow.decoded (wire narrow) 3).span ∧
+              (narrow.decoded (wire narrow) 4).span := by
+  rw [Latch.fourth, Latch.fourth]
+  decide
 
 -- Exercise 2. I have all the columns, and I have a negative. Prove
 -- confinement of every point p reachable from the origin. Replace

@@ -49,6 +49,22 @@ Either. I have left one bit off the page. On the smaller ring I got across in co
 
 Even these eleven matching positions do not always refer to exactly the same landings. In the last port of row eight, (23,42) has joined the other three primes at radius 48. You cannot pass the edge of one calculation to the next column of another just because the lists look alike.
 
+## Two letters or 27?
+
+Choose **Pick**. You are a postman with 28 letters. Let me read just A and B. Thank you. I can get across.
+
+Now keep A and give me the other 27. I can't tell you whether I can get across. I've just demonstrated that I can. What have I lost?
+
+![One seven-jump walk, then the four local groups containing (15,34) and the side ports that can join them.](../../figures/latch.svg)
+
+All four farmers see (15,34). On B and D we can reach it from (15,32). On A we can get from there to (17,42). On C we can also see (17,42), but it is in a different group. We need that detour to the right.
+
+If I have A and B, I match their first ports. If you give me A and D, the path in the picture is still there. But A and D have no common side, and I have no coordinates. Put C back. The second port between D and C puts the inner mark on group 2 of C. The first port between C and A passes it to group 2 of A, which has the outer mark.
+
+Try the two successes. Then withhold A, or both B and C, or both B and D. Each time let me have everything else. I get nowhere. These five experiments settle it for all 268,435,456 choices. Once I can join the marks, giving me more correct letters cannot hurt. Taking more away cannot help.
+
+[`Latch.which`](../../../formal/TileOp/Latch.lean) proves this for any pile of open letters. You can put any bytes you like in the unopened ones. The theorem concerns only what the matching rule can establish. A failed attempt with letters missing never entitles me to declare a moat.
+
 ## Check it
 
 Run these from the repository root with Node.js 20 or later.

@@ -586,6 +586,12 @@ Classes 1 and 4 carry the inner mark. Class 5 carries the outer mark. Classes 2 
 
 Either. At radius 47 I got a crossing in column three. By the time I wrote down this list, the component which gave me the crossing had disappeared from the frontier. At radius 48 I had no crossing and was never going to get one. In both cases the very last list, after column six, is empty. We had better keep the bit.[^letters]
 
+**How few letters could we have got away with?** At 47 there are 28 letters. Give me the letter from the right-hand farmer in §3.2.5 and the one immediately below it. I can give you the answer. Take the first of these two letters away from me and give me all the remaining 27. I can no longer give you the answer.
+
+Call these farmers $A$ and $B$. Call their respective neighbours on the left $C$ and $D$. Look at Figure 42 if you would like to try it. All four see the prime $(15,34)$. Farmer $A$ can go from there to the outer collar. Both $B$ and $D$ can take me there from the inner collar, in one jump from $(15,32)$. So why would the letters from $A$ and $D$ alone be insufficient?
+
+I have just told you something I did not put in the letters. The two farmers see the *same prime*. With neither a coordinate nor a common side to go by, the reader of the letters has no way of knowing this. Put $C$ back. Match port two on $D$'s top edge to port two on $C$'s bottom edge. Now match port one on $C$'s right edge to port one on $A$'s left edge. The reader can get across. Appendix F.2 determines all the ways of doing this with a subset of the letters.
+
 **What did we actually keep?** I can give you the whole first column of one of our largest experiments. Let the impala jump six units. Start the annulus at radius $80\,000\,000$ and give it a width of $15\,782$. All 63 reports of column zero happen to fit in the sample that we save for verification.
 
 There are $144\,964$ primes in the union of these halos. Of them $7\,333$ lie in the strip along our right edge. The 63 tiles send $1\,175$ right entries, referring to 847 groups when we distinguish the tiles they came from. Put the reports together. There are now 714 classes on the frontier. Two have touched the inner collar. Two others have touched the outer collar. We have to remember the other **710** too.

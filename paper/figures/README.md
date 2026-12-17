@@ -41,4 +41,5 @@ The paper itself builds directly from the saved SVGs. [figure-ids.json](../main-
 | [39](two-routes.svg) | [Compare the two coordinate lists](build-two-routes.mjs), locate the common points and plot the shortcut. |
 | [40](carry.svg) | [Rebuild the common strip](build-carry.mjs), find the third port and compare two ways of storing the maximum in [64 bits](../../verification/source32/wrap/). |
 | [41](height.svg) | [Draw every eligible lattice site](build-height.mjs). Removing either extreme corner would cost us a tile. |
-| [42](puncture.svg) | [Find the eleven primes](build-puncture.mjs), then [erase one or seven squares in the folded drawing](../../verification/island/puncture.py). |
+| [42](latch.svg) | [Check all seven jumps and four shared ports](build-latch.mjs). Then [give the reader only two letters](../evidence/letters/). |
+| [43](puncture.svg) | [Find the eleven primes](build-puncture.mjs), then [erase one or seven squares in the folded drawing](../../verification/island/puncture.py). |

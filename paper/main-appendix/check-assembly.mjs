@@ -151,7 +151,7 @@ check(island && images.length === 1 && +images[0][0] === island.page &&
   images[0].slice(2,8).join(' ') === 'image 1689 1788 rgb 3 8' &&
   Math.min(+images[0][12],+images[0][13]) >= 570, 'Check the single island coverage map.');
 const ids = new Set(figures.map(f => f.number).filter(Boolean));
-check(ids.size === 42 && [...ids].every(n => n>=1 && n<=42), 'Expected Figures 1–42.');
+check(ids.size === 43 && [...ids].every(n => n>=1 && n<=43), 'Expected Figures 1–43.');
 const numbered = figures.filter(f => f.number);
 check(numbered.every((f,i) => i === 0 || f.page >= numbered[i-1].page),
   'Figures out of page order.');

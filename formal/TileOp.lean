@@ -36,6 +36,7 @@ import TileOp.LargeExamples
 import TileOp.LastFour
 import TileOp.LastMetre
 import TileOp.LastThree
+import TileOp.Latch
 import TileOp.Letters
 import TileOp.LiveBound
 import TileOp.LivePorts

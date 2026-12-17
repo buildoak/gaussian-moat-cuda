@@ -70,12 +70,48 @@ function readColumn(states) {
     col===3&&R===47?'<p class="callout">Class 2 has both marks. Please remember that for one more column.</p>':'';
   return intro+table(['Row','Classes at the right edge'],rows)+'<div class="sub">'+legend+'</div>'+extra+result;
 }
+let opened=new Set('AB');
+function pickLetters(run) {
+  const n=run.tiles.length, pile=opened.has('+');
+  const {found,count}=lettersOnly(run,[...opened],pile);
+  const others=n-4;
+  document.querySelectorAll('[data-tile]').forEach(b=>{
+    b.setAttribute('aria-pressed',String(opened.has(b.dataset.tile)));
+    const t=run.tiles.find(t=>quadrant.get(t.i+','+t.j)===b.dataset.tile);
+    const m=decode(t.letter).mark(b.dataset.tile==='D'?1:2);
+    b.querySelector('small').textContent=['No band','Inner band','Outer band','Both bands'][m];
+  });
+  el('pile').textContent=(pile?'Close':'Open')+' the other '+others+' letters';
+  el('mailCount').textContent=count+' of '+n+' letters open';
+  const all=count===n;
+  el('mailTitle').textContent=found?'Across.':all?'A moat.':'No crossing in hand.';
+  const has=x=>opened.has(x);
+  el('mailText').textContent=found ? (has('B')?
+    'B can get to the inner band. A can get to the outer one. Match the first entries on their common side. You can put every other letter away.':
+    'D passes its inner mark to C through their second port. C passes it to A through their first port. A has the outer mark.') :
+    all?'This time we have read every letter. We may answer no.':
+    !count?'Open two letters. See if you can make that enough.':
+    R===48?'A has lost its outer mark. We have more letters to read before we may say no.':
+    has('A')&&has('D')&&!has('C')?
+    'Both farmers see the very same prime. But I have thrown the coordinates away. Which pair of sides can I match?':
+    !has('A')&&count===n-1?'One letter to go. What could possibly be in it?':
+    'So far I cannot put the two marks together. I am still missing letters.';
+}
 function render(){
   choose('step',stage); choose('port',focus); choose('radius',R);
   el('ports').hidden=stage!==0;
   el('radii').hidden=stage<2;
   el('move').hidden=stage!==3;
   el('bytes').hidden=stage!==2;
+  el('work').hidden=stage===4;
+  el('desk').hidden=stage!==4;
+  if(stage===4) {
+    el('ask').textContent='How many letters do I really need?';
+    el('note').textContent='Open and close the four letters. Try getting across with two. Now close one of them and try every other letter.';
+    el('next').textContent='Back to the strip';
+    pickLetters(pairOfRings.get(R));
+    return;
+  }
   el('work').classList.toggle('run',stage===3);
   const {tiles,states}=pairOfRings.get(R);
   const other=pairOfRings.get(R===47?48:47);
@@ -91,18 +127,27 @@ function render(){
     'These two farmers have had their say. Other letters change too. Let us give all the letters to somebody who has never seen a prime.',
     'The red dots are list entries. We no longer have their coordinates. Match entries by row and position, pass on the connections and remember if we have ever joined the two bands.'
   ][stage];
-  el('next').textContent=['Let us out →','Read the letters →','Join the letters →','Back to the strip'][stage];
+  el('next').textContent=['Let us out →','Read the letters →','Join the letters →','Pick your letters →'][stage];
 }
 function go(k){
   stage=k;focus=0;
   if(k<2)R=47;
   if(k===3)col=3;
+  if(k===4){opened=new Set('AB');R=47;}
   render();
 }
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(Number(b.dataset.step)));
 document.querySelectorAll('[data-port]').forEach(b=>b.onclick=()=>{focus=Number(b.dataset.port);render();});
 document.querySelectorAll('[data-radius]').forEach(b=>b.onclick=()=>{R=Number(b.dataset.radius);render();});
-el('next').onclick=()=>go((stage+1)%4);
+function toggleLetter(x) {
+  if(opened.has(x))opened.delete(x);
+  else opened.add(x);
+  render();
+}
+document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>toggleLetter(b.dataset.tile));
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{opened=new Set(b.dataset.pick);render();});
+el('pile').onclick=()=>toggleLetter('+');
+el('next').onclick=()=>go((stage+1)%5);
 el('back').onclick=()=>{col=Math.max(0,col-1);render();};
 el('forth').onclick=()=>{col=Math.min(6,col+1);render();};
 el('reset').onclick=()=>{col=0;render();};
