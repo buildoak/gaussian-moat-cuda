@@ -211,7 +211,7 @@ def validate_samples(row, metadata, samples):
     shape = geometry(row)
     identity = dict(**shape, region="full-octant", schema_version=2, telemetry_level="audit",
                     claim_id=f"k{shape['k_sq']}-r{shape['r_inner']}-w{shape['width']}")
-    sampling = dict(seed=row["sample_seed"], target_count=512)
+    sampling = dict(seed=row["sample_seed"], target_count=512, rank_algorithm="tile-rank-v2")
     fields(metadata, dict(**identity, seed=row["sample_seed"], sample_count=512,
                           target_tile_samples=512), "manifest")
     fields(metadata.get("sample_plan"), dict(**sampling, emitted_count=512), "manifest.sample_plan")

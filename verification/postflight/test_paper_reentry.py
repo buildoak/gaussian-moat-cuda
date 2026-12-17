@@ -9,6 +9,8 @@ import copy
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tarfile
 import tempfile
 from types import SimpleNamespace
@@ -151,12 +153,20 @@ class PaperTests(unittest.TestCase):
             with self.assertRaises(Error):
                 check(mutated)
 
+    @unittest.skipUnless(shutil.which("c++"), "requires a host C++17 compiler")
+    def test_audit_rank_spread(self):
+        cuda = paper.ROOT / "tiles-maxxing/cuda-campaign-v2-sqrt-36"
+        binary = self.root / "rank"
+        subprocess.run(["c++", "-std=c++17", "-O2", "-I", cuda / "include",
+                        cuda / "tests/test_sample_rank.cpp", "-o", binary], check=True)
+        subprocess.run([binary], check=True, capture_output=True)
+
     def test_wrong_sample_or_stale_manifest(self):
         path = self.root / "samples.jsonl"
         identity = dict(**paper.geometry(self.row), region="full-octant", schema_version=2,
                         telemetry_level="audit", claim_id="k40-r855000001-w262144")
         seed = self.row["sample_seed"]
-        plan = dict(seed=seed, target_count=512)
+        plan = dict(seed=seed, target_count=512, rank_algorithm="tile-rank-v2")
         manifest = dict(**identity, seed=seed, target_tile_samples=512, sample_count=512,
                         sample_plan=dict(**plan, emitted_count=512), artifacts=dict(tile_sample_path=str(path)))
         samples = [dict(**identity, sample_plan=plan, tile=dict(i=i, j=100)) for i in range(512)]
@@ -166,7 +176,12 @@ class PaperTests(unittest.TestCase):
         paper.validate_samples(self.row, manifest, path)
         with self.assertRaises(Error):
             paper.validate_samples(self.row, {**manifest, "seed": 1}, path)
+        stale = copy.deepcopy(manifest)
+        del stale["sample_plan"]["rank_algorithm"]
+        with self.assertRaises(Error):
+            paper.validate_samples(self.row, stale, path)
         for bad in (samples[:-1], [samples[1]] + samples[1:],
+                    [dict(samples[0], sample_plan=dict(plan, rank_algorithm="old"))] + samples[1:],
                     [dict(samples[0], sample_plan=dict(plan, seed=42))] + samples[1:],
                     [dict(samples[0], r_outer=855262144)] + samples[1:]):
             write(bad)
@@ -285,7 +300,7 @@ class PaperTests(unittest.TestCase):
                 paper.base.write(folder / "profile.json", profile)
                 identity = dict(**shape, region="full-octant", schema_version=2, telemetry_level="audit",
                                 claim_id=f"k36-r{shape['r_inner']}-w{shape['width']}")
-                sampling = dict(seed=row["sample_seed"], target_count=512)
+                sampling = dict(seed=row["sample_seed"], target_count=512, rank_algorithm="tile-rank-v2")
                 paper.base.write(folder / "samples.manifest.json",
                                  dict(**identity, seed=row["sample_seed"], sample_count=512, target_tile_samples=512,
                                       sample_plan=dict(**sampling, emitted_count=512),

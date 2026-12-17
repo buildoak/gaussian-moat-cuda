@@ -46,6 +46,7 @@
 #include "cuda_campaign/constants.cuh"
 #include "cuda_campaign/host_driver.h"
 #include "cuda_campaign/integer_bz.h"
+#include "cuda_campaign/sample_rank.h"
 #include "tileop_internal.h"
 
 #ifndef GAUSSIAN_MOAT_GIT_COMMIT
@@ -929,24 +930,6 @@ std::uint64_t deterministic_string_hash(const std::string& s) {
   return h;
 }
 
-std::uint64_t sample_hash(const campaign::TileCoord& coord,
-                          std::uint64_t r_inner,
-                          std::uint64_t r_outer,
-                          std::uint64_t seed,
-                          SampleClass sample_class) {
-  std::uint64_t h = 0x9e3779b97f4a7c15ULL;
-  const auto mix = [&](std::uint64_t v) {
-    h ^= v + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
-  };
-  mix(seed);
-  mix(static_cast<std::uint64_t>(sample_class));
-  mix(static_cast<std::uint64_t>(static_cast<std::uint32_t>(coord.i)));
-  mix(static_cast<std::uint64_t>(static_cast<std::uint32_t>(coord.j)));
-  mix(r_inner);
-  mix(r_outer);
-  return h;
-}
-
 std::uint64_t default_sample_seed(std::uint64_t k_sq,
                                   std::uint64_t r_inner,
                                   std::uint64_t r_outer,
@@ -1042,7 +1025,8 @@ class StratifiedTileSampler {
       ++population_counts_[idx];
       reservoirs_[idx]->consider(SampleCandidate{
           sample_class,
-          sample_hash(coord, r_inner, r_outer, seed_, sample_class),
+          cuda_campaign::sample_rank(coord.i, coord.j, r_inner, r_outer, seed_,
+                                     static_cast<std::uint64_t>(sample_class)),
           pressure,
           coord,
           op,
@@ -1603,6 +1587,7 @@ void write_sample_artifacts(
         {"telemetry_level", telemetry_level_name(sampler.level())},
         {"sample_plan",
          {{"seed", sampler.seed()},
+          {"rank_algorithm", "tile-rank-v2"},
           {"target_count", sampler.target_count()},
           {"quotas", sampler.quotas_json()}}},
         {"sample_class", sample_class_name(sample.sample_class)},
@@ -1676,6 +1661,7 @@ void write_sample_artifacts(
       {"telemetry_level", telemetry_level_name(sampler.level())},
       {"sample_plan",
        {{"seed", sampler.seed()},
+        {"rank_algorithm", "tile-rank-v2"},
         {"target_count", sampler.target_count()},
         {"classes",
          {"geo_I", "geo_O", "axis", "diagonal", "high_pressure",
