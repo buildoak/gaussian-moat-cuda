@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
@@ -101,6 +102,26 @@ inline __int128 i128(std::int64_t v) {
   return static_cast<__int128>(v);
 }
 
+inline bool parse_decimal_u64(const std::string& s, std::uint64_t& value) {
+  const auto end = s.data() + s.size();
+  const auto parsed = std::from_chars(s.data(), end, value);
+  return parsed.ec == std::errc{} && parsed.ptr == end;
+}
+
+inline std::uint32_t checked_k(std::uint64_t k) {
+  if (k == 0 || k > std::numeric_limits<std::uint32_t>::max()) {
+    throw std::invalid_argument("k_sq must be a positive 32-bit integer");
+  }
+  return static_cast<std::uint32_t>(k);
+}
+
+inline std::uint64_t radius_sq(std::uint64_t radius) {
+  if (radius > std::numeric_limits<std::uint32_t>::max()) {
+    throw std::overflow_error("squared radius exceeds uint64");
+  }
+  return radius * radius;
+}
+
 inline std::uint64_t isqrt_u64(std::uint64_t n) {
   std::uint64_t lo = 0;
   std::uint64_t hi = std::uint64_t{1} << 32;
@@ -122,8 +143,8 @@ inline std::uint64_t ceil_isqrt_u64(std::uint64_t n) {
 
 inline std::uint64_t norm_sq(Point p) {
   const unsigned __int128 n =
-      u128(static_cast<std::uint64_t>(p.a)) * u128(static_cast<std::uint64_t>(p.a)) +
-      u128(static_cast<std::uint64_t>(p.b)) * u128(static_cast<std::uint64_t>(p.b));
+      static_cast<unsigned __int128>(i128(p.a) * i128(p.a)) +
+      static_cast<unsigned __int128>(i128(p.b) * i128(p.b));
   if (n > u128(std::numeric_limits<std::uint64_t>::max())) {
     throw std::overflow_error("norm_sq exceeds uint64");
   }
@@ -193,7 +214,7 @@ inline bool gaussian_prime_point(Point p) {
     return (q & 3ULL) == 3ULL && is_prime_u64(q);
   }
   const std::uint64_t n = norm_sq(p);
-  return (n & 3ULL) == 1ULL && is_prime_u64(n);
+  return n == 2 || ((n & 3ULL) == 1ULL && is_prime_u64(n));
 }
 
 inline bool gaussian_prime_norm(std::uint64_t n) {
@@ -207,33 +228,34 @@ inline bool gaussian_prime_norm(std::uint64_t n) {
 
 inline bool in_annulus(Point p, const RowConfig& row) {
   const std::uint64_t n = norm_sq(p);
-  return n >= row.r_inner * row.r_inner && n <= row.r_outer * row.r_outer;
+  return n >= radius_sq(row.r_inner) && n <= radius_sq(row.r_outer);
 }
 
 inline bool within_k(Point lhs, Point rhs, std::uint32_t k_sq) {
   const __int128 da = i128(lhs.a) - i128(rhs.a);
   const __int128 db = i128(lhs.b) - i128(rhs.b);
-  return da * da + db * db <= static_cast<__int128>(k_sq);
+  if (da < -i128(k_sq) || da > i128(k_sq) ||
+      db < -i128(k_sq) || db > i128(k_sq)) return false;
+  return (da != 0 || db != 0) && da * da + db * db <= i128(k_sq);
+}
+
+// Test sqrt(high) <= sqrt(low) + sqrt(K). Square a second time only
+// if the left side of high - low - K <= 2 sqrt(low K) is positive.
+// That difference fits in 64 bits, but its square can exceed INT128_MAX.
+inline bool radial_gap_within(std::uint64_t low, std::uint64_t high,
+                              std::uint32_t k_sq) {
+  if (high < low) return false;
+  if (high - low <= k_sq) return true;
+  const auto gap = u128(high - low - k_sq);
+  return gap * gap <= 4 * u128(low) * k_sq;
 }
 
 inline bool geo_inner(std::uint64_t n, const RowConfig& row) {
-  const __int128 norm = static_cast<__int128>(n);
-  const __int128 r_sq = static_cast<__int128>(row.r_inner) *
-                        static_cast<__int128>(row.r_inner);
-  if (norm < r_sq) return false;
-  const __int128 eps = norm - r_sq - static_cast<__int128>(row.k_sq);
-  return eps * eps <=
-         4 * r_sq * static_cast<__int128>(row.k_sq);
+  return radial_gap_within(radius_sq(row.r_inner), n, row.k_sq);
 }
 
 inline bool geo_outer(std::uint64_t n, const RowConfig& row) {
-  const __int128 norm = static_cast<__int128>(n);
-  const __int128 r_sq = static_cast<__int128>(row.r_outer) *
-                        static_cast<__int128>(row.r_outer);
-  if (norm > r_sq) return false;
-  const __int128 eps = norm - r_sq - static_cast<__int128>(row.k_sq);
-  return eps * eps <=
-         4 * r_sq * static_cast<__int128>(row.k_sq);
+  return radial_gap_within(n, radius_sq(row.r_outer), row.k_sq);
 }
 
 inline int collar(std::uint32_t k_sq) {
@@ -310,15 +332,17 @@ inline std::vector<Prime> enumerate_primes_in_box(const TileCoord& tile,
   const std::int64_t a_end = tile.a_lo + kTileSide + c;
   const std::int64_t b_begin = tile.b_lo - c;
   const std::int64_t b_end = tile.b_lo + kTileSide + c;
+  const auto r_in_sq = radius_sq(row.r_inner);
+  const auto r_out_sq = radius_sq(row.r_outer);
   std::vector<Prime> out;
   for (std::int64_t a = a_begin; a <= a_end; ++a) {
     const std::int64_t lo = std::max<std::int64_t>({a, 0, b_begin});
     for (std::int64_t b = lo; b <= b_end; ++b) {
       const Point p{a, b};
-      const std::uint64_t n = norm_sq(p);
-      const std::uint64_t r_in_sq = row.r_inner * row.r_inner;
-      const std::uint64_t r_out_sq = row.r_outer * row.r_outer;
-      if (n < r_in_sq || n > r_out_sq) continue;
+      // A halo can extend beyond the largest admissible radius.
+      const auto wide = u128(a) * a + u128(b) * b;
+      if (wide < r_in_sq || wide > r_out_sq) continue;
+      const auto n = static_cast<std::uint64_t>(wide);
       if (!gaussian_prime_point(p)) continue;
       out.push_back(Prime{a, b, n});
     }
@@ -331,9 +355,11 @@ inline std::vector<Prime> enumerate_primes_in_box(const TileCoord& tile,
   return out;
 }
 
-inline std::vector<Prime> enumerate_annulus_primes(const RowConfig& row) {
-  const std::uint64_t r_in_sq = row.r_inner * row.r_inner;
-  const std::uint64_t r_out_sq = row.r_outer * row.r_outer;
+inline std::vector<Prime> enumerate_annulus_primes(
+    const RowConfig& row,
+    std::uint64_t max_primes = std::numeric_limits<std::uint64_t>::max()) {
+  const auto r_in_sq = radius_sq(row.r_inner);
+  const auto r_out_sq = radius_sq(row.r_outer);
   std::vector<Prime> out;
   for (std::uint64_t a_u = 0; a_u <= row.r_outer; ++a_u) {
     const std::uint64_t a_sq = a_u * a_u;
@@ -343,10 +369,15 @@ inline std::vector<Prime> enumerate_annulus_primes(const RowConfig& row) {
       b_lo = std::max<std::uint64_t>(b_lo, ceil_isqrt_u64(r_in_sq - a_sq));
     }
     const std::uint64_t b_hi = isqrt_u64(r_out_sq - a_sq);
+    if (b_hi < a_u) break;
     for (std::uint64_t b_u = b_lo; b_u <= b_hi; ++b_u) {
       const Point p{static_cast<std::int64_t>(a_u),
                     static_cast<std::int64_t>(b_u)};
       if (!gaussian_prime_point(p)) continue;
+      if (out.size() >= max_primes) {
+        throw std::length_error("prime count exceeds --max-primes=" +
+                                std::to_string(max_primes));
+      }
       out.push_back(Prime{p.a, p.b, norm_sq(p)});
       if (b_u == std::numeric_limits<std::uint64_t>::max()) break;
     }

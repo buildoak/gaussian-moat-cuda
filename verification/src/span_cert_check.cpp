@@ -229,7 +229,7 @@ int main(int argc, char** argv) {
                                  std::to_string(i));
       }
       if (i != 0 && !within_k(path[i - 1], p, row.k_sq)) {
-        throw std::runtime_error("step exceeds K at index " + std::to_string(i));
+        throw std::runtime_error("step is zero or exceeds K at index " + std::to_string(i));
       }
     }
     if (!geo_inner(norm_sq(path.front()), row)) {

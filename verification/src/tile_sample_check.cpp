@@ -64,19 +64,22 @@ std::string allowed_classes_string() {
   return out.str();
 }
 
-std::uint64_t require_u64(const nlohmann::json& j, const char* key) {
-  if (!j.contains(key)) {
-    throw std::runtime_error(std::string("missing required field ") + key);
+// get<T>() alone can truncate a fraction or wrap a large integer. Check the
+// token and the range before narrowing any grid index or report byte.
+template <typename T>
+T checked_integer(const nlohmann::json& value, const char* key) {
+  if (!value.is_number_unsigned()) {
+    throw std::runtime_error(std::string(key) + " must be a nonnegative integer");
   }
-  return j.at(key).get<std::uint64_t>();
+  const auto n = value.get<std::uint64_t>();
+  if (n > static_cast<std::uint64_t>(std::numeric_limits<T>::max())) {
+    throw std::runtime_error(std::string(key) + " out of range");
+  }
+  return static_cast<T>(n);
 }
 
-std::uint32_t require_u32(const nlohmann::json& j, const char* key) {
-  const std::uint64_t value = require_u64(j, key);
-  if (value > std::numeric_limits<std::uint32_t>::max()) {
-    throw std::runtime_error(std::string(key) + " exceeds uint32 range");
-  }
-  return static_cast<std::uint32_t>(value);
+std::uint64_t require_u64(const nlohmann::json& j, const char* key) {
+  return checked_integer<std::uint64_t>(j.at(key), key);
 }
 
 std::string require_string(const nlohmann::json& j, const char* key) {
@@ -202,26 +205,58 @@ bool active_full_octant_tile(std::int32_t i,
   return active_by_y_range(i, j, row);
 }
 
+template <std::size_t N>
+void read_bytes(const nlohmann::json& j, const char* key,
+                std::array<std::uint8_t, N>& bytes) {
+  const auto& a = j.at(key);
+  if (!a.is_array() || a.size() != N) {
+    throw std::runtime_error(std::string(key) + " must contain exactly " +
+                             std::to_string(N) + " bytes");
+  }
+  for (std::size_t i = 0; i < N; ++i) {
+    bytes[i] = checked_integer<std::uint8_t>(a.at(i), key);
+  }
+}
+
+std::size_t port_total(const TileOpLite& op) {
+  std::size_t total = 0;
+  for (auto count : op.n) total += count;
+  return total;
+}
+
 TileOpLite parse_tileop(const nlohmann::json& j) {
   TileOpLite op{};
-  for (int i = 0; i < 4; ++i) op.n[static_cast<std::size_t>(i)] = j.at("n").at(i).get<std::uint8_t>();
+  read_bytes(j, "n", op.n);
+  read_bytes(j, "face_groups", op.face_groups);
+  read_bytes(j, "inner_flags", op.inner_flags);
+  read_bytes(j, "outer_flags", op.outer_flags);
+  op.tile_flags = checked_integer<std::uint8_t>(j.at("tile_flags"), "tile_flags");
+  if (op.tile_flags & 1U) {
+    throw std::runtime_error("overflowed tile report cannot be audited");
+  }
+  const auto total = port_total(op);
+  if (total > op.face_groups.size()) {
+    throw std::runtime_error("port count exceeds tile capacity");
+  }
   for (std::size_t i = 0; i < op.face_groups.size(); ++i) {
-    op.face_groups[i] = j.at("face_groups").at(i).get<std::uint8_t>();
+    const auto label = op.face_groups[i];
+    const bool valid = i < total ? (label > 0 && label <= kMaxGroupsPerTile)
+                                 : label == 0;
+    if (!valid) {
+      throw std::runtime_error("invalid face_groups label or padding");
+    }
   }
-  for (std::size_t i = 0; i < op.inner_flags.size(); ++i) {
-    op.inner_flags[i] = j.at("inner_flags").at(i).get<std::uint8_t>();
-    op.outer_flags[i] = j.at("outer_flags").at(i).get<std::uint8_t>();
-  }
-  op.tile_flags = j.at("tile_flags").get<std::uint8_t>();
   return op;
 }
 
 RowConfig parse_row(const nlohmann::json& j) {
-  RowConfig row{require_u32(j, "k_sq"), require_u64(j, "r_inner"),
+  RowConfig row{checked_k(require_u64(j, "k_sq")), require_u64(j, "r_inner"),
                 require_u64(j, "r_outer")};
+  if (row.r_inner == 0) throw std::runtime_error("r_inner must be positive");
   checked_width(row);
-  if (row.r_outer > (std::uint64_t{1} << 32)) {
-    throw std::runtime_error("r_outer too large for uint64 squared arithmetic");
+  radius_sq(row.r_outer);
+  if (2 * collar(row.k_sq) >= kTileSide) {
+    throw std::runtime_error("tile collar must be less than half the tile side");
   }
   return row;
 }
@@ -254,7 +289,7 @@ AuditManifest parse_manifest(const std::string& path) {
   if (!in.is_open()) throw std::runtime_error("could not open manifest");
   const nlohmann::json j = nlohmann::json::parse(in);
 
-  const int schema_version = j.at("schema_version").get<int>();
+  const auto schema_version = require_u64(j, "schema_version");
   if (schema_version != 1 && schema_version != 2) {
     throw std::runtime_error("manifest schema_version must be 1 or 2");
   }
@@ -265,13 +300,15 @@ AuditManifest parse_manifest(const std::string& path) {
   manifest.region = require_string(j, "region");
   require_width_region(manifest.width, manifest.region, manifest.row);
 
-  if (j.contains("sample_count")) {
-    manifest.sample_count = j.at("sample_count").get<std::uint64_t>();
-  }
+  if (j.contains("seed")) require_u64(j, "seed");
+  if (j.contains("sample_count")) manifest.sample_count = require_u64(j, "sample_count");
   if (j.contains("target_tile_samples")) {
-    manifest.target_tile_samples =
-        j.at("target_tile_samples").get<std::uint64_t>();
+    manifest.target_tile_samples = require_u64(j, "target_tile_samples");
+    if (*manifest.target_tile_samples == 0) {
+      throw std::runtime_error("target_tile_samples must be positive");
+    }
   }
+  if (j.contains("target_seam_samples")) require_u64(j, "target_seam_samples");
   if (j.contains("row_class")) {
     manifest.row_class = j.at("row_class").get<std::string>();
   }
@@ -289,8 +326,7 @@ AuditManifest parse_manifest(const std::string& path) {
       throw std::runtime_error("manifest selection entry for " + sample_class +
                                " missing target_count");
     }
-    if (!manifest.quotas.emplace(sample_class,
-                                 entry.at("target_count").get<std::uint64_t>())
+    if (!manifest.quotas.emplace(sample_class, require_u64(entry, "target_count"))
              .second) {
       throw std::runtime_error("manifest has duplicate quota for sample class " +
                                sample_class);
@@ -318,6 +354,7 @@ AuditManifest parse_manifest(const std::string& path) {
                                  "sample class " +
                                  it.key());
       }
+      if (it.value().contains("population")) require_u64(it.value(), "population");
       manifest.exhausted[it.key()] =
           population_exhausted_in_object(exhaustion, it.key());
     }
@@ -334,7 +371,8 @@ AuditManifest parse_manifest(const std::string& path) {
                                  "class " +
                                  it.key());
       }
-      manifest.class_counts[it.key()] = it.value().get<std::uint64_t>();
+      manifest.class_counts[it.key()] =
+          checked_integer<std::uint64_t>(it.value(), "class_counts");
     }
     for (const char* sample_class : kAllowedSampleClasses) {
       if (manifest.class_counts.find(sample_class) ==
@@ -349,7 +387,7 @@ AuditManifest parse_manifest(const std::string& path) {
 }
 
 SampleRecord parse_sample(const nlohmann::json& item) {
-  const int schema_version = item.at("schema_version").get<int>();
+  const auto schema_version = require_u64(item, "schema_version");
   if (schema_version != 1 && schema_version != 2) {
     throw std::runtime_error("sample schema_version must be 1 or 2");
   }
@@ -368,19 +406,27 @@ SampleRecord parse_sample(const nlohmann::json& item) {
                              sample.sample_class + " (allowed: " +
                              allowed_classes_string() + ")");
   }
+  if (item.contains("pressure")) {
+    const auto& pressure = item.at("pressure");
+    if (!pressure.is_object()) throw std::runtime_error("pressure must be an object");
+    if (pressure.contains("score") && !pressure.at("score").is_number()) {
+      throw std::runtime_error("pressure.score must be a number");
+    }
+    if (pressure.contains("port_count")) require_u64(pressure, "port_count");
+    if (pressure.contains("group_count")) require_u64(pressure, "group_count");
+  }
 
   const auto& t = item.at("tile");
   sample.tile = TileCoord{
-      t.at("i").get<std::int32_t>(),
-      t.at("j").get<std::int32_t>(),
-      t.at("a_lo").get<std::int64_t>(),
-      t.at("b_lo").get<std::int64_t>()};
+      checked_integer<std::int32_t>(t.at("i"), "tile.i"),
+      checked_integer<std::int32_t>(t.at("j"), "tile.j"),
+      checked_integer<std::int64_t>(t.at("a_lo"), "tile.a_lo"),
+      checked_integer<std::int64_t>(t.at("b_lo"), "tile.b_lo")};
   const std::int64_t expected_a_lo =
       kTileSide * static_cast<std::int64_t>(sample.tile.i);
   const std::int64_t expected_b_lo =
       kTileSide * static_cast<std::int64_t>(sample.tile.j);
-  if (sample.tile.i < 0 || sample.tile.j < 0 ||
-      sample.tile.a_lo != expected_a_lo ||
+  if (sample.tile.a_lo != expected_a_lo ||
       sample.tile.b_lo != expected_b_lo) {
     throw std::runtime_error("tile coordinate does not match canonical "
                              "full-octant snapped grid");
@@ -394,11 +440,6 @@ SampleRecord parse_sample(const nlohmann::json& item) {
   return sample;
 }
 
-int port_total(const TileOpLite& op) {
-  return static_cast<int>(op.n[0]) + static_cast<int>(op.n[1]) +
-         static_cast<int>(op.n[2]) + static_cast<int>(op.n[3]);
-}
-
 bool flag(const std::array<std::uint8_t, 16>& flags, int label) {
   const int bit = label - 1;
   return ((flags[static_cast<std::size_t>(bit >> 3)] >> (bit & 7)) & 1U) != 0;
@@ -406,9 +447,9 @@ bool flag(const std::array<std::uint8_t, 16>& flags, int label) {
 
 std::vector<std::string> semantic_signatures(const TileOpLite& op) {
   std::array<std::string, 129> sig{};
-  const int total = port_total(op);
-  for (int pos = 0; pos < total; ++pos) {
-    const int label = op.face_groups[static_cast<std::size_t>(pos)];
+  const auto total = port_total(op);
+  for (std::size_t pos = 0; pos < total; ++pos) {
+    const int label = op.face_groups[pos];
     if (label > 0 && label <= 128) {
       sig[static_cast<std::size_t>(label)] += "p" + std::to_string(pos) + ";";
     }

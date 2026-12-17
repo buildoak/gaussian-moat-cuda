@@ -261,6 +261,13 @@ foreach(bad_source_dead_gap
     PROPERTIES WILL_FAIL TRUE)
 endforeach()
 if(Python3_Interpreter_FOUND)
+  add_test(NAME annulus_numbers_py
+    COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_annulus_numbers.py
+            $<TARGET_FILE:exact_global_uf> $<TARGET_FILE:bz_exact_check>
+            $<TARGET_FILE:span_cert_check> $<TARGET_FILE:postflight_check>)
+  add_test(NAME tile_numbers_py
+    COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_tile_numbers.py
+            $<TARGET_FILE:tile_sample_check>)
   add_test(NAME postflight_k36_reentry_py
     COMMAND ${Python3_EXECUTABLE} -B -m unittest discover
             -s ${CMAKE_CURRENT_SOURCE_DIR}/postflight -p test_k36_reentry.py)
