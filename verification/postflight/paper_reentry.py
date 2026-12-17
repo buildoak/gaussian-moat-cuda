@@ -32,15 +32,24 @@ import postflight_orchestrate as pf  # noqa: E402
 
 ROOT = base.ROOT
 require = base.require
-WALL = {"k36": 3600, "k40": 16 * 3600}
+WALL = {"k36": 3600, "k40": 16 * 3600, "probe36": 7200}
 EXACT = "--exact-integer-bz"
 OVERRIDE = "--allow-uncertified-boundary-band"
+IF_SPANNING = "--emit-span-cert-if-spanning"
 SPECS = (
     ("k36-span", 36, 80000000, 80015782, "SPANNING"),
     ("k36-moat", 36, 80000000, 80015790, "MOAT"),
     ("k36-lower-moat", 36, 72739560, 72772328, "MOAT"),
     ("k40-moat", 40, 855000001, 855262145, "MOAT"),
 )
+# New measurements have no predicted verdict. Keep the two established
+# calibration endpoints and the larger, memory-intensive shell opt-in.
+PROBES = (
+    *((f"cal36-w{w}", 36, 80000000, 80000000 + w, None) for w in range(15782, 15791)),
+    ("edge36-w32768", 36, 66869528, 66902296, None),
+    ("edge36-w65536", 36, 66869528, 66935064, None),
+)
+OPT_IN = {"cal36-w15782", "cal36-w15790", "edge36-w65536"}
 
 
 def manifest(bundle, only=()):
@@ -52,17 +61,27 @@ def manifest(bundle, only=()):
              seed_domain="tileop-paper-20261217", geometries=[])
     m["verification_test_regex"] = m["verification_test_regex"].replace(
         "boundary_semantics_test|", "boundary_semantics_test|boundary_semantics_assertion_contract|")
-    if bundle == "k36":
+    if bundle in ("k36", "probe36"):
         m["cuda_targets"].append("cuda_tile_capture")
     requested = [name.removesuffix("/audit") for name in only]
-    for name, k, ri, ro, verdict in SPECS:
-        if bundle != f"k{k}" or (requested and name not in requested):
+    probe = bundle == "probe36"
+    if probe:
+        m["seed_domain"] += "-probe36"
+    for name, k, ri, ro, verdict in (PROBES if probe else SPECS):
+        if (not probe and bundle != f"k{k}") or (requested and name not in requested):
+            continue
+        if probe and not requested and name in OPT_IN:
             continue
         key = f"{m['seed_domain']}:{name}:{k}:{ri}:{ro}".encode()
         seed = int.from_bytes(hashlib.sha256(key).digest()[:8], "big")
-        m["geometries"].append(dict(id=name, k_sq=k, r_inner=ri, r_outer=ro, expected=verdict,
-                                   variant="audit", required=True, certificate=verdict == "SPANNING",
-                                   sample_seed=seed, audit_cap=WALL[bundle]))
+        row = dict(id=name, k_sq=k, r_inner=ri, r_outer=ro, expected=verdict,
+                   variant="audit", required=True, certificate=verdict == "SPANNING",
+                   sample_seed=seed, audit_cap=WALL[bundle])
+        if probe:
+            row.update(certificate=None, certificate_policy="if-spanning")
+            if name == "edge36-w65536" and "edge36-w32768" in requested:
+                row.update(required=False, after_spanning="edge36-w32768")
+        m["geometries"].append(row)
     require(m["geometries"] and (not requested or len(m["geometries"]) == len(requested)),
             "missing, duplicate or wrong-bundle --only row")
     return m
@@ -72,6 +91,8 @@ def command(out, row, m):
     # Share the audited sample and certificate arguments. The historical
     # nonsquare diagnostic switch must never reach a paper campaign.
     cmd = broad.command(out, row, m)
+    if m["bundle"] == "probe36":
+        cmd += [IF_SPANNING, str(out / "rows" / broad.row_id(row) / "span-cert.json")]
     return [item for item in cmd if item != OVERRIDE] + [EXACT]
 
 
@@ -91,7 +112,8 @@ def plan(args):
             "expected_gpu": args.expected_gpu, "cuda_arch": "sm_" + m["cuda_arch"],
             "json_source_requested": str(args.json_source), "initial_build_ks": [m["geometries"][0]["k_sq"]],
             "deadlines": {"campaign_deadline_unix": campaign, "seal_deadline_unix": seal},
-            "capture_commands": capture_commands(args.out, args.source_sha) if args.bundle == "k36" else [],
+            "capture_commands": capture_commands(args.out, args.source_sha)
+            if args.bundle in ("k36", "probe36") else [],
             "executions": [{**row, "row_id": broad.row_id(row), "command": command(args.out, row, m)}
                            for row in m["geometries"]]}
 
@@ -139,7 +161,16 @@ def validate_profile(profile, row, cmd, args, folder):
     shape = geometry(row)
     arch = "sm_" + broad.gpu_architecture(args.expected_gpu)
     require(cmd.count(EXACT) == 1 and OVERRIDE not in cmd, "uncertified command")
-    fields(profile, dict(radii=shape, region="full-octant", command=cmd, verdict=row["expected"],
+    verdict = row["expected"]
+    if args.bundle == "probe36":
+        require(verdict is None and row["certificate"] is None and row["certificate_policy"] == "if-spanning",
+                "probe verdict must be open before execution")
+        require(cmd.count(IF_SPANNING) == 1 and "--emit-span-cert" not in cmd
+                and cmd[-3:] == [IF_SPANNING, str(folder / "span-cert.json"), EXACT],
+                "conditional certificate command mismatch")
+        verdict = profile.get("verdict")
+    require(verdict in ("MOAT", "SPANNING"), "missing or invalid verdict")
+    fields(profile, dict(radii=shape, region="full-octant", command=cmd, verdict=verdict,
                          telemetry_level="audit", early_exit_enabled=False, early_exit_taken=False,
                          bz=expected_bz(row), overflow_counters={key: 0 for key in (
                              "k1_cand_overflow_count", "k4_prime_overflow_count",
@@ -154,10 +185,26 @@ def validate_profile(profile, row, cmd, args, folder):
     fields(tiles, dict(produced=active, ingested=active), "tiles")
     paths = dict(sample_manifest_path=str(folder / "samples.manifest.json"),
                  tile_sample_path=str(folder / "samples.tiles.jsonl"),
-                 span_cert_path=str(folder / "span-cert.json") if row["certificate"] else "")
+                 span_cert_path=str(folder / "span-cert.json") if verdict == "SPANNING" else "")
     fields(profile.get("artifacts"), paths, "artifacts")
     fields(profile.get("stats_v2"), dict(**paths, telemetry_level="audit", sample_seed=row["sample_seed"],
            sample_target_count=512, tile_samples_written=512), "stats_v2")
+    return verdict
+
+
+def probe_certificate(folder, row, verdict):
+    """Bind the submitted path to this shell before running the independent checker."""
+    cert = folder / "span-cert.json"
+    require(not cert.is_symlink(), "unexpected certificate symlink")
+    if verdict == "MOAT":
+        require(not cert.exists(), "unexpected certificate for MOAT")
+        return None
+    require(verdict == "SPANNING" and cert.is_file(), "missing crossing certificate")
+    payload = pf.load_json(cert)
+    fields(payload, dict(schema_version=1, k_sq=row["k_sq"], r_inner=row["r_inner"],
+                         r_outer=row["r_outer"], region="full-octant"), "certificate")
+    require(isinstance(payload.get("path"), list) and len(payload["path"]) > 0, "empty crossing certificate")
+    return len(payload["path"])
 
 
 def validate_samples(row, metadata, samples):
@@ -214,7 +261,7 @@ class PaperExperiment(broad.Experiment):
         self.build_at = min(self.child_deadline, self.started + self.m["build_seconds"])
         self.env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", CTEST_PARALLEL_LEVEL="1")
         self.built_ks = set()
-        self.rows = [dict(id=row["row_id"], required=True, execution_status="BLOCKED_DEPENDENCY")
+        self.rows = [dict(id=row["row_id"], required=row["required"], execution_status="BLOCKED_DEPENDENCY")
                      for row in planned["executions"]]
         self.summary = dict(mode="static-annulus", bundle=args.bundle, rows=self.rows, status="INCOMPLETE",
                             source_sha=args.source_sha, deadlines=self.deadlines, expected_gpu=self.expected_gpu,
@@ -272,7 +319,13 @@ class PaperExperiment(broad.Experiment):
 
     def checks(self, row, folder, cmd, profile, state):
         deadline = min(self.child_deadline, time.monotonic() + self.m["check_seconds"])
-        validate_profile(profile, row, cmd, self.args, folder)
+        verdict = validate_profile(profile, row, cmd, self.args, folder)
+        probe = self.args.bundle == "probe36"
+        if probe:
+            state.update(certificate_status="MISSING" if verdict == "SPANNING" else "NOT_APPLICABLE")
+            points = probe_certificate(folder, row, verdict)
+            if points:
+                certificate_hash = base.digest(folder / "span-cert.json")
         vb = self.out / "build-verification"
         checker = ([str(vb / "bz_exact_check")] if row["k_sq"] == 36 else
                    [sys.executable, str(ROOT / "tiles-maxxing/cpp-campaign-v2/scripts/bz_check.py")])
@@ -290,11 +343,15 @@ class PaperExperiment(broad.Experiment):
                 "tile sample check PASS: checked=512 manifest=checked", "manifested sample check missing")
         state.update(sample_check_status="PASS", manifested_regenerated_count=512)
         cert = None
-        if row["certificate"]:
+        if verdict == "SPANNING":
             cert = folder / "span-cert.json"
             self.process([str(vb / "span_cert_check"), str(cert)], folder, "span-cert", 120, deadline)
-            require(re.fullmatch(r"span certificate PASS: points=[1-9]\d*",
-                                 (folder / "span-cert.stdout.log").read_text().strip()), "certificate proof missing")
+            proof = (folder / "span-cert.stdout.log").read_text().strip()
+            require(re.fullmatch(r"span certificate PASS: points=[1-9]\d*", proof), "certificate proof missing")
+            if probe:
+                require(proof == f"span certificate PASS: points={points}", "certificate length mismatch")
+                require(base.digest(cert) == certificate_hash, "certificate changed during verification")
+                state.update(certificate_points=points, certificate_sha256=certificate_hash)
             state.update(certificate_status="PASS")
 
         profile_path = folder / "profile.json"
@@ -303,6 +360,9 @@ class PaperExperiment(broad.Experiment):
         # evidence, never a replacement for the original campaign provenance.
         bundle = pf.build_bundle(profile_path, profile, shape, None, metadata, samples, cert,
                                  folder / "campaign.stdout.log", sample_result)
+        if probe:
+            recorded = [a["sha256"] for a in bundle["artifacts"] if a["name"] == "span_certificate"]
+            require(recorded == ([certificate_hash] if cert else []), "certificate artifact mismatch")
         base.write(folder / "bundle.json", bundle)
         report_path = folder / "report.json"
         require(not report_path.exists(), "stale postflight report")
@@ -310,16 +370,24 @@ class PaperExperiment(broad.Experiment):
                               "--report", str(report_path)], folder, "postflight", 120, deadline)
         report = pf.load_json(report_path)
         fields(report, dict(errors=[]), "postflight")
-        base.accept_report(report, row["expected"], child)
+        base.accept_report(report, verdict, child)
         state.update(canonical_grade=report["status"])
 
     def queue(self):
+        accepted = {}
+        negative_inner_radii = set()
         for row, state in zip(self.plan["executions"], self.rows, strict=True):
             folder = self.out / "rows" / row["row_id"]
             base.fresh(folder)
-            state.update(execution_status="RUNNING", expected_verdict=row["expected"], canonical_grade=None,
+            if "after_spanning" in row and accepted[row["after_spanning"]] == "MOAT":
+                state.update(execution_status="SKIPPED_AFTER_MOAT", canonical_grade=None,
+                             after_spanning=row["after_spanning"])
+                base.write(folder / "row.json", state)
+                self.event("row-skip", id=state["id"], status=state["execution_status"])
+                continue
+            state.update(execution_status="RUNNING", required=True, expected_verdict=row["expected"], canonical_grade=None,
                          sample_seed=row["sample_seed"], sample_check_status="MISSING", boundary_status="MISSING",
-                         certificate_status="MISSING" if row["certificate"] else "NOT_REQUESTED")
+                         certificate_status="MISSING" if row["certificate"] is not False else "NOT_REQUESTED")
             self.event("row-start", id=state["id"])
             try:
                 # A nominal wall is an upper bound, never an admission cost.
@@ -333,8 +401,18 @@ class PaperExperiment(broad.Experiment):
                              peak_group_rss_bytes=result["peak_group_rss_bytes"])
                 self.checks(row, folder, cmd, profile, state)
                 require(time.monotonic() < self.kill_at, "campaign deadline exceeded")
+                if self.args.bundle == "probe36":
+                    # The manifest visits each fixed inner radius in ascending width.
+                    if state["observed_verdict"] == "MOAT":
+                        negative_inner_radii.add(row["r_inner"])
+                    else:
+                        require(row["r_inner"] not in negative_inner_radii,
+                                "crossing after a narrower negative at the same inner radius")
+                accepted[row["id"]] = state["observed_verdict"]
                 state.update(execution_status="COMPLETED")
             except BaseException as exc:
+                if self.args.bundle == "probe36":
+                    state.update(canonical_grade=None)
                 state.update(execution_status="TIMEOUT" if "timeout" in str(exc).lower() else "FAILED",
                              error=f"{type(exc).__name__}: {exc}")
                 raise
@@ -430,7 +508,10 @@ def main(argv=None):
     parser.add_argument("mode", choices=("plan", "execute"))
     parser.add_argument("--bundle", required=True, choices=tuple(WALL))
     parser.add_argument("--only", action="append", default=[], metavar="ROW",
-                        help="select a named row, e.g. k36-lower-moat. Repeat for multiple rows")
+                        help="select a named row, e.g. k36-lower-moat. Repeat for multiple rows. "
+                             "probe36 accepts cal36-w15782 through cal36-w15790 and edge36-w32768 or "
+                             "edge36-w65536. The two calibration endpoints and 65536 require explicit selection. "
+                             "When both edge widths are selected, double only after a verified crossing.")
     parser.add_argument("--expected-gpu", required=True, choices=tuple(broad.GPU_ARCHITECTURES))
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--out", type=Path, required=True)

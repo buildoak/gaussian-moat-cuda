@@ -428,6 +428,7 @@ void print_help(const char* prog) {
       << "  --trace-spanning-path  Reconstruct first SPANNING stitch path\n"
       << "  --stats-level <level>  Legacy alias: profile maps to telemetry profile\n"
       << "  --emit-span-cert <p>   Emit coordinate span cert from reconstructed trace\n"
+      << "  --emit-span-cert-if-spanning <p>  Require a path on SPANNING, leave no file on MOAT\n"
       << "  --sample-manifest <p>  Record production sample manifest path\n"
       << "  --tile-sample-out <p>  Write sampled production TileOps as JSONL\n"
       << "  --tile-sample-count=N  Stratified audit sample target; default 512\n"
@@ -1556,6 +1557,10 @@ void write_span_certificate(const std::filesystem::path& path,
                              path.string());
   }
   out << cert.dump(2) << "\n";
+  out.close();
+  if (!out) {
+    throw std::runtime_error("could not write span certificate " + path.string());
+  }
 }
 
 void write_sample_artifacts(
@@ -2199,6 +2204,7 @@ int main(int argc, char** argv) {
   std::optional<std::string> stats_level;
   std::optional<TelemetryLevel> telemetry_level_arg;
   std::optional<std::string> span_cert_path;
+  bool span_cert_if_spanning = false;
   std::optional<std::string> sample_manifest_path;
   std::optional<std::string> tile_sample_path;
   std::optional<std::uint64_t> sample_seed_arg;
@@ -2304,7 +2310,14 @@ int main(int argc, char** argv) {
       }
       stats_level = val;
       legacy_stats_level_profile = true;
-    } else if (take_val("--emit-span-cert", val)) {
+    } else if (take_val("--emit-span-cert", val) ||
+               take_val("--emit-span-cert-if-spanning", val)) {
+      if (span_cert_path || val.empty() || val.rfind("--", 0) == 0) {
+        std::cerr << "Error: provide exactly one span certificate option and output path\n";
+        return 2;
+      }
+      span_cert_if_spanning = a == "--emit-span-cert-if-spanning" ||
+                              a.rfind("--emit-span-cert-if-spanning=", 0) == 0;
       span_cert_path = val;
       trace_spanning = true;
       trace_spanning_path = true;
@@ -2417,6 +2430,31 @@ int main(int argc, char** argv) {
   }
   const std::optional<std::string> snapshot_path =
       snapshot_out_path.has_value() ? snapshot_out_path : out_alias_path;
+
+  if (span_cert_if_spanning) {
+    // A pre-existing certificate would make a later MOAT result ambiguous.
+    // Also keep other writers from creating a file at the reserved path.
+    try {
+      namespace fs = std::filesystem;
+      const fs::path target(*span_cert_path);
+      if (target.filename().empty() || fs::exists(fs::symlink_status(target)) ||
+          (target.has_parent_path() && !fs::is_directory(target.parent_path()))) {
+        std::cerr << "Error: conditional span certificate needs a fresh output path\n";
+        return 2;
+      }
+      const auto reserved = fs::weakly_canonical(fs::absolute(target));
+      for (const auto& other : {snapshot_path, profile_path, sample_manifest_path,
+                                tile_sample_path}) {
+        if (other && fs::weakly_canonical(fs::absolute(*other)) == reserved) {
+          std::cerr << "Error: span certificate output conflicts with another artifact\n";
+          return 2;
+        }
+      }
+    } catch (const std::filesystem::filesystem_error& e) {
+      std::cerr << "Error checking span certificate output: " << e.what() << "\n";
+      return 2;
+    }
+  }
 
   if (overlap_compositor && snapshot_path.has_value()) {
     std::cerr << "Error: --overlap-compositor cannot be used with "
@@ -2702,6 +2740,10 @@ int main(int argc, char** argv) {
                                          : compositor.finalize();
     spanning_trace = compositor.spanning_trace();
     component_census = compositor.component_census();
+    if (span_cert_if_spanning && verdict == campaign::Verdict::kMoat) {
+      // Profile fields identify files actually written, not requested paths.
+      span_cert_path.reset();
+    }
     if (span_cert_path.has_value()) {
       if (verdict != campaign::Verdict::kSpanning) {
         throw std::runtime_error("--emit-span-cert requested for non-SPANNING run");

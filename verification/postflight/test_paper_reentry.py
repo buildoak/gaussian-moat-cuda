@@ -188,6 +188,178 @@ class PaperTests(unittest.TestCase):
                 paper.collect(out)
         self.assertEqual(digests[0], digests[1])
 
+    def probe(self, *only):
+        self.args.bundle, self.args.only = "probe36", only
+        self.plan = paper.plan(self.args)
+        return self.experiment()
+
+    def test_probe_plan_is_separate_and_reproducible(self):
+        self.probe()
+        self.assertEqual(self.plan, paper.plan(self.args))
+        self.assertEqual(self.plan["initial_build_ks"], [36])
+        self.assertIn("cuda_tile_capture", self.plan["manifest"]["cuda_targets"])
+        self.assertEqual(len(self.plan["capture_commands"]), 2)
+        self.assertEqual(self.plan["manifest"]["kill_at_seconds"], 7200)
+        self.assertEqual([r["id"] for r in self.plan["executions"]],
+                         [f"cal36-w{w}" for w in range(15783, 15790)] + ["edge36-w32768"])
+        geometries = {f"cal36-w{w}": (80000000, 80000000 + w) for w in range(15782, 15791)}
+        geometries.update({"edge36-w32768": (66869528, 66902296), "edge36-w65536": (66869528, 66935064)})
+        seeds = set()
+        for name, (inner, outer) in geometries.items():
+            self.probe(name + "/audit")
+            row, = self.plan["executions"]
+            self.assertEqual((row["k_sq"], row["r_inner"], row["r_outer"]), (36, inner, outer))
+            self.assertIsNone(row["expected"])
+            self.assertEqual(row["audit_cap"], 7200)
+            self.assertEqual(paper.expected_bz(row)["bz_i_candidates"], [(inner + 6)**2 - 1, (inner + 6)**2])
+            self.assertEqual(paper.expected_bz(row)["bz_o_candidates"], [(outer - 6)**2])
+            cmd = row["command"]
+            self.assertEqual(cmd.count(paper.IF_SPANNING), 1)
+            self.assertNotIn("--emit-span-cert", cmd)
+            self.assertEqual(cmd.count(paper.EXACT), 1)
+            self.assertNotIn(paper.OVERRIDE, cmd)
+            self.assertIn("--no-early-exit", cmd)
+            self.assertEqual(cmd[cmd.index("--tile-sample-count") + 1], "512")
+            self.assertEqual(cmd[cmd.index("--sample-seed") + 1], str(row["sample_seed"]))
+            seeds.add(row["sample_seed"])
+        self.assertEqual(len(seeds), len(geometries))
+        self.assertTrue(seeds.isdisjoint(r["sample_seed"] for r in paper.manifest("k36")["geometries"]))
+        self.plan["deadlines"]["campaign_deadline_unix"] = NOW + 7201
+        with self.assertRaises(Error):
+            self.experiment()
+        for bad in (["k36-span"], ["edge36-w131072"], ["cal36-w15783", "cal36-w15783/audit"]):
+            with self.assertRaises(Error):
+                paper.manifest("probe36", bad)
+        with self.assertRaises(Error):
+            paper.manifest("k36", ["cal36-w15783"])
+
+    def test_probe_missing_wrong_or_unexpected_certificate(self):
+        row = paper.manifest("probe36")["geometries"][0]
+        cert = self.root / "span-cert.json"
+        self.assertIsNone(paper.probe_certificate(self.root, row, "MOAT"))
+        with self.assertRaisesRegex(Error, "missing crossing"):
+            paper.probe_certificate(self.root, row, "SPANNING")
+        payload = dict(**paper.geometry(row), schema_version=1, region="full-octant", path=[dict(a=1, b=2)])
+        for wrong in ({"r_inner": 0}, {"r_outer": 1}, {"k_sq": 40}, {"path": []}, {"region": "partial"}):
+            paper.base.write(cert, {**payload, **wrong})
+            with self.assertRaises(Error):
+                paper.probe_certificate(self.root, row, "SPANNING")
+        with self.assertRaisesRegex(Error, "unexpected certificate"):
+            paper.probe_certificate(self.root, row, "MOAT")
+        cert.unlink()
+        cert.symlink_to(self.root / "missing")
+        with self.assertRaisesRegex(Error, "symlink"):
+            paper.probe_certificate(self.root, row, "MOAT")
+
+    def simulate_probe(self, experiment, verdicts, defect=None):
+        """Simulate process boundaries while using the real profile, bundle and queue code."""
+        pending = iter(verdicts)
+        calls = []
+
+        def process(cmd, folder, label, *_):
+            row = next(r for r in self.plan["executions"] if folder == self.root / "rows" / r["row_id"])
+            calls.append(label)
+            text = ""
+            if label == "campaign":
+                verdict = next(pending)
+                shape = paper.geometry(row)
+                cert = folder / "span-cert.json"
+                paths = dict(span_cert_path=str(cert) if verdict == "SPANNING" else "",
+                             sample_manifest_path=str(folder / "samples.manifest.json"),
+                             tile_sample_path=str(folder / "samples.tiles.jsonl"))
+                if defect == "path":
+                    paths["span_cert_path"] = str(folder / "other.json")
+                if verdict == "SPANNING":
+                    paper.base.write(cert, dict(**shape, schema_version=1, region="full-octant",
+                                               path=[dict(a=10, b=20)]))
+                profile = dict(radii=shape, command=cmd, region="full-octant", verdict=verdict,
+                               telemetry_level="audit", early_exit_enabled=False, early_exit_taken=False,
+                               build=dict(commit=SHA, cuda_arch="sm_89", identity=f"campaign_main_cuda:{SHA}:sm_89"),
+                               device=dict(name=GPU), tiles=dict(active=600, produced=600, ingested=600),
+                               overflow_counters=dict(k1_cand_overflow_count=0, k4_prime_overflow_count=0,
+                                                      k4_group_overflow_count=0, k5_port_overflow_count=0),
+                               host_tileop_counters=dict(emitted_overflow_bit_count=0),
+                               bz=paper.expected_bz(row), artifacts=paths,
+                               stats_v2=dict(**paths, telemetry_level="audit", sample_seed=row["sample_seed"],
+                                             sample_target_count=512, tile_samples_written=512))
+                paper.base.write(folder / "profile.json", profile)
+                identity = dict(**shape, region="full-octant", schema_version=2, telemetry_level="audit",
+                                claim_id=f"k36-r{shape['r_inner']}-w{shape['width']}")
+                sampling = dict(seed=row["sample_seed"], target_count=512)
+                paper.base.write(folder / "samples.manifest.json",
+                                 dict(**identity, seed=row["sample_seed"], sample_count=512, target_tile_samples=512,
+                                      sample_plan=dict(**sampling, emitted_count=512),
+                                      artifacts=dict(tile_sample_path=paths["tile_sample_path"])))
+                (folder / "samples.tiles.jsonl").write_text("".join(
+                    json.dumps(dict(**identity, sample_plan=sampling, tile=dict(i=i, j=0))) + "\n" for i in range(512)))
+            elif label == "boundary":
+                bz = paper.expected_bz(row)
+                text = (f"BZ_I: candidate_count=2 candidates={bz['bz_i_candidates']}\n"
+                        f"BZ_O: candidate_count=1 candidates={bz['bz_o_candidates']}\n"
+                        "PASS: no Gaussian-prime norms found in BZ_I union BZ_O")
+            elif label == "tile-sample":
+                text = "tile sample check PASS: checked=512 manifest=checked"
+            elif label == "span-cert":
+                text = "span certificate PASS: points=1"
+                if defect == "proof":
+                    text = "missing proof"
+                if defect == "changed":
+                    (folder / "span-cert.json").write_bytes(b"{}")
+            elif label == "postflight":
+                bundle = paper.pf.load_json(folder / "bundle.json")
+                verdict = bundle["row"]["verdict"]
+                positive = verdict == "SPANNING"
+                self.assertEqual(bundle["row"]["claim_proof_required"], positive)
+                self.assertEqual("span_certificate" in bundle, positive)
+                for entry in bundle["artifacts"]:
+                    self.assertEqual(entry["sha256"], paper.base.digest(Path(entry["path"])))
+                grade = "SPAN_PROOF_PASS" if positive or defect == "grade" else "TILE_SAMPLE_AUDIT_PASS"
+                paper.base.write(folder / "report.json",
+                                 dict(errors=[], status=grade, detail=dict(sample_audit="PASS", verdict=verdict)))
+            else:
+                self.fail(label)
+            (folder / f"{label}.stdout.log").write_text(text)
+            return dict(returncode=0, timed_out=False, elapsed_seconds=2, peak_group_rss_bytes=100)
+
+        with patch.object(experiment, "process", side_effect=process), patch.object(paper.time, "monotonic", return_value=200):
+            experiment.queue()
+        return calls
+
+    def test_probe_crossing_then_negative(self):
+        e = self.probe("edge36-w65536", "edge36-w32768")
+        calls = self.simulate_probe(e, ["SPANNING", "MOAT"])
+        self.assertEqual(calls.count("span-cert"), 1)
+        self.assertEqual([r["canonical_grade"] for r in e.rows], ["SPAN_PROOF_PASS", "TILE_SAMPLE_AUDIT_PASS"])
+        self.assertEqual(e.rows[0]["certificate_points"], 1)
+        self.assertEqual(e.rows[1]["certificate_status"], "NOT_APPLICABLE")
+        self.assertTrue(all(r["expected_verdict"] is None for r in e.rows))
+        self.assertTrue(all(r["expected"] is None for r in self.plan["executions"]))
+
+    def test_probe_skip_doubling_after_negative(self):
+        e = self.probe("edge36-w32768", "edge36-w65536")
+        calls = self.simulate_probe(e, ["MOAT"])
+        self.assertNotIn("span-cert", calls)
+        self.assertEqual(calls.count("campaign"), 1)
+        self.assertEqual(e.rows[1]["execution_status"], "SKIPPED_AFTER_MOAT")
+        self.assertIsNone(e.rows[1]["canonical_grade"])
+
+    def test_probe_unverified_observations_stay_ungraded(self):
+        cases = [("SPANNING", "proof"), ("SPANNING", "changed"), ("SPANNING", "path"),
+                 ("MOAT", "path"), ("MOAT", "grade"), ("UNKNOWN", None)]
+        for width, (verdict, defect) in enumerate(cases, 15783):
+            with self.subTest(verdict=verdict, defect=defect):
+                e = self.probe(f"cal36-w{width}")
+                with self.assertRaises(Error):
+                    self.simulate_probe(e, [verdict], defect)
+                self.assertIsNone(e.rows[0]["canonical_grade"])
+                self.assertEqual(e.rows[0]["execution_status"], "FAILED")
+
+    def test_probe_inconsistent_calibration(self):
+        e = self.probe("cal36-w15783", "cal36-w15784")
+        with self.assertRaisesRegex(Error, "narrower negative"):
+            self.simulate_probe(e, ["MOAT", "SPANNING"])
+        self.assertIsNone(e.rows[1]["canonical_grade"])
+
 
 if __name__ == "__main__":
     unittest.main()
