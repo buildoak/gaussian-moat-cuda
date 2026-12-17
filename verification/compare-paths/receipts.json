@@ -1,0 +1,1301 @@
+{
+  "doi": "10.5281/zenodo.24600452",
+  "paths": [
+    {
+      "inward": 9598,
+      "joined_sha256": "58513e9aa84d5ce1465bf6af34bf39c40b6ff2f901ac048ecc30a424f5951bd6",
+      "k": 20,
+      "max_step_sq": 20,
+      "outward": 52095,
+      "pieces": [
+        {
+          "canonical_sha256": "58513e9aa84d5ce1465bf6af34bf39c40b6ff2f901ac048ecc30a424f5951bd6",
+          "index": 0,
+          "inward": 9598,
+          "max_norm": 17870092549,
+          "max_step_sq": 20,
+          "min_norm": 2,
+          "outward": 52095,
+          "points": 61694,
+          "start": [
+            1,
+            1
+          ],
+          "target": [
+            120510,
+            57857
+          ]
+        }
+      ],
+      "points": 61694,
+      "target": [
+        120510,
+        57857
+      ],
+      "target_norm": 17870092549
+    },
+    {
+      "inward": 68462,
+      "joined_sha256": "8ab4671965c68a6bfbef74ee83ca0c9e4d4feb3cd32cb2ae72090f4b487627d9",
+      "k": 26,
+      "max_step_sq": 26,
+      "outward": 363969,
+      "pieces": [
+        {
+          "canonical_sha256": "8ab4671965c68a6bfbef74ee83ca0c9e4d4feb3cd32cb2ae72090f4b487627d9",
+          "index": 0,
+          "inward": 68462,
+          "max_norm": 1031522101121,
+          "max_step_sq": 26,
+          "min_norm": 2,
+          "outward": 363969,
+          "points": 432432,
+          "start": [
+            1,
+            1
+          ],
+          "target": [
+            943460,
+            376039
+          ]
+        }
+      ],
+      "points": 432432,
+      "target": [
+        943460,
+        376039
+      ],
+      "target_norm": 1031522101121
+    },
+    {
+      "inward": 182595,
+      "joined_sha256": "a4a53f0b4c453114ca065b54d0c10a18007f58ed8a2119dbd6ac8bdecb8a0189",
+      "k": 32,
+      "max_step_sq": 32,
+      "outward": 964148,
+      "pieces": [
+        {
+          "canonical_sha256": "a4a53f0b4c453114ca065b54d0c10a18007f58ed8a2119dbd6ac8bdecb8a0189",
+          "index": 0,
+          "inward": 182595,
+          "max_norm": 7969636944389,
+          "max_step_sq": 32,
+          "min_norm": 2,
+          "outward": 964148,
+          "points": 1146744,
+          "start": [
+            1,
+            1
+          ],
+          "target": [
+            2106442,
+            1879505
+          ]
+        }
+      ],
+      "points": 1146744,
+      "target": [
+        2106442,
+        1879505
+      ],
+      "target_norm": 7969636944389
+    },
+    {
+      "inward": 3927233,
+      "joined_sha256": "7543f9a5b1d913948f8d4a6f122d463727424a8e2bcf685730687644aa81c182",
+      "k": 34,
+      "max_step_sq": 34,
+      "outward": 10359611,
+      "pieces": [
+        {
+          "canonical_sha256": "7543f9a5b1d913948f8d4a6f122d463727424a8e2bcf685730687644aa81c182",
+          "index": 0,
+          "inward": 3927233,
+          "max_norm": 589977476476321,
+          "max_step_sq": 34,
+          "min_norm": 2,
+          "outward": 10359611,
+          "points": 14286845,
+          "start": [
+            1,
+            1
+          ],
+          "target": [
+            24023000,
+            3587889
+          ]
+        }
+      ],
+      "points": 14286845,
+      "target": [
+        24023000,
+        3587889
+      ],
+      "target_norm": 589977476476321
+    },
+    {
+      "inward": 7163055,
+      "joined_sha256": "cdd423da4c1c40278fbd925a84919e84a5c9bbf8808682504917feb9b397675d",
+      "k": 36,
+      "max_step_sq": 36,
+      "outward": 24030577,
+      "pieces": [
+        {
+          "canonical_sha256": "cdd423da4c1c40278fbd925a84919e84a5c9bbf8808682504917feb9b397675d",
+          "index": 0,
+          "inward": 7163055,
+          "max_norm": 4471533702369421,
+          "max_step_sq": 36,
+          "min_norm": 2,
+          "outward": 24030577,
+          "points": 31193633,
+          "start": [
+            1,
+            1
+          ],
+          "target": [
+            58086090,
+            33129139
+          ]
+        }
+      ],
+      "points": 31193633,
+      "target": [
+        58086090,
+        33129139
+      ],
+      "target_norm": 4471533702369421
+    },
+    {
+      "inward": 176222858,
+      "joined_sha256": "2ae72e0555868da6780ad3c5b78c6c615c36c7c6bd4fa759a3f7126a21488dac",
+      "k": 40,
+      "max_step_sq": 40,
+      "outward": 374339964,
+      "pieces": [
+        {
+          "canonical_sha256": "faab87f733ce80a7c9518b2d19313e945fa80695736b693b0ffe0a8b38ec3af6",
+          "index": 0,
+          "inward": 91998,
+          "max_norm": 468532705159873,
+          "max_step_sq": 40,
+          "min_norm": 2,
+          "outward": 4888811,
+          "points": 4980810,
+          "start": [
+            1,
+            1
+          ],
+          "target": [
+            19620807,
+            9140932
+          ]
+        },
+        {
+          "canonical_sha256": "1d8a875f9d68ca5052dae37f11d7280b2a2cb8c21ba1db1128fb4e5464d8891b",
+          "index": 1,
+          "inward": 153668,
+          "max_norm": 505847980244641,
+          "max_step_sq": 40,
+          "min_norm": 468532564646329,
+          "outward": 336865,
+          "points": 490534,
+          "start": [
+            19620807,
+            9140932
+          ],
+          "target": [
+            20779671,
+            8605420
+          ]
+        },
+        {
+          "canonical_sha256": "58b7abbeb18e73af1d607f45ffdee57b23fbbd3422cdb7bbf9fac23403920f1a",
+          "index": 2,
+          "inward": 811800,
+          "max_norm": 3915634107289169,
+          "max_step_sq": 40,
+          "min_norm": 505847980244641,
+          "outward": 10017455,
+          "points": 10829256,
+          "start": [
+            20779671,
+            8605420
+          ],
+          "target": [
+            56049473,
+            27822470
+          ]
+        },
+        {
+          "canonical_sha256": "be3535943f5fee663e4e49031448973d733218542ac4930ae927a7cebb2d5402",
+          "index": 3,
+          "inward": 783416,
+          "max_norm": 4405603931910733,
+          "max_step_sq": 40,
+          "min_norm": 3915631876643441,
+          "outward": 1710934,
+          "points": 2494351,
+          "start": [
+            56049473,
+            27822470
+          ],
+          "target": [
+            57672502,
+            32853083
+          ]
+        },
+        {
+          "canonical_sha256": "e7a774d23e4cb276ca81149fb94514048137942a18cbe75cde603bf1e053659d",
+          "index": 4,
+          "inward": 15390,
+          "max_norm": 4432021457651633,
+          "max_step_sq": 40,
+          "min_norm": 4405440302894569,
+          "outward": 63630,
+          "points": 79021,
+          "start": [
+            57672502,
+            32853083
+          ],
+          "target": [
+            57762410,
+            33098719
+          ]
+        },
+        {
+          "canonical_sha256": "fbf0e47ed9fdcc1c4dc5228663093ae35741b4eab2e0f86f07baf9661d744a82",
+          "index": 5,
+          "inward": 12244,
+          "max_norm": 4458743314112449,
+          "max_step_sq": 40,
+          "min_norm": 4432019345625281,
+          "outward": 58599,
+          "points": 70844,
+          "start": [
+            57762410,
+            33098719
+          ],
+          "target": [
+            57980079,
+            33120824
+          ]
+        },
+        {
+          "canonical_sha256": "6bd2cc64207c43d8ef9217ca47f308b4461126f901a4d0a828f72e5e65d538cf",
+          "index": 6,
+          "inward": 1487090,
+          "max_norm": 8030705395373789,
+          "max_step_sq": 40,
+          "min_norm": 4458678543285217,
+          "outward": 6715229,
+          "points": 8202320,
+          "start": [
+            57980079,
+            33120824
+          ],
+          "target": [
+            82709270,
+            34494667
+          ]
+        },
+        {
+          "canonical_sha256": "e0c61c42acab360fdedf7a0a660b7687de36dd2aa0889642a3d5fdd20bfb37c6",
+          "index": 7,
+          "inward": 545509,
+          "max_norm": 14920909469928733,
+          "max_step_sq": 40,
+          "min_norm": 8030705395373789,
+          "outward": 8136408,
+          "points": 8681918,
+          "start": [
+            82709270,
+            34494667
+          ],
+          "target": [
+            112598422,
+            47355093
+          ]
+        },
+        {
+          "canonical_sha256": "7b28b60086e9592aeea9f127a1820fb03afc57c18a976e7ad42f6a98294f9457",
+          "index": 8,
+          "inward": 598989,
+          "max_norm": 23313919033749901,
+          "max_step_sq": 40,
+          "min_norm": 14920909461473069,
+          "outward": 7756798,
+          "points": 8355788,
+          "start": [
+            112598422,
+            47355093
+          ],
+          "target": [
+            140582670,
+            59585501
+          ]
+        },
+        {
+          "canonical_sha256": "7b4f6b5026d23f2c337c26a8bc4091229a5416e9ccb338c3d0d6991c89258add",
+          "index": 9,
+          "inward": 652388,
+          "max_norm": 33079341777986473,
+          "max_step_sq": 40,
+          "min_norm": 23313919033749901,
+          "outward": 7517112,
+          "points": 8169501,
+          "start": [
+            140582670,
+            59585501
+          ],
+          "target": [
+            167272467,
+            71409128
+          ]
+        },
+        {
+          "canonical_sha256": "f0a4bb0f8adc57d5c5cdedf7e4a078598b936ea58856539b63dc19e2be6311f1",
+          "index": 10,
+          "inward": 701066,
+          "max_norm": 44085739753167797,
+          "max_step_sq": 40,
+          "min_norm": 33079341777986473,
+          "outward": 7325622,
+          "points": 8026689,
+          "start": [
+            167272467,
+            71409128
+          ],
+          "target": [
+            192934151,
+            82838114
+          ]
+        },
+        {
+          "canonical_sha256": "cf90ae0808be556863baa9663c307de00739c24df1e92e5d5cd41fae6752c9ac",
+          "index": 11,
+          "inward": 749568,
+          "max_norm": 56266283131362253,
+          "max_step_sq": 40,
+          "min_norm": 44085736561447649,
+          "outward": 7186791,
+          "points": 7936360,
+          "start": [
+            192934151,
+            82838114
+          ],
+          "target": [
+            217780498,
+            94010307
+          ]
+        },
+        {
+          "canonical_sha256": "fa282bb5387d41e148fdcd37332357ccea913b609d865701887cd92e97a7bba3",
+          "index": 12,
+          "inward": 798124,
+          "max_norm": 69587541589941313,
+          "max_step_sq": 40,
+          "min_norm": 56266283131362253,
+          "outward": 7092196,
+          "points": 7890321,
+          "start": [
+            217780498,
+            94010307
+          ],
+          "target": [
+            241985128,
+            105027327
+          ]
+        },
+        {
+          "canonical_sha256": "be300178bbec7cc0086f7478e9b1a1bdb6e0b5dd411e369bbc9e03af0ec962af",
+          "index": 13,
+          "inward": 840948,
+          "max_norm": 83945866063413461,
+          "max_step_sq": 40,
+          "min_norm": 69587541589941313,
+          "outward": 6992297,
+          "points": 7833246,
+          "start": [
+            241985128,
+            105027327
+          ],
+          "target": [
+            265552855,
+            115877284
+          ]
+        },
+        {
+          "canonical_sha256": "b374fdfa5220308051c116d90b3989eac531c9337416ae840a9091053e02642a",
+          "index": 14,
+          "inward": 894464,
+          "max_norm": 99334610002545481,
+          "max_step_sq": 40,
+          "min_norm": 83945858357547773,
+          "outward": 6936279,
+          "points": 7830744,
+          "start": [
+            265552855,
+            115877284
+          ],
+          "target": [
+            288620720,
+            126620259
+          ]
+        },
+        {
+          "canonical_sha256": "6cc237b9396443accd16555b78c7579039d5a8c227551a222b2030cb4b39a20c",
+          "index": 15,
+          "inward": 939059,
+          "max_norm": 115711505842473529,
+          "max_step_sq": 40,
+          "min_norm": 99334610002545481,
+          "outward": 6881766,
+          "points": 7820826,
+          "start": [
+            288620720,
+            126620259
+          ],
+          "target": [
+            311248048,
+            137244885
+          ]
+        },
+        {
+          "canonical_sha256": "1f330888ad1395b2746a2481ff4ce096f309fc673efcc1cac537bedbde975963",
+          "index": 16,
+          "inward": 999816,
+          "max_norm": 133045558245160829,
+          "max_step_sq": 40,
+          "min_norm": 115711505092520801,
+          "outward": 6852516,
+          "points": 7852333,
+          "start": [
+            311248048,
+            137244885
+          ],
+          "target": [
+            333462398,
+            147811997
+          ]
+        },
+        {
+          "canonical_sha256": "919db78fc3dc9701561b0fa579bc976e2cfc104af20dd826080a2de03ab7b9bb",
+          "index": 17,
+          "inward": 1059395,
+          "max_norm": 151277763077305457,
+          "max_step_sq": 40,
+          "min_norm": 133045557337038413,
+          "outward": 6824180,
+          "points": 7883576,
+          "start": [
+            333462398,
+            147811997
+          ],
+          "target": [
+            355277336,
+            158290169
+          ]
+        },
+        {
+          "canonical_sha256": "cb72eb52fefc5e6cc7688401e1fd0194ef0f43cb308ea052f5e433ea16ee2f14",
+          "index": 18,
+          "inward": 1109455,
+          "max_norm": 170391359969953433,
+          "max_step_sq": 40,
+          "min_norm": 151277761627837781,
+          "outward": 6794002,
+          "points": 7903458,
+          "start": [
+            355277336,
+            158290169
+          ],
+          "target": [
+            376745926,
+            168682741
+          ]
+        },
+        {
+          "canonical_sha256": "1f6c4cc2fc0265ba4abd524c8b70046238b9c481d657f58bae0310493d2fc381",
+          "index": 19,
+          "inward": 1167912,
+          "max_norm": 190423528933482281,
+          "max_step_sq": 40,
+          "min_norm": 170391359868870557,
+          "outward": 6798712,
+          "points": 7966625,
+          "start": [
+            376745926,
+            168682741
+          ],
+          "target": [
+            397939936,
+            179073545
+          ]
+        },
+        {
+          "canonical_sha256": "5e6674b5455488c4aa4f15ea65807c51d75ddca713c9a808b270000faeae1751",
+          "index": 20,
+          "inward": 1209923,
+          "max_norm": 211292949381877421,
+          "max_step_sq": 40,
+          "min_norm": 190423521929712653,
+          "outward": 6774641,
+          "points": 7984565,
+          "start": [
+            397939936,
+            179073545
+          ],
+          "target": [
+            418836934,
+            189389989
+          ]
+        },
+        {
+          "canonical_sha256": "6245870b5eec47ae6ea9abdbf8dc030d60eb302f8900f61fd9b74021e19bb926",
+          "index": 21,
+          "inward": 1298442,
+          "max_norm": 233005953134263997,
+          "max_step_sq": 40,
+          "min_norm": 211292945215940477,
+          "outward": 6806343,
+          "points": 8104786,
+          "start": [
+            418836934,
+            189389989
+          ],
+          "target": [
+            439450855,
+            199722054
+          ]
+        },
+        {
+          "canonical_sha256": "a439e7d272707983fa3e794b2b3ddf5c684991a04729f79d2e8dd5bd6c7b22d1",
+          "index": 22,
+          "inward": 1353832,
+          "max_norm": 255527999139720701,
+          "max_step_sq": 40,
+          "min_norm": 233005952814209941,
+          "outward": 6804062,
+          "points": 8157895,
+          "start": [
+            439450855,
+            199722054
+          ],
+          "target": [
+            459795899,
+            210037450
+          ]
+        },
+        {
+          "canonical_sha256": "499689e9faa95fbf0ddecdd39f1d433c2b92e617c371655f0418a5b610e9efc0",
+          "index": 23,
+          "inward": 1424526,
+          "max_norm": 278824934338383749,
+          "max_step_sq": 40,
+          "min_norm": 255527999139720701,
+          "outward": 6816534,
+          "points": 8241061,
+          "start": [
+            459795899,
+            210037450
+          ],
+          "target": [
+            479905582,
+            220262495
+          ]
+        },
+        {
+          "canonical_sha256": "670d7a63cd62f08ca663273917e7bdedb621867f03343d4be850c9fd02b47a01",
+          "index": 24,
+          "inward": 1470359,
+          "max_norm": 302917948284755281,
+          "max_step_sq": 40,
+          "min_norm": 278824934338383749,
+          "outward": 6818390,
+          "points": 8288750,
+          "start": [
+            479905582,
+            220262495
+          ],
+          "target": [
+            499824559,
+            230419950
+          ]
+        },
+        {
+          "canonical_sha256": "2b53e4998e861c1b044aad167486b318e28066e60c1e2c171ac81b42fcc5fa2c",
+          "index": 25,
+          "inward": 1595386,
+          "max_norm": 327780248814145613,
+          "max_step_sq": 40,
+          "min_norm": 302917941974983589,
+          "outward": 6899019,
+          "points": 8494406,
+          "start": [
+            499824559,
+            230419950
+          ],
+          "target": [
+            519429142,
+            240777103
+          ]
+        },
+        {
+          "canonical_sha256": "a1d5bcebec656c43c8eff70e5b35a0116471039a00d7950024c978e2ddbc7e8c",
+          "index": 26,
+          "inward": 1681996,
+          "max_norm": 353385284037564913,
+          "max_step_sq": 40,
+          "min_norm": 327780246887928773,
+          "outward": 6938332,
+          "points": 8620329,
+          "start": [
+            519429142,
+            240777103
+          ],
+          "target": [
+            538808870,
+            251137971
+          ]
+        },
+        {
+          "canonical_sha256": "973f6bc4318ebdaa8866a2a96e164f2a940ead595924ff724f8aef6560dbea78",
+          "index": 27,
+          "inward": 1771119,
+          "max_norm": 379706725933225157,
+          "max_step_sq": 40,
+          "min_norm": 353385278868673741,
+          "outward": 6984332,
+          "points": 8755452,
+          "start": [
+            538808870,
+            251137971
+          ],
+          "target": [
+            557977121,
+            261473246
+          ]
+        },
+        {
+          "canonical_sha256": "63631ec9449b7145ca3475002cb1a4aa98e43e6c3445437c6cdb35cb0e71092e",
+          "index": 28,
+          "inward": 1878343,
+          "max_norm": 406782256081397453,
+          "max_step_sq": 40,
+          "min_norm": 379706725933225157,
+          "outward": 7053298,
+          "points": 8931642,
+          "start": [
+            557977121,
+            261473246
+          ],
+          "target": [
+            576967418,
+            271828723
+          ]
+        },
+        {
+          "canonical_sha256": "7250548e96fbdcc2e8b18e98c0fc1d5dd3b2fc58025216bce6a511de6982284d",
+          "index": 29,
+          "inward": 2063290,
+          "max_norm": 434592442396456889,
+          "max_step_sq": 40,
+          "min_norm": 406782256081397453,
+          "outward": 7206166,
+          "points": 9269457,
+          "start": [
+            576967418,
+            271828723
+          ],
+          "target": [
+            595674157,
+            282426512
+          ]
+        },
+        {
+          "canonical_sha256": "29a7547b288684ab216a02ffc623eebe93cd7ec371dc8aac12c43a189ab63b0d",
+          "index": 30,
+          "inward": 2193441,
+          "max_norm": 463049985072965861,
+          "max_step_sq": 40,
+          "min_norm": 434592435998146793,
+          "outward": 7290543,
+          "points": 9483985,
+          "start": [
+            595674157,
+            282426512
+          ],
+          "target": [
+            614183215,
+            292965806
+          ]
+        },
+        {
+          "canonical_sha256": "e5af449107c5eab6253753a879ccc408524578430b28e93e13bd85ab9fb60a70",
+          "index": 31,
+          "inward": 2465012,
+          "max_norm": 492269640178519097,
+          "max_step_sq": 40,
+          "min_norm": 463049985072965861,
+          "outward": 7536572,
+          "points": 10001585,
+          "start": [
+            614183215,
+            292965806
+          ],
+          "target": [
+            632356924,
+            303964389
+          ]
+        },
+        {
+          "canonical_sha256": "f556cbdb91cd86cc12c55407ecf58d046c5ba7c36182cd6d442125dbb8924eb2",
+          "index": 32,
+          "inward": 2737072,
+          "max_norm": 522166519482048313,
+          "max_step_sq": 40,
+          "min_norm": 492269629110885097,
+          "outward": 7772391,
+          "points": 10509464,
+          "start": [
+            632356924,
+            303964389
+          ],
+          "target": [
+            650255468,
+            315173517
+          ]
+        },
+        {
+          "canonical_sha256": "e2fa2ad7f6daeeceba222942c76798a37c2c0c41cbb84445b21cbeee38071041",
+          "index": 33,
+          "inward": 3059116,
+          "max_norm": 552796036261053889,
+          "max_step_sq": 40,
+          "min_norm": 522166516447325329,
+          "outward": 8068756,
+          "points": 11127873,
+          "start": [
+            650255468,
+            315173517
+          ],
+          "target": [
+            667882705,
+            326693614
+          ]
+        },
+        {
+          "canonical_sha256": "b5fe7b59911e88b3d89d1823cb4b92894da34ce21d5da555126cf67e9d327839",
+          "index": 34,
+          "inward": 3505636,
+          "max_norm": 584069249939650333,
+          "max_step_sq": 40,
+          "min_norm": 552796014032484269,
+          "outward": 8477074,
+          "points": 11982711,
+          "start": [
+            667882705,
+            326693614
+          ],
+          "target": [
+            685076198,
+            338732715
+          ]
+        },
+        {
+          "canonical_sha256": "f90e1bb8e093b052995cdba95b30dbb618c7fbf3ae693fbec70d332d4b5868ea",
+          "index": 35,
+          "inward": 519064,
+          "max_norm": 587741918795774513,
+          "max_step_sq": 40,
+          "min_norm": 584069249277406429,
+          "outward": 1094355,
+          "points": 1613420,
+          "start": [
+            685076198,
+            338732715
+          ],
+          "target": [
+            687018232,
+            340217383
+          ]
+        },
+        {
+          "canonical_sha256": "78273aaafc152276e515a4bb8526875256c5ce874c78767975cc8abf0223c048",
+          "index": 36,
+          "inward": 391192,
+          "max_norm": 590964931991076449,
+          "max_step_sq": 40,
+          "min_norm": 587741909243354029,
+          "outward": 894879,
+          "points": 1286072,
+          "start": [
+            687018232,
+            340217383
+          ],
+          "target": [
+            688783599,
+            341382604
+          ]
+        },
+        {
+          "canonical_sha256": "0e6336ac75e34c2841fc97da304a43a5b362e7ba257f9b183e06d1ee44615f35",
+          "index": 37,
+          "inward": 1474754,
+          "max_norm": 602392505585882849,
+          "max_step_sq": 40,
+          "min_norm": 590964928565213617,
+          "outward": 3246277,
+          "points": 4721032,
+          "start": [
+            688783599,
+            341382604
+          ],
+          "target": [
+            694808420,
+            345881143
+          ]
+        },
+        {
+          "canonical_sha256": "5f2a2eb718549e1a8a388c5f67d563524e10bdbe766f94e909c70a82b514cf81",
+          "index": 38,
+          "inward": 362489,
+          "max_norm": 605266491534759869,
+          "max_step_sq": 40,
+          "min_norm": 602392495215541117,
+          "outward": 806057,
+          "points": 1168547,
+          "start": [
+            694808420,
+            345881143
+          ],
+          "target": [
+            696336805,
+            346960438
+          ]
+        },
+        {
+          "canonical_sha256": "bcace200132baa2813a60cf15c813c51c9d68cb92e0e5f2ad089bfa48d4a5f7d",
+          "index": 39,
+          "inward": 622746,
+          "max_norm": 609629311272228913,
+          "max_step_sq": 40,
+          "min_norm": 605266486823693113,
+          "outward": 1293267,
+          "points": 1916014,
+          "start": [
+            696336805,
+            346960438
+          ],
+          "target": [
+            698585977,
+            348721872
+          ]
+        },
+        {
+          "canonical_sha256": "f0edae0bd2e302bc35d46ab4aa52bcd38263397598944cc7408f0189537d1f2a",
+          "index": 40,
+          "inward": 317044,
+          "max_norm": 611816589323090329,
+          "max_step_sq": 40,
+          "min_norm": 609629311263091129,
+          "outward": 652145,
+          "points": 969190,
+          "start": [
+            698585977,
+            348721872
+          ],
+          "target": [
+            699720645,
+            349582048
+          ]
+        },
+        {
+          "canonical_sha256": "1c426462fc4edd0d33f5e0aa5b97376cf3cb67aeee3709f68a9802e56887da30",
+          "index": 41,
+          "inward": 157854,
+          "max_norm": 612911703114881113,
+          "max_step_sq": 40,
+          "min_norm": 611816582329223213,
+          "outward": 325168,
+          "points": 483023,
+          "start": [
+            699720645,
+            349582048
+          ],
+          "target": [
+            700290092,
+            350007843
+          ]
+        },
+        {
+          "canonical_sha256": "8982b0c76440123970295351008f98c4b4fe96abd38536394ddc675ec7b80054",
+          "index": 42,
+          "inward": 33073,
+          "max_norm": 613146513649712221,
+          "max_step_sq": 40,
+          "min_norm": 612911703114881113,
+          "outward": 68725,
+          "points": 101799,
+          "start": [
+            700290092,
+            350007843
+          ],
+          "target": [
+            700407386,
+            350108565
+          ]
+        },
+        {
+          "canonical_sha256": "8e952a392112d78556a836af14c90e3d8483d55d6a311d929ac1535e3e80d882",
+          "index": 43,
+          "inward": 18439,
+          "max_norm": 613303066233526789,
+          "max_step_sq": 40,
+          "min_norm": 613146510149768237,
+          "outward": 42287,
+          "points": 60727,
+          "start": [
+            700407386,
+            350108565
+          ],
+          "target": [
+            700493610,
+            350159633
+          ]
+        },
+        {
+          "canonical_sha256": "6710a23595f71ae3e12535b9f0ebf17d88cfa0891f614828a9c659cbaf37217c",
+          "index": 44,
+          "inward": 8833,
+          "max_norm": 613381349995364789,
+          "max_step_sq": 40,
+          "min_norm": 613303050826503421,
+          "outward": 20705,
+          "points": 29539,
+          "start": [
+            700493610,
+            350159633
+          ],
+          "target": [
+            700531990,
+            350194633
+          ]
+        },
+        {
+          "canonical_sha256": "1d81edeaea9caffc6817678f8b484894bfd74492f7a78dc70c431160dba76935",
+          "index": 45,
+          "inward": 11354,
+          "max_norm": 613459641110804869,
+          "max_step_sq": 40,
+          "min_norm": 613381345090641889,
+          "outward": 23186,
+          "points": 34541,
+          "start": [
+            700531990,
+            350194633
+          ],
+          "target": [
+            700569713,
+            350230950
+          ]
+        },
+        {
+          "canonical_sha256": "9dad8392933fb63fb11056b2a317ec593670de79ccaecc8d4b47560a8ab2ba08",
+          "index": 46,
+          "inward": 79933,
+          "max_norm": 614007801553037737,
+          "max_step_sq": 40,
+          "min_norm": 613459641110804869,
+          "outward": 164051,
+          "points": 243985,
+          "start": [
+            700569713,
+            350230950
+          ],
+          "target": [
+            700855621,
+            350441436
+          ]
+        },
+        {
+          "canonical_sha256": "32850400ff0025904e25989525bdafc1c3c1cec2cef6d60a70b0bbaeee5ff26a",
+          "index": 47,
+          "inward": 107522033,
+          "max_norm": 614162980637687641,
+          "max_step_sq": 40,
+          "min_norm": 614007787976102101,
+          "outward": 107833696,
+          "points": 215355730,
+          "start": [
+            700855621,
+            350441436
+          ],
+          "target": [
+            776936222,
+            102255735
+          ]
+        },
+        {
+          "canonical_sha256": "70179355f883455ebe4e41cc4b668757747787a152b1d86fa536a452c15be628",
+          "index": 48,
+          "inward": 13221,
+          "max_norm": 614164463894130113,
+          "max_step_sq": 40,
+          "min_norm": 614086128396023509,
+          "outward": 25290,
+          "points": 38512,
+          "start": [
+            776936222,
+            102255735
+          ],
+          "target": [
+            776986052,
+            102260153
+          ]
+        },
+        {
+          "canonical_sha256": "7329b638d6d1cb337bf0e2805f927e99631409075470e0fb5390adde25e405bd",
+          "index": 49,
+          "inward": 5758853,
+          "max_norm": 646863460462580821,
+          "max_step_sq": 40,
+          "min_norm": 614164463894130113,
+          "outward": 10669827,
+          "points": 16428681,
+          "start": [
+            776986052,
+            102260153
+          ],
+          "target": [
+            796636839,
+            110603830
+          ]
+        },
+        {
+          "canonical_sha256": "642bcea84b94e23f2099a67cc54759341e3f2ed4b50e35078169a929e0210058",
+          "index": 50,
+          "inward": 8307114,
+          "max_norm": 680328043885643017,
+          "max_step_sq": 40,
+          "min_norm": 646863460462580821,
+          "outward": 13156761,
+          "points": 21463876,
+          "start": [
+            796636839,
+            110603830
+          ],
+          "target": [
+            815615784,
+            122877731
+          ]
+        },
+        {
+          "canonical_sha256": "03de94aa07470e188c6cbf951719dcf8dff5217f0f4ea253d24afe32c0f9a6f4",
+          "index": 51,
+          "inward": 1024291,
+          "max_norm": 683712649669694153,
+          "max_step_sq": 40,
+          "min_norm": 680328043885643017,
+          "outward": 1514444,
+          "points": 2538736,
+          "start": [
+            815615784,
+            122877731
+          ],
+          "target": [
+            817623253,
+            123308012
+          ]
+        },
+        {
+          "canonical_sha256": "8f7252ce11fd88e26e2d248f64d5e088ce46b12eee01afa4bda2ad72c1b7c26a",
+          "index": 52,
+          "inward": 618895,
+          "max_norm": 685283977629115369,
+          "max_step_sq": 40,
+          "min_norm": 683712638054716573,
+          "outward": 843064,
+          "points": 1461960,
+          "start": [
+            817623253,
+            123308012
+          ],
+          "target": [
+            818497681,
+            123877016
+          ]
+        },
+        {
+          "canonical_sha256": "a3bbf61d0e0e288a1870c594c0555a81e4c8b212eb92fdbf5008dfedd32b0af3",
+          "index": 53,
+          "inward": 22921,
+          "max_norm": 685366707260447593,
+          "max_step_sq": 40,
+          "min_norm": 685283952738244337,
+          "outward": 34851,
+          "points": 57773,
+          "start": [
+            818497681,
+            123877016
+          ],
+          "target": [
+            818544037,
+            123904668
+          ]
+        },
+        {
+          "canonical_sha256": "92ce9408d544f5382030633cb89e35762fc2fae6507aa736ab40921ecc6aff33",
+          "index": 54,
+          "inward": 12580,
+          "max_norm": 685449463539430489,
+          "max_step_sq": 40,
+          "min_norm": 685366707260447593,
+          "outward": 24947,
+          "points": 37528,
+          "start": [
+            818544037,
+            123904668
+          ],
+          "target": [
+            818600640,
+            123864667
+          ]
+        },
+        {
+          "canonical_sha256": "b1b3e4c205faaa52988220ffde6ab7cd48c8ab7de5776779d2be2a6ee2f7f272",
+          "index": 55,
+          "inward": 16102,
+          "max_norm": 685532250613273961,
+          "max_step_sq": 40,
+          "min_norm": 685449458681748037,
+          "outward": 27616,
+          "points": 43719,
+          "start": [
+            818600640,
+            123864667
+          ],
+          "target": [
+            818643685,
+            123914356
+          ]
+        },
+        {
+          "canonical_sha256": "989bbcf22788441ede95455ae02fa72e2e50e27a0aa1e382c6a03369b5034362",
+          "index": 56,
+          "inward": 51704,
+          "max_norm": 685614984138225413,
+          "max_step_sq": 40,
+          "min_norm": 685532250613273961,
+          "outward": 65316,
+          "points": 117021,
+          "start": [
+            818643685,
+            123914356
+          ],
+          "target": [
+            818717422,
+            123760927
+          ]
+        },
+        {
+          "canonical_sha256": "38602e9daddccaecc954adcea61cabbf5cb50f26bd08f89679050c61627efb52",
+          "index": 57,
+          "inward": 678596,
+          "max_norm": 687602905730881753,
+          "max_step_sq": 40,
+          "min_norm": 685614984138225413,
+          "outward": 960265,
+          "points": 1638862,
+          "start": [
+            818717422,
+            123760927
+          ],
+          "target": [
+            819816345,
+            124515316
+          ]
+        },
+        {
+          "canonical_sha256": "3c2b4aaca1afb9254aed801370f7d87ca27a5c4c54b816ea08dc99cf38dfd06f",
+          "index": 58,
+          "inward": 1609421,
+          "max_norm": 691919851183928761,
+          "max_step_sq": 40,
+          "min_norm": 687602884748422613,
+          "outward": 2227332,
+          "points": 3836754,
+          "start": [
+            819816345,
+            124515316
+          ],
+          "target": [
+            822303720,
+            125444981
+          ]
+        },
+        {
+          "canonical_sha256": "a11d405c81845189e18fc6e7f79f61226c560c0c75f1c57ea3120260a098e62b",
+          "index": 59,
+          "inward": 985529,
+          "max_norm": 694000143107070097,
+          "max_step_sq": 40,
+          "min_norm": 691919840369056781,
+          "outward": 1287772,
+          "points": 2273302,
+          "start": [
+            822303720,
+            125444981
+          ],
+          "target": [
+            823590911,
+            125292276
+          ]
+        },
+        {
+          "canonical_sha256": "e636c3e44150597574baebcc35d8b117aec7086dd19b22bdc8320501a26e4668",
+          "index": 60,
+          "inward": 1120944,
+          "max_norm": 695666584060392433,
+          "max_step_sq": 40,
+          "min_norm": 693335681652952517,
+          "outward": 1358399,
+          "points": 2479344,
+          "start": [
+            823590911,
+            125292276
+          ],
+          "target": [
+            824546097,
+            125659532
+          ]
+        },
+        {
+          "canonical_sha256": "ac8ee15de36018ef6251d53c92eb288cf01710af1037d33679df34792abaec31",
+          "index": 61,
+          "inward": 364087,
+          "max_norm": 696944000155135781,
+          "max_step_sq": 40,
+          "min_norm": 695666576458747433,
+          "outward": 546627,
+          "points": 910715,
+          "start": [
+            824546097,
+            125659532
+          ],
+          "target": [
+            825296609,
+            125815370
+          ]
+        }
+      ],
+      "points": 550562823,
+      "target": [
+        825296609,
+        125815370
+      ],
+      "target_norm": 696944000155135781
+    }
+  ]
+}
