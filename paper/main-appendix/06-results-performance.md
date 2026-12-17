@@ -366,6 +366,10 @@ I have not left myself room to put a tick or a cross next to each prime. I can a
 
 And the time? On a machine with one RTX 4090 and an i9-13900KF the three timed scans with the extra accounting took $563.10$, $563.06$ and $563.29$ seconds. Nine minutes and twenty-three seconds to get both of Tsuchimura's numbers back. The corresponding median asking only the crossing question was $510.58$ seconds.
 
+How much of this is finding the primes? Take the run which took $563.102$ seconds. On the GPU we spent $69.469$ seconds crossing out sites and $151.530$ testing the survivors. Together, $220.999$ seconds, or $39.25\%$ of the elapsed time. Imagine being handed the finished bitmap for each tile in turn. Including our little disk we have $138\,994\,660\,740$ primes in our octant. Which $103\,711\,268\,594$ can we get to? Joining primes on individual tiles took $118.667$ seconds on the same GPU. We still have to make the reports and put the tiles together.[^what-time]
+
+[^what-time]: The intervals are measured by events on the CUDA compute stream. They are for this particular run. A sum of device times divided by the elapsed time on the host does not tell us how much faster a different algorithm would have been. `paper/evidence/source32/timers.py` gives the breakdown for all six timed runs.
+
 It is very tempting to divide 80 hours by 563 seconds. I did. One gets about 510. We have changed the algorithm, the machines, the implementation and the stopping rule. In particular, I got to read his answer before deciding how much of the plane to give my program. What we can measure on the same machine is the price of asking the second question (Appendix D.5).
 
 

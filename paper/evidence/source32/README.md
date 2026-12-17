@@ -48,6 +48,24 @@ That's an extra 10.3% on the median engine time. A new GPU pass took about 1.65 
 
 The 2004 report gives about 80 hours on 38 Pentium III processors. That's about 510 times our elapsed time for the second experiment. Twenty-two years of changes to the machines alone would make this an interesting comparison. Add a different algorithm and a known place to stop and I can't tell you what fraction of the difference is due to any one of them.
 
+## What if you gave me all the primes?
+
+Take the middle time in each row above. Keep the very same executions, even for a stage where a different run might happen to have the middle time.
+
+| Seconds | Crossing, run 2 | Crossing and count, run 1 |
+|---|---:|---:|
+| Cross out impossible positions in a row | 69.496 | 69.469 |
+| Test the survivors | 151.618 | 151.530 |
+| These two together | 221.114 | 220.999 |
+| Compact the prime bitmap into a list | 3.278 | 3.275 |
+| Join primes within the tiles | 118.641 | 118.667 |
+| Make and pack the four sides | 66.332 | 66.335 |
+| Elapsed on the program's clock | 510.584 | 563.102 |
+
+Suppose that each time I ask for a batch of tiles, you hand me the bitmaps which the first two lines of the table produce. I would still have to work out which of the primes in it are connected. In the last column the first two intervals together come to 39.25% of the elapsed time. The table has two different clocks. The [CUDA events](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp) mark intervals in the compute stream. The program clock also covers work such as counting, transfers and joining tiles on the host. Some operations can overlap. The last line is measured separately. To price a different way of finding primes we would have to run it.
+
+Run `python3 -B paper/evidence/source32/timers.py` at the repository root to see all six timed scans. It reads [the ordinary reports](../release/measurements/records.json) and [the census reports](measurements/records.json). Look for `k1_sieve` and `mr` in `cuda_stage_timings_seconds`.
+
 ## What you can check without a GPU
 
 From the repository root with CMake 3.22+, a C++20 compiler with 128-bit integers and Python 3.10+, run

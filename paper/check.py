@@ -41,6 +41,7 @@ def examples() -> None:
     py(EVIDENCE / "replay.py", "--inventory")
     py(RELEASE / "verify.py", "--inventory")
     py(EVIDENCE / "frontier/check.py")
+    py(EVIDENCE / "source32/timers.py")
     py(VERIFY / "whole32/replay.py")
 
 
