@@ -101,7 +101,7 @@ def inspect(output: str, names: list[tuple[str, bool]]) -> Counter:
     return counts
 
 
-def run(verbose: bool) -> None:
+def run(verbose: bool, statements: bool = False) -> None:
     want = (HERE / "lean-toolchain").read_text().strip().split(":v")[-1]
     version = subprocess.check_output(["lean", "--version"], cwd=HERE, text=True).strip()
     require(f"version {want}," in version, f"expected Lean {want}, got {version}")
@@ -135,6 +135,18 @@ def run(verbose: bool) -> None:
             print(f"PASS {k} ({len(names)})", flush=True)
             if verbose:
                 print(checked.stdout, end="")
+        # Read the same declarations we have just checked, without using Lake's cache.
+        reader = base / "Read.lean"
+        reader.write_bytes((HERE / reader.name).read_bytes())
+        index(reader.read_text())
+        guide = subprocess.run(
+            ["lean", "--root=" + str(base), "--trust=0", "-j1", "-DwarningAsError=true", str(reader)],
+            cwd=HERE, env=env, text=True, stdout=subprocess.PIPE,
+        )
+        if statements or guide.returncode:
+            print(guide.stdout, end="")
+        guide.check_returncode()
+        print("PASS Read.lean (statements and exercises)")
     print("Modules", len(files) - 1, "plus umbrella")
     print("Theorems", counts["public"] + counts["private"], dict(sorted(counts.items())))
     print("Library SHA-256", fingerprint.hexdigest())
@@ -143,4 +155,6 @@ def run(verbose: bool) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", action="store_true", help="show each theorem's axiom dependencies")
-    run(parser.parse_args().verbose)
+    parser.add_argument("--statements", action="store_true", help="print the statements in the reading guide to §4")
+    args = parser.parse_args()
+    run(args.verbose, args.statements)

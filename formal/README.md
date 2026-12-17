@@ -6,6 +6,20 @@ Start with the two circles of radii 35 and 47. Give the impala a maximum jump of
 
 Now try the same thing at eighty million. For a positive answer I can still show Lean every single prime. For a negative I have considerably more explaining to do.
 
+## Read §4 with Lean
+
+[Read.lean](Read.lean) opens the definitions and asks for the statements as you encounter them in the paper. Look at `Annulus.reported_of_packets`. What do I have to give you besides a sequence of 256-byte answers before you will believe the last bit? Can I get away with sending you fewer tiles if the bit is set?
+
+To try just this part with Lean **4.22.0**, start at the repository root and run
+
+```sh
+cd formal
+lake build TileOp.Theorem TileOp.HeightSharp TileOp.LivePorts
+lake env lean Read.lean
+```
+
+There are two exercises at the end. One takes a path of seven primes and asks what the frontier can tell us before it has done any work. The other asks what we can deduce when we have the negative answer. Try removing the condition that we've accepted all the columns.
+
 ## Run the proofs
 
 Use Lean **4.22.0** and Python 3.9 or newer. The library uses only Lean and its standard library. With the pinned toolchain available, the checks need no network connection, GPU, CUDA compiler or Python packages. From the repository root run
@@ -16,6 +30,8 @@ lean --version
 python3 -B check.py
 python3 -B verify_positivity.py ..
 ```
+
+Add `--statements` to `check.py` to see the same statements as in the shorter guide. The two exercises are checked either way.
 
 [check.py](check.py) starts in a new temporary directory and builds each module from source. It checks that [TileOp.lean](TileOp.lean) imports the full library. It passes `--trust=0 -j1 -DwarningAsError=true` to Lean and asks for the axiom dependencies of every named theorem and lemma, including private ones. It accepts only `propext`, `Classical.choice` and `Quot.sound`. Add `--verbose` to read the individual replies. The last hash identifies the Lean sources that went into this check.
 
