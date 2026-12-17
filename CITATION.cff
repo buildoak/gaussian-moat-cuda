@@ -10,10 +10,10 @@ authors:
   - family-names: Oak
     given-names: Nick
     website: "https://www.nickoak.com/"
-version: "2026.12.17-rc.1"
-commit: "32a1c4f9b09a51d51e10989d65a7d2dde80d28ef"
+version: "2026.12.17-rc.3"
+commit: "07761e5f54dafa11ae0283bb24e863c788884052"
 repository-code: "https://github.com/buildoak/gaussian-moat-cuda"
-url: "https://github.com/buildoak/gaussian-moat-cuda/tree/32a1c4f9b09a51d51e10989d65a7d2dde80d28ef"
+url: "https://github.com/buildoak/gaussian-moat-cuda/tree/07761e5f54dafa11ae0283bb24e863c788884052"
 license: MIT
 abstract: >-
   CUDA and C++ implementation of a Gaussian-prime annulus crossing test.
@@ -26,3 +26,12 @@ keywords:
   - TileOp
   - graph connectivity
   - CUDA
+references:
+  - type: unpublished
+    title: "Independent Tile Operators for Gaussian Moat Computation"
+    authors:
+      - family-names: Oak
+        given-names: Nick
+    year: 2026
+    month: 12
+    url: "https://github.com/buildoak/gaussian-moat-cuda/blob/07761e5f54dafa11ae0283bb24e863c788884052/paper/main-appendix/paper.pdf"
