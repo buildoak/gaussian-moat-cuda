@@ -56,7 +56,7 @@ struct CampaignConstants {
   std::uint64_t R_inner = 0;
   std::uint64_t R_outer = 0;
 
-  // Squared radii (i64 wide enough up to R ≤ 3e9 — safe for project R ~ 1e8)
+  // Squared radii fit signed 64-bit collar inputs, stored as unsigned.
   std::uint64_t R_inner_sq = 0;
   std::uint64_t R_outer_sq = 0;
 
@@ -88,7 +88,8 @@ struct CampaignConstants {
   //
   // Preconditions:
   //   R_inner > 0, R_outer > R_inner, K_SQ > 0.
-  //   (R_outer ^ 2) fits in u64  — caller responsibility (R ≤ 4e9).
+  //   R_outer^2 fits in int64_t (checked here). The CUDA sieve also
+  //   requires signed 32-bit coordinates across every active halo.
   //
   // If `strict` is true, the annulus-thickness soundness precondition
   //   (R_outer - R_inner) > S*sqrt(2) + 2*sqrt(K)

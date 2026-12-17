@@ -43,7 +43,9 @@
 #include "campaign/snapshot.h"
 #include "campaign/streaming_compositor.h"
 #include "campaign/tileop.h"
+#include "cuda_campaign/constants.cuh"
 #include "cuda_campaign/host_driver.h"
+#include "cuda_campaign/integer_bz.h"
 #include "tileop_internal.h"
 
 #ifndef GAUSSIAN_MOAT_GIT_COMMIT
@@ -100,6 +102,22 @@ struct BzRecord {
   std::uint64_t bz_i_candidate_count = 0;
   std::uint64_t bz_o_candidate_count = 0;
   std::uint64_t bad_norm_count = 0;
+  std::optional<cuda_campaign::integer_bz::Bands> exact;
+
+  nlohmann::json json() const {
+    nlohmann::json out = {
+        {"checked", checked}, {"clean", clean}, {"override_used", override_used},
+        {"bz_i_candidate_count", bz_i_candidate_count},
+        {"bz_o_candidate_count", bz_o_candidate_count},
+        {"bad_norm_count", bad_norm_count}};
+    if (sqrt_k != 0) out["sqrt_k"] = sqrt_k;
+    if (exact) {
+      out["method"] = "exact-integer-bz";
+      out["bz_i_candidates"] = exact->inner;
+      out["bz_o_candidates"] = exact->outer;
+    }
+    return out;
+  }
 };
 
 struct ColumnBatch {
@@ -394,7 +412,8 @@ void print_help(const char* prog) {
       << "  --help                 Show this help and exit\n"
       << "  --k-sq=N               Squared step bound K (must match compile-time K_SQ)\n"
       << "  --r-inner=R            Inner radius of the annulus (positive integer)\n"
-      << "  --r-outer=R            Outer radius of the annulus (> R_inner)\n"
+      << "  --r-outer=R            Outer radius (R_inner < R <= "
+      << cuda_campaign::MAX_SIEVE_RADIUS << ")\n"
       << "  --region <spec>        'full-octant' or a path to a region JSON file\n"
       << "  --snapshot-out <path>  Optional output snapshot.bin path\n"
       << "  --out <path>           Alias for --snapshot-out\n"
@@ -413,8 +432,9 @@ void print_help(const char* prog) {
       << "  --tile-sample-out <p>  Write sampled production TileOps as JSONL\n"
       << "  --tile-sample-count=N  Stratified audit sample target; default 512\n"
       << "  --sample-seed=N        Override deterministic sample seed\n"
+      << "  --exact-integer-bz     Require an exact clean boundary check for any K\n"
       << "  --allow-uncertified-boundary-band\n"
-      << "                         Allow accepted output without clean BZ record\n"
+      << "                         Allow diagnostics without a clean BZ record\n"
       << "  --overflow-diagnostics Capture first overflow tiles in profile output\n"
       << "  --threads=N            Accepted for CPU CLI compatibility; ignored\n"
       << "\n"
@@ -431,6 +451,8 @@ void print_help(const char* prog) {
 }
 
 bool parse_uint64(const std::string& s, std::uint64_t& out) {
+  // stoull accepts a minus sign and applies unsigned negation.
+  if (s.find_first_not_of("0123456789") != std::string::npos) return false;
   try {
     std::size_t pos = 0;
     unsigned long long v = std::stoull(s, &pos);
@@ -495,12 +517,30 @@ bool in_bz_o(std::uint64_t n, std::uint64_t r, std::uint64_t sqrt_k) {
 BzRecord compute_bz_record(std::uint64_t k_sq,
                            std::uint64_t r_inner,
                            std::uint64_t r_outer,
-                           bool override_used) {
+                           bool override_used,
+                           bool exact_integer_bz) {
   BzRecord record;
+  if (exact_integer_bz) {
+    if (override_used) {
+      throw std::invalid_argument(
+          "--exact-integer-bz is incompatible with "
+          "--allow-uncertified-boundary-band");
+    }
+    record.exact = cuda_campaign::integer_bz::check(k_sq, r_inner, r_outer);
+    std::uint64_t root;
+    if (is_square_u64(k_sq, root)) record.sqrt_k = root;
+    record.bz_i_candidate_count = record.exact->inner.size();
+    record.bz_o_candidate_count = record.exact->outer.size();
+    record.bad_norm_count = record.exact->bad_norm_count;
+    record.checked = true;
+    record.clean = record.bad_norm_count == 0;
+    return record;
+  }
+
+  // Preserve the historical square-only gate for existing campaign scripts.
   record.override_used = override_used;
   if (!is_square_u64(k_sq, record.sqrt_k)) {
-    record.checked = false;
-    record.clean = false;
+    record.sqrt_k = 0;  // A floor is not a square root for the profile.
     return record;
   }
   record.checked = true;
@@ -1754,14 +1794,7 @@ void write_profile_json(const std::filesystem::path& path,
       {"early_exit_enabled", early_exit_enabled},
       {"early_exit_taken", stats.early_exit_taken},
       {"verdict", verdict_name(verdict)},
-      {"bz",
-       {{"checked", bz_record.checked},
-        {"clean", bz_record.clean},
-        {"override_used", bz_record.override_used},
-        {"sqrt_k", bz_record.sqrt_k},
-        {"bz_i_candidate_count", bz_record.bz_i_candidate_count},
-        {"bz_o_candidate_count", bz_record.bz_o_candidate_count},
-        {"bad_norm_count", bz_record.bad_norm_count}}},
+      {"bz", bz_record.json()},
       {"chunk",
        {{"target_tiles", chunk_size},
         {"app_batches", stats.app_batches},
@@ -2177,6 +2210,7 @@ int main(int argc, char** argv) {
   bool overlap_compositor = false;
   bool overflow_diagnostics = false;
   bool allow_uncertified_boundary_band = false;
+  bool exact_integer_bz = false;
   bool trace_spanning = false;
   bool trace_spanning_path = false;
   bool timing = false;
@@ -2295,6 +2329,8 @@ int main(int argc, char** argv) {
         return 2;
       }
       sample_seed_arg = v;
+    } else if (a == "--exact-integer-bz") {
+      exact_integer_bz = true;
     } else if (a == "--allow-uncertified-boundary-band") {
       allow_uncertified_boundary_band = true;
     } else if (take_val("--threads", val)) {
@@ -2401,8 +2437,16 @@ int main(int argc, char** argv) {
     return 2;
   }
 
-  if (static_cast<std::uint32_t>(*k_sq) !=
-      static_cast<std::uint32_t>(campaign::k_sq_value)) {
+  if (*r_inner == 0 || *r_outer <= *r_inner) {
+    std::cerr << "Error: require 0 < R_inner < R_outer\n";
+    return 2;
+  }
+  if (*r_outer > cuda_campaign::MAX_SIEVE_RADIUS) {
+    std::cerr << "Error: R_outer exceeds the int32 CUDA sieve halo limit ("
+              << cuda_campaign::MAX_SIEVE_RADIUS << ")\n";
+    return 2;
+  }
+  if (*k_sq != static_cast<std::uint64_t>(campaign::k_sq_value)) {
     std::cerr << "Error: --k-sq=" << *k_sq
               << " does not match compile-time K_SQ=" << campaign::k_sq_value
               << "\n";
@@ -2431,8 +2475,20 @@ int main(int argc, char** argv) {
     return 3;
   }
 
-  const BzRecord bz_record = compute_bz_record(
-      *k_sq, *r_inner, *r_outer, allow_uncertified_boundary_band);
+  BzRecord bz_record;
+  try {
+    bz_record = compute_bz_record(*k_sq, *r_inner, *r_outer,
+                                  allow_uncertified_boundary_band, exact_integer_bz);
+  } catch (const std::invalid_argument& e) {
+    std::cerr << "Error: " << e.what() << "\n";
+    return 2;
+  }
+  if (exact_integer_bz && !bz_record.clean) {
+    std::cerr << "ERROR: exact integer boundary check found "
+              << bz_record.bad_norm_count << " Gaussian prime norm(s): "
+              << bz_record.json() << "\n";
+    return 3;
+  }
   if (!bz_record.clean && !allow_uncertified_boundary_band) {
     std::cerr << "ERROR: boundary band is not BZ-clean or exact BZ check is "
               << "unsupported for K=" << *k_sq << ". Use "

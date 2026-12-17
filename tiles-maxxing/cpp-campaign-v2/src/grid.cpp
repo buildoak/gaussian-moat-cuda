@@ -573,7 +573,7 @@ Grid Grid::build(std::uint64_t R_inner, std::uint64_t R_outer,
   if (K_SQ_arg == 0) {
     throw std::invalid_argument("Grid::build: K_SQ must be > 0");
   }
-  if (R_outer > (std::uint64_t{1} << 32)) {
+  if (R_outer >= (std::uint64_t{1} << 32)) {
     throw std::invalid_argument(
         "Grid::build: R_outer too large (R_outer^2 must fit in uint64_t)");
   }
@@ -591,8 +591,9 @@ Grid Grid::build(std::uint64_t R_inner, std::uint64_t R_outer,
 
   g.i_min = find_i_min(g);
   if (g.i_min == std::numeric_limits<std::int32_t>::min()) {
-    // No active tiles anywhere. Empty grid.
-    g.i_max = g.i_min - 1;
+    // Normalize the search sentinel without subtracting from INT32_MIN.
+    g.i_min = 0;
+    g.i_max = -1;
     g.total_tiles = 0;
     return g;
   }

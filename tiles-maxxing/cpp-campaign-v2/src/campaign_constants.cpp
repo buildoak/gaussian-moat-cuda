@@ -6,6 +6,7 @@
 #include "campaign/campaign_constants.h"
 
 #include <cstdint>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -53,11 +54,12 @@ CampaignConstants CampaignConstants::from_radii(std::uint64_t R_inner,
     throw std::invalid_argument(msg.str());
   }
 
-  // Verify R_outer^2 fits in u64 (simple overflow guard).
-  // At R_outer < 2^32, R_outer^2 < 2^64 — safe for project R ≤ 1e9.
-  if (R_outer > (std::uint64_t{1} << 32)) {
+  // process_tile passes retained norms to the signed 64-bit collar tests.
+  // Check by division before either radius is squared. R_outer > R_inner > 0.
+  constexpr std::uint64_t max_norm = std::numeric_limits<std::int64_t>::max();
+  if (R_outer > max_norm / R_outer) {
     throw std::invalid_argument(
-        "R_outer too large: R_outer^2 must fit in uint64_t (R_outer < 2^32)");
+        "R_outer too large: R_outer^2 must fit in int64_t for collar tests");
   }
 
   CampaignConstants c{};

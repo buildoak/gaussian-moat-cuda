@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <stdexcept>
 #include <string>
 
 #include "campaign/campaign_constants.h"
@@ -147,6 +148,9 @@ void verify_fj64_sha256() {
 
 DeviceCampaignConstants make_device_constants(
     const campaign::CampaignConstants& constants) {
+  if (constants.R_outer > MAX_SIEVE_RADIUS) {
+    throw std::invalid_argument("R_outer exceeds the int32 CUDA sieve halo limit");
+  }
   return DeviceCampaignConstants{
       constants.R_inner,
       constants.R_outer,

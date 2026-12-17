@@ -350,3 +350,13 @@ foreach(k3k4_test
   endif()
   add_test(NAME ${k3k4_test} COMMAND ${k3k4_test})
 endforeach()
+
+# Optional paper diagnostic. Its fixed fixtures use a jump length of six.
+if(K_SQ STREQUAL "36")
+  add_executable(cuda_tile_capture EXCLUDE_FROM_ALL apps/cuda_tile_capture.cpp)
+  target_link_libraries(cuda_tile_capture PRIVATE k5_parity_support)
+  target_compile_definitions(cuda_tile_capture PRIVATE
+    GAUSSIAN_MOAT_GIT_COMMIT="${GAUSSIAN_MOAT_GIT_COMMIT}"
+    GAUSSIAN_MOAT_CUDA_ARCH="${CMAKE_CUDA_ARCHITECTURES}"
+  )
+endif()

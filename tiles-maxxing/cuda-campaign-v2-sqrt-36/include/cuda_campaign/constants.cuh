@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <limits>
 
 #include "campaign/constants.h"
 
@@ -20,6 +21,15 @@ inline constexpr int HALO = campaign::HALO;
 inline constexpr int COLLAR = campaign::COLLAR;
 inline constexpr int SIDE_EXP = campaign::SIDE_EXP;
 inline constexpr int NUM_FACES = campaign::NUM_FACES;
+
+// K1 uses signed 32-bit coordinates. Every active tile has an annular
+// lattice point, so each origin is at most floor(R_outer / S) * S.
+// Its closed halo reaches another S + C, even at an exact grid line.
+// The other end is at least -C. With both coordinates in this range,
+// even the sum of their squares fits in a signed 64-bit integer.
+static_assert(OFFSET_X == 0 && OFFSET_Y == 0, "sieve bound assumes zero offsets");
+inline constexpr std::uint64_t MAX_SIEVE_RADIUS =
+    ((std::numeric_limits<std::int32_t>::max() - C) / S) * S - 1;
 
 inline constexpr int SPLIT_PRIMES_COUNT = 609;
 inline constexpr int INERT_PRIMES_COUNT = 619;
