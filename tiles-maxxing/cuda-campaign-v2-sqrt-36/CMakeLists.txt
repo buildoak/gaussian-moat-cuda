@@ -265,7 +265,10 @@ foreach(k5_test
 endforeach()
 
 add_test(NAME test_stub_roundtrip COMMAND test_stub_roundtrip)
-add_test(NAME cuda_vs_cpu_diff_one_tile COMMAND cuda_vs_cpu_diff --r-inner 100 --r-outer 500 --limit 1)
+# The axis tile has different CPU sieve and bitmap compact orders. It
+# exercises the index conversion before comparing the two parent arrays.
+add_test(NAME cuda_vs_cpu_diff_one_tile COMMAND cuda_vs_cpu_diff
+  --r-inner 80000000 --r-outer 80015782 --tile 0,312499)
 add_test(NAME cuda_vs_cpu_diff_parse_options
   COMMAND cuda_vs_cpu_diff
     --self-test-parse

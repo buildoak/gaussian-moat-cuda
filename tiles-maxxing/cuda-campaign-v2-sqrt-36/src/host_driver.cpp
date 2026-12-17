@@ -348,6 +348,19 @@ std::size_t device_slab_tiles_for(const DispatchConfig& config,
   return std::max<std::size_t>(1, std::min(remaining_tiles, budget / per_tile));
 }
 
+// K3 and K4 write live prefixes only. Debug downloads copy full fixed-stride
+// arrays, so give the unused slots an out-of-range value, even on early exits.
+void initialize_debug_prime_storage(
+    const DeviceBuffer<std::uint32_t>& positions,
+    const DeviceBuffer<std::uint16_t>& parents, cudaStream_t stream) {
+  check_cuda(cudaMemsetAsync(positions.get(), 0xff,
+                             positions.count() * sizeof(std::uint32_t), stream),
+             "cudaMemsetAsync(debug prime_pos)");
+  check_cuda(cudaMemsetAsync(parents.get(), 0xff,
+                             parents.count() * sizeof(std::uint16_t), stream),
+             "cudaMemsetAsync(debug parent)");
+}
+
 void dump_group_overflow_tile_csv(
     const char* path,
     const campaign::TileCoord& coord,
@@ -357,9 +370,11 @@ void dump_group_overflow_tile_csv(
     const std::uint32_t* d_tile_prime_pos,
     const std::uint16_t* d_tile_parent,
     const std::uint16_t* d_tile_wire_label_by_raw_root) {
-  std::vector<std::uint32_t> h_prime_pos(MAX_PRIMES_GPU);
-  std::vector<std::uint16_t> h_parent(MAX_PRIMES_GPU);
-  std::vector<std::uint16_t> h_wire_label_by_raw_root(MAX_PRIMES_GPU);
+  const std::uint32_t bounded =
+      std::min<std::uint32_t>(prime_count, MAX_PRIMES_GPU);
+  std::vector<std::uint32_t> h_prime_pos(bounded);
+  std::vector<std::uint16_t> h_parent(bounded);
+  std::vector<std::uint16_t> h_wire_label_by_raw_root(bounded);
 
   check_cuda(cudaMemcpy(h_prime_pos.data(), d_tile_prime_pos,
                         h_prime_pos.size() * sizeof(std::uint32_t),
@@ -391,8 +406,6 @@ void dump_group_overflow_tile_csv(
   out << "# max_label," << max_label << "\n";
   out << "prime_index,a,b,norm_sq,packed_pos,row,col,parent,final_group_label\n";
 
-  const std::uint32_t bounded =
-      std::min<std::uint32_t>(prime_count, MAX_PRIMES_GPU);
   for (std::uint32_t idx = 0; idx < bounded; ++idx) {
     const std::uint32_t packed = h_prime_pos[idx];
     const std::int64_t row = static_cast<std::int64_t>(packed / SIDE_EXP);
@@ -404,7 +417,7 @@ void dump_group_overflow_tile_csv(
         static_cast<std::uint64_t>(b * b);
     const std::uint16_t parent = h_parent[idx];
     const std::uint16_t label =
-        parent < MAX_PRIMES_GPU ? h_wire_label_by_raw_root[parent] : 0;
+        parent < bounded ? h_wire_label_by_raw_root[parent] : 0;
     out << idx << "," << a << "," << b << "," << norm_sq << ","
         << packed << "," << row << "," << col << "," << parent << ","
         << label << "\n";
@@ -774,6 +787,7 @@ K1K4DebugDownload run_k1_to_k4_debug(
     buffers.uf.out.d_overflow = d_overflow.get();
     buffers.uf.out.d_group_flags = d_group_flags.get();
 
+    initialize_debug_prime_storage(d_prime_pos, d_parent, stream);
     launch_k1_to_k4(buffers, num_tiles, stream);
 
     out.candidate_count.resize(tile_count);
@@ -947,6 +961,7 @@ K1K5DebugDownload run_k1_to_k5_debug(
     buffers.face_debug.d_face_reps = d_face_reps.get();
     buffers.face_debug.d_face_rep_counts = d_face_rep_counts.get();
 
+    initialize_debug_prime_storage(d_prime_pos, d_parent, stream);
     launch_k1_to_k5(buffers, num_tiles, stream);
 
     out.k1k4.candidate_count.resize(tile_count);
