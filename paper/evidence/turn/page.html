@@ -37,6 +37,13 @@ output{font-variant-numeric:tabular-nums;font-weight:650}
 details{border-top:1px solid var(--line);padding:11px 0}
 summary{font:600 1.07em/1.4 Georgia,serif;cursor:pointer}
 details p{max-width:68ch;font-size:.93rem;margin-top:9px}
+#tariff{margin-top:14px}
+#tariff p{margin:6px 0}
+#tariff label:last-child{justify-content:flex-start;align-items:center;font-size:.9rem}
+#retrace{accent-color:var(--green);width:1.25rem;height:1.25rem;flex-shrink:0}
+#bill{padding:10px;background:var(--pale);border-radius:6px}
+#chart{max-width:520px}
+@media print{details:not([open])>div{display:none}}
 table{border-collapse:collapse;max-width:535px;width:100%;text-align:center;margin-top:12px;font-variant-numeric:tabular-nums;font-size:clamp(.75rem,2.6vw,.94rem)}
 td,th{padding:.4em .1em;border-bottom:1px solid var(--line)}
 th{text-align:left}
@@ -79,6 +86,24 @@ td:nth-child(5){background:#e1ebf8;font-weight:730;color:#214979}
 <p>Here are seven numbers you have to see. We’ve included every prime that got each number, even the ones that lead nowhere. They are all on the other side of the fence.</p>
 <table><tbody><tr id="steps"><th scope="row">Jumps</th></tr><tr id="bounds"><th scope="row">Nearest to fence</th></tr></tbody></table>
 <p>The closest prime labelled 38 is 17 units to the left. So a longer walk can’t help. We’ll still have to leave our five-unit margin for at least seven landings in a row.</p>
+</details>
+<details>
+<summary>A dollar each time you jump towards zero</summary>
+<p>Come back from Z to E. You can use the entire farm next door. Find a walk that costs just $11 and needs only 17 units of the neighbour’s land. Can you avoid making five payments in a row?</p>
+<div class="layout" id="tariff">
+<figure>
+<svg id="chart" viewBox="0 0 464 246" role="img" aria-label="Radius of the returning impala"></svg>
+<figcaption>The height of the line measures how much farther the impala is from zero than when it started at Z. Each tick below the line costs a dollar.</figcaption>
+</figure>
+<div>
+<label for="which">Walk <output id="name" for="which"></output></label>
+<input type="range" id="which" min="1" max="720" step="1" value="562">
+<nav aria-label="Try these walks"><button type="button" id="eleven">An $11 walk</button><button type="button" id="fourteen">A $14 walk</button></nav>
+<div id="bill" aria-live="polite" aria-atomic="true"><b id="paid"></b><p id="series"></p></div>
+<label><input type="checkbox" id="retrace">After each paid jump, go back and make the jump again.</label>
+</div>
+</div>
+<p>Count all the walks that answer the first question. There are 90. None answers the second. Try allowing the impala to visit a prime more than once. What happens to your bill?</p>
 </details>
 <p class="hint">In the actual calculation both farmers keep a margin of five. Ask the one on the left whether ports 11 and 13 are joined.</p>
 </main>

@@ -12,6 +12,12 @@ Write the distance from $E$, in jumps, on every prime. On a single jump the numb
 
 The actual program works with five units. It asks each farmer to find connections inside the part of the plane he can see. Their two reports together give the answer. See [the arithmetic, including the nine primes counted by neither farmer](../../../verification/source32/turn/).
 
+## A dollar for each jump towards zero
+
+Open the last question. Walk back from Z to E. Now forget the fence and watch the distance from zero. Can we pay just eleven dollars and get away with seventeen units of the neighbour's farm?
+
+Try walks 3 and 562. Switch on the repetitions. The red marks show the jumps that cost us a dollar. [Why more time won't save us any money](../../../verification/source32/turn/#a-dollar-a-jump) is a separate argument about walks of any length.
+
 ## Where the dots came from
 
 I borrowed the starting point from [John Tinsman's Table 3](https://doi.org/10.20944/preprints202612.0779.v1). For this question I can put the impala there myself. Nothing in this example needs a path from zero to $E$.

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="982" height="334" viewBox="0 0 982 334" role="img" aria-labelledby="title desc">
+<title id="title">Three ways of gaining seventy in four jumps</title><desc id="desc">Read from left to right. Three routes from (1, 4) pass through (4, 21). The two displacements giving a fourth gain of eighteen would land on composites. All three routes instead end at (5, 26). Each jump increases the score by 35.</desc>
+<rect x="0" y="0" width="982" height="334" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="982" height="60" fill="#eff6f7"/>
+<text x="64" y="25" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">Height 13</text>
+<text x="64" y="49" fill="#627684" font-size="17" font-weight="400" text-anchor="middle">Score 29</text>
+<text x="244" y="25" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">Height 31</text>
+<text x="244" y="49" fill="#627684" font-size="17" font-weight="400" text-anchor="middle">Score 64</text>
+<text x="154" y="36" fill="#08776B" font-size="17" font-weight="700" text-anchor="middle">+18</text>
+<text x="424" y="25" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">Height 49</text>
+<text x="424" y="49" fill="#627684" font-size="17" font-weight="400" text-anchor="middle">Score 99</text>
+<text x="334" y="36" fill="#08776B" font-size="17" font-weight="700" text-anchor="middle">+18</text>
+<text x="604" y="25" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">Height 67</text>
+<text x="604" y="49" fill="#627684" font-size="17" font-weight="400" text-anchor="middle">Score 134</text>
+<text x="514" y="36" fill="#08776B" font-size="17" font-weight="700" text-anchor="middle">+18</text>
+<text x="834" y="25" fill="#285C9D" font-size="20" font-weight="700" text-anchor="middle">Height 83</text>
+<text x="834" y="49" fill="#627684" font-size="17" font-weight="400" text-anchor="middle">Score 169</text>
+<text x="719" y="36" fill="#285C9D" font-size="17" font-weight="700" text-anchor="middle">+16</text>
+<path d="M 64,166 L 244,111" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 244,111 L 424,111" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 424,111 L 604,166" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 604,166 L 834,242" stroke="#285C9D" stroke-width="4"  fill="none"/>
+<path d="M 244,111 L 424,221" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 424,221 L 604,166" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 64,166 L 244,221" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 244,221 L 424,221" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 604,166 L 783,89" stroke="#BC5029" stroke-width="2.3" stroke-dasharray="6 6" fill="none"/>
+<path d="M 776,82 L 790,96" stroke="#BC5029" stroke-width="3"  fill="none"/>
+<path d="M 776,96 L 790,82" stroke="#BC5029" stroke-width="3"  fill="none"/>
+<text x="805" y="87" fill="#BC5029" font-size="19" font-weight="700" text-anchor="start">(4, 27)   h = 85</text>
+<text x="805" y="110" fill="#172F40" font-size="17" font-weight="400" text-anchor="start">745 = 5 × 149</text>
+<path d="M 604,166 L 783,154" stroke="#BC5029" stroke-width="2.3" stroke-dasharray="6 6" fill="none"/>
+<path d="M 776,147 L 790,161" stroke="#BC5029" stroke-width="3"  fill="none"/>
+<path d="M 776,161 L 790,147" stroke="#BC5029" stroke-width="3"  fill="none"/>
+<text x="805" y="152" fill="#BC5029" font-size="19" font-weight="700" text-anchor="start">(7, 26)   h = 85</text>
+<text x="805" y="175" fill="#172F40" font-size="17" font-weight="400" text-anchor="start">725 = 5 × 145</text>
+<text x="701" y="103" fill="#BC5029" font-size="17" font-weight="700" text-anchor="middle">+18</text>
+<text x="691" y="181" fill="#BC5029" font-size="17" font-weight="700" text-anchor="middle">+18</text>
+<text x="705" y="233" fill="#285C9D" font-size="17" font-weight="700" text-anchor="middle">+16</text>
+<circle cx="64" cy="166" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<text x="64" y="146" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">(1, 4)</text>
+<circle cx="244" cy="111" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<text x="244" y="91" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">(1, 10)</text>
+<circle cx="424" cy="111" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<text x="424" y="91" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">(1, 16)</text>
+<circle cx="604" cy="166" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<text x="604" y="146" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">(4, 21)</text>
+<circle cx="834" cy="242" r="9" fill="#285C9D" stroke="white" stroke-width="2"/>
+<text x="834" y="275" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">(5, 26)</text>
+<circle cx="424" cy="221" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<text x="424" y="254" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">(4, 15)</text>
+<circle cx="244" cy="221" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<text x="244" y="254" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">(4, 9)</text>
+<path d="M 0,294 L 982,294" stroke="#c3d2d9" stroke-width="1"  fill="none"/>
+<text x="9" y="321" fill="#08776B" font-size="19" font-weight="700" text-anchor="start">A jump of (0, 6) or (3, 5) gains 18.</text>
+<text x="505" y="321" fill="#285C9D" font-size="19" font-weight="700" text-anchor="start">The last jump is (1, 5). It gains 16.</text>
+</g></svg>

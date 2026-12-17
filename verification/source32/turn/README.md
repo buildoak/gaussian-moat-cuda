@@ -86,12 +86,28 @@ $$
 
 There are indeed 1,317 primes in this component in the union of the two halos. Nine have owners elsewhere. I have been rather careful with the first two rows of the table. Counting the 249 twice would give 1,557.
 
+## A dollar a jump
+
+Walk back from $Z$ to $E$ and pay for each decrease in squared distance from zero. Can we have everything at once? Can the impala use the least land, take the fewest jumps and pay the smallest bill?
+
+| Units over the fence | $11 | $12 | $13 | $14 |
+| --- | ---: | ---: | ---: | ---: |
+| 17 | 90 | 210 | 150 | 30 |
+| 18 | 45 | 105 | 75 | 15 |
+
+These are the 720 shortest walks. The 90 in the corner do all three. Every one of them has five payments in succession. Avoiding a sixth is the best we can do if the impala never revisits a prime.
+
+Why can't a longer walk be cheaper? Start at $E$ and pay for jumping outwards. [These are our prices](retreat.json) for getting to each of 261 primes if we have to stop on reaching layer 43. The checker verifies every inequality for every jump out of layers 0 to 42. It also follows a chain of equalities back to $E$ for each price. The cheapest way of reaching layer 43 costs ten. But each of the six places we can reach for ten is closer to the origin than $Z$. Wherever we go from there, at least one more outward jump is still due.
+
+Try [walking back](../../../paper/evidence/turn/) with the last switch on. The [proofs](../../../formal/TileOp/Retreat.lean) include both answers about consecutive payments. The proof of the price bound only needs inequalities.
+
 ## Check the numbers
 
 From this directory, with Python 3.10 or newer and its standard library, run
 
 ```sh
 python3 -B replay.py
+python3 -B retreat.py
 python3 -B test_replay.py -v
 ```
 

@@ -92,7 +92,62 @@ for(const b of document.querySelectorAll('button[data-m]')){
   b.onclick=()=>{el('margin').value=b.dataset.m;redraw();};
 }
 el('margin').oninput=redraw;
-document.querySelector('details').addEventListener('toggle',size);
+for(const detail of document.querySelectorAll('details'))detail.addEventListener('toggle',size);
 if(window.ResizeObserver)new ResizeObserver(size).observe(document.querySelector('main'));
 window.addEventListener('resize',size);
 redraw();
+
+// First list the paths in the same order we drew them. Then walk each
+// path backwards. The price is decided before taking square roots.
+let returning=[[layers[0][0]]];
+for(const layer of layers.slice(1)){
+  returning=returning.flatMap(p=>layer.filter(q=>reach(p.at(-1),q)).map(q=>p.concat([q])));
+}
+returning.forEach(p=>p.reverse());
+function receipt(){
+  const number=+el('which').value;
+  const route=returning[number-1];
+  const square=([x,y])=>(x+diagram.E[0])**2+(y+diagram.E[1])**2;
+  const width=-49-Math.min(...route.map(p=>p[0]));
+  const norms=[square(route[0])];
+  for(const q of route.slice(1)){
+    const old=norms.at(-1),n=square(q);
+    norms.push(n);
+    if(n<old&&el('retrace').checked)norms.push(old,n);
+  }
+  const count=norms.length-1;
+  const X=i=>36+i*406/count;
+  const Y=t=>181-2.48*t;
+  const H=i=>Y(Math.sqrt(norms[i])-Math.sqrt(norms[0]));
+  let money=0,streak=0,longest=0;
+  let svg='';
+  for(const h of [0,20,40,60]){
+    svg+='<path stroke="#bdcbd0" d="M36 '+Y(h)+'h406"/>';
+    svg+='<text x="29" y="'+(Y(h)+5)+'" text-anchor="end" font-size="16" fill="'+muted+'">'+h+'</text>';
+  }
+  for(let i=1;i<=count;i++){
+    const paid=norms[i]<norms[i-1];
+    if(paid){
+      money++;
+      longest=Math.max(longest,++streak);
+      svg+='<path d="M'+X(i)+' 207v11" stroke="'+no+'" stroke-width="3.5"/>';
+    }else streak=0;
+    svg+='<path d="M'+X(i-1)+' '+H(i-1)+'L'+X(i)+' '+H(i)+'" stroke="'+(paid?no:ok)+'" stroke-linecap="round" stroke-width="3.4"/>';
+  }
+  for(const i of [0,count]){
+    svg+='<circle cx="'+X(i)+'" cy="'+H(i)+'" r="4.6" fill="'+ink+'"/>';
+    svg+='<text x="'+X(i)+'" text-anchor="middle" y="'+(H(i)-11)+'" font-size="16" font-weight="bold" fill="'+ink+'">'+(i?'E':'Z')+'</text>';
+  }
+  svg+='<text x="239" text-anchor="middle" y="240" font-size="16" fill="'+ink+'">'+count+' jumps</text>';
+  el('name').textContent=number+' of '+returning.length;
+  el('paid').textContent='$'+money+' in '+count+' jumps';
+  el('series').textContent='At most '+longest+' payments in a row. The impala uses '+width+' units of the farm next door.';
+  el('chart').innerHTML=svg;
+  el('chart').setAttribute('aria-label','From Z to E. '+el('paid').textContent+'. '+el('series').textContent);
+  size();
+}
+el('eleven').onclick=()=>{el('which').value='3';el('retrace').checked=false;receipt();};
+el('fourteen').onclick=()=>{el('which').value='562';el('retrace').checked=false;receipt();};
+el('which').oninput=receipt;
+el('retrace').onchange=receipt;
+receipt();

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Which dots do we cross out?</title>
+<style>
+:root{--ink:#163243;--green:#08776b;--soft:#4c6472;font:16px/1.44 system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}
+body,figure,h1,p{margin:0}
+body{background:white}
+main{max-width:996px;margin:auto;padding:clamp(10px,2.3vw,21px)}
+h1{font:600 clamp(1.35rem,4vw,1.8rem)/1.2 Georgia,serif;margin-bottom:7px}
+header{border-left:4px solid var(--green);padding-left:12px}
+header p{max-width:78ch}
+header p,figcaption,.small{font-size:.91rem;color:var(--soft)}
+#layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(17rem,1fr);gap:clamp(14px,2.8vw,38px);align-items:center;margin-top:14px}
+#plot{display:block;width:100%;max-width:522px;margin:auto;font-family:Arial,sans-serif;stroke-linecap:round}
+figcaption{font-size:.83rem;text-align:center}
+figcaption b{color:#ae4021}
+section{display:grid;gap:10px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+button{min-height:42px;border-radius:7px;cursor:pointer;border:1px solid #8ca4ad;background:white;color:var(--ink);font:650 1rem/1.2 system-ui,sans-serif}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover:not([aria-pressed=true]){background:#edf4f5}
+:is(button,input,summary):focus-visible{outline:3px solid #a13e1a;outline-offset:3px}
+label{display:flex;justify-content:space-between;align-items:center;font-weight:620;gap:9px}
+output{font-weight:700;font-variant-numeric:tabular-nums}
+label output{color:var(--green)}
+input{width:100%;height:30px;cursor:pointer;margin:0;accent-color:var(--green)}
+#work{border-radius:8px;background:#e6f3ef;padding:13px;font-size:.95rem;line-height:1.43}
+#work p+p{margin-top:9px}
+#picked{font-size:.91rem}
+details{border-top:1px solid #bed0d4;padding-top:10px;font-size:.92rem}
+details p{max-width:72ch;margin-top:8px}
+summary{cursor:pointer;font:600 1.12rem/1.35 Georgia,serif}
+@media(max-width:660px){#layout{grid-template-columns:1fr;gap:10px}section{gap:7px}#plot{max-height:41vh}section b,section label{font-size:.95rem}}
+</style>
+<main>
+<header><h1>Which dots do we cross out?</h1>
+<p>Choose one divisor. We have 169 dots here. I would like to find every dot whose two squares add up to a multiple of that divisor. Can you do it a whole column at a time?</p></header>
+<div id="layout">
+<figure>
+<svg id="plot" viewBox="0 0 468 446" role="img" aria-label="Crosses on the grid"></svg>
+<figcaption><b>× &nbsp;Cross out</b> &nbsp; · &nbsp; ● Still to test &nbsp; · &nbsp; ◯ Watch (45, 1118)</figcaption>
+</figure>
+<section>
+<b>Try dividing by</b>
+<nav aria-label="One prime at a time">
+<button type="button" aria-pressed="true" data-p="5">5</button>
+<button type="button" aria-pressed="false" data-p="3">3</button>
+<button type="button" aria-pressed="false" data-p="13">13</button>
+<button type="button" aria-pressed="false" data-p="409">409</button>
+</nav>
+<label for="column">Green column <output for="column" id="a">42</output></label>
+<input type="range" id="column" min="39" max="51" value="42" step="1">
+<div id="work" aria-live="polite" aria-atomic="true">
+<p id="why"></p><p id="choose"></p><p><b id="hits"></b></p></div>
+<p id="picked"></p>
+<details>
+<summary>Why did you ask me to watch that dot?</summary>
+<p>On a first attempt at a long walk the impala jumped from (42, 1115) to (45, 1118). That is a legal distance. But try 409.</p>
+<p>45² + 1118² = 1,251,949 = 409 × 3,061. A strong probable-prime test to base two had let it through. The longer sieve would have caught it before doing that test.</p>
+</details>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+// Compare the residue rule with division in build.mjs. The picture itself
+// is drawn using only the column number and the very small table below.
+const table = new Map([[5,2],[3,null],[13,5],[409,143]]);
+const xs = Array.from({length:13},(_,i)=>39+i);
+const ys = Array.from({length:13},(_,i)=>1124-i);
+function rows(a,p) {
+  const r=table.get(p);
+  if(r===null)return a%p===0?[0]:[];
+  const u=(a*r)%p,v=(p-u)%p;
+  return u===v?[u]:[u,v];
+}
+function series(a,p) {
+  const offsets=rows(a,p);
+  return ys.filter(b=>offsets.includes(b%p)).reverse();
+}
+function grid(p,selected){
+  const ink='#163243',red='#b24324',teal='#08776b';
+  let s='<rect width="468" height="446" fill="#fff"/>';
+  const text=(x,y,t,c=ink,size=17,bold=false)=>'<text font-size="'+size+'" font-weight="'+(bold?700:400)+'" x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle">'+t+'</text>';
+  const X=a=>72+(a-39)*30.5,Y=b=>26+(1124-b)*30;
+  s+='<rect x="'+(X(selected)-14)+'" y="3" width="28" height="425" rx="10" fill="#def2ec"/>';
+  for(const b of ys){
+    s+=text(26,Y(b)+6,b,ink,16);
+    s+='<path stroke="#d2e2e5" d="M54 '+Y(b)+'h402"/>';
+  }
+  for(const a of xs){
+    s+=text(X(a),422,a,selected===a?teal:ink,17,selected===a);
+    const hit=series(a,p);
+    for(const b of ys){
+      const x=X(a),y=Y(b);
+      const at=a===45&&b===1118;
+      if(at)s+='<circle cx="'+x+'" cy="'+y+'" r="12" fill="white" stroke="'+ink+'" stroke-width="2"/>';
+      if(hit.includes(b)){
+        s+='<path stroke-width="3.2" stroke="'+red+'" d="M'+(x-5.5)+' '+(y-5.5)+'l11 11m0 -11l-11 11"/>';
+      }else{
+        s+='<circle cx="'+x+'" cy="'+y+'" r="'+(selected===a?4.8:3.2)+'" fill="'+(selected===a?teal:'#748e9b')+'"/>';
+      }
+    }
+  }
+  return s;
+}
+let p=5;
+const el=id=>document.getElementById(id);
+function resize(){
+  if(parent!==window)parent.postMessage({type:'moat-sieve-height',height:document.querySelector('main').offsetHeight},'*');
+}
+function update(){
+  const a=Number(el('column').value);
+  const r=table.get(p),offsets=rows(a,p),hits=series(a,p);
+  const n=xs.reduce((u,x)=>u+series(x,p).length,0);
+  const why=r===null?
+      'On division by 3 the only possible square remainders are 0 and 1. The only way to get back to zero is to add two zeroes.':
+      r+'² + 1 = '+(r*r+1)+', a multiple of '+p+'. So I can take '+r+' times the column number, or its negative, and then go up and down by '+p+'.';
+  let choose;
+  if(r===null)choose=a%p===0?
+       'Column '+a+' is a multiple of 3. Take every row that is a multiple of 3.':
+       'Column '+a+' is not a multiple of 3. Nothing to cross out.';
+  else choose=a+' × '+r+' = '+a*r+'. '+
+    (offsets.length===1?'Both signs give remainder 0. Cross each dot out only once.':
+        'The rows we need leave remainders '+offsets.join(' and ')+' on division by '+p+'.');
+  el('why').textContent=why;
+  el('choose').textContent=choose;
+  el('hits').textContent=hits.length?'In this column cross out '+hits.join(', ')+'.':'No hits in this column.';
+  el('picked').textContent=n+' of the 169 dots crossed out. '+
+      (series(45,p).includes(1118)?'We caught the circled dot.':'The circled dot survives this test.');
+  el('plot').innerHTML=grid(p,a);
+  el('plot').setAttribute('aria-label','Divisor '+p+'. '+n+' sites removed. Column '+a+'. '+el('hits').textContent);
+  el('a').textContent=String(a);
+  for (const btn of document.querySelectorAll('button[data-p]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.p)===p));
+  resize();
+}
+for (const btn of document.querySelectorAll('button[data-p]')){
+  btn.onclick=()=>{
+    p=Number(btn.dataset.p);
+    if(p===409)el('column').value='45';
+    update();
+  };
+}
+el('column').oninput=update;
+document.querySelector('details').addEventListener('toggle',resize);
+window.addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(document.querySelector('main'));
+update();
+</script>
+</html>

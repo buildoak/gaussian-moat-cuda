@@ -8,7 +8,7 @@ import argparse
 import gzip
 from hashlib import sha256
 import json
-from math import prod
+from math import isqrt, prod
 import os
 from pathlib import Path
 from runpy import run_path
@@ -31,7 +31,8 @@ def require(condition: bool, message: str) -> None:
 
 def inventory() -> None:
     names = {"axis-branch.json", "checked.json", "composite-seed.json", "island.cut",
-             "upper.json", "primes.json", "pseudoprimes.json"}
+             "upper.json", "primes.json", "pseudoprimes.json", "from-tip.txt", "neighbours.txt",
+             "to-c.txt", "to-seed.txt"}
     for line in (HERE / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split()
         require(name in names, "unexpected or repeated file name")
@@ -178,6 +179,45 @@ def measurements(repeat: bool) -> None:
         print("PASS the same extremal points are reached from the composite.")
 
 
+def adjacent(columns) -> None:
+    """Both orders occur even on consecutive Gaussian prime norms."""
+    def coords(name: str) -> list[Point]:
+        points = []
+        for row in (HERE / name).read_text().splitlines():
+            x, y = map(int, row.split())
+            require(0 < x < y, "expected a prime off the axes")
+            points.append((x, y))
+        return points
+
+    a, b, c, d = coords("neighbours.txt")
+    tree = coords("from-tip.txt")
+    require(len(tree) == 422 and tree[0] == (33129139, 58086090), "wrong tree")
+    require((tree[416], tree[421]) == (a, d), "wrong destinations")
+    geometry(tree[:417])
+    geometry(tree[:416] + tree[417:])
+    geometry([a] + tree[415:416] + tree[417:])
+    to_c, to_seed = coords("to-c.txt"), coords("to-seed.txt")
+    for road, end, size in ((to_c, c, 6752), (to_seed, SEED, 3424)):
+        geometry(road)
+        require((len(road), road[0], road[-1]) == (size, b, end), "wrong island road")
+        require(all(contains(columns, p) for p in road), "missing inside square")
+    require(to_c[:195] == to_seed[:195] and len(set(to_c) & set(to_seed)) == 195,
+            "wrong common prefix")
+    certify_branch(tree + to_c + to_seed)
+    require(not any(contains(columns, p) for p in tree), "walk enters the drawing")
+
+    for (x, y), (u, v) in ((a, b), (c, d)):
+        n, m = x*x + y*y, u*u + v*v
+        require(n % 4 == 1 and m == n + 4, "expected consecutive possible norms")
+        require((x-u)**2 + (y-v)**2 > 34_000_000**2, "too close on the map")
+        # sqrt(m) - sqrt(n) = 4 / (sqrt(n) + sqrt(m)).
+        require(4 * 10**8 < 6 * isqrt(n), "not close enough in radius")
+    print("PASS two pairs, each four apart in squared norm, in opposite orders.")
+    print("A to D in six jumps. B to C in 6,751 and B to the original seed in 3,423.")
+    print("The walks of 416 and 420 jumps both start at the proposed endpoint.")
+    print("To get there from (1,1) use the separate origin walk.")
+
+
 def replay(rebuild: bool) -> None:
     inventory()
     expected = (HERE / "checked.json").read_bytes()
@@ -200,6 +240,7 @@ def replay(rebuild: bool) -> None:
     long = route(LONG, 62636, 65536)
     side = branch(long)
     columns = decode()
+    adjacent(columns)
     require(sum(len(ys) // 2 for ys in columns.values()) == result["intervals"], "interval count")
     require(sum(b - a for _, a, b in intervals(columns)) == result["area"], "cut area")
     require(all(contains(columns, p) for walk in (short, long, side) for p in walk), "point outside")

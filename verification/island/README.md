@@ -32,6 +32,65 @@ cmp /tmp/checked.json checked.json
 
 It took 7.2 seconds on one Apple silicon core in my first check. The time on your machine will vary. The two files needed for the calculation are [the checker](check_cut.cpp) and [841,805 bytes of data](island.cut). The output to compare against is [here](checked.json).
 
+## How far apart can two consecutive primes be?
+
+Here are four more points to try, in order of distance from zero.
+I have skipped some primes between B and C.
+
+| Point | Coordinates | Squared distance | Can I get there from one and one? |
+|:---:|---:|---:|:---:|
+| A | (33,128,478, 58,085,963) | 4,471,475,152,233,853 | Yes |
+| B | (34,036, 66,869,081) | 4,471,475,152,233,857 | No |
+| C | (25,266, 66,869,101) | 4,471,477,306,918,957 | No |
+| D | (33,128,500, 58,085,969) | 4,471,477,306,918,961 | Yes |
+
+What have I skipped between A and B? **Nothing.** The squared norms
+of all the Gaussian primes this far out leave remainder one on division by
+four. The same goes for C and D. In each pair the two radii agree to
+within three hundred-millionths of a unit. The points themselves are
+more than 34 million units apart.
+
+First get to [Tinsman's six-unit endpoint](https://doi.org/10.20944/preprints202612.0779.v1)
+by [this road](../origin-walk/). Now walk down the first 416 lines
+of [a short file](from-tip.txt). The first line gives your current
+position, so you have made 415 jumps. Line 417 takes you to A.
+Go back to line 416 and follow lines 418 to 422. You are at D.
+As for B and C, try giving the previous checker a different point.
+
+```sh
+/tmp/check-cut island.cut 34036 66869081
+/tmp/check-cut island.cut 25266 66869101
+python3 -B verify.py
+```
+
+Neither point can be reached from the origin. The same drawing works
+for all three questions. We need no upper bound on the reach from the origin.
+
+Can B get to C? Can either get to the prime at which we started this whole
+exercise? We have a road [from B to C](to-c.txt) in 6,751 jumps and one
+[from B to the starting prime](to-seed.txt) in 3,423. They coincide for the
+first 194 jumps. To get from A to D we need only the last six jumps
+described above, going back one and then forward five.
+
+You can therefore check that the four primes belong to two different
+components **without** first walking out here from the origin. Start at
+A and try to get to B. The point at A is outside the drawing. To get to B
+you would have to make a jump which the drawing rules out.
+
+The Python check proves primality on these walks by recursive certificates.
+See the [Lean version](../../formal/adjacent/). For the two roads on the
+island, try the breadth-first search in [roads.cpp](roads.cpp).
+
+```sh
+c++ -O3 -std=c++17 roads.cpp -o /tmp/roads
+/tmp/roads C    | cmp to-c.txt -
+/tmp/roads seed | cmp to-seed.txt -
+```
+
+To find the two pairs yourself try `python3 -B adjacent.py`. It
+looks for prime neighbours in the list of possible norms and asks
+whether the two squares land in our drawing.
+
 ## What is in those 841,805 bytes?
 
 A drawing on squared paper.
