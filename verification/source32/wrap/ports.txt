@@ -1,0 +1,6 @@
+Tile (1024,65527)   top face
+  strip primes 114   port 3 of 13
+  halo primes 2760   visible groups 38   x-first label 19   y-first label 36   owned in this group 2
+Tile (1024,65528)   bottom face
+  strip primes 114   port 3 of 13
+  halo primes 2699   visible groups 41   x-first label 12   y-first label 7   owned in this group 0
