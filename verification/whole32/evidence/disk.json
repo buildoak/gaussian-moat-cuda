@@ -1,0 +1,14 @@
+{
+  "schema":"WHOLE32_DISK_V1", "status":"DIAGNOSTIC_NON_CLAIM",
+  "scope":"FULL", "source_sha256":"d44a8f72fa31cec779b270dba5f6b0ab041c9d8645e8cf5b1fc357ab3bc207a2",
+  "k_sq":32, "radius":2823061, "x_begin":0, "x_end":1996206,
+  "lattice_sites":3129685838517, "primes":138994660740, "axis":102566, "diagonal":1,
+  "edges":283113108247, "unions":135505306723, "components":3489354017,
+  "sum_x":96361292992938172, "sum_y":232636907035173543, "moment_mod_2_64":14710087523554521250,
+  "sum_norm_sq":543839847249081686374413,
+  "origin_neighbors":6, "neighbor_bits":165256,
+  "source_primes":103711268594, "source_sum_norm_sq":351029319499945502681863,
+  "farthest":[1879505,2106442], "max_norm_sq":7969636944389,
+  "collar_primes":538153, "outer_begin_norm_sq":7969641470464,
+  "last_outer_touched":2823060, "meets_outer":false
+}

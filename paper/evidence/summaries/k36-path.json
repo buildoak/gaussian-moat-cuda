@@ -1,0 +1,25 @@
+{
+  "certificate_sha256": "e7e96a2a2b9e2eb260c85e6f8be272c2082f9497f0c213d50ada73218211ed22",
+  "points": 30340,
+  "first": {
+    "a": 38515728,
+    "b": 62412115
+  },
+  "last": {
+    "a": 38544823,
+    "b": 62432650
+  },
+  "radii": {
+    "k_sq": 36,
+    "r_inner": 73339843,
+    "r_outer": 73372611
+  },
+  "tiles": {
+    "active": 29093487,
+    "columns_ingested": 150566,
+    "ingested": 20485032,
+    "produced": 20593857
+  },
+  "profile_sha256": "6f196a1fa027c8950e71e91c5270858cb2f9b8782ffb12db8262ef377eeca26b",
+  "missing_build_and_hashes": true
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "Schematic report graph; not Gaussian-prime data or a geometric annulus",
+  "faceOrder": ["bottom", "top", "left", "right"],
+  "columns": [
+    [{"name":"A","j":0,"faces":[[],[],[],[1,2,1,3]],"inner":[1],"outer":[]}],
+    [{"name":"B","j":0,"faces":[[],[],[2,2,3,1],[2,3]],"inner":[],"outer":[]}],
+    [{"name":"C","j":0,"faces":[[],[],[1,2],[]],"inner":[],"outer":[1]}]
+  ]
+}

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One jump. One dot.</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.44 system-ui,sans-serif;color:#152f37;background:white;color-scheme:light;--sub:#496164;--teal:#006d60;--rust:#ac3718;--rule:#c8d4d3;font-variant-numeric:tabular-nums}
+body,p,h1,h2,dl,dd{margin:0}
+main{max-width:940px;margin:auto;padding:14px 12px}
+header,.group,.key,dl div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{align-items:baseline;flex-wrap:wrap}
+h1,h2{font:normal 30px/1.1 Georgia,serif;letter-spacing:-.02em}
+header p,.note{color:var(--sub);font-size:14px}
+.group{background:#edf3f1;border-radius:8px;padding:3px;gap:3px;margin:14px 0}
+button{display:block;flex:1;cursor:pointer;touch-action:manipulation;color:#173e43;font:600 16px/1.3 system-ui,sans-serif;min-height:46px;border:0;background:transparent;border-radius:6px;padding:7px}
+.group small{font-size:14px;font-weight:500;margin-left:12px}
+.group button:hover{background:#deeee9}
+.group [aria-pressed=true],.group [aria-pressed=true]:hover{background:#173e43;color:white}
+button:focus-visible,summary:focus-visible{outline:3px solid #ab3518;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(270px,1fr);align-items:center;gap:clamp(16px,3vw,32px)}
+#edit{padding:0;margin:auto;width:100%;min-width:0;max-width:464px}
+#plot,#plot>svg,#map>svg,aside>svg{display:block;width:100%;height:auto}
+#action{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;border-radius:6px;background:var(--rust);color:white;padding:8px}
+#edit.undo #action{background:var(--teal)}
+#edit:hover #action{filter:brightness(.89)}
+#result{display:grid;gap:12px}
+h2{color:var(--teal)}
+.undo h2{color:var(--rust)}
+dl{font-size:15px}
+dl div{border-top:1px solid var(--rule);padding:7px 0}
+dt{color:var(--sub)}
+dd{font-weight:650;text-align:right}
+.key{justify-content:start;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub)}
+.key span::before{content:"";width:11px;height:11px;display:inline-block;background:var(--teal);border-radius:50%;margin-right:6px}
+.key .off::before{background:white;outline:2px solid #607780;width:9px;height:9px;margin-left:1px}
+.key .extra::before{border-radius:0;background:var(--rust);transform:rotate(45deg);margin-right:8px}
+.key .gap::before{content:"×";font-size:21px;line-height:0;background:none;vertical-align:-2px;color:var(--rust);font-weight:bold}
+details{margin-top:15px;border-top:1px solid var(--rule)}
+summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:600}
+details p{font-size:15px;margin:10px 0}
+aside{display:none;max-width:940px;margin:auto}
+[hidden]{display:none!important}
+@media(max-width:660px){
+  main{max-width:484px;padding:10px 8px}
+  h1,h2{font-size:25px}
+  header{gap:4px}
+  .group{margin:10px 0}
+  .layout{grid-template-columns:100%;gap:12px}
+  #result{gap:9px}
+  .key{font-size:13px;gap:5px 12px}
+  dl div{padding:5px 0}
+}
+@media(max-width:480px){.group small{display:block;margin:2px 0 0}}
+@media print{main{display:none}aside{display:block}}
+</style>
+<noscript><style>main{display:none}aside{display:block}</style></noscript>
+</head>
+<body>
+<main>
+<header><h1>One jump. One dot.</h1><p>K = 4 &nbsp;·&nbsp; Jump up to 2 units</p></header>
+<div class="group" role="group" aria-label="Choose the two radii">
+<button type="button" id="near" aria-pressed="true">35 → 47 <small>One jump</small></button>
+<button type="button" id="far" aria-pressed="false">35 → 48 <small>One dot</small></button>
+</div>
+<div class="layout">
+<button type="button" id="edit" aria-labelledby="action" aria-describedby="why hint">
+<span id="plot" aria-hidden="true"></span>
+<span id="action">Remove the jump</span>
+</button>
+<section id="result" role="status" aria-live="polite" aria-atomic="true">
+<h2 id="answer"></h2>
+<p id="why"></p>
+<div class="key" aria-hidden="true">
+<span>Reached</span><span class="off">Out of reach</span><span id="change" hidden></span>
+</div>
+<dl>
+<div><dt>Dots reached</dt><dd id="dots"></dd></div>
+<div><dt>Primes reached in blue</dt><dd id="blue"></dd></div>
+<div><dt>Possible jumps</dt><dd id="jumps"></dd></div>
+</dl>
+<p class="note" id="hint"></p>
+</section>
+</div>
+<details id="more">
+<summary>Show me all nine starts</summary>
+<div class="layout">
+<div id="map"></div>
+<div>
+<p>The dashed box is the part we’ve zoomed in on. We search this entire eighth of the ring.</p>
+<p>Start on all nine squares between radii 35 and 37. Colour in every dot you can jump to. Repeat until nothing changes. You’ve now tried every detour.</p>
+<p>Can you get to a prime in the blue band? One will do.</p>
+<p id="rule" class="note"></p>
+<p>Now give the impala every real jump and a few extra ones. If it still can’t get across, taking the extras away won’t help.</p>
+</div>
+</div>
+</details>
+</main>
+<aside aria-label="Both examples with the mistakes made">@@STILL@@</aside>
+<script>
+'use strict';
+@@CODE@@
+const el = id => document.getElementById(id);
+let radius = 47, changed = false;
+function render() {
+  const g = search(radius,changed);
+  const near = radius === 47;
+  el('near').setAttribute('aria-pressed',String(near));
+  el('far').setAttribute('aria-pressed',String(!near));
+  el('edit').className = el('result').className = changed ? 'undo' : '';
+  el('action').textContent = near
+    ? (changed ? 'Give me the jump back' : 'Remove the jump')
+    : (changed ? 'Take the dot away' : 'Add (19, 42)');
+  el('plot').innerHTML = closeup(g);
+  el('map').innerHTML = overview(g);
+  const across = g.arrived.length > 0;
+  el('answer').textContent = changed
+    ? (across ? 'A fake crossing.' : 'A fake moat.')
+    : (across ? 'Across.' : 'A moat.');
+  el('why').textContent = near
+    ? (changed
+      ? 'Of the 34 primes we could get to, we can still reach 33. Which one did we lose? Our only way into the blue band.'
+      : 'There are twelve primes in the blue band. From our nine starts we can get to exactly one of them. Two units up from (17, 40) to (17, 42).')
+    : (changed
+      ? 'From (17, 42) go two to the right. Two up. We’ve landed on (19, 44), a perfectly good prime. It’s the dot in between that’s the problem.'
+      : 'Move the finish out by one unit. The farthest we can get is still (17, 42), about 45.31 units from zero. The blue band now starts at 46.');
+  el('change').hidden = !changed;
+  el('change').className = near ? 'gap' : 'extra';
+  el('change').textContent = near ? 'Lost jump' : 'Extra dot';
+  el('dots').textContent = g.reached.size+' of '+g.sites.length;
+  el('blue').textContent = g.arrived.length+' of '+g.finishes.length;
+  el('jumps').textContent = String(g.edges.length);
+  el('hint').textContent = near
+    ? (changed
+      ? 'We erased the jump both ways. There’s no other way to land on (17, 42).'
+      : 'Try taking away that last jump. Leave every single prime in place.')
+    : (changed
+      ? '19² + 42² = 2,125 = 125 × 17. The 37 dots include my fake one. It’s already in blue. Even if you insist on finishing on a prime, we’re across.'
+      : 'The plus sign is at (19, 42). Suppose I let you land there.');
+  el('rule').textContent = near
+    ? 'We count each jump once. If two tiles both report a jump, losing one report still leaves the other. Here we erase the jump itself.'
+    : 'One extra dot gives us three jumps. Its neighbours are (17, 42), (19, 44) and (20, 41).';
+}
+function select(r) {
+  if (radius === r) return;
+  radius = r;
+  changed = false;
+  render();
+}
+el('near').addEventListener('click',()=>select(47));
+el('far').addEventListener('click',()=>select(48));
+el('edit').addEventListener('click',()=>{changed = !changed; render();});
+render();
+if (parent !== window) {
+  const notifyHeight = () => parent.postMessage({
+    type:'moat-errors-height',height:Math.ceil(document.body.getBoundingClientRect().height)
+  },'*');
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(notifyHeight).observe(document.body);
+  else {
+    window.addEventListener('resize',notifyHeight);
+    el('more').addEventListener('toggle',notifyHeight);
+    for (const id of ['near','far','edit']) el(id).addEventListener('click',notifyHeight);
+  }
+  notifyHeight();
+}
+</script>
+</body>
+</html>

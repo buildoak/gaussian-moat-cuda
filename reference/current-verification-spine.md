@@ -2,6 +2,8 @@
 
 Updated: 2026-05-06 for the compact verification spine.
 
+**December paper.** This page describes the acceptance rules for a single campaign run. In particular, checking a sample of 512 reports can catch errors but cannot rule out every path across a ring. The [separate CPU searches](../verification/direct-annulus/) do a different job. They visit every site and allow extra vertices. If even this larger graph has no crossing, the primes cannot have one either. The check still relies on the execution of that search. See also the [paper's evidence guide](../paper/evidence/) and [the small checks that failed](../verification/#check-the-checker).
+
 This board defines the current active gates for accepted static-annulus
 campaign evidence. It does not define lower-bound source-propagation
 acceptance. For LB work, start with

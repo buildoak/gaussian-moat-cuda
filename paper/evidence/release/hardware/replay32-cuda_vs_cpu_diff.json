@@ -1,0 +1,39 @@
+{
+  "run": "replay32",
+  "commit": "32a1c4f9b09a51d51e10989d65a7d2dde80d28ef",
+  "binary": "cuda_vs_cpu_diff",
+  "original_manifest_sha256": "ecc8bf1e6655f4868c2356825914293c2d590298bab95a6d0dbef422f042bad4",
+  "binary_sha256": "f4c1958e43e6539edd76376220e4b854ad10564862ea8fd6625b7f66d0bb8493",
+  "tests": {
+    "normal-101": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K4 parent parity",
+      "log_sha256": "ce66b3ae4182abcb618e15775f920dee3cd23d8865252a38633a226ae867c71f",
+      "radii": [
+        101,
+        2823061
+      ],
+      "requested_tiles": 512
+    },
+    "geo-flags-101": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K3 geo-flag parity",
+      "log_sha256": "cc875ee65ea7c0f79c7415ce9ea09e760b761240d41efd15d09aec6f57c59656",
+      "radii": [
+        101,
+        2823061
+      ],
+      "requested_tiles": 512
+    },
+    "k5-101": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K5 full TileOp parity",
+      "log_sha256": "15611d1b8d37451a86c44944d0b108670c233421c4c37bf15c609e517bc95105",
+      "radii": [
+        101,
+        2823061
+      ],
+      "requested_tiles": 512
+    }
+  }
+}

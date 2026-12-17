@@ -1,0 +1,17 @@
+/generated/
+/assets/
+/paper.md
+/paper.tex
+/paper.aux
+/paper.log
+/paper.toc
+/paper.out
+/paper-source.zip
+/reference-map.json
+/build-results.json
+/assembly-audit.json
+/page-map.md
+/0*.pdf
+/front.pdf
+/appendix-*.pdf
+/back.pdf

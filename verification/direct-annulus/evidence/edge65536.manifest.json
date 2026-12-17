@@ -1,0 +1,29 @@
+{
+  "schema": "direct-annulus-execution-v1",
+  "case": "edge65536",
+  "mode": "single",
+  "record_sha256": "3bf350fb723cf84a861e4aad14f6de1e195d99fb2f89f713e579a041c58c6406",
+  "runs": [
+    {
+      "source_sha256": "a580bafc93c47ae3d3dbed11d06215f3312400292cc2e5dfac60200b6a310cdb",
+      "record_sha256": "3bf350fb723cf84a861e4aad14f6de1e195d99fb2f89f713e579a041c58c6406",
+      "log_sha256": "23e2df5753cfdfadf74d055e2d46f36742de500a25598b8f4b068e9bb4ad03aa",
+      "host": {
+        "machine": "host-a",
+        "cpu": "AMD EPYC 9575F",
+        "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "slab": 128,
+        "jobs": 32,
+        "started_utc": "2026-12-17T08:21:44Z",
+        "finished_utc": "2026-12-17T08:44:02Z",
+        "binary_sha256": "358a2bb9c1ccf0a6dde133716abb530c77133d66ef1be00aeed464dd3269038e"
+      },
+      "resources": {
+        "slabs": 369768,
+        "elapsed_s": 1337.892,
+        "cpu_s": 40317.18,
+        "peak_mib": 385.75
+      }
+    }
+  ]
+}

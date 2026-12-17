@@ -3,7 +3,7 @@
 Which part did you use?
 
 - **The method or its proof.** Nick Oak, *Independent Tile Operators for Gaussian Moat Computation*, manuscript dated 17 December 2026. [Paper and source](paper/main-appendix/) · [Lean proofs](formal/).
-- **The implementation.** Nick Oak, *Gaussian Moat CUDA*. Include the revision you ran or adapted, and preferably a link to the file. The [software metadata](CITATION.cff) identifies the last code revision in the December experiments.
+- **The implementation.** Nick Oak, *Gaussian Moat CUDA*. Include the revision you ran or adapted, and preferably a link to the file. The [software metadata](CITATION.cff) points to the version of the CUDA code with the lower-radius check. The table below gives the earlier versions we actually ran.
 - **A measurement.** Include the row, geometry, stopping rule and source identity in addition to the paper. There may be more than one time for the very same annulus. The [historical evidence](paper/evidence/) and [December checks](paper/evidence/release/) distinguish them.
 
 There are [copyable BibTeX entries](CITATION.bib) for the software, paper, May snapshot and March working draft. Please replace the software revision and URL if you used an earlier checkout. One can cite an earlier implementation and a later explanation in the same sentence.
@@ -18,6 +18,12 @@ There are [copyable BibTeX entries](CITATION.bib) for the software, paper, May s
 | Code alongside the consolidated May results | [26 May](https://github.com/buildoak/gaussian-moat-cuda/tree/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc) |
 | December K36 and K40 reruns, corrected diagnostic tools and dispersed samples | `9380e08b4d708d683f4cd5c57147b9548f88840f` |
 | The same kernels with the four-scan K32 driver | `32a1c4f9b09a51d51e10989d65a7d2dde80d28ef` |
+| Two-pass path recovery for the width probes | `29c7f31694eb5eabbf3e9141a35c395b7cb3e953` |
+| K32 run with component sizes and farthest points | `b44a78984a5035bac3587dbc26d32e0bb7a47005` |
+| CUDA implementation of the small-radius guard | `319801eebcd2d0011def8d2e488d8df8ab8ea8da` |
+| Independent CPU checkers, including the correction for $1+i$ and exact intervals for nonsquare K | `4068528df845ec52a3b67d2f33bf6d2bbfe674e1` |
+| Extension of the component counts to K = 34 and revised sample coverage checks | `fffa7205e772e96de3b5de747430bbe6aed4629a` |
+| Four K = 34 reports for direct comparison on the CPU and GPU | `204757e7f75a48ca180d95d3f253d56de4a89dd9` |
 
 A repository snapshot that *contains* an experiment record does not necessarily identify the source used to *produce* it. Some of the May profiles did not record a build revision. We keep those identities unknown. See [how the code and paper developed](reference/tileop-history.md).
 

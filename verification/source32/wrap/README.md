@@ -50,3 +50,5 @@ c++ -O3 -std=c++17 ports.cpp -o ports
 ~~~
 
 [The short check](pair.cpp) computes the two maxima, tests both points by trial division, and gives [a least divisor](pair.csv) for all 124 composite norms. The value zero marks a prime. [The longer check](ports.cpp) generates the primes in both squares and their margins by trial division, groups them by flood fill, then computes the three label orders. Both calculations are exact. The second takes a few seconds.
+
+For a different check, follow [the pair](../../../formal/TileOp/CarryPair.lean) into [the ordered list of ports](../../../formal/TileOp/TwoFarmCarry.lean) in Lean. To compare the words on a device, use [the four-tile experiment](../turn/#check-the-numbers).

@@ -1,5 +1,7 @@
 # Gaussian Moat Reference Map
 
+For the paper, start with [the dates, code and drafts](tileop-history.md). The [results ledger](cuda-band-results-ledger.md) records what we knew in May. The [December experiments](../paper/evidence/release/) and [independent searches](../verification/) explain what changed. For a citation, please [choose the version you used](../CITING.md).
+
 This directory is for compact operational references. Historical plans, campaign
 ledgers, and long evidence reports live under `reference/archive/` so they can
 be cited without competing with the current verification doctrine.

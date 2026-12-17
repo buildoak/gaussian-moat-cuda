@@ -14,15 +14,15 @@ scope: tiles-maxxing/cuda-campaign-v2-sqrt-36
 
 This poster-source synthesizes the two existing source artifacts:
 
-- `/local/home/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
-- `/local/home/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
+- `methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
+- `methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
 
 Original canon/source paths cited by those artifacts:
 
-- math canon: `/local/home/thinking/building/gaussian-moat-cuda/methodology/tile-operator-definition-v-claude.md`
-- active CUDA implementation surface: `/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/cuda-campaign-v2-sqrt-36/`
-- CPU reference implementation surface: `/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/cpp-campaign-v2/`
-- repo operating instruction: `/local/home/thinking/building/gaussian-moat-cuda/AGENTS.md`
+- math canon: `methodology/tile-operator-definition-v-claude.md`
+- active CUDA implementation surface: `tiles-maxxing/cuda-campaign-v2-sqrt-36/`
+- CPU reference implementation surface: `tiles-maxxing/cpp-campaign-v2/`
+- repo operating instruction: `AGENTS.md`
 
 Status labels used here:
 
@@ -495,14 +495,14 @@ clarify only after the same gates still pass.
 
 Primary source artifacts:
 
-- `/local/home/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
-- `/local/home/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
+- `methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
+- `methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
 
 Original canon/source anchors:
 
-- `/local/home/thinking/building/gaussian-moat-cuda/methodology/tile-operator-definition-v-claude.md`
-- `/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/cuda-campaign-v2-sqrt-36/`
-- `/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/cpp-campaign-v2/`
+- `methodology/tile-operator-definition-v-claude.md`
+- `tiles-maxxing/cuda-campaign-v2-sqrt-36/`
+- `tiles-maxxing/cpp-campaign-v2/`
 
 High-value implementation refs inherited from Poster 1:
 

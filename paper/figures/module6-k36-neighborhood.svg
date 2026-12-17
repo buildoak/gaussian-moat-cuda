@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="353" viewBox="0 0 940 353" role="img" aria-labelledby="title desc">
+<title id="title">Six selected May observations at fixed annular width</title><desc id="desc">At offsets 496 and 1,712 the detector reports SPANNING. At offsets 560, 688, 1,584 and 1,648 it reports MOAT. The two outer pairs are each 64 units apart.</desc>
+<rect width="940" height="353" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="12" y="27" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">Six full scans at K36</text>
+<text x="922" y="27" font-size="20" font-weight="400" fill="#172F40" text-anchor="end">May campaign    ·    Width 32,768</text>
+<path d="M142 91 L898 91" stroke="#CAD6DD" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<text x="124" y="98" font-size="19" font-weight="700" fill="#172F40" text-anchor="end">SPANNING</text>
+<path d="M142 196 L898 196" stroke="#CAD6DD" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<text x="124" y="203" font-size="19" font-weight="700" fill="#172F40" text-anchor="end">MOAT</text>
+<circle cx="193.84" cy="91" r="8" fill="white" stroke="#285C9D" stroke-width="3"/>
+<text x="193.84" y="68" font-size="19" font-weight="700" fill="#172F40" text-anchor="middle">496</text>
+<rect x="221.4" y="189" width="14" height="14" fill="#BC5029" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="228.4" y="233" font-size="19" font-weight="700" fill="#172F40" text-anchor="middle">560</text>
+<rect x="290.52" y="189" width="14" height="14" fill="#BC5029" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="297.52" y="233" font-size="19" font-weight="700" fill="#172F40" text-anchor="middle">688</text>
+<rect x="774.36" y="189" width="14" height="14" fill="#BC5029" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="771.36" y="233" font-size="19" font-weight="700" fill="#172F40" text-anchor="middle">1,584</text>
+<rect x="808.9200000000001" y="189" width="14" height="14" fill="#BC5029" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<path d="M818.9200000000001 208 L834.9200000000001 237" stroke="#627684" stroke-width="1.4" stroke-dasharray="none" fill="none"/>
+<text x="838.9200000000001" y="257" font-size="19" font-weight="700" fill="#172F40" text-anchor="middle">1,648</text>
+<circle cx="850.48" cy="91" r="8" fill="white" stroke="#285C9D" stroke-width="3"/>
+<text x="850.48" y="68" font-size="19" font-weight="700" fill="#172F40" text-anchor="middle">1,712</text>
+<path d="M193.84 150 L228.4 150" stroke="#172F40" stroke-width="1.6" stroke-dasharray="none" fill="none"/>
+<path d="M193.84 144 L193.84 156" stroke="#172F40" stroke-width="1.6" stroke-dasharray="none" fill="none"/>
+<path d="M228.4 144 L228.4 156" stroke="#172F40" stroke-width="1.6" stroke-dasharray="none" fill="none"/>
+<text x="211.12" y="139" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">64</text>
+<path d="M815.9200000000001 150 L850.48 150" stroke="#172F40" stroke-width="1.6" stroke-dasharray="none" fill="none"/>
+<path d="M815.9200000000001 144 L815.9200000000001 156" stroke="#172F40" stroke-width="1.6" stroke-dasharray="none" fill="none"/>
+<path d="M850.48 144 L850.48 156" stroke="#172F40" stroke-width="1.6" stroke-dasharray="none" fill="none"/>
+<text x="833.2" y="139" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">64</text>
+<path d="M142 275 L898 275" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M142 275 L142 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="142" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">400</text>
+<path d="M250 275 L250 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="250" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">600</text>
+<path d="M358 275 L358 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="358" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">800</text>
+<path d="M466 275 L466 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="466" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">1,000</text>
+<path d="M574 275 L574 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="574" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">1,200</text>
+<path d="M682 275 L682 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="682" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">1,400</text>
+<path d="M790 275 L790 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="790" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">1,600</text>
+<path d="M898 275 L898 282" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="898" y="305" font-size="18" font-weight="400" fill="#172F40" text-anchor="middle">1,800</text>
+<text x="520" y="340" font-size="21" font-weight="400" fill="#172F40" text-anchor="middle">Inner radius − 72,739,000</text>
+</g></svg>

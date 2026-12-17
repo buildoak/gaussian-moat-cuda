@@ -1,0 +1,7 @@
+{
+  "k_sq":36, "x_last":107871, "x_limit":107871, "y_lo":66845884, "y_hi":66960022, "seed":[40589,66869520], "cutoff":4096,
+  "lattice":12312402208, "axis":3191, "fermat_tests":1054685525, "vertices":434997656, "fermat_pass":434994470, "pseudoprimes":5, "edges":872611697, "components":13183923,
+  "seed_component":107983662, "component_axis":95, "component_axis_min":66899227, "component_axis_max":66949199, "nearest":[51793,66845892], "min_norm_sq":4468375959790513, "farthest":[29895,66960014], "max_norm_sq":4483644368591221,
+  "left":[0,66899227], "right":[107864,66875571], "bottom":[51793,66845892], "top":[29891,66960014],
+  "exit_low":false, "exit_high":false, "exit_right":false, "isolated":true
+}

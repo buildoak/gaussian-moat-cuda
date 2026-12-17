@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="347" viewBox="0 0 650 347" role="img" aria-labelledby="title desc">
+<title id="title">Eight reflections of a Gaussian prime</title><desc id="desc">The shaded sector runs clockwise from the positive imaginary axis to the diagonal. Reflections take (1,2) to all sign choices of (1,2) and (2,1).</desc>
+<rect x="0" y="0" width="650" height="347" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path d="M 175 173 V 16 A 157 157 0 0 1 286.01576464628795 61.98423535371205 Z" stroke="none" stroke-width="0"  fill="#CFEDE5"/>
+<path d="M 175,173 L 332,173" stroke="#627684" stroke-width="1.6"  fill="none"/>
+<path d="M 175,173 L 286.01576464628795,61.98423535371205" stroke="#96A9B5" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+<path d="M 175,173 L 175,16" stroke="#627684" stroke-width="1.6"  fill="none"/>
+<path d="M 175,173 L 63.98423535371205,61.98423535371204" stroke="#96A9B5" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+<path d="M 175,173 L 18,172.99999999999997" stroke="#627684" stroke-width="1.6"  fill="none"/>
+<path d="M 175,173 L 63.98423535371201,284.01576464628795" stroke="#96A9B5" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+<path d="M 175,173 L 174.99999999999997,330" stroke="#627684" stroke-width="1.6"  fill="none"/>
+<path d="M 175,173 L 286.01576464628795,284.015764646288" stroke="#96A9B5" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+<path d="M175 16 A157 157 0 0 1 286.016 61.984" stroke="#08776B" stroke-width="3"  fill="none"/>
+<text x="162" y="26" fill="#172F40" font-size="19" font-weight="400" text-anchor="end">Im</text>
+<text x="312" y="201" fill="#172F40" font-size="19" font-weight="400" text-anchor="start">Re</text>
+<circle cx="175" cy="173" r="6" fill="white" stroke="#172F40" stroke-width="2"/>
+<circle cx="51" cy="204" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="51" cy="142" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="82" cy="235" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="82" cy="173" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="82" cy="111" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="113" cy="266" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="113" cy="204" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="113" cy="204" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="113" cy="142" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="113" cy="142" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="113" cy="80" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="144" cy="297" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="144" cy="235" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="144" cy="235" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="144" cy="204" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="144" cy="142" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="144" cy="111" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="144" cy="111" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="144" cy="49" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="175" cy="266" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="175" cy="80" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="206" cy="297" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="206" cy="235" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="206" cy="235" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="206" cy="204" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="206" cy="142" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="206" cy="111" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="206" cy="111" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="206" cy="49" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="237" cy="266" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="237" cy="204" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="237" cy="204" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="237" cy="142" r="9" fill="#08776B" stroke="white" stroke-width="2"/>
+<circle cx="237" cy="142" r="11" fill="none" stroke="#08776B" stroke-width="1.7"/>
+<circle cx="237" cy="80" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="268" cy="235" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="268" cy="173" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="268" cy="111" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="299" cy="204" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<circle cx="299" cy="142" r="5.5" fill="#627684" stroke="none" stroke-width="1.5"/>
+<path d="M216 101 L227 56 H351" stroke="#08776B" stroke-width="1.8"  fill="none"/>
+<text x="365" y="64" fill="#08776B" font-size="24" font-weight="700" text-anchor="start">(1, 2)</text>
+<text x="365" y="101" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">One of eight reflections</text>
+<text x="365" y="192" fill="#172F40" font-size="23" font-weight="700" text-anchor="start">Canonical octant</text>
+<text x="365" y="233" fill="#08776B" font-size="23" font-weight="700" text-anchor="start">0 ≤ a ≤ b</text>
+<text x="365" y="274" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">45° clockwise from the</text>
+<text x="365" y="301" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">positive imaginary axis</text>
+</g></svg>

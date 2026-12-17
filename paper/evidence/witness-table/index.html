@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Did we just invent a road?</title>
+<style>
+:root{--ink:#172f40;--green:#08776b;--muted:#496371;--pale:#e8f4f1;--line:#c4d3d8;--red:#a03e20;
+  font:16px/1.42 system-ui,sans-serif;color:var(--ink);background:#fff}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+main{max-width:960px;margin:auto;padding:clamp(9px,2vw,22px)}
+h1{font:600 clamp(1.4rem,3vw,1.74rem)/1.13 Georgia,serif;letter-spacing:-.025em;margin-bottom:8px}
+header{border-left:4px solid var(--green);padding-left:14px}
+header p,figcaption,.note{font-size:.92rem;color:var(--muted)}
+#experiment{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(300px,1fr);gap:14px;align-items:center;margin-top:14px}
+figure{min-width:0}
+#experiment[hidden]{display:none}
+svg{display:block;max-width:100%;height:auto;width:100%;margin:auto}
+figcaption{font-size:.84rem;text-align:center;margin-top:3px}
+button,input{font:inherit;color:inherit;min-height:40px;border:1px solid #95aeb6;border-radius:7px;background:white;font-weight:570}
+button{padding:6px 10px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--pale);border-color:var(--green)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #bb542a;outline-offset:3px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#base{padding:5px;width:6em;font-variant-numeric:tabular-nums}
+#state{margin:16px 0 7px;padding-top:13px;border-top:1px solid var(--line);font-size:1.19em;line-height:1.23;color:var(--green)}
+#experiment[data-road=yes] #state{color:var(--red)}
+#experiment[data-road=no] .route{display:none}
+#experiment[data-road=yes] .blocked{display:none}
+#why{min-height:4.2em}
+details{margin-top:16px;background:#f3f7f7;padding:10px 13px;font-size:.94em}
+details p{margin:9px 0 4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:620}
+#equation{font-size:.97em;font-variant-numeric:tabular-nums}
+#equation strong{color:var(--green)}
+@media(max-width:665px){#experiment{grid-template-columns:1fr;gap:18px}svg{max-width:310px}.controls{margin:10px 0}#why{min-height:0}}
+</style>
+<main>
+<header>
+<h1>Did we just invent a road?</h1>
+<p>You get from P to Z in one jump. One more takes you to Q. Is Z a legal landing?</p>
+</header>
+<noscript>P and Q are both isolated. The norm of Z has prime factors 9,046,733 and 80,823,503,689. It passes base 2 and fails base 491. Enable JavaScript to try other bases.</noscript>
+<div id="experiment" data-road="yes" hidden>
+<figure>
+<svg id="plane" viewBox="0 0 402 396" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="desc">
+<title id="desc">Three overlapping jump disks. P and Q are too far apart for one jump. Z is the only candidate between them.</title>
+<g id="circles"></g>
+<g id="sites" fill="#97acb4"></g>
+<g class="route" fill="none" stroke="#b54f25" stroke-width="4.5" stroke-linecap="round">
+<path d="M155 154 L173 244 L263 262"/>
+<circle cx="173" cy="244" r="9" fill="#b54f25" stroke="white" stroke-width="2"/>
+</g>
+<g class="blocked" stroke="#b54f25" stroke-width="4.5" stroke-linecap="round">
+<circle cx="173" cy="244" r="13" fill="white" stroke="none"/>
+<path d="M165 236 L181 252 M165 252 L181 236"/>
+</g>
+<g fill="#08776b" stroke="white" stroke-width="2"><circle cx="155" cy="154" r="9"/><circle cx="263" cy="262" r="9"/></g>
+<g fill="none" stroke="#08776b" stroke-width="1.6"><path d="M32 74 L53 74 L141 148 M368 363 L355 363 L274 272"/><path d="M33 347 L49 347 L161 253" stroke="#a03e20"/></g>
+<g fill="#08776b" font-size="23" font-weight="650" text-anchor="middle"><text x="18" y="81">P</text><text x="383" y="371">Q</text><text x="18" y="355" fill="#a03e20">Z</text></g>
+</svg>
+<figcaption>One grid spacing is one unit. Each disk shows a jump of length √40. All 256 sites are shown.</figcaption>
+</figure>
+<div>
+<p id="equation"><strong>P to Q</strong> &nbsp;6² + 6² = 72<br><strong>Each jump via Z</strong> &nbsp;5² + 1² = 26</p>
+<div class="controls">
+<button id="omit" aria-pressed="true">Stop at base 2</button>
+<button id="use" aria-pressed="false">Use the table</button>
+</div>
+<div class="controls">
+<label for="base">Try a second base</label>
+<input type="number" id="base" step="1" min="2" max="65535" placeholder="2–65535" style="width:7.2em">
+</div>
+<p class="note">Try 3, 4 and 8. The table gives us 491.</p>
+<div aria-live="polite" aria-atomic="true">
+<h2 id="state"></h2>
+<p id="why"></p>
+</div>
+</div>
+</div>
+<details>
+<summary>Show me the arithmetic</summary>
+<p>Z = (175926686, 836802521). P lies one to the left and five above Z. Q lies five to the right and one below.</p>
+<p>The norm of Z is n = 731188657998898037 = 9046733 × 80823503689. Both factors are primes larger than 10000. So the sieve lets Z through.</p>
+<p>Write n − 1 = 4d. Here d = 182797164499724509. A base a passes the strong test when a<sup>d</sup> gives remainder 1 or n − 1, or a<sup>2d</sup> gives n − 1. All divisions are by n.</p>
+<p id="residues"></p>
+<p>Both primes P and Q pass the full test. All 253 grey sites fail even the weaker Fermat test. The hash of n selects slot 70807, counting from zero.</p>
+</details>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const plane=$('#plane'),panel=$('#experiment');
+const circle=(parent,u,v,r,attributes={})=>{
+  const e=document.createElementNS(plane.namespaceURI,'circle');
+  for(const [k,w] of Object.entries({cx:173+u*18,cy:244-v*18,r,...attributes})) e.setAttribute(k,w);
+  $(parent).append(e);
+};
+const disks=[[-1,5],[5,-1],[0,0]];
+for(const [x,y] of disks.slice(0,2))circle('#circles',x,y,18*Math.sqrt(40),{fill:'#eef6f5'});
+for(const [x,y] of disks)circle('#circles',x,y,18*Math.sqrt(40),{fill:'none',stroke:x?'#82aeab':'#647a86','stroke-width':1.6,'stroke-dasharray':x?'none':'5 6'});
+const n=175926686n**2n+836802521n**2n,d=(n-1n)/4n;
+function power(a,b,m){
+  let z=1n;
+  while(b){if(b&1n)z=z*a%m;a=a*a%m;b>>=1n;}
+  return z;
+}
+let count=0;
+for(let x=-7;x<=11;x++)for(let y=-7;y<=11;y++){
+  if(disks.every(([u,v])=>(x-u)**2+(y-v)**2>40))continue;
+  const q=BigInt(175926686+x)**2n+BigInt(836802521+y)**2n;
+  if(disks.some(([u,v])=>u===x&&v===y))continue;
+  if(power(2n,q-1n,q)===1n)throw new Error('Check the geometry');
+  circle('#sites',x,y,2.45);
+  count++;
+}
+function witness(a){
+  const first=power(BigInt(a),d,n),second=first**2n%n;
+  return {pass:first===1n||first===n-1n||second===n-1n,
+   answer:'Base '+a+' gives '+first+' and '+second+'.'};
+}
+let h=n;
+for(const c of [0x45d9f3b3335b369n,0x3335b36945d9f3bn])h=BigInt.asUintN(64,(h^(h>>32n))*c);
+const slot=Number((h^(h>>32n))&262143n);
+if(count!==253||!witness(2).pass||slot!==70807||witness(491).pass)throw new Error('Bad fixture');
+const input=$('#base');
+function show(a){
+  const w=a===null?null:witness(a), connected=!w||w.pass;
+  panel.dataset.road=connected?'yes':'no';
+  $('#omit').setAttribute('aria-pressed',String(a===null));
+  $('#use').setAttribute('aria-pressed',String(a===491));
+  $('#state').textContent=connected?'P and Q appear connected.':'P and Q are both isolated.';
+  $('#why').textContent=a===null?
+    'Z passed base 2. We have just put a dot on a composite number. Try the table.':
+    w.pass?'Base '+a+' lets Z through as well. We still have a two-jump road that does not exist.':
+    'Base '+a+' catches the composite. The impala at P has nowhere to go. Neither does the one at Q.';
+  $('#residues').textContent=witness(2).answer+(w?' '+w.answer:'');
+  input.removeAttribute('aria-invalid');
+}
+$('#omit').addEventListener('click',()=>{input.value='';show(null);});
+$('#use').addEventListener('click',()=>{input.value='491';show(491);});
+input.addEventListener('input',()=>{
+  if(!input.value && !input.validity.badInput){show(null);return;}
+  const a=input.valueAsNumber;
+  if(Number.isInteger(a)&&a>=2&&a<=65535){show(a);return;}
+  input.setAttribute('aria-invalid','true');
+  $('#state').textContent='Enter an integer from 2 to 65535.';
+  $('#why').textContent='The map shows the last test you ran.';
+});
+show(null);panel.hidden=false;
+function resize(){
+  if(parent!==window)parent.postMessage({type:'moat-bridge-height',height:document.querySelector('main').offsetHeight},'*');
+}
+resize();
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(document.querySelector('main'));
+</script>
+</html>

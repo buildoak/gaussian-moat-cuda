@@ -1,0 +1,38 @@
+{
+  "k_sq": 36,
+  "claim": "static annulus",
+  "region": "full-octant",
+  "telemetry": "audit",
+  "device": "NVIDIA GeForce RTX 4090",
+  "profile_commit": "unknown",
+  "early_exit_enabled": false,
+  "early_exit_taken": false,
+  "boundary_checked": true,
+  "boundary_clean": true,
+  "boundary_override": false,
+  "overflows": 0,
+  "windows": [
+    {
+      "start_utc": "2026-05-07T14:47:54Z",
+      "end_utc": "2026-05-07T20:24:00Z",
+      "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+      "sha256": {
+        "GENERATOR.txt": "34c2b23f522c4dcef762192a090fca6d781cfb0fba4c0c22ddef0422a6bff850",
+        "DONE": "371e01e67bf4071169e0e14dd4d95670fabfac99743da9a752cbf435f2a9b844",
+        "driver.log": "2cf90e435f4da1d2d2bf5c61c692e20286e0db3dfc27dd7badc2363670e14d9f",
+        "summary.tsv": "3663b9e011ea9a6019da76b8b19b016533afeb0bedf4d59450c67f6e4f627304"
+      }
+    },
+    {
+      "start_utc": "2026-05-08T00:05:21Z",
+      "end_utc": "2026-05-08T07:20:23Z",
+      "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+      "sha256": {
+        "GENERATOR.txt": "d65de3932047603354700055fd0e2fdb142060be8a8b11357f7ab761041a34a9",
+        "DONE": "ab3434095f943a854f0bd27666cd8784eea6c2f61e456603c5b2f4fe777576a4",
+        "driver.log": "b43b38a982e7529380e223ec3fbf390cf8c993ff56d5fa2f01411561d0b02d4f",
+        "summary.tsv": "da6666d6a563316a69711dcebf5f07cc5db576a11c505d3078766be93e9bb864"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1643 @@
+{
+  "commit": "f961b9cd61e6d9ada61d95b1327d11e07324a3a1",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "original_manifest_sha256": "4340fa803ee37ed418447fdac591a15e887e4d683f60c00089ddb7ca00f5be51",
+  "execution": "PARTIAL",
+  "required_core_complete": true,
+  "tests": {
+    "tests-k26": [
+      {
+        "name": "test_face_groups_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "PARTIAL_GPU",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_port_sort_collision",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_full_tileop_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_stub_roundtrip",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_one_tile",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_parse_options",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "campaign_main_cuda_small_octant",
+        "execution_status": "EXPECTED_REJECTION",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 3,
+        "known_nonsquare_BZ_failure": true
+      },
+      {
+        "name": "campaign_main_cuda_small_octant_snapshot",
+        "execution_status": "EXPECTED_REJECTION",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 3,
+        "known_nonsquare_BZ_failure": true
+      },
+      {
+        "name": "test_k1_overflow_spanning",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dispatch_multi_slab_no_stats",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_k3k4_parent_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dense_remap_adversarial",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_geo_i128_sweep",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      }
+    ],
+    "tests-k32": [
+      {
+        "name": "test_face_groups_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "PARTIAL_GPU",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_port_sort_collision",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_full_tileop_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_stub_roundtrip",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_one_tile",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_parse_options",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "campaign_main_cuda_small_octant",
+        "execution_status": "EXPECTED_REJECTION",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 3,
+        "known_nonsquare_BZ_failure": true
+      },
+      {
+        "name": "campaign_main_cuda_small_octant_snapshot",
+        "execution_status": "EXPECTED_REJECTION",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 3,
+        "known_nonsquare_BZ_failure": true
+      },
+      {
+        "name": "test_k1_overflow_spanning",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dispatch_multi_slab_no_stats",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_k3k4_parent_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dense_remap_adversarial",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_geo_i128_sweep",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      }
+    ],
+    "tests-k34": [
+      {
+        "name": "test_face_groups_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "PARTIAL_GPU",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_port_sort_collision",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_full_tileop_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_stub_roundtrip",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_one_tile",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_parse_options",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "campaign_main_cuda_small_octant",
+        "execution_status": "EXPECTED_REJECTION",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 3,
+        "known_nonsquare_BZ_failure": true
+      },
+      {
+        "name": "campaign_main_cuda_small_octant_snapshot",
+        "execution_status": "EXPECTED_REJECTION",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 3,
+        "known_nonsquare_BZ_failure": true
+      },
+      {
+        "name": "test_k1_overflow_spanning",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dispatch_multi_slab_no_stats",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_k3k4_parent_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dense_remap_adversarial",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_geo_i128_sweep",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      }
+    ],
+    "tests-k36": [
+      {
+        "name": "test_face_groups_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "PARTIAL_GPU",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_port_sort_collision",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_full_tileop_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_stub_roundtrip",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_one_tile",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "cuda_vs_cpu_diff_parse_options",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "campaign_main_cuda_small_octant",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "campaign_main_cuda_small_octant_snapshot",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_k1_overflow_spanning",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dispatch_multi_slab_no_stats",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_k3k4_parent_parity",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_dense_remap_adversarial",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "CPU_ONLY",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      },
+      {
+        "name": "test_geo_i128_sweep",
+        "execution_status": "COMPLETED",
+        "gpu_scope": "UNASSESSED",
+        "returncode": 0,
+        "known_nonsquare_BZ_failure": false
+      }
+    ]
+  },
+  "rows": [
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "SPAN_PROOF_PASS",
+      "sample_check_status": "PASS",
+      "manifested_regenerated_count": 512,
+      "certificate_status": "PASS",
+      "external_wall_seconds": 355.59307525795884,
+      "peak_group_rss_bytes": 11293245440,
+      "case": "k36-span",
+      "variant": "audit",
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782,
+      "active": 15444897,
+      "columns_ingested": 221015,
+      "ingested": 15444897,
+      "produced": 15444897,
+      "early_exit": 0,
+      "runtime_override": 0,
+      "grid": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "report_sha256": "3eefc8b25f9226595b7d89a90d961a784840179336d43b1074ec5140a93f5d50",
+      "profile_sha256": "19231dc1a9d298151d88d0ea37e6c849de0ae927e790f04dbbf2a128b5837326",
+      "engine_s": 354.71697286,
+      "dispatch_s": 267.398714986,
+      "composition_s": 60.241297272,
+      "errors": [],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked",
+        "span_certificate.binding missing; skeleton checked coordinates only"
+      ],
+      "manifest": {
+        "artifacts": {
+          "tile_sample_path": "samples.tiles.jsonl"
+        },
+        "claim_id": "k36-r80000000-w15782",
+        "class_counts": {
+          "axis": 63,
+          "deterministic_random": 149,
+          "diagonal": 45,
+          "geo_I": 85,
+          "geo_O": 85,
+          "high_pressure": 85
+        },
+        "k_sq": 36,
+        "population_exhaustion": {
+          "axis": {
+            "population": 63,
+            "population_exhausted": true
+          },
+          "deterministic_random": {
+            "population": 15444897,
+            "population_exhausted": false
+          },
+          "diagonal": {
+            "population": 45,
+            "population_exhausted": true
+          },
+          "geo_I": {
+            "population": 322796,
+            "population_exhausted": false
+          },
+          "geo_O": {
+            "population": 322720,
+            "population_exhausted": false
+          },
+          "high_pressure": {
+            "population": 15444853,
+            "population_exhausted": false
+          }
+        },
+        "r_inner": 80000000,
+        "r_outer": 80015782,
+        "region": "full-octant",
+        "sample_count": 512,
+        "sample_plan": {
+          "classes": [
+            "geo_I",
+            "geo_O",
+            "axis",
+            "diagonal",
+            "high_pressure",
+            "deterministic_random"
+          ],
+          "emitted_count": 512,
+          "population_counts": {
+            "axis": 63,
+            "deterministic_random": 15444897,
+            "diagonal": 45,
+            "geo_I": 322796,
+            "geo_O": 322720,
+            "high_pressure": 15444853
+          },
+          "quota_status": {
+            "axis": {
+              "emitted": 63,
+              "population": 63,
+              "population_exhausted": true,
+              "quota": 85
+            },
+            "deterministic_random": {
+              "emitted": 149,
+              "population": 15444897,
+              "population_exhausted": false,
+              "quota": 87
+            },
+            "diagonal": {
+              "emitted": 45,
+              "population": 45,
+              "population_exhausted": true,
+              "quota": 85
+            },
+            "geo_I": {
+              "emitted": 85,
+              "population": 322796,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_O": {
+              "emitted": 85,
+              "population": 322720,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "high_pressure": {
+              "emitted": 85,
+              "population": 15444853,
+              "population_exhausted": false,
+              "quota": 85
+            }
+          },
+          "quotas": {
+            "axis": 85,
+            "deterministic_random": 87,
+            "diagonal": 85,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "sample_class_counts": {
+            "axis": 63,
+            "deterministic_random": 149,
+            "diagonal": 45,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "seed": 16743928031223673783,
+          "target_count": 512
+        },
+        "schema_version": 2,
+        "seed": 16743928031223673783,
+        "selection": [
+          {
+            "class": "geo_I",
+            "description": "deterministic stratified geo_I tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "geo_O",
+            "description": "deterministic stratified geo_O tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "axis",
+            "description": "deterministic stratified axis tile sample",
+            "population_exhausted": true,
+            "target_count": 85
+          },
+          {
+            "class": "diagonal",
+            "description": "deterministic stratified diagonal tile sample",
+            "population_exhausted": true,
+            "target_count": 85
+          },
+          {
+            "class": "high_pressure",
+            "description": "deterministic stratified high_pressure tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "deterministic_random",
+            "description": "deterministic stratified deterministic_random tile sample",
+            "population_exhausted": false,
+            "target_count": 87
+          }
+        ],
+        "target_tile_samples": 512,
+        "telemetry_level": "audit",
+        "width": 15782
+      },
+      "sample_sha256": "cd0aeb5aa21581dd58e5260e5179d994ab528b2b286a485df34db7a230e3474b",
+      "path_sha256": "50baed6d8e78f25c5a905c656aa772af4b1d081e4ce38d36e5ec7b369446a4a2"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "MOAT",
+      "canonical_grade": "TILE_SAMPLE_AUDIT_PASS",
+      "sample_check_status": "PASS",
+      "manifested_regenerated_count": 512,
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 579.0055975951254,
+      "peak_group_rss_bytes": 438931456,
+      "case": "k36-lower-moat",
+      "variant": "audit",
+      "k_sq": 36,
+      "r_inner": 72739560,
+      "r_outer": 72772328,
+      "active": 28855587,
+      "columns_ingested": 201008,
+      "ingested": 28855587,
+      "produced": 28855587,
+      "early_exit": 0,
+      "runtime_override": 0,
+      "grid": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "report_sha256": "73235deef21efc2a2f8e2b680806021d5f3bfe6202d7db01e17c117d5e627f5d",
+      "profile_sha256": "086892821d6eccb44bd02601b0547f88aa89de12e7645e2e826717d4db33050a",
+      "engine_s": 578.57593899,
+      "dispatch_s": 496.344232331,
+      "composition_s": 66.115919802,
+      "errors": [],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "manifest": {
+        "artifacts": {
+          "tile_sample_path": "samples.tiles.jsonl"
+        },
+        "claim_id": "k36-r72739560-w32768",
+        "class_counts": {
+          "axis": 85,
+          "deterministic_random": 87,
+          "diagonal": 85,
+          "geo_I": 85,
+          "geo_O": 85,
+          "high_pressure": 85
+        },
+        "k_sq": 36,
+        "population_exhaustion": {
+          "axis": {
+            "population": 129,
+            "population_exhausted": false
+          },
+          "deterministic_random": {
+            "population": 28855587,
+            "population_exhausted": false
+          },
+          "diagonal": {
+            "population": 92,
+            "population_exhausted": false
+          },
+          "geo_I": {
+            "population": 293377,
+            "population_exhausted": false
+          },
+          "geo_O": {
+            "population": 293589,
+            "population_exhausted": false
+          },
+          "high_pressure": {
+            "population": 28855555,
+            "population_exhausted": false
+          }
+        },
+        "r_inner": 72739560,
+        "r_outer": 72772328,
+        "region": "full-octant",
+        "sample_count": 512,
+        "sample_plan": {
+          "classes": [
+            "geo_I",
+            "geo_O",
+            "axis",
+            "diagonal",
+            "high_pressure",
+            "deterministic_random"
+          ],
+          "emitted_count": 512,
+          "population_counts": {
+            "axis": 129,
+            "deterministic_random": 28855587,
+            "diagonal": 92,
+            "geo_I": 293377,
+            "geo_O": 293589,
+            "high_pressure": 28855555
+          },
+          "quota_status": {
+            "axis": {
+              "emitted": 85,
+              "population": 129,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "deterministic_random": {
+              "emitted": 87,
+              "population": 28855587,
+              "population_exhausted": false,
+              "quota": 87
+            },
+            "diagonal": {
+              "emitted": 85,
+              "population": 92,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_I": {
+              "emitted": 85,
+              "population": 293377,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_O": {
+              "emitted": 85,
+              "population": 293589,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "high_pressure": {
+              "emitted": 85,
+              "population": 28855555,
+              "population_exhausted": false,
+              "quota": 85
+            }
+          },
+          "quotas": {
+            "axis": 85,
+            "deterministic_random": 87,
+            "diagonal": 85,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "sample_class_counts": {
+            "axis": 85,
+            "deterministic_random": 87,
+            "diagonal": 85,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "seed": 16743409553296819216,
+          "target_count": 512
+        },
+        "schema_version": 2,
+        "seed": 16743409553296819216,
+        "selection": [
+          {
+            "class": "geo_I",
+            "description": "deterministic stratified geo_I tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "geo_O",
+            "description": "deterministic stratified geo_O tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "axis",
+            "description": "deterministic stratified axis tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "diagonal",
+            "description": "deterministic stratified diagonal tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "high_pressure",
+            "description": "deterministic stratified high_pressure tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "deterministic_random",
+            "description": "deterministic stratified deterministic_random tile sample",
+            "population_exhausted": false,
+            "target_count": 87
+          }
+        ],
+        "target_tile_samples": 512,
+        "telemetry_level": "audit",
+        "width": 32768
+      },
+      "sample_sha256": "38ce4902258816f3362daa5adb0dd2225b7639f0f0bd6eb9f096d9bb37a873d0"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "PASS",
+      "manifested_regenerated_count": 512,
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 22.405147408833727,
+      "peak_group_rss_bytes": 440070144,
+      "case": "k34-span",
+      "variant": "audit",
+      "k_sq": 34,
+      "r_inner": 79999488,
+      "r_outer": 80000512,
+      "active": 1294191,
+      "columns_ingested": 220973,
+      "ingested": 1294191,
+      "produced": 1294191,
+      "early_exit": 0,
+      "runtime_override": 1,
+      "grid": "511b07e3704857c7ced7f4df47cd462e05ba308ac73be9f508a16dfc23acac42",
+      "report_sha256": "871bd05e11846a6a272fe070bc98a30c2d0feac56fc1787ab21b88eaa29eaac3",
+      "profile_sha256": "a477ea0f3395b96b827245c7d1e6f247a223e69474a0a4a991bdada08d55d138",
+      "engine_s": 22.195980411,
+      "dispatch_s": 17.693192472,
+      "composition_s": 2.886143567,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "manifest": {
+        "artifacts": {
+          "tile_sample_path": "samples.tiles.jsonl"
+        },
+        "claim_id": "k34-r79999488-w1024",
+        "class_counts": {
+          "axis": 6,
+          "deterministic_random": 247,
+          "diagonal": 4,
+          "geo_I": 85,
+          "geo_O": 85,
+          "high_pressure": 85
+        },
+        "k_sq": 34,
+        "population_exhaustion": {
+          "axis": {
+            "population": 6,
+            "population_exhausted": true
+          },
+          "deterministic_random": {
+            "population": 1294191,
+            "population_exhausted": false
+          },
+          "diagonal": {
+            "population": 4,
+            "population_exhausted": true
+          },
+          "geo_I": {
+            "population": 321330,
+            "population_exhausted": false
+          },
+          "geo_O": {
+            "population": 321038,
+            "population_exhausted": false
+          },
+          "high_pressure": {
+            "population": 1294040,
+            "population_exhausted": false
+          }
+        },
+        "r_inner": 79999488,
+        "r_outer": 80000512,
+        "region": "full-octant",
+        "sample_count": 512,
+        "sample_plan": {
+          "classes": [
+            "geo_I",
+            "geo_O",
+            "axis",
+            "diagonal",
+            "high_pressure",
+            "deterministic_random"
+          ],
+          "emitted_count": 512,
+          "population_counts": {
+            "axis": 6,
+            "deterministic_random": 1294191,
+            "diagonal": 4,
+            "geo_I": 321330,
+            "geo_O": 321038,
+            "high_pressure": 1294040
+          },
+          "quota_status": {
+            "axis": {
+              "emitted": 6,
+              "population": 6,
+              "population_exhausted": true,
+              "quota": 85
+            },
+            "deterministic_random": {
+              "emitted": 247,
+              "population": 1294191,
+              "population_exhausted": false,
+              "quota": 87
+            },
+            "diagonal": {
+              "emitted": 4,
+              "population": 4,
+              "population_exhausted": true,
+              "quota": 85
+            },
+            "geo_I": {
+              "emitted": 85,
+              "population": 321330,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_O": {
+              "emitted": 85,
+              "population": 321038,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "high_pressure": {
+              "emitted": 85,
+              "population": 1294040,
+              "population_exhausted": false,
+              "quota": 85
+            }
+          },
+          "quotas": {
+            "axis": 85,
+            "deterministic_random": 87,
+            "diagonal": 85,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "sample_class_counts": {
+            "axis": 6,
+            "deterministic_random": 247,
+            "diagonal": 4,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "seed": 16743928008567568109,
+          "target_count": 512
+        },
+        "schema_version": 2,
+        "seed": 16743928008567568109,
+        "selection": [
+          {
+            "class": "geo_I",
+            "description": "deterministic stratified geo_I tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "geo_O",
+            "description": "deterministic stratified geo_O tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "axis",
+            "description": "deterministic stratified axis tile sample",
+            "population_exhausted": true,
+            "target_count": 85
+          },
+          {
+            "class": "diagonal",
+            "description": "deterministic stratified diagonal tile sample",
+            "population_exhausted": true,
+            "target_count": 85
+          },
+          {
+            "class": "high_pressure",
+            "description": "deterministic stratified high_pressure tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "deterministic_random",
+            "description": "deterministic stratified deterministic_random tile sample",
+            "population_exhausted": false,
+            "target_count": 87
+          }
+        ],
+        "target_tile_samples": 512,
+        "telemetry_level": "audit",
+        "width": 1024
+      },
+      "sample_sha256": "7054bca1117cfa4e93b78ec503c4d4d7f0e7a508850f07d7f838784a81f85647"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "NOT_REQUESTED",
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 5.630702330963686,
+      "peak_group_rss_bytes": 437989376,
+      "case": "k34-span",
+      "variant": "profile-ee",
+      "k_sq": 34,
+      "r_inner": 79999488,
+      "r_outer": 80000512,
+      "active": 1294191,
+      "columns_ingested": 11701,
+      "ingested": 58743,
+      "produced": 199996,
+      "early_exit": 1,
+      "runtime_override": 1,
+      "grid": "511b07e3704857c7ced7f4df47cd462e05ba308ac73be9f508a16dfc23acac42",
+      "report_sha256": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile_sha256": "a319f7f208c8022f0d74d431971fd165a2f59c65e1592778f76b29ec4edb911e",
+      "engine_s": 5.394575352,
+      "dispatch_s": 3.058475771,
+      "composition_s": 0.139438463,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ]
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "NOT_REQUESTED",
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 23.71164489001967,
+      "peak_group_rss_bytes": 418689024,
+      "case": "k34-span",
+      "variant": "profile-full",
+      "k_sq": 34,
+      "r_inner": 79999488,
+      "r_outer": 80000512,
+      "active": 1294191,
+      "columns_ingested": 220973,
+      "ingested": 1294191,
+      "produced": 1294191,
+      "early_exit": 0,
+      "runtime_override": 1,
+      "grid": "511b07e3704857c7ced7f4df47cd462e05ba308ac73be9f508a16dfc23acac42",
+      "report_sha256": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile_sha256": "e013edd72bbe1c37a2aecab9b4fa1c7f87d202c0c8b354f9c2edac0dad2d7b4a",
+      "engine_s": 23.369772797,
+      "dispatch_s": 17.979208971,
+      "composition_s": 2.88744047,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ]
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "PASS",
+      "manifested_regenerated_count": 512,
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 34.92477543302812,
+      "peak_group_rss_bytes": 428367872,
+      "case": "k32-span",
+      "variant": "audit",
+      "k_sq": 32,
+      "r_inner": 2823055,
+      "r_outer": 2873167,
+      "active": 1721784,
+      "columns_ingested": 7937,
+      "ingested": 1721784,
+      "produced": 1721784,
+      "early_exit": 0,
+      "runtime_override": 1,
+      "grid": "af105b0d469143cd31966076898a6a105658704971a28036168bac052551e117",
+      "report_sha256": "871bd05e11846a6a272fe070bc98a30c2d0feac56fc1787ab21b88eaa29eaac3",
+      "profile_sha256": "d848550f27995ceb99978671ac9354a9731eb61e0ea838ebf9949fb64c387e56",
+      "engine_s": 34.738267822,
+      "dispatch_s": 28.776064668,
+      "composition_s": 4.343892709,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "manifest": {
+        "artifacts": {
+          "tile_sample_path": "samples.tiles.jsonl"
+        },
+        "claim_id": "k32-r2823055-w50112",
+        "class_counts": {
+          "axis": 85,
+          "deterministic_random": 87,
+          "diagonal": 85,
+          "geo_I": 85,
+          "geo_O": 85,
+          "high_pressure": 85
+        },
+        "k_sq": 32,
+        "population_exhaustion": {
+          "axis": {
+            "population": 197,
+            "population_exhausted": false
+          },
+          "deterministic_random": {
+            "population": 1721784,
+            "population_exhausted": false
+          },
+          "diagonal": {
+            "population": 140,
+            "population_exhausted": false
+          },
+          "geo_I": {
+            "population": 11339,
+            "population_exhausted": false
+          },
+          "geo_O": {
+            "population": 11569,
+            "population_exhausted": false
+          },
+          "high_pressure": {
+            "population": 1721774,
+            "population_exhausted": false
+          }
+        },
+        "r_inner": 2823055,
+        "r_outer": 2873167,
+        "region": "full-octant",
+        "sample_count": 512,
+        "sample_plan": {
+          "classes": [
+            "geo_I",
+            "geo_O",
+            "axis",
+            "diagonal",
+            "high_pressure",
+            "deterministic_random"
+          ],
+          "emitted_count": 512,
+          "population_counts": {
+            "axis": 197,
+            "deterministic_random": 1721784,
+            "diagonal": 140,
+            "geo_I": 11339,
+            "geo_O": 11569,
+            "high_pressure": 1721774
+          },
+          "quota_status": {
+            "axis": {
+              "emitted": 85,
+              "population": 197,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "deterministic_random": {
+              "emitted": 87,
+              "population": 1721784,
+              "population_exhausted": false,
+              "quota": 87
+            },
+            "diagonal": {
+              "emitted": 85,
+              "population": 140,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_I": {
+              "emitted": 85,
+              "population": 11339,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_O": {
+              "emitted": 85,
+              "population": 11569,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "high_pressure": {
+              "emitted": 85,
+              "population": 1721774,
+              "population_exhausted": false,
+              "quota": 85
+            }
+          },
+          "quotas": {
+            "axis": 85,
+            "deterministic_random": 87,
+            "diagonal": 85,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "sample_class_counts": {
+            "axis": 85,
+            "deterministic_random": 87,
+            "diagonal": 85,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "seed": 17337052237219016866,
+          "target_count": 512
+        },
+        "schema_version": 2,
+        "seed": 17337052237219016866,
+        "selection": [
+          {
+            "class": "geo_I",
+            "description": "deterministic stratified geo_I tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "geo_O",
+            "description": "deterministic stratified geo_O tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "axis",
+            "description": "deterministic stratified axis tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "diagonal",
+            "description": "deterministic stratified diagonal tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "high_pressure",
+            "description": "deterministic stratified high_pressure tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "deterministic_random",
+            "description": "deterministic stratified deterministic_random tile sample",
+            "population_exhausted": false,
+            "target_count": 87
+          }
+        ],
+        "target_tile_samples": 512,
+        "telemetry_level": "audit",
+        "width": 50112
+      },
+      "sample_sha256": "0a807249132fa238a6ef4bc995856d1e3fbe664decce08bc2bbedb08073d60d4"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "NOT_REQUESTED",
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 34.82576331612654,
+      "peak_group_rss_bytes": 428371968,
+      "case": "k32-span",
+      "variant": "profile-full",
+      "k_sq": 32,
+      "r_inner": 2823055,
+      "r_outer": 2873167,
+      "active": 1721784,
+      "columns_ingested": 7937,
+      "ingested": 1721784,
+      "produced": 1721784,
+      "early_exit": 0,
+      "runtime_override": 1,
+      "grid": "af105b0d469143cd31966076898a6a105658704971a28036168bac052551e117",
+      "report_sha256": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile_sha256": "20766223d0709addbe06daf98d8e98b4596d37cb06d79127050be462525fac3d",
+      "engine_s": 34.447231946,
+      "dispatch_s": 28.702204495,
+      "composition_s": 4.333443243,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ]
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "NOT_REQUESTED",
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 12.146172465058044,
+      "peak_group_rss_bytes": 428367872,
+      "case": "k32-span",
+      "variant": "profile-ee",
+      "k_sq": 32,
+      "r_inner": 2823055,
+      "r_outer": 2873167,
+      "active": 1721784,
+      "columns_ingested": 2468,
+      "ingested": 489915,
+      "produced": 599461,
+      "early_exit": 1,
+      "runtime_override": 1,
+      "grid": "af105b0d469143cd31966076898a6a105658704971a28036168bac052551e117",
+      "report_sha256": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile_sha256": "e5a506cad28e81e4e4bf53851a38259918d5f70a0f4ba47aef8f3a846f451828",
+      "engine_s": 11.836272547,
+      "dispatch_s": 9.969858118,
+      "composition_s": 1.234826155,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ]
+    },
+    {
+      "execution_status": "SKIPPED_BUDGET",
+      "case": "k36-span",
+      "variant": "profile-full",
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782
+    },
+    {
+      "execution_status": "SKIPPED_BUDGET",
+      "case": "k36-span",
+      "variant": "profile-ee",
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "REJECT_KNOWN_K26_QUOTA",
+      "manifested_regenerated_count": 0,
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 6.37847643205896,
+      "peak_group_rss_bytes": 428158976,
+      "case": "k26-span",
+      "variant": "audit",
+      "k_sq": 26,
+      "r_inner": 1015639,
+      "r_outer": 1038321,
+      "active": 283219,
+      "columns_ingested": 2868,
+      "ingested": 283219,
+      "produced": 283219,
+      "early_exit": 0,
+      "runtime_override": 1,
+      "grid": "04791f054e4a8369fc93fbcc64b0b984bf2b6b893bd90ce0a0a7472535249d0b",
+      "report_sha256": "f8ddcb33bec7960302d47cd6ca67b4ade0da307cee28e70d90f5d1be5cd1fede",
+      "profile_sha256": "2a77b85e4667f85d0e21ffb9c15610bcfb6ad85decd3cc37031a68499a6c256c",
+      "engine_s": 6.098873841,
+      "dispatch_s": 4.744353991,
+      "composition_s": 0.725408102,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "sample_audit.status must be PASS",
+        "sample_count below minimum: got 0 expected >= 512",
+        "sample_audit.manifest missing",
+        "sample_audit quotas/class_counts missing or empty"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "manifest": {
+        "artifacts": {
+          "tile_sample_path": "samples.tiles.jsonl"
+        },
+        "claim_id": "k26-r1015639-w22682",
+        "class_counts": {
+          "axis": 85,
+          "deterministic_random": 110,
+          "diagonal": 62,
+          "geo_I": 85,
+          "geo_O": 85,
+          "high_pressure": 85
+        },
+        "k_sq": 26,
+        "population_exhaustion": {
+          "axis": {
+            "population": 89,
+            "population_exhausted": false
+          },
+          "deterministic_random": {
+            "population": 283219,
+            "population_exhausted": false
+          },
+          "diagonal": {
+            "population": 63,
+            "population_exhausted": false
+          },
+          "geo_I": {
+            "population": 4069,
+            "population_exhausted": false
+          },
+          "geo_O": {
+            "population": 4155,
+            "population_exhausted": false
+          },
+          "high_pressure": {
+            "population": 283218,
+            "population_exhausted": false
+          }
+        },
+        "r_inner": 1015639,
+        "r_outer": 1038321,
+        "region": "full-octant",
+        "sample_count": 512,
+        "sample_plan": {
+          "classes": [
+            "geo_I",
+            "geo_O",
+            "axis",
+            "diagonal",
+            "high_pressure",
+            "deterministic_random"
+          ],
+          "emitted_count": 512,
+          "population_counts": {
+            "axis": 89,
+            "deterministic_random": 283219,
+            "diagonal": 63,
+            "geo_I": 4069,
+            "geo_O": 4155,
+            "high_pressure": 283218
+          },
+          "quota_status": {
+            "axis": {
+              "emitted": 85,
+              "population": 89,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "deterministic_random": {
+              "emitted": 110,
+              "population": 283219,
+              "population_exhausted": false,
+              "quota": 87
+            },
+            "diagonal": {
+              "emitted": 62,
+              "population": 63,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_I": {
+              "emitted": 85,
+              "population": 4069,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "geo_O": {
+              "emitted": 85,
+              "population": 4155,
+              "population_exhausted": false,
+              "quota": 85
+            },
+            "high_pressure": {
+              "emitted": 85,
+              "population": 283218,
+              "population_exhausted": false,
+              "quota": 85
+            }
+          },
+          "quotas": {
+            "axis": 85,
+            "deterministic_random": 87,
+            "diagonal": 85,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "sample_class_counts": {
+            "axis": 85,
+            "deterministic_random": 110,
+            "diagonal": 62,
+            "geo_I": 85,
+            "geo_O": 85,
+            "high_pressure": 85
+          },
+          "seed": 17334610884164471674,
+          "target_count": 512
+        },
+        "schema_version": 2,
+        "seed": 17334610884164471674,
+        "selection": [
+          {
+            "class": "geo_I",
+            "description": "deterministic stratified geo_I tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "geo_O",
+            "description": "deterministic stratified geo_O tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "axis",
+            "description": "deterministic stratified axis tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "diagonal",
+            "description": "deterministic stratified diagonal tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "high_pressure",
+            "description": "deterministic stratified high_pressure tile sample",
+            "population_exhausted": false,
+            "target_count": 85
+          },
+          {
+            "class": "deterministic_random",
+            "description": "deterministic stratified deterministic_random tile sample",
+            "population_exhausted": false,
+            "target_count": 87
+          }
+        ],
+        "target_tile_samples": 512,
+        "telemetry_level": "audit",
+        "width": 22682
+      },
+      "sample_sha256": "3ee6d0da12fa24a14d655643192e149402b316a9b6104fa3ec63d498238efd85"
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "NOT_REQUESTED",
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 4.041921398835257,
+      "peak_group_rss_bytes": 428150784,
+      "case": "k26-span",
+      "variant": "profile-ee",
+      "k_sq": 26,
+      "r_inner": 1015639,
+      "r_outer": 1038321,
+      "active": 283219,
+      "columns_ingested": 155,
+      "ingested": 13874,
+      "produced": 199968,
+      "early_exit": 1,
+      "runtime_override": 1,
+      "grid": "04791f054e4a8369fc93fbcc64b0b984bf2b6b893bd90ce0a0a7472535249d0b",
+      "report_sha256": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile_sha256": "cba3b029eb031a6368b6c19d08dd0c701eab80aba540b79fa85b32ddd21f9d5e",
+      "engine_s": 3.87397236,
+      "dispatch_s": 3.364635088,
+      "composition_s": 0.035860795,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ]
+    },
+    {
+      "execution_status": "COMPLETED",
+      "observed_verdict": "SPANNING",
+      "canonical_grade": "REJECT",
+      "sample_check_status": "NOT_REQUESTED",
+      "certificate_status": "NOT_REQUESTED",
+      "external_wall_seconds": 6.378117260057479,
+      "peak_group_rss_bytes": 428142592,
+      "case": "k26-span",
+      "variant": "profile-full",
+      "k_sq": 26,
+      "r_inner": 1015639,
+      "r_outer": 1038321,
+      "active": 283219,
+      "columns_ingested": 2868,
+      "ingested": 283219,
+      "produced": 283219,
+      "early_exit": 0,
+      "runtime_override": 1,
+      "grid": "04791f054e4a8369fc93fbcc64b0b984bf2b6b893bd90ce0a0a7472535249d0b",
+      "report_sha256": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile_sha256": "d1d9239e24f54db419b99abdc974349d8295b1e21e738330e4f466fb4c4826fc",
+      "engine_s": 6.029560907,
+      "dispatch_s": 4.805729966,
+      "composition_s": 0.730072525,
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ]
+    },
+    {
+      "execution_status": "SKIPPED_BUDGET",
+      "case": "k40-span",
+      "variant": "audit",
+      "k_sq": 40,
+      "r_inner": 60000000,
+      "r_outer": 60032768
+    },
+    {
+      "execution_status": "BLOCKED_DEPENDENCY",
+      "case": "k40-span",
+      "variant": "profile-ee",
+      "k_sq": 40,
+      "r_inner": 60000000,
+      "r_outer": 60032768
+    },
+    {
+      "execution_status": "BLOCKED_DEPENDENCY",
+      "case": "k40-span",
+      "variant": "profile-full",
+      "k_sq": 40,
+      "r_inner": 60000000,
+      "r_outer": 60032768
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "historical": {
+    "historicalCount": 138994584350,
+    "historicalSeconds": 288000,
+    "historicalRate": 482620.08454861114,
+    "endpointNorm": 7969636944389,
+    "closure": 7969668883637,
+    "firstPastClosure": 7969668883661,
+    "countThroughClosure": 138994584349
+  },
+  "build": "fc52edce6f48d312220f1f4082fc17dee332be56",
+  "gpu": "RTX 4090",
+  "rowsSha256": "fe205eb88496467f95c308180950b5012951376034d1a0a3e29419e1bb9c47f3",
+  "comparison": "Distinct octant primes in a full shell per engine second, divided by generated primes per reported second for historical origin enumeration. Different tasks and machines.",
+  "range": {
+    "rate": [
+      231766933.31600806,
+      235290722.26543805
+    ],
+    "ratio": [
+      480.2264570749826,
+      487.5278294427027
+    ]
+  },
+  "observations": [
+    {
+      "stem": "audit-w150000-last-span-off0-ri2673055-ro2823055",
+      "exactZoneCandidates": {
+        "inner": [
+          "7145253275222"
+        ],
+        "outer": [
+          "7969607593836"
+        ]
+      },
+      "inner": 2673055,
+      "outer": 2823055,
+      "width": 150000,
+      "verdict": "SPANNING",
+      "tiles": 4951378,
+      "seconds": 59.341708906,
+      "presieve": 7.757800846099853,
+      "mr": 17.905590829849245,
+      "deviceEventsOverEngine": 0.43246802542544055,
+      "distinctOctantPrimes": 13901069162,
+      "distinctPrimesPerEngineSecond": 234254614.81097442,
+      "coverageRatio": 485.38099078506025,
+      "digests": {
+        "profile.json": "39fdfea8d33e21e6f52f24b0b6e372250ccbf52d2a04d6690dc877a26c7616f5",
+        "sample-check.log": "9a5055c1bffa400d2b694f2c4768ee9bc4baa8b0139f695fdb55f8ad558a2b14",
+        "bz.log": "68df0ed8f4dc1408ab86197705b26d11d643904d9337dd740710b55d0a6fa796",
+        "samples.jsonl": "22ed6f15cb80757f6e44389707ba9bd42cb65facbb37298d9f82247b0488f0fb",
+        "sample-manifest.json": "0cb18fd775e20a38162058ea51cff22fb3d1d325fe163941c2bd2e5898b0513a"
+      }
+    },
+    {
+      "stem": "audit-w150000-first-moat-off16-ri2673071-ro2823071",
+      "exactZoneCandidates": {
+        "inner": [
+          "7145338813419"
+        ],
+        "outer": [
+          "7969697931671"
+        ]
+      },
+      "inner": 2673071,
+      "outer": 2823071,
+      "width": 150000,
+      "verdict": "MOAT",
+      "tiles": 4951414,
+      "seconds": 59.080719236,
+      "presieve": 7.75905798816681,
+      "mr": 18.06994275856018,
+      "deviceEventsOverEngine": 0.43718155568743405,
+      "distinctOctantPrimes": 13901145101,
+      "distinctPrimesPerEngineSecond": 235290722.26543805,
+      "coverageRatio": 487.5278294427027,
+      "digests": {
+        "profile.json": "ec1d05749ed949376ee253c4f9806e1e7ee0ad84293edd02c3870ff75c199322",
+        "sample-check.log": "9a5055c1bffa400d2b694f2c4768ee9bc4baa8b0139f695fdb55f8ad558a2b14",
+        "bz.log": "8e21850ea898be7f8da99411d2b6bf601b19f45407b1f2738bc2866e82cfa641",
+        "samples.jsonl": "da75819a6c3340d8059312a551de8361f2419572261e16030bb2552c5feafe3e",
+        "sample-manifest.json": "20df08af29c2c86589bc0a913c862a26e969b0f940f126d4d2b05ffe2e1f9c59"
+      }
+    },
+    {
+      "stem": "audit-w200000-last-span-off0-ri2623055-ro2823055",
+      "exactZoneCandidates": {
+        "inner": [
+          "6880447209536"
+        ],
+        "outer": [
+          "7969607593836"
+        ]
+      },
+      "inner": 2623055,
+      "outer": 2823055,
+      "width": 200000,
+      "verdict": "SPANNING",
+      "tiles": 6538188,
+      "seconds": 78.446594409,
+      "presieve": 10.263593133926392,
+      "mr": 24.088949211120607,
+      "deviceEventsOverEngine": 0.43790992590375355,
+      "distinctOctantPrimes": 18377348769,
+      "distinctPrimesPerEngineSecond": 234265730.8128039,
+      "coverageRatio": 485.40402339846645,
+      "digests": {
+        "profile.json": "40453d02d7004598bbf274fa819bf665dd6367448b2ad9d2d5d6de35d0a2fd7b",
+        "sample-check.log": "9a5055c1bffa400d2b694f2c4768ee9bc4baa8b0139f695fdb55f8ad558a2b14",
+        "bz.log": "99ee4b57118cc719b9954cca7e272238ebc70015dcb70fa7d2c848c9be1c0686",
+        "samples.jsonl": "b31c8b1832f2ae45a61f9c4fa548afa098b968e4cef153a23bf43744c4c94ba7",
+        "sample-manifest.json": "e20a9167808f7e219b47050cf5788f6a92fb2717f7ab6ff4d1e79566e1f72f41"
+      }
+    },
+    {
+      "stem": "audit-w200000-first-moat-off16-ri2623071-ro2823071",
+      "exactZoneCandidates": {
+        "inner": [
+          "6880531147733"
+        ],
+        "outer": [
+          "7969697931671"
+        ]
+      },
+      "inner": 2623071,
+      "outer": 2823071,
+      "width": 200000,
+      "verdict": "MOAT",
+      "tiles": 6538276,
+      "seconds": 78.484494254,
+      "presieve": 10.27618512916565,
+      "mr": 24.142795276641845,
+      "deviceEventsOverEngine": 0.43854497290148897,
+      "distinctOctantPrimes": 18377449612,
+      "distinctPrimesPerEngineSecond": 234153889.71641853,
+      "coverageRatio": 485.1722860548166,
+      "digests": {
+        "profile.json": "502cbd337ffd34df0b62e97744324d9691147a86c7aa709fc5ae107041b42548",
+        "sample-check.log": "9a5055c1bffa400d2b694f2c4768ee9bc4baa8b0139f695fdb55f8ad558a2b14",
+        "bz.log": "1a7d1ce996169dc5685583e03121fc765aa1b2b12943295c4dd33cc076700978",
+        "samples.jsonl": "e28ea1c0510633aad9a20991fdd89211d013fedc49e883f276a2bf41f81bb47a",
+        "sample-manifest.json": "2851f30b576ecaac5b16534be49559423b0cfffc6e8e5dbdedf059f025614076"
+      }
+    },
+    {
+      "stem": "audit-w250000-last-span-off0-ri2573055-ro2823055",
+      "exactZoneCandidates": {
+        "inner": [
+          "6620641143851"
+        ],
+        "outer": [
+          "7969607593836"
+        ]
+      },
+      "inner": 2573055,
+      "outer": 2823055,
+      "width": 250000,
+      "verdict": "SPANNING",
+      "tiles": 8095146,
+      "seconds": 98.265846185,
+      "presieve": 12.735590559005736,
+      "mr": 29.928303638458253,
+      "deviceEventsOverEngine": 0.4341680843733121,
+      "distinctOctantPrimes": 22774773820,
+      "distinctPrimesPerEngineSecond": 231766933.31600806,
+      "coverageRatio": 480.2264570749826,
+      "digests": {
+        "profile.json": "3f4e43315f6bb58a07f06f5290971be4197e85616bad12e9d1824e761f2c0dcc",
+        "sample-check.log": "9a5055c1bffa400d2b694f2c4768ee9bc4baa8b0139f695fdb55f8ad558a2b14",
+        "bz.log": "d1ce8c1cc8d82bdc0c835eb55e46b854830a1c46052f1b94d00df4bdf4e6cf4b",
+        "samples.jsonl": "d5a54bb57b5c9e7b7369be1cbd146bd622fb6afe22d25ee5aa362ccf2a34f4dc",
+        "sample-manifest.json": "5e20b0a958e5e0297ce61325aa0a16faff7f4d7dffd74c01e462e0ba1e27a899"
+      }
+    },
+    {
+      "stem": "audit-w250000-first-moat-off16-ri2573071-ro2823071",
+      "exactZoneCandidates": {
+        "inner": [
+          "6620723482048"
+        ],
+        "outer": [
+          "7969697931671"
+        ]
+      },
+      "inner": 2573071,
+      "outer": 2823071,
+      "width": 250000,
+      "verdict": "MOAT",
+      "tiles": 8095158,
+      "seconds": 97.839423001,
+      "presieve": 12.768544160842895,
+      "mr": 30.030099945068354,
+      "deviceEventsOverEngine": 0.43743761761017147,
+      "distinctOctantPrimes": 22774900233,
+      "distinctPrimesPerEngineSecond": 232778357.99141234,
+      "coverageRatio": 482.3221524423858,
+      "digests": {
+        "profile.json": "d7105f6698f9bbe95c117ccc7f2d0542ab472fab02e3870ebf3beb5e50d711c3",
+        "sample-check.log": "9a5055c1bffa400d2b694f2c4768ee9bc4baa8b0139f695fdb55f8ad558a2b14",
+        "bz.log": "abaf4dde93fd18610f7b7cd6925fe8eb6759d1bc2c5f378b2d849044d52075ab",
+        "samples.jsonl": "f6990731c9219032daee0e2b3dfdd4c3ca8146ae6aa492984f9425eeb4c464c6",
+        "sample-manifest.json": "de9e54b9c15ce8659fb9d953493dc54d206d8473a1a23943fd84def702bbab0c"
+      }
+    }
+  ]
+}

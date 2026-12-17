@@ -1,0 +1,10 @@
+{
+  "schema":"direct36-superset-v1","k_sq":36,"inner":80000000,"outer":80015790,"cutoff":4096,"effective_cutoff":4096,"fermat_base":2,
+  "x_begin":0,"x_end":56579708,"full_x_end":56579708,"scope":"FULL",
+  "lattice_sites":992212885574,"odd_offaxis_sites":496106436574,"fermat_tests":84993698220,"axis_primes":423,"diagonal_primes":0,
+  "vertices":34711155427,"edges":68941296821,"components":1122677171,"inner_sites":13193215,"outer_sites":13191188,
+  "sum_x":1035668894018316026,"sum_y":2500328562386320407,"mixed_moment_mod2_64":5390066451074855222,
+  "max_inner_connected_norm_sq":6402525242690821,"farthest":[6707370,79734161],
+  "first_outer_without_candidate_crossing":80015788,
+  "result":"NO_CROSSING_IN_SUPERGRAPH","nested":[{"outer":80015782,"threshold_sq":6402524408882176,"candidate_crossing":true},{"outer":80015788,"threshold_sq":6402525369071524,"candidate_crossing":false},{"outer":80015790,"threshold_sq":6402525689134656,"candidate_crossing":false}]
+}

@@ -1,0 +1,14 @@
+Direct arithmetic  31894014 rejected at the second test
+Device formula on CPU  23355139 rejected below 2^63
+Table slots used  262144  minimum 73  maximum 172
+Below 2^32  2314
+Below 2^40  23270
+Below 2^48  243566
+Below 2^56  2697846
+Below 2^64  31894014
+101..2823061  strong 53365  1 mod 4 42068  no small factor 36095
+66869528..66935064  strong 682  1 mod 4 546  no small factor 534
+72739560..72772328  strong 342  1 mod 4 276  no small factor 268
+73339843..73372611  strong 327  1 mod 4 265  no small factor 258
+80000000..80015790  strong 158  1 mod 4 121  no small factor 117
+855000001..855262145  strong 2050  1 mod 4 1611  no small factor 1595

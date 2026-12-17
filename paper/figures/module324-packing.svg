@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="530" viewBox="0 0 940 530" role="img" aria-labelledby="title desc">
+<title id="title">Eight ports use two pairs of marks</title><desc id="desc">Bottom port 3 addresses label 1 and bottom port 2 addresses label 2. The inner mask has bits 0 and 1 set. Unused entries and reserved bytes are zero.</desc>
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 8L8 0M7 9L9 7" stroke="#BBCAD2" stroke-width="1.3"/></pattern></defs>
+<rect x="0" y="0" width="940" height="530" fill="white" stroke="none" stroke-width="1" />
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="12" y="28" fill="#172F40" font-size="23" text-anchor="start" font-weight="700">Port positions</text>
+<text x="478" y="28" fill="#172F40" font-size="23" text-anchor="start" font-weight="700">Group labels and collar bits</text>
+<text x="160" y="71" fill="#627684" font-size="19" text-anchor="middle" font-weight="700">1</text>
+<text x="225" y="71" fill="#627684" font-size="19" text-anchor="middle" font-weight="700">2</text>
+<text x="290" y="71" fill="#627684" font-size="19" text-anchor="middle" font-weight="700">3</text>
+<text x="530" y="71" fill="#172F40" font-size="19" text-anchor="middle" font-weight="700">Label</text>
+<text x="672" y="71" fill="#172F40" font-size="19" text-anchor="middle" font-weight="700">Bit index</text>
+<text x="781" y="71" fill="#172F40" font-size="19" text-anchor="middle" font-weight="700">I</text>
+<text x="882" y="71" fill="#172F40" font-size="19" text-anchor="middle" font-weight="700">O</text>
+<path d="M12,82 L320,82" fill="none" stroke="#627684" stroke-width="1.4" />
+<path d="M478,82 L928,82" fill="none" stroke="#627684" stroke-width="1.4" />
+<text x="12" y="124" fill="#172F40" font-size="20" text-anchor="start" font-weight="400">Bottom</text>
+<rect x="137" y="98" width="46" height="38" fill="#E3EDF9" stroke="none" stroke-width="1" />
+<text x="160" y="125" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<rect x="202" y="98" width="46" height="38" fill="#FBE8DE" stroke="none" stroke-width="1" />
+<text x="225" y="125" fill="#BC5029" font-size="23" text-anchor="middle" font-weight="700">2</text>
+<rect x="267" y="98" width="46" height="38" fill="#E3EDF9" stroke="none" stroke-width="1" />
+<text x="290" y="125" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<text x="12" y="177" fill="#172F40" font-size="20" text-anchor="start" font-weight="400">Top</text>
+<rect x="137" y="151" width="46" height="38" fill="#E3EDF9" stroke="none" stroke-width="1" />
+<text x="160" y="178" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<text x="12" y="230" fill="#172F40" font-size="20" text-anchor="start" font-weight="400">Left</text>
+<rect x="137" y="204" width="46" height="38" fill="#E3EDF9" stroke="none" stroke-width="1" />
+<text x="160" y="231" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<rect x="202" y="204" width="46" height="38" fill="#E3EDF9" stroke="none" stroke-width="1" />
+<text x="225" y="231" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<text x="12" y="283" fill="#172F40" font-size="20" text-anchor="start" font-weight="400">Right</text>
+<rect x="137" y="257" width="46" height="38" fill="#E3EDF9" stroke="none" stroke-width="1" />
+<text x="160" y="284" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<rect x="202" y="257" width="46" height="38" fill="#E3EDF9" stroke="none" stroke-width="1" />
+<text x="225" y="284" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<path d="M317 117 H492" stroke="#285C9D" stroke-width="2.7" fill="none"/><polygon points="492,111 504,117 492,123" fill="#285C9D"/>
+<text x="530" y="125" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<text x="672" y="125" fill="#172F40" font-size="23" text-anchor="middle" font-weight="700">0</text>
+<text x="781" y="125" fill="#08776B" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<text x="882" y="125" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">0</text>
+<path d="M478,147 L928,147" fill="none" stroke="#D8E1E6" stroke-width="1.4" />
+<path d="M225 139 V150 H394 V203 H492" stroke="#BC5029" stroke-width="2.7" fill="none"/><polygon points="492,197 504,203 492,209" fill="#BC5029"/>
+<text x="530" y="211" fill="#BC5029" font-size="23" text-anchor="middle" font-weight="700">2</text>
+<text x="672" y="211" fill="#172F40" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<text x="781" y="211" fill="#08776B" font-size="23" text-anchor="middle" font-weight="700">1</text>
+<text x="882" y="211" fill="#285C9D" font-size="23" text-anchor="middle" font-weight="700">0</text>
+<path d="M478,233 L928,233" fill="none" stroke="#D8E1E6" stroke-width="1.4" />
+<text x="478" y="273" fill="#172F40" font-size="20" text-anchor="start" font-weight="400">First I byte</text>
+<text x="627" y="273" fill="#08776B" font-size="22" text-anchor="start" font-weight="700">00000011  =  0x03</text>
+<text x="478" y="307" fill="#172F40" font-size="20" text-anchor="start" font-weight="400">All 128 outer bits are zero.</text>
+<path d="M12,335 L928,335" fill="none" stroke="#627684" stroke-width="1.4" />
+<text x="12" y="375" fill="#172F40" font-size="23" text-anchor="start" font-weight="700">256-byte report</text>
+<text x="928" y="375" fill="#627684" font-size="19" text-anchor="end" font-weight="400">Schematic field widths</text>
+<rect x="12" y="395" width="154" height="78" fill="#D8E1E6" stroke="white" stroke-width="2" />
+<text x="89" y="425" fill="#172F40" font-size="19" text-anchor="middle" font-weight="400">Face counts</text>
+<text x="89" y="455" fill="#172F40" font-size="21" text-anchor="middle" font-weight="700">4 B</text>
+<rect x="166" y="395" width="241" height="78" fill="#E3EDF9" stroke="white" stroke-width="2" />
+<text x="286.5" y="425" fill="#172F40" font-size="19" text-anchor="middle" font-weight="400">Port labels</text>
+<text x="286.5" y="455" fill="#172F40" font-size="21" text-anchor="middle" font-weight="700">192 B</text>
+<rect x="407" y="395" width="123" height="78" fill="#CFEBE2" stroke="white" stroke-width="2" />
+<text x="468.5" y="425" fill="#172F40" font-size="19" text-anchor="middle" font-weight="400">I mask</text>
+<text x="468.5" y="455" fill="#172F40" font-size="21" text-anchor="middle" font-weight="700">16 B</text>
+<rect x="530" y="395" width="123" height="78" fill="#D3E5FB" stroke="white" stroke-width="2" />
+<text x="591.5" y="425" fill="#172F40" font-size="19" text-anchor="middle" font-weight="400">O mask</text>
+<text x="591.5" y="455" fill="#172F40" font-size="21" text-anchor="middle" font-weight="700">16 B</text>
+<rect x="653" y="395" width="111" height="78" fill="#D8E1E6" stroke="white" stroke-width="2" />
+<text x="708.5" y="425" fill="#172F40" font-size="19" text-anchor="middle" font-weight="400">Status</text>
+<text x="708.5" y="455" fill="#172F40" font-size="21" text-anchor="middle" font-weight="700">1 B</text>
+<rect x="764" y="395" width="164" height="78" fill="#D8E1E6" stroke="white" stroke-width="2" />
+<text x="846" y="425" fill="#172F40" font-size="19" text-anchor="middle" font-weight="400">Reserved</text>
+<text x="846" y="455" fill="#172F40" font-size="21" text-anchor="middle" font-weight="700">27 B</text>
+<text x="12" y="512" fill="#172F40" font-size="20" text-anchor="start" font-weight="400">8 of 192 ports used     ·     2 of 128 groups used     ·     Status 0x00 (valid, nonempty)</text>
+</g></svg>

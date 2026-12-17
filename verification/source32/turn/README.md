@@ -15,11 +15,11 @@ I took $E$ from [John Tinsman's preprint, Table 3](https://doi.org/10.20944/prep
 
 Use offsets from $E$ throughout. From $P=(8,0)$ the only possible jump is to $Q=(9,-3)$. From $Q$ the only possible jump is back.
 
-Draw a disk of radius $\sqrt{34}$ around each. Their union covers 146 lattice sites. For each of the other 144, [here is a divisor](pair34.csv) of its squared norm. We are far from the axes. That finishes the argument for the whole plane.
+Draw a disk of radius $\sqrt{34}$ around each. Their union covers 146 lattice sites. For each of the other 144, [here is a divisor](pair34.csv) of its norm. We are far from the axes. That finishes the argument for the whole plane.
 
 Why would either prime turn up in a tile report? Take the ring with radii 101 and 24,289,458. The smallest integer norm in its outer collar is 589,977,486,672,476.
 
-| Prime | Offset | Squared norm | In the outer collar? |
+| Prime | Offset | Norm | In the outer collar? |
 |---|---|---:|---|
 | $E$ | $(0,0)$ | 589,977,476,476,321 | No |
 | $P$ | $(8,0)$ | 589,977,533,882,609 | Yes |
@@ -95,7 +95,7 @@ python3 -B replay.py
 python3 -B test_replay.py -v
 ```
 
-[The search](replay.py) uses [one row per tested site](landings.csv). The columns are the two offsets from $E$, the squared norm, the first distance in jumps, the number of shortest walks to that site and a divisor. For composites the distance is $-1$ and the count is zero. A zero in the divisor column asks us to verify primality. We recompute both neighbourhoods, the search layers and the counts. In the restricted search we insist on having data for every possible landing until there are no new primes left.
+[The search](replay.py) uses [one row per tested site](landings.csv). The columns are the two offsets from $E$, the norm, the first distance in jumps, the number of shortest walks to that site and a divisor. For composites the distance is $-1$ and the count is zero. A zero in the divisor column asks us to verify primality. We recompute both neighbourhoods, the search layers and the counts. In the restricted search we insist on having data for every possible landing until there are no new primes left.
 
 One shortcut for checking the primes. Multiply their proposed norms together to get $M$. Find all ordinary primes up to the square root of the largest norm by the sieve of Eratosthenes. Multiply those together too, reducing modulo $M$ as we go. The greatest common divisor of the two products is one. A composite in the first list would have contributed a common factor.
 
@@ -109,3 +109,30 @@ python3 -B ../test_check.py /tmp/moat-check/source32_check \
 ```
 
 That last test uses 512 real tiles and a deliberately invented global reachable count. The sampled weights alone cannot establish that count. No run of the large experiment is needed for this example.
+
+## Can I see the actual reports?
+
+[Move the margin yourself](../../../paper/evidence/turn/). To print the four small reports used to check the implementation, start at the repository root. This first program uses only the CPU verifier and a C++20 compiler.
+
+~~~sh
+c++ -std=c++20 -O3 -Iverification/include verification/source32/turn/expected.cpp -o /tmp/expect34
+/tmp/expect34 > /tmp/expected34.txt
+~~~
+
+There are two pairs of neighbours. The first two tiles contain the detour and the last two contain the [carry example](../wrap/). After each tile address come the total number of owned primes and the number of owned inner marks. Read the next line as the first 229 bytes of the ordinary report. Then each of the 128 rows gives a label, a count and a packed maximum, even if the last two are zero.
+
+On a Linux CUDA machine with the campaign library already built at squared jump 34 with the census enabled, point `build` at that build directory. The following uses a default toolkit installation under `/usr/local/cuda`.
+
+~~~sh
+build=${build:-/tmp/build-k34}
+gpu=tiles-maxxing/cuda-campaign-v2-sqrt-36
+g++ -O3 -std=c++20 -DNDEBUG -DK_SQ=34 -DSOURCE32=1 \
+    -I"$gpu/include" -Itiles-maxxing/cpp-campaign-v2/include -I/usr/local/cuda/include \
+    "$gpu/apps/source34_windows.cpp" "$build/libcampaign_cuda.a" \
+    "$build/cpp_campaign_v2_build/libcampaign.a" -L/usr/local/cuda/lib64 \
+    -lcudart -fopenmp -ldl -lpthread -o /tmp/four34
+/tmp/four34 > /tmp/device34.txt
+cmp /tmp/expected34.txt /tmp/device34.txt
+~~~
+
+Compare with [the complete ordering of the ports and count in Lean](../../../formal/TileOp/TwoFarm.lean). The four calls to the CPU oracle and the separate device batch use fixed addresses. These four tiles are the examples I selected, independently of the 512-tile sample of the full scan.

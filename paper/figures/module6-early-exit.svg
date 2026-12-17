@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="439" viewBox="0 0 940 439" role="img" aria-labelledby="title desc">
+<title id="title">Full scan and early exit on five matched annuli</title><desc id="desc">Each row shows a single pair of measurements. The full-to-early time ratios are 1.55, 2.90, 5.82, 8.47 and 108.3 for K26, K32, K34, K36 and K40 respectively.</desc>
+<rect width="940" height="439" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="12" y="27" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">Time to a positive decision</text>
+<text x="926" y="27" font-size="20" font-weight="400" fill="#172F40" text-anchor="end">H100 NVL    ·    Source 59c23d6</text>
+<text x="12" y="76" font-size="19" font-weight="400" fill="#172F40" text-anchor="start">Case</text>
+<text x="927" y="76" font-size="19" font-weight="700" fill="#172F40" text-anchor="end">Full / early</text>
+<circle cx="269" cy="69" r="7" fill="#BC5029" stroke="none" stroke-width="2.5"/>
+<text x="285" y="76" font-size="20" font-weight="400" fill="#172F40" text-anchor="start">Early exit</text>
+<circle cx="458" cy="69" r="7" fill="white" stroke="#285C9D" stroke-width="3"/>
+<text x="475" y="76" font-size="20" font-weight="400" fill="#172F40" text-anchor="start">Full scan</text>
+<path d="M110 95 L110 362" stroke="#CAD6DD" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="110" y="389" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">1</text>
+<path d="M227.35225322946707 95 L227.35225322946707 362" stroke="#CAD6DD" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="227.35225322946707" y="389" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">3</text>
+<path d="M355.958971788877 95 L355.958971788877 362" stroke="#CAD6DD" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="355.958971788877" y="389" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">10</text>
+<path d="M473.31122501834415 95 L473.31122501834415 362" stroke="#CAD6DD" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="473.31122501834415" y="389" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">30</text>
+<path d="M601.917943577754 95 L601.917943577754 362" stroke="#CAD6DD" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="601.917943577754" y="389" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">100</text>
+<path d="M719.2701968072213 95 L719.2701968072213 362" stroke="#CAD6DD" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="719.2701968072213" y="389" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">300</text>
+<text x="12" y="128" font-size="20" font-weight="700" fill="#172F40" text-anchor="start">K26</text>
+<path d="M216.56165264973117 121 L263.54333700146066 121" stroke="#627684" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="216.56165264973117" cy="121" r="7" fill="#BC5029" stroke="none" stroke-width="2.5"/>
+<circle cx="263.54333700146066" cy="121" r="7" fill="white" stroke="#285C9D" stroke-width="3"/>
+<rect x="130.56165264973117" y="106" width="73" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="276.54333700146066" y="106" width="75" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="200.56165264973117" y="128" font-size="19" font-weight="400" fill="#172F40" text-anchor="end">2.712</text>
+<text x="279.54333700146066" y="128" font-size="19" font-weight="400" fill="#172F40" text-anchor="start">4.210</text>
+<text x="927" y="128" font-size="21" font-weight="700" fill="#172F40" text-anchor="end">1.55×</text>
+<text x="12" y="182" font-size="20" font-weight="700" fill="#172F40" text-anchor="start">K32</text>
+<path d="M334.99406138721366 175 L448.5529178219615 175" stroke="#627684" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="334.99406138721366" cy="175" r="7" fill="#BC5029" stroke="none" stroke-width="2.5"/>
+<circle cx="448.5529178219615" cy="175" r="7" fill="white" stroke="#285C9D" stroke-width="3"/>
+<rect x="248.99406138721366" y="160" width="73" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="461.5529178219615" y="160" width="75" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="318.99406138721366" y="182" font-size="19" font-weight="400" fill="#172F40" text-anchor="end">8.218</text>
+<text x="464.5529178219615" y="182" font-size="19" font-weight="400" fill="#172F40" text-anchor="start">23.794</text>
+<text x="927" y="182" font-size="21" font-weight="700" fill="#172F40" text-anchor="end">2.90×</text>
+<text x="12" y="236" font-size="20" font-weight="700" fill="#172F40" text-anchor="start">K34</text>
+<path d="M213.9625356905526 229 L402.06030150126816 229" stroke="#627684" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="213.9625356905526" cy="229" r="7" fill="#BC5029" stroke="none" stroke-width="2.5"/>
+<circle cx="402.06030150126816" cy="229" r="7" fill="white" stroke="#285C9D" stroke-width="3"/>
+<rect x="127.96253569055261" y="214" width="73" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="415.06030150126816" y="214" width="75" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="197.9625356905526" y="236" font-size="19" font-weight="400" fill="#172F40" text-anchor="end">2.647</text>
+<text x="418.06030150126816" y="236" font-size="19" font-weight="400" fill="#172F40" text-anchor="start">15.397</text>
+<text x="927" y="236" font-size="21" font-weight="700" fill="#172F40" text-anchor="end">5.82×</text>
+<text x="12" y="290" font-size="20" font-weight="700" fill="#172F40" text-anchor="start">K36</text>
+<path d="M453.5903438448514 283 L681.822692582091 283" stroke="#627684" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="453.5903438448514" cy="283" r="7" fill="#BC5029" stroke="none" stroke-width="2.5"/>
+<circle cx="681.822692582091" cy="283" r="7" fill="white" stroke="#285C9D" stroke-width="3"/>
+<rect x="367.5903438448514" y="268" width="73" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="694.822692582091" y="268" width="75" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="437.5903438448514" y="290" font-size="19" font-weight="400" fill="#172F40" text-anchor="end">24.943</text>
+<text x="697.822692582091" y="290" font-size="19" font-weight="400" fill="#172F40" text-anchor="start">211.286</text>
+<text x="927" y="290" font-size="21" font-weight="700" fill="#172F40" text-anchor="end">8.47×</text>
+<text x="12" y="344" font-size="20" font-weight="700" fill="#172F40" text-anchor="start">K40</text>
+<path d="M227.08172245496579 337 L727.5522233976667 337" stroke="#627684" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="227.08172245496579" cy="337" r="7" fill="#BC5029" stroke="none" stroke-width="2.5"/>
+<circle cx="727.5522233976667" cy="337" r="7" fill="white" stroke="#285C9D" stroke-width="3"/>
+<rect x="141.08172245496579" y="322" width="73" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="740.5522233976667" y="322" width="75" height="28" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="211.08172245496579" y="344" font-size="19" font-weight="400" fill="#172F40" text-anchor="end">2.992</text>
+<text x="743.5522233976667" y="344" font-size="19" font-weight="400" fill="#172F40" text-anchor="start">324.186</text>
+<text x="927" y="344" font-size="21" font-weight="700" fill="#172F40" text-anchor="end">108.3×</text>
+<text x="430" y="426" font-size="20" font-weight="400" fill="#172F40" text-anchor="middle">Engine total in seconds (logarithmic scale)</text>
+</g></svg>

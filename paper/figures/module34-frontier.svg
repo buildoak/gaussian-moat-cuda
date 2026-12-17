@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="443" viewBox="0 0 940 443" role="img" aria-labelledby="title desc">
+<title id="title">Frontier compaction in the three-report example</title><desc id="desc">Four ports of A reference three classes. The first two classes merge and the last retires. The two remaining ports of B retain one inner-marked class. C adds the outer mark before the frontier empties.</desc>
+<rect width="940" height="443" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="14" y="28" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">After A</text>
+<path d="M144 21 L226 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M217 15 L226 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M217 27 L226 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="265" y="28" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">Join B</text>
+<path d="M418 21 L550 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M541 15 L550 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M541 27 L550 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="590" y="28" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">Keep B’s right ports</text>
+<path d="M239 48 L239 348" stroke="#CAD6DD" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<path d="M563 48 L563 348" stroke="#CAD6DD" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<text x="50" y="69" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">Port</text>
+<text x="151" y="69" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">Class</text>
+<rect x="35" y="100" width="30" height="30" fill="white" stroke="#172F40" stroke-width="2" stroke-dasharray="none"/>
+<text x="50" y="122" font-size="20" font-weight="400" fill="#172F40" text-anchor="middle">1</text>
+<text x="142" y="122" font-size="21" font-weight="700" fill="#08776B" text-anchor="middle">A:1</text>
+<text x="197" y="122" font-size="21" font-weight="700" fill="#08776B" text-anchor="middle">I</text>
+<rect x="35" y="160" width="30" height="30" fill="white" stroke="#172F40" stroke-width="2" stroke-dasharray="none"/>
+<text x="50" y="182" font-size="20" font-weight="400" fill="#172F40" text-anchor="middle">2</text>
+<text x="142" y="182" font-size="21" font-weight="700" fill="#172F40" text-anchor="middle">A:2</text>
+<rect x="35" y="220" width="30" height="30" fill="white" stroke="#172F40" stroke-width="2" stroke-dasharray="none"/>
+<text x="50" y="242" font-size="20" font-weight="400" fill="#172F40" text-anchor="middle">3</text>
+<text x="142" y="242" font-size="21" font-weight="700" fill="#08776B" text-anchor="middle">A:1</text>
+<text x="197" y="242" font-size="21" font-weight="700" fill="#08776B" text-anchor="middle">I</text>
+<rect x="35" y="280" width="30" height="30" fill="white" stroke="#172F40" stroke-width="2" stroke-dasharray="none"/>
+<text x="50" y="302" font-size="20" font-weight="400" fill="#172F40" text-anchor="middle">4</text>
+<text x="142" y="302" font-size="21" font-weight="700" fill="#172F40" text-anchor="middle">A:3</text>
+<text x="310" y="69" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">Old class</text>
+<text x="495" y="69" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">B group</text>
+<path d="M310 120 L495 206" stroke="#172F40" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M310 206 L495 206" stroke="#172F40" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M310 120 L495 120" stroke="#172F40" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M310 295 L495 295" stroke="#BC5029" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<circle cx="310" cy="120" r="27" fill="#D9F0EA" stroke="#08776B" stroke-width="2.5"/>
+<text x="310" y="127" font-size="20" font-weight="700" fill="#08776B" text-anchor="middle">A:1</text>
+<circle cx="310" cy="206" r="27" fill="white" stroke="#172F40" stroke-width="2.5"/>
+<text x="310" y="213" font-size="20" font-weight="700" fill="#172F40" text-anchor="middle">A:2</text>
+<circle cx="310" cy="295" r="27" fill="white" stroke="#172F40" stroke-width="2.5"/>
+<text x="310" y="302" font-size="20" font-weight="700" fill="#172F40" text-anchor="middle">A:3</text>
+<circle cx="495" cy="206" r="27" fill="white" stroke="#172F40" stroke-width="2.5"/>
+<text x="495" y="213" font-size="20" font-weight="700" fill="#172F40" text-anchor="middle">B:2</text>
+<circle cx="495" cy="120" r="27" fill="white" stroke="#172F40" stroke-width="2.5"/>
+<text x="495" y="127" font-size="20" font-weight="700" fill="#172F40" text-anchor="middle">B:3</text>
+<circle cx="495" cy="295" r="27" fill="white" stroke="#172F40" stroke-width="2.5"/>
+<text x="495" y="302" font-size="20" font-weight="700" fill="#172F40" text-anchor="middle">B:1</text>
+<text x="403" y="337" font-size="19" font-weight="700" fill="#BC5029" text-anchor="middle">No right port</text>
+<text x="661" y="69" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">(row, port)</text>
+<text x="843" y="69" font-size="19" font-weight="400" fill="#172F40" text-anchor="middle">Class</text>
+<text x="661" y="127" font-size="21" font-weight="400" fill="#172F40" text-anchor="middle">(0, 1)</text>
+<path d="M709 120 L843 163" stroke="#08776B" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<text x="661" y="213" font-size="21" font-weight="400" fill="#172F40" text-anchor="middle">(0, 2)</text>
+<path d="M709 206 L843 163" stroke="#08776B" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<circle cx="843" cy="163" r="31" fill="#D9F0EA" stroke="#08776B" stroke-width="2.5"/>
+<text x="843" y="171" font-size="23" font-weight="700" fill="#08776B" text-anchor="middle">I</text>
+<text x="750" y="276" font-size="21" font-weight="400" fill="#172F40" text-anchor="middle">B:2 and B:3 connect</text>
+<text x="750" y="305" font-size="21" font-weight="400" fill="#172F40" text-anchor="middle">through A:1.</text>
+<path d="M14 361 L926 361" stroke="#CAD6DD" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="14" y="395" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">After C</text>
+<text x="140" y="395" font-size="21" font-weight="400" fill="#172F40" text-anchor="start">C:1 adds O. The last component retires.</text>
+<text x="140" y="429" font-size="21" font-weight="700" fill="#172F40" text-anchor="start">Frontier empty</text>
+<text x="430" y="429" font-size="21" font-weight="700" fill="#08776B" text-anchor="start">Crossing flag stays true</text>
+</g></svg>

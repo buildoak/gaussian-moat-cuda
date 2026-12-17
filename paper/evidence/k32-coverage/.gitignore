@@ -1,0 +1,3 @@
+# Frozen verifier outputs listed in the historical manifest.
+!/records/*.bz.log
+!/records/*.sample-check.log

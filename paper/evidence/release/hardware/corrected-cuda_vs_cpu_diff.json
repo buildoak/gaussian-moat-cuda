@@ -1,0 +1,69 @@
+{
+  "run": "corrected",
+  "commit": "3d9342a1d1ff0d8d64934b081045c02e56fe2e1d",
+  "binary": "cuda_vs_cpu_diff",
+  "original_manifest_sha256": "6e3e049e7dc80cc6baf492828e55bdd2adaa59ef6a886b2ef3fe9d999d422185",
+  "binary_sha256": "4b1cd463edf0b9a15efda3c95c499df60cb8948ca8c6a0036ae98d272503ceef",
+  "tests": {
+    "normal-80000000": {
+      "exit_code": 1,
+      "summary": "diff at tile 0 (i=0, j=312499), prime 1: cpu_parent=0 cuda_parent=1",
+      "log_sha256": "64cb275287c8bacad26e85f23b5b1ccf8a68fffca0ccf2b339553705c4ae61fc",
+      "radii": [
+        80000000,
+        80015782
+      ],
+      "requested_tiles": 512
+    },
+    "geo-flags-80000000": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K3 geo-flag parity",
+      "log_sha256": "cc875ee65ea7c0f79c7415ce9ea09e760b761240d41efd15d09aec6f57c59656",
+      "radii": [
+        80000000,
+        80015782
+      ],
+      "requested_tiles": 512
+    },
+    "k5-80000000": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K5 full TileOp parity",
+      "log_sha256": "15611d1b8d37451a86c44944d0b108670c233421c4c37bf15c609e517bc95105",
+      "radii": [
+        80000000,
+        80015782
+      ],
+      "requested_tiles": 512
+    },
+    "normal-72739560": {
+      "exit_code": 1,
+      "summary": "diff at tile 0 (i=0, j=284138), prime 10: cpu_parent=0 cuda_parent=10",
+      "log_sha256": "5a017808009b0de1178475fe9a48d135a1a86ecc5364388bc16d7d29b583fdef",
+      "radii": [
+        72739560,
+        72772328
+      ],
+      "requested_tiles": 512
+    },
+    "geo-flags-72739560": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K3 geo-flag parity",
+      "log_sha256": "cc875ee65ea7c0f79c7415ce9ea09e760b761240d41efd15d09aec6f57c59656",
+      "radii": [
+        72739560,
+        72772328
+      ],
+      "requested_tiles": 512
+    },
+    "k5-72739560": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K5 full TileOp parity",
+      "log_sha256": "15611d1b8d37451a86c44944d0b108670c233421c4c37bf15c609e517bc95105",
+      "radii": [
+        72739560,
+        72772328
+      ],
+      "requested_tiles": 512
+    }
+  }
+}

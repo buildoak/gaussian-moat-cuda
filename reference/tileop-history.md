@@ -33,7 +33,12 @@ I spent September and early October explaining how the computation actually work
 
 On 17 December, going back through the results for a final read, I learnt of John Tinsman's work. His [certificate record](https://doi.org/10.5281/zenodo.24600452) dates from 27 November. His [first preprint](https://doi.org/10.20944/preprints202612.0779.v1) appeared on 8 December. He reports the farthest prime reachable from the start for three jump limits. Readers of my paper now have the luxury of knowing where the walk ends while watching us spend quite alarming amounts of computation looking for a ring it cannot cross.
 
-The December paper gives the comparison in §6. The new tests starting at 66,869,528 were chosen **after** seeing his result. The May experiments and the October manuscript predate it. The [software citations](../CITING.md) distinguish the related implementations.
+I would like to put the dates on both sides of this story. The March draft and code, May results and October manuscript all predate the deposit. Two choices in this paper came **after** I saw John's results.
+
+* For jumps of six I put the first circle at 66,869,528, the very next integer after his answer. [How far could I get if somebody let me start there?](../verification/island/)
+* For jumps of length √34 I put the last circle at 24,289,458, the first whole number more than one jump past the prime in his table. I used [that very prime](../verification/source32/turn/) to see how much of my neighbour's land I needed.
+
+His §3.2 describes the part of the sieve he used. His references 7 and 8 point to the May results and my project page respectively. My §6.4 gives the comparison and [the software citations](../CITING.md) give the corresponding versions. The dated records establish who had made what public when. They don't tell us which lines of somebody else's program were run.
 
 ## How to check the dates
 

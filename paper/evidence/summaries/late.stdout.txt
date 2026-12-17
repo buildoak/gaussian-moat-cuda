@@ -1,0 +1,29 @@
+cuda-campaign-v2 v0.1
+  K_SQ: 40
+  R_inner: 840000000, R_outer: 840720896
+  offset: (0,0)
+  active tiles: 7263478353
+  produced tiles: 5596023359
+  ingested tiles: 5595879483
+  ingested columns: 1867294
+  telemetry: none
+  chunk-size: 200000
+  app batches: 28216
+  chunk_overshoot_tiles: 0
+  total_chunk_overshoot_tiles: 0
+  snapshot: disabled
+  early-exit: enabled (taken)
+  k1_cand_overflow_count: 0
+  k4_prime_overflow_count: 0
+  k4_group_overflow_count: 0
+  k5_port_overflow_count: 0
+  emitted_overflow_bit_count: 0
+  constants_hash: 7bcb02562f6875bea03a7339a8e60109554418b526bcf8b251292671a636eaf3
+  mr_witness_sha256: 92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c
+  grid-init:      3811 ms
+  cuda-k1-k5:   52630061 ms
+  compositor:   15848377 ms
+  snapshot:     disabled
+  total:        71493655 ms
+TIMING: t_grid=3.81193s t_tile_loop=52630.1s t_compositor=15848.4s t_snapshot=0s t_total=71493.7s n_tiles=7263478353 produced_tiles=5596023359 ingested_tiles=5595879483 app_batches=28216 dispatcher_chunks=28216 dispatcher_slabs=338592 chunk_overshoot_tiles=0 total_chunk_overshoot_tiles=0
+VERDICT: SPANNING

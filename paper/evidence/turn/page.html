@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Two primes on the same farm</title>
+<style>
+:root{--ink:#172f40;--green:#08776b;--muted:#45606e;--line:#c6d7dd;--red:#a03e20;--pale:#e6f3ef;font:16px/1.38 system-ui,sans-serif;color:var(--ink);background:white}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+main{max-width:950px;padding:clamp(10px,2.2vw,24px);margin:auto}
+header{border-left:4px solid var(--green);padding-left:12px}
+h1{font:600 clamp(1.35rem,3vw,1.7rem)/1.08 Georgia,serif;letter-spacing:-.02em;margin-bottom:8px}
+header p,figcaption,.hint{font-size:.91rem;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(17rem,1fr);align-items:center;gap:18px;margin:16px auto}
+button{background:white;border:1px solid #8ca4ad;border-radius:7px;padding:.4rem .55rem;min-height:40px;color:var(--ink);font:600 .92rem/1.25 system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button:hover:not([aria-pressed=true]){background:#edf4f5}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ac501b;outline-offset:3px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+svg{display:block;width:100%;max-height:380px;margin:auto}
+#keys{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1em;font-size:.85em;font-weight:550;line-height:1.3;margin-top:6px}
+b{font-weight:700}
+#keys span:first-child{color:var(--green)}
+#keys span:nth-child(2){color:var(--red)}
+#keys span:last-child{color:var(--muted)}
+#choices{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}
+label{display:flex;justify-content:space-between;font-weight:630;gap:.3em}
+input[type=range]{width:100%;margin:4px 0;height:36px;accent-color:var(--green);cursor:pointer}
+output{font-variant-numeric:tabular-nums;font-weight:650}
+#status{background:var(--pale);border-radius:8px;margin-top:15px;padding:14px}
+#status[data-open=false]{background:#fff1e8}
+#number{font:700 2.1rem/1 Georgia,serif;letter-spacing:-.02em;color:var(--green)}
+[data-open=false] #number{color:var(--red)}
+#caption{margin-top:9px}
+#view{margin:10px 0}
+details{border-top:1px solid var(--line);padding:11px 0}
+summary{font:600 1.07em/1.4 Georgia,serif;cursor:pointer}
+details p{max-width:68ch;font-size:.93rem;margin-top:9px}
+table{border-collapse:collapse;max-width:535px;width:100%;text-align:center;margin-top:12px;font-variant-numeric:tabular-nums;font-size:clamp(.75rem,2.6vw,.94rem)}
+td,th{padding:.4em .1em;border-bottom:1px solid var(--line)}
+th{text-align:left}
+td{min-width:1.72em}
+td:nth-child(5){background:#e1ebf8;font-weight:730;color:#214979}
+#legend{margin:0 0 5px}
+@media(max-width:645px){.layout{display:block;margin:12px 0}#controls{margin-top:15px}#status{margin-top:10px;padding:12px}svg{max-height:315px}button{font-size:.86rem}}
+</style>
+<body>
+<main>
+<header>
+<h1>How much of my neighbour’s farm do I need?</h1>
+<p>Start at E. Get to Z in 43 jumps of at most √34. Keep both primes in place and move the edge of the margin.</p>
+</header>
+<div class="layout">
+<figure>
+<nav aria-label="View"><button type="button" id="all" aria-pressed="false">From E</button><button type="button" id="turn" aria-pressed="true">Last nine jumps</button></nav>
+<svg id="plot" viewBox="0 0 448 366" role="img" aria-label="Shortest walks between the two primes"></svg>
+<figcaption id="keys"><span>● Open route from E</span><span>× Outside</span><span>○ Cut off on these walks</span></figcaption>
+</figure>
+<section id="controls">
+<p class="hint" id="view">The solid line is the fence. The dotted line is the farthest left we’re allowed to go.</p>
+<label for="margin">Margin <output for="margin" id="units">5 units</output></label>
+<input type="range" id="margin" min="0" max="18" step="1" value="5" aria-describedby="view">
+<div id="choices" aria-label="Try these margins">
+<button type="button" data-m="5" aria-pressed="true">5</button>
+<button type="button" data-m="16" aria-pressed="false">16</button>
+<button type="button" data-m="17" aria-pressed="false">17</button>
+<button type="button" data-m="18" aria-pressed="false">18</button>
+</div>
+<div id="status" aria-live="polite" aria-atomic="true" data-open="false">
+<p><output id="number" for="margin">0</output> <b>of 720 shortest walks</b></p>
+<p id="caption"></p>
+</div>
+</section>
+</div>
+<details>
+<summary>What if I take the long way round?</summary>
+<p>Write a zero on E. Give every other prime the fewest jumps it takes to get there from E, ignoring the fence altogether. Z gets 43. In one jump this number can change by at most one.</p>
+<p>Here are seven numbers you have to see. We’ve included every prime that got each number, even the ones that lead nowhere. They are all on the other side of the fence.</p>
+<table><tbody><tr id="steps"><th scope="row">Jumps</th></tr><tr id="bounds"><th scope="row">Nearest to fence</th></tr></tbody></table>
+<p>The closest prime labelled 38 is 17 units to the left. So a longer walk can’t help. We’ll still have to leave our five-unit margin for at least seven landings in a row.</p>
+</details>
+<p class="hint">In the actual calculation both farmers keep a margin of five. Ask the one on the left whether ports 11 and 13 are joined.</p>
+</main>
+<script>
+'use strict';
+const diagram=/* data */;
+/* app */
+</script>
+</body>
+</html>

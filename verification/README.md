@@ -1,5 +1,18 @@
 # Gaussian Moat Verification
 
+Here are four things I would try, in increasing order of patience.
+
+1. [Cross a ring in five jumps](../paper/evidence/four/). Then try getting to the first prime from zero.
+2. [Check a walk through 162,856 primes](direct-walk/) with the ordinary C++ checker. Every coordinate is in the repository.
+3. [Check that one particular component is cut off](island/). Here the object you get to inspect is a drawing of its boundary.
+4. [Visit every site of the annulus](direct-annulus/) or [start again at zero for K = 32](whole32/). Budget time for these two.
+
+The [paper](../paper/) derives the tests. The [December experiments](../paper/evidence/release/) and [origin search](../paper/evidence/source32/) show how they were used. The [Lean files](../formal/) cover the mathematics. The rest of this page describes the checks on individual campaign runs.
+
+You can also [count the primes the impala can get to](source32/CHECKER.md). For $K=34$ try these two cases before looking at a large disk. In the [first example](source32/turn/) we get from one prime to another in the same square via a neighbouring group with five ports. Count one of the local groups twice and the total is out by 249. The norms of a [different pair](source32/wrap/) lie on opposite sides of a power of two. Keep just the low 48 bits and the order is reversed.
+
+## Checking an annulus
+
 `verification/` is the independent checker surface for current static-annulus
 campaign evidence. It reads campaign artifacts, but it must not link against or
 import campaign `Grid`, `TileOp`, sieve, compositor, CUDA kernels, or validator
@@ -21,7 +34,7 @@ MOAT replay remain useful regression/debug tools outside the compact spine.
 
 ```bash
 cmake -S verification -B verification/build
-cmake --build verification/build -j
+cmake --build verification/build --parallel 2
 ctest --test-dir verification/build --output-on-failure
 ```
 
@@ -29,7 +42,7 @@ ctest --test-dir verification/build --output-on-failure
 
 | Tool | Role |
 |---|---|
-| `bz_exact_check` | Exact integer BZ check for square `K` values, currently K36. |
+| `bz_exact_check` | Both narrow boundary intervals in Appendix E, including nonsquare `K`. |
 | `boundary_semantics_test` | Axis, diagonal, collar, clipping, and geo predicate assertions. |
 | `tile_sample_check` | Independent production tile-sample checker. |
 | `span_cert_check` | Independent Gaussian-prime coordinate path checker. |
@@ -42,6 +55,29 @@ ctest --test-dir verification/build --output-on-failure
 
 `tile_sample_check` strengthens confidence in sampled production TileOps. It is
 not a global proof of a negative `MOAT` row.
+
+### Check the checker
+
+The smallest case I managed to get wrong fits on a line.
+
+~~~text
+(1,1) → (1,2)       (0,3)
+~~~
+
+Take K = 1 and draw circles of radii 1 and 3. The three primes in this octant have norms 2, 5 and 9. You can get from the inner band to the outer one in a single jump. A version of the CPU reference program only considered off-axis norms congruent to 1 modulo 4. I had thrown away the first prime. It reported `MOAT`.
+
+~~~sh
+verification/build/exact_global_uf --k-sq 1 --r-inner 1 --r-outer 3 --expect SPANNING
+verification/build/bz_exact_check --k-sq 1 --r-inner 1 --r-outer 3
+~~~
+
+The first command must find three primes, one edge and two components. The second must **fail** with exit code 1. The inner bad zone contains 2, 3 and 4, including the norm of $1+i$. That check used to begin eight below an unsigned upper bound of four. It examined no numbers at all. The two commands answer different questions.
+
+The [regression tests](test_annulus_numbers.py) build 117 tiny graphs by trial division and depth-first search and scan 306 pairs of intervals directly. They include radii smaller than the jump limit for the graph. The boundary test requires $1\leq K\leq r^2$ and $r<R$. The native tools require positive 32-bit values of K, r and R, and the bad-zone candidates must fit in an unsigned 64-bit word. A second [test](test_tile_numbers.py) checks the geometry and the integer fields of sampled reports.
+
+For a path, remove consecutive repetitions before checking. Every jump must have positive length. For a GPU run, also respect the [sieve's operating range](../paper/evidence/lost-crossing/). A CPU example close to zero is no test of the campaign kernels.
+
+### Older source and composition fixtures
 
 `source_prop_oracle` is the executable checker for source-propagation fixtures.
 The companion `source-prop-fixture.schema.json` mirrors the fixture shape and
@@ -84,6 +120,8 @@ Telemetry levels are `none`, `profile`, `audit`, and `full`.
 
 Sample classes are `geo_I`, `geo_O`, `axis`, `diagonal`, `high_pressure`, and
 `deterministic_random`.
+
+A tile can be on the axis and meet a collar. It is emitted once, with the name of the class that selected it. Population exhaustion counts every tile on the final list belonging to the class. When the radii are 101 and 11,319 and $K=34$, we see 45 of the 45 axis tiles. Only 43 have `axis` as their selection class. Two were already on the list. See the [rejection tests](test_coverage.py).
 
 ## Normalized Rows
 

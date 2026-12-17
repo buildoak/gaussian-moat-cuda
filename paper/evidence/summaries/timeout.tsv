@@ -1,0 +1,2 @@
+k_sq	label	nominal_r_inner	r_inner	bz_shift	width	r_outer	role	timeout_s	bz_rc	run_rc	verdict	active	produced	ingested	ingested_columns	early_exit_taken	total_s	cuda_s	compositor_s	grid_s	produce_ratio	ingest_ratio	overflow_total	emitted_overflow	elapsed_s	status
+40	w786432_840000000	840000000	840000000	0	786432	840786432	w786432_sparse	7200	0	124		0	0	0	0	0	0.000000000	0.000000000	0.000000000	0.000000000	0.000000000	0.000000000	0	0	7200	late_timeout_candidate

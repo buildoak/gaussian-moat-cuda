@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="246" viewBox="0 0 940 246" role="img" aria-labelledby="title desc">
+<title id="title">Thresholding a minimum spanning tree</title><desc id="desc">Synthetic Euclidean points A(0,0), B(0,2), C(2,1), D(6,1), E(7,3), F(8,0). Removing CD at the square root of ten leaves ABC and DEF, the same groups as all permitted jumps.</desc>
+<rect x="0" y="0" width="940" height="246" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="155" y="30" fill="#172F40" font-size="22" font-weight="700" text-anchor="middle">All permitted jumps</text>
+<path d="M 39,177 L 39,119" stroke="#08776B" stroke-width="3.8"  fill="none"/>
+<path d="M 39,177 L 97,148" stroke="#08776B" stroke-width="3.8"  fill="none"/>
+<path d="M 39,119 L 97,148" stroke="#08776B" stroke-width="3.8"  fill="none"/>
+<path d="M 213,148 L 242,90" stroke="#285C9D" stroke-width="3.8"  fill="none"/>
+<path d="M 213,148 L 271,177" stroke="#285C9D" stroke-width="3.8"  fill="none"/>
+<path d="M 242,90 L 271,177" stroke="#285C9D" stroke-width="3.8"  fill="none"/>
+<circle cx="39" cy="177" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="21" y="184" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<circle cx="39" cy="119" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="21" y="126" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<circle cx="97" cy="148" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="97" y="131" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<circle cx="213" cy="148" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="213" y="179" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<circle cx="242" cy="90" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="242" y="74" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<circle cx="271" cy="177" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="288" y="184" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">F</text>
+<text x="155" y="228" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">6 edges in two groups</text>
+<path d="M 312,54 L 312,193" stroke="#C7D3DA" stroke-width="1.5"  fill="none"/>
+<text x="470" y="30" fill="#172F40" font-size="22" font-weight="700" text-anchor="middle">Minimum spanning tree</text>
+<path d="M 354,177 L 354,119" stroke="#08776B" stroke-width="3.8"  fill="none"/>
+<path d="M 354,177 L 412,148" stroke="#08776B" stroke-width="3.8"  fill="none"/>
+<path d="M 528,148 L 557,90" stroke="#285C9D" stroke-width="3.8"  fill="none"/>
+<path d="M 528,148 L 586,177" stroke="#285C9D" stroke-width="3.8"  fill="none"/>
+<path d="M 412,148 L 528,148" stroke="#BC5029" stroke-width="3.8" stroke-dasharray="7 6" fill="none"/>
+<text x="470" y="131" fill="#BC5029" font-size="20" font-weight="700" text-anchor="middle">4 > √10</text>
+<circle cx="354" cy="177" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="336" y="184" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<circle cx="354" cy="119" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="336" y="126" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<circle cx="412" cy="148" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="412" y="131" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<circle cx="528" cy="148" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="528" y="179" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<circle cx="557" cy="90" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="557" y="74" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<circle cx="586" cy="177" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="603" y="184" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">F</text>
+<text x="470" y="228" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">Remove the long edge</text>
+<path d="M 627,54 L 627,193" stroke="#C7D3DA" stroke-width="1.5"  fill="none"/>
+<text x="785" y="30" fill="#172F40" font-size="22" font-weight="700" text-anchor="middle">Pruned tree</text>
+<path d="M 669,177 L 669,119" stroke="#08776B" stroke-width="3.8"  fill="none"/>
+<path d="M 669,177 L 727,148" stroke="#08776B" stroke-width="3.8"  fill="none"/>
+<path d="M 843,148 L 872,90" stroke="#285C9D" stroke-width="3.8"  fill="none"/>
+<path d="M 843,148 L 901,177" stroke="#285C9D" stroke-width="3.8"  fill="none"/>
+<circle cx="669" cy="177" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="651" y="184" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<circle cx="669" cy="119" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="651" y="126" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<circle cx="727" cy="148" r="7" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="727" y="131" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<circle cx="843" cy="148" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="843" y="179" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<circle cx="872" cy="90" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="872" y="74" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<circle cx="901" cy="177" r="7" fill="#285C9D" stroke="none" stroke-width="1.5"/>
+<text x="918" y="184" fill="#172F40" font-size="20" font-weight="700" text-anchor="middle">F</text>
+<text x="785" y="228" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">4 edges in the same groups</text>
+</g></svg>

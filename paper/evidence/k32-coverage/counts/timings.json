@@ -1,0 +1,326 @@
+{
+  "audit-w150000-first-moat-off16-ri2673071-ro2823071.profile.json": {
+    "sha256": "ec1d05749ed949376ee253c4f9806e1e7ee0ad84293edd02c3870ff75c199322",
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2673071,
+      "r_outer": 2823071,
+      "width": 150000
+    },
+    "region": "full-octant",
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "command": [
+      "--chunk-size=200000",
+      "--no-early-exit"
+    ],
+    "tiles": {
+      "active": 4951414,
+      "columns_ingested": 7798,
+      "ingested": 4951414,
+      "produced": 4951414
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "device": {
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    "build": {
+      "commit": "fc52edce6f48",
+      "cuda_arch": "sm_89"
+    },
+    "timings_seconds": {
+      "total": 59.080719236
+    },
+    "cuda_stage_timings_seconds": {
+      "k1_sieve": 7.75905798816681,
+      "mr": 18.06994275856018
+    },
+    "stats_v2": {
+      "tile_samples_written": 512
+    },
+    "bz": {
+      "override_used": true,
+      "checked": false
+    }
+  },
+  "audit-w150000-last-span-off0-ri2673055-ro2823055.profile.json": {
+    "sha256": "39fdfea8d33e21e6f52f24b0b6e372250ccbf52d2a04d6690dc877a26c7616f5",
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2673055,
+      "r_outer": 2823055,
+      "width": 150000
+    },
+    "region": "full-octant",
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "command": [
+      "--chunk-size=200000",
+      "--no-early-exit"
+    ],
+    "tiles": {
+      "active": 4951378,
+      "columns_ingested": 7798,
+      "ingested": 4951378,
+      "produced": 4951378
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "device": {
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    "build": {
+      "commit": "fc52edce6f48",
+      "cuda_arch": "sm_89"
+    },
+    "timings_seconds": {
+      "total": 59.341708906
+    },
+    "cuda_stage_timings_seconds": {
+      "k1_sieve": 7.757800846099853,
+      "mr": 17.905590829849245
+    },
+    "stats_v2": {
+      "tile_samples_written": 512
+    },
+    "bz": {
+      "override_used": true,
+      "checked": false
+    }
+  },
+  "audit-w200000-first-moat-off16-ri2623071-ro2823071.profile.json": {
+    "sha256": "502cbd337ffd34df0b62e97744324d9691147a86c7aa709fc5ae107041b42548",
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2623071,
+      "r_outer": 2823071,
+      "width": 200000
+    },
+    "region": "full-octant",
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "command": [
+      "--chunk-size=200000",
+      "--no-early-exit"
+    ],
+    "tiles": {
+      "active": 6538276,
+      "columns_ingested": 7798,
+      "ingested": 6538276,
+      "produced": 6538276
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "device": {
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    "build": {
+      "commit": "fc52edce6f48",
+      "cuda_arch": "sm_89"
+    },
+    "timings_seconds": {
+      "total": 78.484494254
+    },
+    "cuda_stage_timings_seconds": {
+      "k1_sieve": 10.27618512916565,
+      "mr": 24.142795276641845
+    },
+    "stats_v2": {
+      "tile_samples_written": 512
+    },
+    "bz": {
+      "override_used": true,
+      "checked": false
+    }
+  },
+  "audit-w200000-last-span-off0-ri2623055-ro2823055.profile.json": {
+    "sha256": "40453d02d7004598bbf274fa819bf665dd6367448b2ad9d2d5d6de35d0a2fd7b",
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2623055,
+      "r_outer": 2823055,
+      "width": 200000
+    },
+    "region": "full-octant",
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "command": [
+      "--chunk-size=200000",
+      "--no-early-exit"
+    ],
+    "tiles": {
+      "active": 6538188,
+      "columns_ingested": 7798,
+      "ingested": 6538188,
+      "produced": 6538188
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "device": {
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    "build": {
+      "commit": "fc52edce6f48",
+      "cuda_arch": "sm_89"
+    },
+    "timings_seconds": {
+      "total": 78.446594409
+    },
+    "cuda_stage_timings_seconds": {
+      "k1_sieve": 10.263593133926392,
+      "mr": 24.088949211120607
+    },
+    "stats_v2": {
+      "tile_samples_written": 512
+    },
+    "bz": {
+      "override_used": true,
+      "checked": false
+    }
+  },
+  "audit-w250000-first-moat-off16-ri2573071-ro2823071.profile.json": {
+    "sha256": "d7105f6698f9bbe95c117ccc7f2d0542ab472fab02e3870ebf3beb5e50d711c3",
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2573071,
+      "r_outer": 2823071,
+      "width": 250000
+    },
+    "region": "full-octant",
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "command": [
+      "--chunk-size=200000",
+      "--no-early-exit"
+    ],
+    "tiles": {
+      "active": 8095158,
+      "columns_ingested": 7798,
+      "ingested": 8095158,
+      "produced": 8095158
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "device": {
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    "build": {
+      "commit": "fc52edce6f48",
+      "cuda_arch": "sm_89"
+    },
+    "timings_seconds": {
+      "total": 97.839423001
+    },
+    "cuda_stage_timings_seconds": {
+      "k1_sieve": 12.768544160842895,
+      "mr": 30.030099945068354
+    },
+    "stats_v2": {
+      "tile_samples_written": 512
+    },
+    "bz": {
+      "override_used": true,
+      "checked": false
+    }
+  },
+  "audit-w250000-last-span-off0-ri2573055-ro2823055.profile.json": {
+    "sha256": "3f4e43315f6bb58a07f06f5290971be4197e85616bad12e9d1824e761f2c0dcc",
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2573055,
+      "r_outer": 2823055,
+      "width": 250000
+    },
+    "region": "full-octant",
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "command": [
+      "--chunk-size=200000",
+      "--no-early-exit"
+    ],
+    "tiles": {
+      "active": 8095146,
+      "columns_ingested": 7798,
+      "ingested": 8095146,
+      "produced": 8095146
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "device": {
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    "build": {
+      "commit": "fc52edce6f48",
+      "cuda_arch": "sm_89"
+    },
+    "timings_seconds": {
+      "total": 98.265846185
+    },
+    "cuda_stage_timings_seconds": {
+      "k1_sieve": 12.735590559005736,
+      "mr": 29.928303638458253
+    },
+    "stats_v2": {
+      "tile_samples_written": 512
+    },
+    "bz": {
+      "override_used": true,
+      "checked": false
+    }
+  }
+}

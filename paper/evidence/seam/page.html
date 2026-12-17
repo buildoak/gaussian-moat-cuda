@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How far out to come back?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;font:16px/1.5 system-ui,sans-serif;color:#18363e;font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}
+h1,h2{font:normal 29px/1.2 Georgia,serif;letter-spacing:-.02em}
+h2{font-size:24px;margin:0 0 10px}
+main{max-width:980px;margin:auto;padding:15px}
+p{margin:10px 0}
+header,.range,.keys,nav,.ticks,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:7px;justify-content:space-between}
+header{align-items:baseline}
+small,header span{font-size:14px;color:#435f66}
+button,input{font:600 15px/1.2 system-ui,sans-serif;min-height:44px;touch-action:manipulation;cursor:pointer}
+button{padding:7px 11px;background:white;color:#173a41;border:1px solid #98acad;border-radius:5px}
+nav{padding:4px;background:#eaf2f1;gap:4px;border-radius:7px;margin:12px 0}
+nav button{flex:1;border:0;background:transparent}
+button:hover:enabled{background:#daf0ea}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#173f42;color:white}
+:focus-visible{outline:3px solid #ab3513;outline-offset:3px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(256px,1fr);align-items:center;gap:20px}
+#map{max-width:604px;margin:auto}
+svg{display:block;width:100%;height:auto}
+#detail{border-left:3px solid #006552;padding:0 0 0 14px}
+#detail.wrong{border-color:#ab3513}
+.tags{margin-top:4px;justify-content:flex-start;gap:6px 17px;font-size:14px;color:#38565e}
+.tags span{display:inline-flex;align-items:center}
+.badge{display:inline-block;width:14px;height:14px;margin-right:5px;background:#006552;border-radius:50%}
+.old{border:3px solid #18363e;background:white}
+.ghost{border:2px solid #98acaf;background:white}
+.letter{display:inline-block;font-weight:650;color:#006552}
+.letter.q{color:#2059a2}
+strong{font-weight:650}
+#status{font-weight:650;color:#006552}
+.wrong #status{color:#a73213}
+.range{margin-top:16px;border-top:1px solid #c4d3d4;padding-top:12px}
+output,label{font-weight:660}
+output{color:#074e48}
+.keys{gap:5px}
+input{width:100%;margin:2px 0;accent-color:#006552}
+.ticks{font-size:14px;color:#435f66}
+details{margin-top:10px;border-top:1px solid #c4d3d4}
+summary{font-weight:650;color:#006552;cursor:pointer;padding:11px 0}
+#static{display:none}
+@media(max-width:775px){.wrap{grid-template-columns:1fr;gap:12px}#map{max-width:470px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:14px;padding:6px 4px}main{padding:10px}h1{font-size:26px}#detail{padding-left:9px}.keys{width:100%}.keys button{flex:1;padding:7px 5px}}
+@media print{.live{display:none}#static{display:block}}
+</style>
+<noscript><style>.live{display:none}#static{display:block}</style></noscript>
+<main>
+<header><h1>How far out to come back?</h1><span>Jump limit 2 &nbsp; · &nbsp; Stop at radius 16</span></header>
+<p>You got to <b class="letter">A = (8, 13)</b> from zero. You left the other three circled primes connected to each other. You couldn't get to them yet. Now go on. When can you get to <b class="letter q">Q = (1, 16)</b>?</p>
+<section class="live">
+<nav aria-label="What do we remember at the cut?">
+<button data-mode="full">Keep all three facts</button>
+<button data-mode="seed">Start on all four</button>
+<button data-mode="drop">Keep only A</button>
+<button data-mode="links">Erase old links</button>
+</nav>
+<div class="wrap">
+<div>
+<div id="map"></div>
+<div class="tags"><span><i class="badge old"></i>Kept at the cut</span><span><i class="badge"></i>Reached</span><span><i class="badge ghost"></i>Left out</span></div>
+</div>
+<div id="detail" aria-live="polite" aria-atomic="true"></div>
+</div>
+<div class="range">
+<label for="limit">Largest allowed norm &nbsp; <output id="out" for="limit"></output></label>
+<div class="keys" role="group" aria-label="Jump to a limit">
+<button data-limit="257">257</button><button data-limit="361">19²</button>
+<button data-limit="372">372</button><button data-limit="373">373</button>
+<button data-limit="400">20²</button>
+</div>
+</div>
+<input type="range" id="limit" min="257" max="400" step="1" value="372">
+<div class="ticks"><span>257 · Q fits</span><span>Distance squared</span><span>400</span></div>
+<details><summary>How could I know that I have to go this far?</summary>
+<p>Fold the plane into the region between the vertical axis and the diagonal. Try jumping from any of these eight primes to a prime outside the list.</p>
+<p>(2, 13), (1, 14), (2, 15), (4, 15), (1, 16), (2, 17), (5, 16), (5, 18).</p>
+<p>The only ways out are from (5, 18) to (7, 18) or (6, 19). The latter two have norms 373 and 397. To get in, you have to be able to get out. Every move is reversible.</p>
+<p>We draw the part of the plane near Q. The search uses every prime in the octant up to the limit. The rings show the contacts on the old disk. To continue we need to know where they are, which ones were connected in the disk and which ones we had reached.</p>
+</details>
+</section>
+<section id="static">
+<!--STATIC-->
+<p>At the cut we remember four primes in two groups. Only A has a path to zero so far. The walk to Q goes out to (7, 18) and then uses the connection between two of the other three primes.</p>
+</section>
+</main>
+<script>
+/*SCRIPT*/
+</script></html>

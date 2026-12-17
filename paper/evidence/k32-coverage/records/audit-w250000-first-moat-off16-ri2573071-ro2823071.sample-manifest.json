@@ -1,0 +1,163 @@
+{
+  "artifacts": {
+    "tile_sample_path": "/workspace/runs/k32-tsuchimura-style-widew-20260507/sampled-audits/audit-w250000-first-moat-off16-ri2573071-ro2823071.samples.jsonl"
+  },
+  "claim_id": "k32-r2573071-w250000",
+  "class_counts": {
+    "axis": 85,
+    "deterministic_random": 87,
+    "diagonal": 85,
+    "geo_I": 85,
+    "geo_O": 85,
+    "high_pressure": 85
+  },
+  "k_sq": 32,
+  "population_exhaustion": {
+    "axis": {
+      "population": 977,
+      "population_exhausted": false
+    },
+    "deterministic_random": {
+      "population": 8095158,
+      "population_exhausted": false
+    },
+    "diagonal": {
+      "population": 691,
+      "population_exhausted": false
+    },
+    "geo_I": {
+      "population": 10321,
+      "population_exhausted": false
+    },
+    "geo_O": {
+      "population": 11372,
+      "population_exhausted": false
+    },
+    "high_pressure": {
+      "population": 8095121,
+      "population_exhausted": false
+    }
+  },
+  "r_inner": 2573071,
+  "r_outer": 2823071,
+  "region": "full-octant",
+  "sample_count": 512,
+  "sample_plan": {
+    "classes": [
+      "geo_I",
+      "geo_O",
+      "axis",
+      "diagonal",
+      "high_pressure",
+      "deterministic_random"
+    ],
+    "emitted_count": 512,
+    "population_counts": {
+      "axis": 977,
+      "deterministic_random": 8095158,
+      "diagonal": 691,
+      "geo_I": 10321,
+      "geo_O": 11372,
+      "high_pressure": 8095121
+    },
+    "quota_status": {
+      "axis": {
+        "emitted": 85,
+        "population": 977,
+        "population_exhausted": false,
+        "quota": 85
+      },
+      "deterministic_random": {
+        "emitted": 87,
+        "population": 8095158,
+        "population_exhausted": false,
+        "quota": 87
+      },
+      "diagonal": {
+        "emitted": 85,
+        "population": 691,
+        "population_exhausted": false,
+        "quota": 85
+      },
+      "geo_I": {
+        "emitted": 85,
+        "population": 10321,
+        "population_exhausted": false,
+        "quota": 85
+      },
+      "geo_O": {
+        "emitted": 85,
+        "population": 11372,
+        "population_exhausted": false,
+        "quota": 85
+      },
+      "high_pressure": {
+        "emitted": 85,
+        "population": 8095121,
+        "population_exhausted": false,
+        "quota": 85
+      }
+    },
+    "quotas": {
+      "axis": 85,
+      "deterministic_random": 87,
+      "diagonal": 85,
+      "geo_I": 85,
+      "geo_O": 85,
+      "high_pressure": 85
+    },
+    "sample_class_counts": {
+      "axis": 85,
+      "deterministic_random": 87,
+      "diagonal": 85,
+      "geo_I": 85,
+      "geo_O": 85,
+      "high_pressure": 85
+    },
+    "seed": 17337059135924376547,
+    "target_count": 512
+  },
+  "schema_version": 2,
+  "seed": 17337059135924376547,
+  "selection": [
+    {
+      "class": "geo_I",
+      "description": "deterministic stratified geo_I tile sample",
+      "population_exhausted": false,
+      "target_count": 85
+    },
+    {
+      "class": "geo_O",
+      "description": "deterministic stratified geo_O tile sample",
+      "population_exhausted": false,
+      "target_count": 85
+    },
+    {
+      "class": "axis",
+      "description": "deterministic stratified axis tile sample",
+      "population_exhausted": false,
+      "target_count": 85
+    },
+    {
+      "class": "diagonal",
+      "description": "deterministic stratified diagonal tile sample",
+      "population_exhausted": false,
+      "target_count": 85
+    },
+    {
+      "class": "high_pressure",
+      "description": "deterministic stratified high_pressure tile sample",
+      "population_exhausted": false,
+      "target_count": 85
+    },
+    {
+      "class": "deterministic_random",
+      "description": "deterministic stratified deterministic_random tile sample",
+      "population_exhausted": false,
+      "target_count": 87
+    }
+  ],
+  "target_tile_samples": 512,
+  "telemetry_level": "audit",
+  "width": 250000
+}
