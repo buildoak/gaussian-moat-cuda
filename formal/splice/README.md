@@ -100,3 +100,7 @@ The resulting walk proves an **upper bound**. The separate breadth-first
 search in the enlarged union in Appendix D.4 gives the same number of jumps.
 It can choose different coordinates. This proof says nothing about a
 minimum across the whole annulus.
+
+For the [matching lower bounds in each union](../distance/), and the
+two minima between X and Y, use `formal/distance/verify.py --with-splice`
+from the repository root with Python 3.10 or newer.
