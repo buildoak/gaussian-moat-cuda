@@ -32,7 +32,7 @@ import postflight_orchestrate as pf  # noqa: E402
 
 ROOT = base.ROOT
 require = base.require
-WALL = {"k36": 3600, "k40": 16 * 3600, "probe36": 7200}
+WALL = {"k36": 3600, "k40": 16 * 3600, "probe36": 7200, "replay32": 90 * 60}
 EXACT = "--exact-integer-bz"
 OVERRIDE = "--allow-uncertified-boundary-band"
 IF_SPANNING = "--emit-span-cert-if-spanning"
@@ -50,6 +50,10 @@ PROBES = (
     ("edge36-w65536", 36, 66869528, 66935064, None),
 )
 OPT_IN = {"cal36-w15782", "cal36-w15790", "edge36-w65536"}
+# A fixed static-annulus workload. Each scan has a separate audit sample.
+REPLAY32 = tuple((f"replay32-{label}", 32, 101, 2823061, "MOAT")
+                 for label in ("warmup", "run1", "run2", "run3"))
+REPLAY32_GRID = "6ca3749164b077322d7523746b4566085d7844e2471ca4d9964382a398e28a65"
 
 
 def manifest(bundle, only=()):
@@ -65,10 +69,17 @@ def manifest(bundle, only=()):
         m["cuda_targets"].append("cuda_tile_capture")
     requested = [name.removesuffix("/audit") for name in only]
     probe = bundle == "probe36"
-    if probe:
-        m["seed_domain"] += "-probe36"
-    for name, k, ri, ro, verdict in (PROBES if probe else SPECS):
-        if (not probe and bundle != f"k{k}") or (requested and name not in requested):
+    if bundle == "replay32":
+        require(not requested, "replay32 requires the warmup and all three timed scans")
+        specs = REPLAY32
+    elif probe:
+        specs = PROBES
+    else:
+        specs = [spec for spec in SPECS if bundle == f"k{spec[1]}"]
+    if probe or bundle == "replay32":
+        m["seed_domain"] += "-" + bundle
+    for name, k, ri, ro, verdict in specs:
+        if requested and name not in requested:
             continue
         if probe and not requested and name in OPT_IN:
             continue
@@ -118,12 +129,43 @@ def plan(args):
                            for row in m["geometries"]]}
 
 
+def replay32_bands(ri, ro):
+    """Bisect the integer norms directly, independently of campaign radical rounding."""
+    require((ri, ro) == (101, 2823061), "unsupported K32 geometry")
+
+    def compare(n, x):
+        # Sign of n - (sqrt(x) + sqrt(32))². Check the sign before squaring.
+        d = n - x - 32
+        return -1 if d < 0 else d*d - 128*x
+
+    def first(predicate):
+        lo, hi = -1, 4 * ro**2
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if predicate(mid):
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
+    endpoint = 7969636944389
+    require(compare((ro - 1)**2, endpoint) <= 0 < compare(ro**2, endpoint), "K32 radius bracket")
+    # Inner band is open on the left. Outer band is closed on the left.
+    i, j = (first(lambda n: compare(n, x) > 0) for x in (ri**2 - 1, ri**2))
+    u, v = (first(lambda n: compare(x, n) <= 0) for x in (ro**2, ro**2 + 1))
+    # A Gaussian-prime norm is 2 or 1 modulo 4.
+    require(j == i + 1 and v == u + 1 and i % 4 == 3 and u % 4 == 0, "K32 boundary exclusion")
+    return [i], [u]
+
+
 def expected_bz(row):
     # At K=36 the inner upper endpoint is integral and the open lower
     # endpoint is between one and two units below it. The outer lower
     # endpoint is integral and its interval has width below one.
     k, ri, ro = (row[name] for name in ("k_sq", "r_inner", "r_outer"))
-    if k == 36:
+    if k == 32:
+        inner, outer = replay32_bands(ri, ro)
+    elif k == 36:
         end = (ri + 6) ** 2
         inner, outer = [end - 1, end], [(ro - 6) ** 2]
     else:
@@ -162,6 +204,9 @@ def validate_profile(profile, row, cmd, args, folder):
     arch = "sm_" + broad.gpu_architecture(args.expected_gpu)
     require(cmd.count(EXACT) == 1 and OVERRIDE not in cmd, "uncertified command")
     verdict = row["expected"]
+    if args.bundle == "replay32":
+        require(verdict == "MOAT" and profile.get("verdict") != "SPANNING",
+                "unexpected K32 crossing, inspect this scan before continuing")
     if args.bundle == "probe36":
         require(verdict is None and row["certificate"] is None and row["certificate_policy"] == "if-spanning",
                 "probe verdict must be open before execution")
@@ -183,6 +228,13 @@ def validate_profile(profile, row, cmd, args, folder):
     active = tiles["active"]
     require(type(active) is int and active > 0, "no active tiles")
     fields(tiles, dict(produced=active, ingested=active), "tiles")
+    if args.bundle == "replay32":
+        fields(tiles, dict(active=47772405, columns_ingested=7798), "K32 grid")
+        fields(profile.get("hashes"), dict(grid_hash_schema="tower_table_v1", grid=REPLAY32_GRID,
+                                           grid_hash=REPLAY32_GRID), "K32 grid")
+        fields(profile.get("stats_v2"), dict(geo_i_tiles=1), "K32 inner population")
+        elapsed = profile.get("timings_seconds", {}).get("total")
+        require(type(elapsed) in (int, float) and 0 < elapsed <= WALL["replay32"], "invalid K32 timer")
     paths = dict(sample_manifest_path=str(folder / "samples.manifest.json"),
                  tile_sample_path=str(folder / "samples.tiles.jsonl"),
                  span_cert_path=str(folder / "span-cert.json") if verdict == "SPANNING" else "")
@@ -216,6 +268,13 @@ def validate_samples(row, metadata, samples):
                           target_tile_samples=512), "manifest")
     fields(metadata.get("sample_plan"), dict(**sampling, emitted_count=512), "manifest.sample_plan")
     fields(metadata.get("artifacts"), dict(tile_sample_path=str(samples)), "manifest.artifacts")
+    if row["k_sq"] == 32:
+        # Every inner collar site lies below 107 in both coordinates. The
+        # axis prime (0,103) witnesses the sole eligible tile. Keep all 512.
+        fields(metadata.get("population_exhaustion", {}).get("geo_I"),
+               dict(population=1, population_exhausted=True), "K32 inner exhaustion")
+        fields(metadata.get("class_counts"), dict(geo_I=1, geo_O=85, axis=85, diagonal=85,
+               high_pressure=85, deterministic_random=171), "K32 sample allocation")
     seen = set()
     with samples.open() as stream:
         for i, line in enumerate(stream, 1):
@@ -225,8 +284,12 @@ def validate_samples(row, metadata, samples):
             tile = sample["tile"]
             key = (tile["i"], tile["j"])
             require(all(type(x) is int for x in key) and key not in seen, "duplicate or invalid tile")
+            if row["k_sq"] == 32:
+                require((sample.get("sample_class") == "geo_I") == (key == (0, 0)), "K32 inner sample")
             seen.add(key)
     require(len(seen) == 512, "512 distinct samples required")
+    if row["k_sq"] == 32:
+        require((0, 0) in seen, "missing K32 inner sample")
 
 
 def validate_boundary(text, row):
@@ -271,9 +334,9 @@ class PaperExperiment(broad.Experiment):
         # The old build harness also launches two CTest smoke cases and a
         # nonsquare diagnostic. Execute all three as strict integer checks.
         if Path(cmd[0]).name == "campaign_main_cuda":
-            if label == "diagnostic-smoke-k40":
+            if label in ("diagnostic-smoke-k32", "diagnostic-smoke-k40"):
                 cmd = [x for x in cmd if x != OVERRIDE]
-                label = "exact-smoke-k40"
+                label = label.replace("diagnostic-", "exact-")
             if label != "campaign":
                 cmd = [*cmd, EXACT]
                 if "--snapshot-out" in cmd:
@@ -411,7 +474,7 @@ class PaperExperiment(broad.Experiment):
                 accepted[row["id"]] = state["observed_verdict"]
                 state.update(execution_status="COMPLETED")
             except BaseException as exc:
-                if self.args.bundle == "probe36":
+                if self.args.bundle in ("probe36", "replay32"):
                     state.update(canonical_grade=None)
                 state.update(execution_status="TIMEOUT" if "timeout" in str(exc).lower() else "FAILED",
                              error=f"{type(exc).__name__}: {exc}")

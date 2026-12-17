@@ -266,6 +266,52 @@ class PaperTests(unittest.TestCase):
         with self.assertRaisesRegex(Error, "symlink"):
             paper.probe_certificate(self.root, row, "MOAT")
 
+    def replay32(self):
+        self.args.bundle = "replay32"
+        self.plan = paper.plan(self.args)
+        return self.experiment()
+
+    def test_replay32_fixed_sequence(self):
+        self.replay32()
+        self.assertEqual(self.plan["initial_build_ks"], [32])
+        self.assertEqual(self.plan["capture_commands"], [])
+        self.assertEqual(self.plan["manifest"]["kill_at_seconds"], 5400)
+        self.assertEqual(self.plan["manifest"]["known_nonsquare_test_failures"], [])
+        rows = self.plan["executions"]
+        self.assertEqual([r["id"] for r in rows],
+                         ["replay32-warmup", "replay32-run1", "replay32-run2", "replay32-run3"])
+        self.assertEqual([r["sample_seed"] for r in rows],
+                         [13971103112691592130, 4342401204238741835, 9262621938632954292, 2896008465357965691])
+        for row in rows:
+            self.assertEqual(paper.geometry(row), dict(k_sq=32, r_inner=101, r_outer=2823061, width=2822960))
+            self.assertEqual(row["expected"], "MOAT")
+            cmd = row["command"]
+            self.assertEqual(cmd.count(paper.EXACT), 1)
+            self.assertNotIn(paper.OVERRIDE, cmd)
+            self.assertNotIn("--emit-span-cert", cmd)
+            self.assertNotIn(paper.IF_SPANNING, cmd)
+            self.assertIn("--no-early-exit", cmd)
+            self.assertEqual(cmd[cmd.index("--tile-sample-count") + 1], "512")
+            self.assertEqual(cmd[cmd.index("--sample-seed") + 1], str(row["sample_seed"]))
+        self.plan["deadlines"]["campaign_deadline_unix"] = NOW + 5401
+        with self.assertRaises(Error):
+            self.experiment()
+        with self.assertRaises(Error):
+            paper.manifest("replay32", ["replay32-run1"])
+
+    def test_replay32_nonsquare_checks(self):
+        e = self.replay32()
+        self.assertEqual(paper.replay32_bands(101, 2823061), ([11375], [7969641470464]))
+        for inner, outer in [(100, 2823061), (101, 2823060), (101, 2823062)]:
+            with self.assertRaises(Error):
+                paper.replay32_bands(inner, outer)
+        with patch.object(paper.broad.Experiment, "process") as run:
+            e.process(["campaign_main_cuda", paper.OVERRIDE], self.root, "diagnostic-smoke-k32", 20)
+            self.assertEqual(run.call_args.args[0], ["campaign_main_cuda", paper.EXACT])
+            self.assertEqual(run.call_args.args[2], "exact-smoke-k32")
+            with self.assertRaises(Error):
+                e.process(["campaign_main_cuda", paper.OVERRIDE], self.root, "campaign", 20)
+
     def simulate_probe(self, experiment, verdicts, defect=None):
         """Simulate process boundaries while using the real profile, bundle and queue code."""
         pending = iter(verdicts)
@@ -297,19 +343,38 @@ class PaperTests(unittest.TestCase):
                                bz=paper.expected_bz(row), artifacts=paths,
                                stats_v2=dict(**paths, telemetry_level="audit", sample_seed=row["sample_seed"],
                                              sample_target_count=512, tile_samples_written=512))
+                if shape["k_sq"] == 32:
+                    profile.update(tiles=dict(active=47772405, produced=47772405, ingested=47772405,
+                                              columns_ingested=7798), timings_seconds=dict(total=600.0),
+                                   hashes=dict(grid_hash_schema="tower_table_v1", grid=paper.REPLAY32_GRID,
+                                               grid_hash=paper.REPLAY32_GRID))
+                    profile["stats_v2"]["geo_i_tiles"] = 1
+                    if defect == "grid":
+                        profile["tiles"]["columns_ingested"] -= 1
+                    if defect == "timer":
+                        profile["timings_seconds"]["total"] = 0
                 paper.base.write(folder / "profile.json", profile)
                 identity = dict(**shape, region="full-octant", schema_version=2, telemetry_level="audit",
-                                claim_id=f"k36-r{shape['r_inner']}-w{shape['width']}")
+                                claim_id=f"k{shape['k_sq']}-r{shape['r_inner']}-w{shape['width']}")
                 sampling = dict(seed=row["sample_seed"], target_count=512, rank_algorithm="tile-rank-v2")
-                paper.base.write(folder / "samples.manifest.json",
-                                 dict(**identity, seed=row["sample_seed"], sample_count=512, target_tile_samples=512,
-                                      sample_plan=dict(**sampling, emitted_count=512),
-                                      artifacts=dict(tile_sample_path=paths["tile_sample_path"])))
+                manifest = dict(**identity, seed=row["sample_seed"], sample_count=512, target_tile_samples=512,
+                                sample_plan=dict(**sampling, emitted_count=512),
+                                artifacts=dict(tile_sample_path=paths["tile_sample_path"]))
+                classes = [None] * 512
+                if shape["k_sq"] == 32:
+                    counts = dict(geo_I=1, geo_O=85, axis=85, diagonal=85, high_pressure=85, deterministic_random=171)
+                    geo = dict(population=1, population_exhausted=defect != "exhaustion")
+                    manifest.update(population_exhaustion=dict(geo_I=geo), class_counts=counts)
+                    classes = [name for name, n in counts.items() for _ in range(n)]
+                    if defect == "corner":
+                        classes[0], classes[1] = classes[1], classes[0]
+                paper.base.write(folder / "samples.manifest.json", manifest)
                 (folder / "samples.tiles.jsonl").write_text("".join(
-                    json.dumps(dict(**identity, sample_plan=sampling, tile=dict(i=i, j=0))) + "\n" for i in range(512)))
+                    json.dumps(dict(**identity, sample_plan=sampling, sample_class=name, tile=dict(i=i, j=0))) + "\n"
+                    for i, name in enumerate(classes)))
             elif label == "boundary":
                 bz = paper.expected_bz(row)
-                text = (f"BZ_I: candidate_count=2 candidates={bz['bz_i_candidates']}\n"
+                text = (f"BZ_I: candidate_count={bz['bz_i_candidate_count']} candidates={bz['bz_i_candidates']}\n"
                         f"BZ_O: candidate_count=1 candidates={bz['bz_o_candidates']}\n"
                         "PASS: no Gaussian-prime norms found in BZ_I union BZ_O")
             elif label == "tile-sample":
@@ -339,6 +404,26 @@ class PaperTests(unittest.TestCase):
         with patch.object(experiment, "process", side_effect=process), patch.object(paper.time, "monotonic", return_value=200):
             experiment.queue()
         return calls
+
+    def test_replay32_four_complete_audits(self):
+        e = self.replay32()
+        calls = self.simulate_probe(e, ["MOAT"] * 4)
+        self.assertEqual(calls, ["campaign", "boundary", "tile-sample", "postflight"] * 4)
+        for state in e.rows:
+            self.assertEqual(state["canonical_grade"], "TILE_SAMPLE_AUDIT_PASS")
+            self.assertEqual(state["manifested_regenerated_count"], 512)
+
+    def test_replay32_stops_on_unexpected_crossing_or_bad_audit(self):
+        base = self.root
+        for defect in ("crossing", "grid", "timer", "exhaustion", "corner"):
+            with self.subTest(defect=defect):
+                self.args.out = self.root = base / defect
+                e = self.replay32()
+                with self.assertRaises(Error):
+                    self.simulate_probe(e, ["SPANNING" if defect == "crossing" else "MOAT"], defect)
+                self.assertEqual(e.rows[0]["execution_status"], "FAILED")
+                self.assertIsNone(e.rows[0]["canonical_grade"])
+                self.assertEqual(e.rows[1]["execution_status"], "BLOCKED_DEPENDENCY")
 
     def test_probe_crossing_then_negative(self):
         e = self.probe("edge36-w65536", "edge36-w32768")
