@@ -107,6 +107,14 @@ def command(out, row, m):
     return [item for item in cmd if item != OVERRIDE] + [EXACT]
 
 
+def detector_command(cmd):
+    """Use the same complete scan and audit, without retaining a witness forest."""
+    require(cmd.count(IF_SPANNING) == 1 and cmd[-3] == IF_SPANNING and
+            cmd[-1] == EXACT and "--emit-span-cert" not in cmd and "--trace-spanning-path" not in cmd,
+            "expected a conditional certificate command")
+    return [*cmd[:-3], EXACT]
+
+
 def capture_commands(out, sha):
     return [[str(out / "build-k36/cuda_tile_capture")],
             [sys.executable, str(ROOT / base.CUDA / "scripts/check_tile_capture.py"),
@@ -119,14 +127,19 @@ def plan(args):
     campaign = broad.parse_utc(args.campaign_deadline_utc)
     seal = broad.parse_utc(args.seal_deadline_utc)
     require(campaign < seal, "seal deadline must follow campaign deadline")
+    runs = [{**row, "row_id": broad.row_id(row), "command": command(args.out, row, m)}
+            for row in m["geometries"]]
+    if getattr(args, "defer_trace", False):
+        require(args.bundle == "probe36", "--defer-trace is only for open probes")
+        for run in runs:
+            run["detector_command"] = detector_command(run["command"])
     return {"manifest": m, "source_sha": args.source_sha, "bundle": args.bundle,
             "expected_gpu": args.expected_gpu, "cuda_arch": "sm_" + m["cuda_arch"],
             "json_source_requested": str(args.json_source), "initial_build_ks": [m["geometries"][0]["k_sq"]],
             "deadlines": {"campaign_deadline_unix": campaign, "seal_deadline_unix": seal},
             "capture_commands": capture_commands(args.out, args.source_sha)
             if args.bundle in ("k36", "probe36") else [],
-            "executions": [{**row, "row_id": broad.row_id(row), "command": command(args.out, row, m)}
-                           for row in m["geometries"]]}
+            "executions": runs}
 
 
 def replay32_bands(ri, ro):
@@ -199,21 +212,31 @@ def geometry(row):
                 width=row["r_outer"] - row["r_inner"])
 
 
-def validate_profile(profile, row, cmd, args, folder):
+def validate_profile(profile, row, cmd, args, folder, *, first_pass=False):
     shape = geometry(row)
     arch = "sm_" + broad.gpu_architecture(args.expected_gpu)
     require(cmd.count(EXACT) == 1 and OVERRIDE not in cmd, "uncertified command")
     verdict = row["expected"]
+    detector = False
     if args.bundle == "replay32":
         require(verdict == "MOAT" and profile.get("verdict") != "SPANNING",
                 "unexpected K32 crossing, inspect this scan before continuing")
     if args.bundle == "probe36":
         require(verdict is None and row["certificate"] is None and row["certificate_policy"] == "if-spanning",
                 "probe verdict must be open before execution")
-        require(cmd.count(IF_SPANNING) == 1 and "--emit-span-cert" not in cmd
-                and cmd[-3:] == [IF_SPANNING, str(folder / "span-cert.json"), EXACT],
+        trace = row["command"]
+        require(trace.count(IF_SPANNING) == 1 and "--emit-span-cert" not in trace
+                and trace[-3:] == [IF_SPANNING, str(folder / "span-cert.json"), EXACT],
                 "conditional certificate command mismatch")
         verdict = profile.get("verdict")
+        if "detector_command" in row:
+            require(row["detector_command"] == detector_command(trace), "altered detector arguments")
+            detector = cmd == row["detector_command"]
+            require(detector or (cmd == trace and verdict == "SPANNING"), "wrong deferred trace command")
+            require(not detector or first_pass or verdict == "MOAT", "detector alone cannot certify a path")
+        else:
+            require(cmd == trace, "missing conditional certificate command")
+    require(not first_pass or detector, "first pass must use the detector")
     require(verdict in ("MOAT", "SPANNING"), "missing or invalid verdict")
     fields(profile, dict(radii=shape, region="full-octant", command=cmd, verdict=verdict,
                          telemetry_level="audit", early_exit_enabled=False, early_exit_taken=False,
@@ -237,7 +260,7 @@ def validate_profile(profile, row, cmd, args, folder):
         require(type(elapsed) in (int, float) and 0 < elapsed <= WALL["replay32"], "invalid K32 timer")
     paths = dict(sample_manifest_path=str(folder / "samples.manifest.json"),
                  tile_sample_path=str(folder / "samples.tiles.jsonl"),
-                 span_cert_path=str(folder / "span-cert.json") if verdict == "SPANNING" else "")
+                 span_cert_path=str(folder / "span-cert.json") if verdict == "SPANNING" and not detector else "")
     fields(profile.get("artifacts"), paths, "artifacts")
     fields(profile.get("stats_v2"), dict(**paths, telemetry_level="audit", sample_seed=row["sample_seed"],
            sample_target_count=512, tile_samples_written=512), "stats_v2")
@@ -457,9 +480,35 @@ class PaperExperiment(broad.Experiment):
                 stop = self.child_deadline - self.m["check_seconds"]
                 cap = min(row["audit_cap"], stop - time.monotonic())
                 require(cap > 0, "campaign deadline leaves no time for required checks")
-                cmd = row["command"]
+                cmd = row.get("detector_command", row["command"])
                 result = self.process(cmd, folder, "campaign", cap, stop)
                 profile = pf.load_json(folder / "profile.json")
+                if "detector_command" in row:
+                    # Only the positive branch needs stored stitch edges. Preserve
+                    # the first pass intact and require a matching, checked path.
+                    v = validate_profile(profile, row, cmd, self.args, folder, first_pass=True)
+                    cert = folder / "span-cert.json"
+                    require(not cert.exists() and not cert.is_symlink(), "stale detector certificate")
+                    if v == "SPANNING":
+                        state["detector"] = dict(external_wall_seconds=result["elapsed_seconds"],
+                            peak_group_rss_bytes=result["peak_group_rss_bytes"], observed_verdict=v,
+                            profile_sha256=base.digest(folder / "profile.json"))
+                        first = folder / "detector"
+                        base.fresh(first)
+                        for path in list(folder.iterdir()):
+                            if path != first:
+                                require(path.is_file() and not path.is_symlink(), "unexpected detector artifact")
+                                path.rename(first / path.name)
+                        self.event("replay-for-certificate", id=row["id"])
+                        cmd = row["command"]
+                        cap = min(row["audit_cap"], stop - time.monotonic())
+                        require(cap > 0, "no time for certificate replay")
+                        result = self.process(cmd, folder, "campaign", cap, stop)
+                        profile = pf.load_json(folder / "profile.json")
+                        require(profile.get("verdict") == v, "detector and certificate replay disagree")
+                        for name in ("samples.manifest.json", "samples.tiles.jsonl"):
+                            require(base.digest(first / name) == base.digest(folder / name),
+                                    "detector and replay samples differ")
                 state.update(external_wall_seconds=result["elapsed_seconds"], observed_verdict=profile.get("verdict"),
                              peak_group_rss_bytes=result["peak_group_rss_bytes"])
                 self.checks(row, folder, cmd, profile, state)
@@ -575,6 +624,9 @@ def main(argv=None):
                              "probe36 accepts cal36-w15782 through cal36-w15790 and edge36-w32768 or "
                              "edge36-w65536. The two calibration endpoints and 65536 require explicit selection. "
                              "When both edge widths are selected, double only after a verified crossing.")
+    parser.add_argument("--defer-trace", action="store_true",
+                        help="probe36 only. Run the complete detector first, then repeat crossings "
+                             "with path tracing and require a certificate and identical samples.")
     parser.add_argument("--expected-gpu", required=True, choices=tuple(broad.GPU_ARCHITECTURES))
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--out", type=Path, required=True)

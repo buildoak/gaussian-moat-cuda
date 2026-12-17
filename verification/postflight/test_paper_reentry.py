@@ -325,12 +325,13 @@ class PaperTests(unittest.TestCase):
                 verdict = next(pending)
                 shape = paper.geometry(row)
                 cert = folder / "span-cert.json"
-                paths = dict(span_cert_path=str(cert) if verdict == "SPANNING" else "",
+                emit = verdict == "SPANNING" and paper.IF_SPANNING in cmd
+                paths = dict(span_cert_path=str(cert) if emit else "",
                              sample_manifest_path=str(folder / "samples.manifest.json"),
                              tile_sample_path=str(folder / "samples.tiles.jsonl"))
                 if defect == "path":
                     paths["span_cert_path"] = str(folder / "other.json")
-                if verdict == "SPANNING":
+                if emit:
                     paper.base.write(cert, dict(**shape, schema_version=1, region="full-octant",
                                                path=[dict(a=10, b=20)]))
                 profile = dict(radii=shape, command=cmd, region="full-octant", verdict=verdict,
@@ -424,6 +425,38 @@ class PaperTests(unittest.TestCase):
                 self.assertEqual(e.rows[0]["execution_status"], "FAILED")
                 self.assertIsNone(e.rows[0]["canonical_grade"])
                 self.assertEqual(e.rows[1]["execution_status"], "BLOCKED_DEPENDENCY")
+
+    def test_deferred_probe_requires_a_certified_replay(self):
+        self.args.defer_trace = True
+        with self.assertRaisesRegex(Error, "only for open probes"):
+            paper.plan(self.args)
+        e = self.probe("edge36-w32768", "edge36-w65536")
+        for entry in self.plan["executions"]:
+            self.assertEqual(entry["detector_command"], entry["command"][:-3] + [paper.EXACT])
+        calls = self.simulate_probe(e, ["SPANNING", "SPANNING", "MOAT"])
+        self.assertEqual(calls.count("campaign"), 3)
+        self.assertEqual(calls.count("span-cert"), 1)
+        self.assertEqual([r["canonical_grade"] for r in e.rows], ["SPAN_PROOF_PASS", "TILE_SAMPLE_AUDIT_PASS"])
+        first = self.root / "rows" / e.rows[0]["id"] / "detector"
+        self.assertEqual(e.rows[0]["detector"]["profile_sha256"], paper.base.digest(first / "profile.json"))
+        self.assertNotIn("detector", e.rows[1])
+        self.assertFalse((first / "span-cert.json").exists())
+        row = self.plan["executions"][0]
+        with self.assertRaisesRegex(Error, "cannot certify"):
+            paper.validate_profile(paper.pf.load_json(first / "profile.json"), row, row["detector_command"],
+                                   self.args, first.parent)
+
+    def test_deferred_probe_refuses_inconsistency(self):
+        self.args.defer_trace = True
+        e = self.probe("cal36-w15787")
+        with self.assertRaisesRegex(Error, "disagree"):
+            self.simulate_probe(e, ["SPANNING", "MOAT"])
+        self.assertIsNone(e.rows[0]["canonical_grade"])
+        e = self.probe("cal36-w15788")
+        self.plan["executions"][0]["detector_command"].insert(1, "--trace-spanning-path")
+        with self.assertRaisesRegex(Error, "altered detector"):
+            self.simulate_probe(e, ["MOAT"])
+        self.assertIsNone(e.rows[0]["canonical_grade"])
 
     def test_probe_crossing_then_negative(self):
         e = self.probe("edge36-w65536", "edge36-w32768")
