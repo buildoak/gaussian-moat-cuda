@@ -40,6 +40,7 @@ def examples() -> None:
     print("\nWhat did we keep from the large runs?")
     py(EVIDENCE / "replay.py", "--inventory")
     py(RELEASE / "verify.py", "--inventory")
+    py(RELEASE / "overlap.py")
     py(EVIDENCE / "frontier/check.py")
     py(EVIDENCE / "source32/timers.py")
     py(VERIFY / "whole32/replay.py")
@@ -75,6 +76,7 @@ def compiled(build: Path, tmp: Path) -> None:
     py(RELEASE / "stitch.py", "--checker", stitch)
     py(RELEASE / "hardware.py")
     py(RELEASE / "diagnostics.py", "--build", build)
+    py(EVIDENCE / "lost-crossing/gpu.py", "--checks", build)
     py(EVIDENCE / "source32/replay.py", "--build", build)
     py(VERIFY / "island/verify.py")
     py(VERIFY / "island/puncture.py")
@@ -98,7 +100,7 @@ def main() -> None:
         parser.error("keep Python assertions enabled")
     build = args.native.resolve() if args.native else None
     if build:
-        for tool in ("bz_exact_check", "tile_sample_check", "span_cert_check",
+        for tool in ("bz_exact_check", "tile_sample_check", "exact_global_uf", "span_cert_check",
                      "postflight_check", "source32_check"):
             binary = build / tool
             if not binary.is_file() or not os.access(binary, os.X_OK):

@@ -83,6 +83,32 @@ Each crossing also has 512 sample reports. Each trace run reproduced the corresp
 
 Across `baseline`, `corrected`, `spread`, `a100`, `probe-start` and `probe` I have 24 completed audits on 12 annuli. That is 12,288 sample reports in the graded rows. Count a location only once per annulus and I get 7,732. The 13 positive rows contain eight distinct coordinate files. The other 11 rows are negative scans with sampled audits.
 
+## Twice around the big ring
+
+Try typing 855,000,001. That is where I started the ring of width 262,144 for jumps up to √40 in [May](../../../reference/archive/campaign-ledgers/k40-w524288-fine-and-855000001-audit-20260516.md). The GPU program couldn't check the two boundary intervals for this jump size. There was a separate calculation and a command line switch to let the job run.
+
+So I made the program check them and did the whole job again. The two candidates are 731,025,012,524,989,651 and 731,473,325,851,695,567. Divide each by four. Both leave a remainder of three. You can settle that part in your head.
+
+| Complete scan | May | December |
+|---|---:|---:|
+| Source | `7ddbc3f25d7f` | `9380e08b4d70` |
+| Columns read | 2,362,351 | 2,362,351 |
+| Tiles made and read | 2,689,814,835 | 2,689,814,835 |
+| Seconds in the engine | 32,931.843 | 31,018.998 |
+| Reports rebuilt independently | 512 | 512 |
+| General selections / different columns | 87 / 16 | 87 / 87 |
+| Crossing detected | No | No |
+
+Both used an RTX 4090. The hosts and builds differ. Both the seed and the ranking rule changed. Use the K36 example above to see what happens with the seed fixed.
+
+How many different locations did we check? Of the 85 shared by both files, 67 came from the pressure class, nine from the axis and nine from the diagonal. All 85 pairs of reports agree. That leaves us with 939 different locations. The other 2,689,813,896 could still harbour a mistake.
+
+```sh
+python3 -B paper/evidence/release/overlap.py
+```
+
+The last five lines in [runs.csv](measurements/runs.csv) are four [K32 repetitions](../source32/) and this K40 run. That brings this file to 29 runs on 14 annuli. Of the 14,848 sampled reports, 10,041 refer to distinct combinations of annulus and tile address. We have 13 positive rows with eight different coordinate files, and 16 negative scans with samples. The [weighted counts](../source32/) have their own records.
+
 ## Can we save six entries?
 
 Take the worked tile from Appendix A.5 and the one below it. The 22 ports on the common face have only 16 distinct labels on either side. What if I drop all but the first occurrence of each number?

@@ -46,7 +46,7 @@ For the CPU checks of recorded GPU results, add CMake 3.22+, a C++20 compiler wi
 ~~~sh
 cmake -S verification -B build/verify -DCMAKE_BUILD_TYPE=Release
 cmake --build build/verify --parallel 2 --target bz_exact_check \
-    tile_sample_check span_cert_check postflight_check source32_check
+    tile_sample_check span_cert_check postflight_check source32_check exact_global_uf
 python3 -B paper/check.py --walks --native build/verify
 ~~~
 

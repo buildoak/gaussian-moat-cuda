@@ -293,3 +293,9 @@ replay32,replay32-run3,tile-rank-v2,axis,85,1,0,0,7798
 replay32,replay32-run3,tile-rank-v2,diagonal,85,85,101,7578,7798
 replay32,replay32-run3,tile-rank-v2,high_pressure,85,85,156,7256,7798
 replay32,replay32-run3,tile-rank-v2,deterministic_random,171,168,50,7672,7798
+k40,k40-moat,tile-rank-v2,geo_I,85,85,21394,2339051,2362351
+k40,k40-moat,tile-rank-v2,geo_O,85,85,22266,2318359,2362351
+k40,k40-moat,tile-rank-v2,axis,85,1,0,0,2362351
+k40,k40-moat,tile-rank-v2,diagonal,85,85,2361639,2362348,2362351
+k40,k40-moat,tile-rank-v2,high_pressure,85,85,85662,2346138,2362351
+k40,k40-moat,tile-rank-v2,deterministic_random,87,87,24001,2361258,2362351

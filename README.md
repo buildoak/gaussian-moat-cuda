@@ -51,7 +51,7 @@ I use **K** for the square of the longest jump. A crossing means that *some* pri
 | 36 | Start the ring at 80,000,000. What's the largest whole number of units I can get across? | [15,787 units.](paper/evidence/release/) At 15,788 none of the reachable primes gets close enough to the outer circle. |
 | 36 | What if I start at 72,739,560? | [32,752 units.](verification/direct-annulus/) The May run tested 32,768. |
 | 36 | Can I find a long walk just beyond the reported reach of the origin? | [62,636 primes.](verification/island/) I can also give you a small boundary to check why the impala can't use this path. |
-| 40 | Can I find a barrier for jumps of length √40? | [A ring from 855,000,001 to 855,262,145](reference/archive/campaign-ledgers/k40-w524288-fine-and-855000001-audit-20260516.md) took 2,689,814,835 tiles. |
+| 40 | Can I find a barrier for jumps of length √40? | [A ring from 855,000,001 to 855,262,145](reference/archive/campaign-ledgers/k40-w524288-fine-and-855000001-audit-20260516.md) took 2,689,814,835 tiles. [I did it again in December.](paper/evidence/release/#twice-around-the-big-ring) |
 | 40 | Can you guess one jump out of 162,855 if I tell you just the last prime? | [Give it a try.](paper/evidence/exit/) |
 | 40 | What if I take that jump away? | [Move the outer circle half a unit](paper/evidence/finish/) and see what happens to three different ways of crossing the ring. |
 

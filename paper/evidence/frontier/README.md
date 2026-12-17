@@ -48,4 +48,4 @@ With just Python, run `python3 -B paper/evidence/frontier/check.py` to replay th
 
 At the far end of the first calibration scan the largest possible integer $x$ is 56,579,702. The last right face is already at 56,579,840. Its entire strip is empty. The saved final census therefore tells us there are **zero** live components. We can still give you the [10,332 primes of a crossing](../witnesses/k36-r80000000-w15782.json).
 
-The program checks this explanation of the empty final frontier in each of the 36 December records from the [release](../release/) and [counting](../source32/) measurements. In 17 of them a crossing had already been found. The records give the final count. Finding the peak in a large run would require more than the surviving samples.
+The program checks this explanation of the empty final frontier in each of the 37 December records from the [release](../release/) and [counting](../source32/) measurements. In 17 of them a crossing had already been found. The records give the final count. Finding the peak in a large run would require more than the surviving samples.

@@ -214,7 +214,7 @@ def main(root, direct):
         if R == 8192:
             require(seq[7][4:7] == (177, 62, 30) and seq[-1][2:4] == (1721, 74), "example")
     require(
-        (len(terminal), sum(s for _, s in terminal), min(x for x, _ in terminal)) == (36, 17, 67),
+        (len(terminal), sum(s for _, s in terminal), min(x for x, _ in terminal)) == (37, 17, 67),
         "December census totals",
     )
     print(

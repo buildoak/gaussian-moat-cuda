@@ -35,6 +35,10 @@ For the last three rows, all four tools ran on `cuda_tile_capture`. Each produce
 
 Where did 8,055 come from? The worked tile has 8,192 slots and 2,506 primes. That leaves 5,686 unwritten positions at four bytes apiece and the same number of unwritten parent indices at two bytes apiece. Count the 32-byte sectors touched by either tail, rounding each up separately. This one tile gives 711 + 356. Across all seven tiles I get 5,368 + 2,687 = 8,055. The count agrees with the tool's summary. Only the first 100 detailed errors were printed.
 
+## The larger run
+
+I repeated the three 512-tile comparisons at K = 40 with radii 855,000,001 and 855,262,145. [All three passed](hardware/k40-cuda_vs_cpu_diff.json). This is one set of 512 evenly spaced jobs examined in three ways. The [separate production sample](README.md#twice-around-the-big-ring) selects its own addresses, including tiles on the collars and high-pressure tiles. The debug program asks the campaign's CPU code for the answers. The production sample goes through a different implementation.
+
 ## Check the saved observations on a CPU
 
 ```sh
