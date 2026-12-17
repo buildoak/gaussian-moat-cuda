@@ -171,6 +171,14 @@ def replay32_bands(ri, ro):
     return [i], [u]
 
 
+def census_architecture(k, expected_gpu):
+    # The K34 measurement can also be built with the Blackwell image.
+    # Keep the allowlist of the frozen campaign bundles unchanged.
+    if k == 34 and expected_gpu == "NVIDIA GeForce RTX 5090":
+        return "120"
+    return broad.gpu_architecture(expected_gpu)
+
+
 def expected_bz(row):
     # At K=36 the inner upper endpoint is integral and the open lower
     # endpoint is between one and two units below it. The outer lower
@@ -178,6 +186,17 @@ def expected_bz(row):
     k, ri, ro = (row[name] for name in ("k_sq", "r_inner", "r_outer"))
     if k == 32:
         inner, outer = replay32_bands(ri, ro)
+    elif k == 34:
+        require((ri, ro) == (101, 24289458), "unsupported K34 geometry")
+        # Bracket both ends of each radical. Inner is open on the left,
+        # outer on the right. An even norm above 2 cannot be prime here.
+        from math import isqrt
+        a, b = ri**2, ro**2
+        p, q = isqrt(136*a), isqrt(136*b)
+        require(p*p < 136*(a-1) < (p+1)**2 and
+                q*q < 136*(b+1) < (q+1)**2, "K34 boundary brackets")
+        inner, outer = [a+k+p], [b+k-q]
+        require(inner == [11412] and outer == [589977486672476], "K34 boundary exclusion")
     elif k == 36:
         end = (ri + 6) ** 2
         inner, outer = [end - 1, end], [(ro - 6) ** 2]
@@ -214,7 +233,7 @@ def geometry(row):
 
 def validate_profile(profile, row, cmd, args, folder, *, first_pass=False):
     shape = geometry(row)
-    arch = "sm_" + broad.gpu_architecture(args.expected_gpu)
+    arch = "sm_" + census_architecture(row["k_sq"], args.expected_gpu)
     require(cmd.count(EXACT) == 1 and OVERRIDE not in cmd, "uncertified command")
     verdict = row["expected"]
     detector = False
@@ -258,6 +277,15 @@ def validate_profile(profile, row, cmd, args, folder, *, first_pass=False):
         fields(profile.get("stats_v2"), dict(geo_i_tiles=1), "K32 inner population")
         elapsed = profile.get("timings_seconds", {}).get("total")
         require(type(elapsed) in (int, float) and 0 < elapsed <= WALL["replay32"], "invalid K32 timer")
+    if args.bundle == "source34":
+        require(row["k_sq"] == 34 and verdict == "MOAT", "unexpected K34 verdict")
+        fields(tiles, dict(active=3535361206, columns_ingested=67091), "K34 grid")
+        grid = "ab2b50d3b0091d6dca4ef5c45f73bf080ccee7f1f9037b04919d42e4d4d0a458"
+        fields(profile.get("hashes"), dict(grid_hash_schema="tower_table_v1", grid=grid,
+                                           grid_hash=grid), "K34 grid")
+        fields(profile.get("stats_v2"), dict(geo_i_tiles=1), "K34 inner population")
+        elapsed = profile.get("timings_seconds", {}).get("total")
+        require(type(elapsed) in (int, float) and 0 < elapsed < 24*3600, "invalid K34 timer")
     paths = dict(sample_manifest_path=str(folder / "samples.manifest.json"),
                  tile_sample_path=str(folder / "samples.tiles.jsonl"),
                  span_cert_path=str(folder / "span-cert.json") if verdict == "SPANNING" and not detector else "")
@@ -291,13 +319,13 @@ def validate_samples(row, metadata, samples):
                           target_tile_samples=512), "manifest")
     fields(metadata.get("sample_plan"), dict(**sampling, emitted_count=512), "manifest.sample_plan")
     fields(metadata.get("artifacts"), dict(tile_sample_path=str(samples)), "manifest.artifacts")
-    if row["k_sq"] == 32:
+    if row["k_sq"] in (32, 34):
         # Every inner collar site lies below 107 in both coordinates. The
         # axis prime (0,103) witnesses the sole eligible tile. Keep all 512.
         fields(metadata.get("population_exhaustion", {}).get("geo_I"),
-               dict(population=1, population_exhausted=True), "K32 inner exhaustion")
+               dict(population=1, population_exhausted=True), "disk inner exhaustion")
         fields(metadata.get("class_counts"), dict(geo_I=1, geo_O=85, axis=85, diagonal=85,
-               high_pressure=85, deterministic_random=171), "K32 sample allocation")
+               high_pressure=85, deterministic_random=171), "disk sample allocation")
     seen = set()
     with samples.open() as stream:
         for i, line in enumerate(stream, 1):
@@ -307,12 +335,12 @@ def validate_samples(row, metadata, samples):
             tile = sample["tile"]
             key = (tile["i"], tile["j"])
             require(all(type(x) is int for x in key) and key not in seen, "duplicate or invalid tile")
-            if row["k_sq"] == 32:
-                require((sample.get("sample_class") == "geo_I") == (key == (0, 0)), "K32 inner sample")
+            if row["k_sq"] in (32, 34):
+                require((sample.get("sample_class") == "geo_I") == (key == (0, 0)), "disk inner sample")
             seen.add(key)
     require(len(seen) == 512, "512 distinct samples required")
-    if row["k_sq"] == 32:
-        require((0, 0) in seen, "missing K32 inner sample")
+    if row["k_sq"] in (32, 34):
+        require((0, 0) in seen, "missing disk inner sample")
 
 
 def validate_boundary(text, row):

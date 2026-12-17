@@ -10,10 +10,21 @@
 
 namespace campaign {
 
-// K=32, full zero-offset octant, inner radius 101, 477 < outer <= 2823061.
-// The independent disk calculation establishes that all 59 inner marks
-// are reachable from zero. This single-shell diagnostic uses that fact
-// exactly once. It does not produce a source-death certificate.
+// Every off-axis Gaussian prime in this shell has odd squared distance
+// congruent to 1 modulo 4. On an axis the distance squared is an odd
+// prime squared. The prime of norm two lies in the separate initial disk.
+// At K=34 this lets 50-bit distances and 16-bit positions share one word.
+constexpr std::uint64_t source32_max_norm(std::uint64_t key) noexcept {
+  if (key == 0) return 0;
+  if constexpr (k_sq_value == 34) return ((key >> 16) << 2) | 1;
+  return key >> 16;
+}
+
+// Full zero-offset octant, inner radius 101, outer at least 478.
+// K=32 up to 2,823,061 has 59 inner marks. K=34 up to 24,289,458 has 60.
+// The independent disk calculation checks that every inner mark is
+// reachable from zero. This single-shell diagnostic uses that fact once.
+// It does not produce a source-death certificate.
 //
 // The census counts points in the shell. To recover the population from
 // zero, add the separately checked 634 primes strictly inside radius 101.

@@ -97,10 +97,10 @@ target_include_directories(campaign
 
 target_compile_definitions(campaign PUBLIC K_SQ=${K_SQ})
 
-option(SOURCE32 "Build the single-shell K32 census diagnostic" OFF)
+option(SOURCE32 "Build the single-shell census diagnostic for K=32 or K=34" OFF)
 if(SOURCE32)
-  if(NOT K_SQ STREQUAL "32")
-    message(FATAL_ERROR "SOURCE32 requires -DK_SQ=32")
+  if(NOT K_SQ MATCHES "^(32|34)$")
+    message(FATAL_ERROR "SOURCE32 requires -DK_SQ=32 or -DK_SQ=34")
   endif()
   target_sources(campaign PRIVATE src/source32_reduce.cpp)
   add_executable(test_source32_reduce tests/test_source32_reduce.cpp)

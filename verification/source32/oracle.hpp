@@ -1,6 +1,6 @@
 #pragma once
 
-// A direct reference for one K=32 octant. No campaign or CUDA includes.
+// Direct references for K=32 and K=34 in one octant. No campaign or CUDA includes.
 #include "independent_moat.hpp"
 
 #include <deque>
@@ -13,7 +13,6 @@ using moat_verify::RowConfig;
 using moat_verify::TileCoord;
 
 inline constexpr u64 inner = 101;
-inline constexpr u64 full = 2823061;
 inline constexpr u64 control_limit = 16384;
 inline constexpr u64 side = moat_verify::kTileSide;
 
@@ -52,11 +51,12 @@ struct Direct {
 };
 
 // Sieve the ordinary integers and flood the lattice itself. For the prefix,
-// first jumps start at zero. For controls, only the 59 independently reached
+// first jumps start at zero. For controls, only the independently reached
 // collar sites are seeds. Ignore the origin in both populations.
-inline Direct flood(u64 radius, bool prefix = false) {
+inline Direct flood(std::uint32_t k_sq, u64 radius, bool prefix = false) {
+  require(k_sq == 32 || k_sq == 34, "unsupported jump for direct control");
   require(radius <= control_limit && (!prefix || radius == 107), "direct control radius");
-  const u64 collar_end = inner * inner + 32 + moat_verify::isqrt_u64(128 * inner * inner);
+  const u64 collar_end = inner * inner + k_sq + moat_verify::isqrt_u64(4 * k_sq * inner * inner);
   const u64 hi = prefix ? collar_end : radius * radius;
   const u64 lo = prefix ? 0 : inner * inner;
   std::vector<bool> prime(hi + 1, true);
@@ -83,14 +83,14 @@ inline Direct flood(u64 radius, bool prefix = false) {
       unseen[id] = true;
       ++result.population;
       if (inner * inner <= n && n <= collar_end) ++result.collar;
-      if (n <= (prefix ? 32 : collar_end)) seeds.push_back(id);
+      if (n <= (prefix ? k_sq : collar_end)) seeds.push_back(id);
     }
   }
   std::vector<int> jumps;
   for (int dx = -5; dx <= 5; ++dx) {
     for (int dy = -5; dy <= 5; ++dy) {
       const int d = dx * dx + dy * dy;
-      if (d > 0 && d <= 32) jumps.push_back(dx * stride + dy);
+      if (d > 0 && d <= static_cast<int>(k_sq)) jumps.push_back(dx * stride + dy);
     }
   }
   for (const int start : seeds) {
@@ -131,7 +131,7 @@ struct Census {
 
 // Sort a strip *before* finding its components. The independent DSU keeps
 // the least index as representative, so the roots are already in port order.
-inline void build_faces(const std::vector<moat_verify::Prime>& primes,
+inline void build_faces(std::uint32_t k_sq, const std::vector<moat_verify::Prime>& primes,
                         const TileCoord& tile,
                         const std::vector<std::size_t>& label,
                         moat_verify::Dsu& local, moat_verify::TileOpLite& wire) {
@@ -144,7 +144,7 @@ inline void build_faces(const std::vector<moat_verify::Prime>& primes,
     };
     std::vector<std::size_t> strip;
     for (std::size_t i = 0; i < primes.size(); ++i) {
-      if (moat_verify::on_face_strip(primes[i], tile, face, 32)) strip.push_back(i);
+      if (moat_verify::on_face_strip(primes[i], tile, face, k_sq)) strip.push_back(i);
     }
     std::sort(strip.begin(), strip.end(), [&](auto i, auto k) { return key(i) < key(k); });
     moat_verify::Dsu sub(strip.size());
@@ -153,7 +153,7 @@ inline void build_faces(const std::vector<moat_verify::Prime>& primes,
       for (std::size_t k = i + 1; k < strip.size(); ++k) {
         if (key(strip[k]).first - key(strip[i]).first > 5) break;
         const auto& q = primes[strip[k]];
-        if (moat_verify::within_k({p.a, p.b}, {q.a, q.b}, 32)) sub.unite(i, k);
+        if (moat_verify::within_k({p.a, p.b}, {q.a, q.b}, k_sq)) sub.unite(i, k);
       }
     }
     for (std::size_t i = 0; i < strip.size(); ++i) {
@@ -183,7 +183,7 @@ inline Census reconstruct(const TileCoord& tile, const RowConfig& row) {
     for (std::size_t k = i + 1; k < n; ++k) {
       const auto& q = primes[k];
       if (q.b - p.b > 5) break;
-      if (moat_verify::within_k({p.a, p.b}, {q.a, q.b}, 32)) local.unite(i, k);
+      if (moat_verify::within_k({p.a, p.b}, {q.a, q.b}, row.k_sq)) local.unite(i, k);
     }
   }
 
@@ -193,7 +193,7 @@ inline Census reconstruct(const TileCoord& tile, const RowConfig& row) {
     const auto root = local.find(i);
     if (moat_verify::geo_inner(p.norm_sq, row)) marked[root] = true;
     if (marked[root] || moat_verify::geo_outer(p.norm_sq, row) ||
-        moat_verify::on_any_face_strip(p, tile, 32)) visible[root] = true;
+        moat_verify::on_any_face_strip(p, tile, row.k_sq)) visible[root] = true;
   }
 
   Census out;
@@ -226,13 +226,18 @@ inline Census reconstruct(const TileCoord& tile, const RowConfig& row) {
       continue;
     }
     const auto slot = label[root] - 1;
-    // At radius 2,823,061 the squared norm needs only 43 bits.
-    const u64 key = (p.norm_sq << 16) | (u64(x) << 8) | u64(y);
+    // K=34 needs 50 bits for n, leaving only 14 for the two coordinates.
+    // The norm is 1 modulo 4 throughout this shell, even for axial primes.
+    // The K=32 format keeps the original uncompressed norm.
+    require(p.norm_sq % 4 == 1, "unexpected prime norm");
+    const u64 high = row.k_sq == 34 ? (p.norm_sq - 1) / 4 : p.norm_sq;
+    require(high < (u64{1} << 48), "peak does not fit the census key");
+    const u64 key = (high << 16) | (u64(x) << 8) | u64(y);
     ++out.count[slot];
     out.max_key[slot] = std::max(out.max_key[slot], key);
   }
   if (primes.empty()) out.wire.tile_flags = 2;
-  build_faces(primes, tile, label, local, out.wire);
+  build_faces(row.k_sq, primes, tile, label, local, out.wire);
   return out;
 }
 }  // namespace source32_check

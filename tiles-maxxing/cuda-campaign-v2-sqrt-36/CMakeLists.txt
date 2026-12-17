@@ -61,7 +61,8 @@ add_library(campaign_cuda STATIC
 )
 
 # The ordinary 256-byte wire stays unchanged. The diagnostic builds a
-# second record stream and is dormant until --source32 is requested.
+# second record stream. Enable it with --source32 or --source34,
+# matching the squared jump limit of the build.
 if(SOURCE32)
   target_sources(campaign_cuda PRIVATE src/source32.cu)
   target_compile_definitions(campaign_cuda PUBLIC SOURCE32=1)

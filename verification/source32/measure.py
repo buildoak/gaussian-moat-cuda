@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute one opt-in source32 measurement, with a separate annulus audit."""
+"""Execute one optional K32 or K34 disk census, with a separate annulus audit."""
 import argparse
 import hashlib
 import json
@@ -16,10 +16,10 @@ import paper_reentry as paper  # noqa: E402
 
 pf = paper.pf
 require = paper.require
-OUTER = 2823061
+OUTER = {32: 2823061, 34: 24289458}
 SEEDS = dict(warmup=13971103112691592130, run1=4342401204238741835,
              run2=9262621938632954292, run3=2896008465357965691)
-CONTROLS = {f"r{x}": x for x in (478, 768, 2048, 8192)}
+CONTROLS = {f"r{x}": x for x in (478, 768, 2048, 8192, 11319)}
 
 
 def save(dest, data):
@@ -29,6 +29,9 @@ def save(dest, data):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--overlap", action="store_true",
+                   help="K=34 only, process each completed batch during the next dispatch")
+    p.add_argument("--k-sq", type=int, choices=(32, 34), default=32)
     p.add_argument("case", choices=(*CONTROLS, *SEEDS))
     p.add_argument("--driver", type=Path, required=True)
     p.add_argument("--checks", type=Path, required=True)
@@ -40,28 +43,38 @@ def main():
     require(re.fullmatch("[0-9a-f]{40}", args.source_sha), "supply the full build commit")
     # The full profile check needs the architecture even on a fresh build.
     # Fail before spending a scan on an unsupported GPU name.
-    paper.broad.gpu_architecture(args.expected_gpu)
+    k = args.k_sq
+    paper.census_architecture(k, args.expected_gpu)
+    require(not args.overlap or k == 34, "overlapped census requires K34")
+    tag = f"source{k}"
     folder = args.out.resolve() / args.case
     vb = args.checks.resolve()
     driver = args.driver.resolve()
     require(driver.is_file() and vb.is_dir(), "missing build")
     full = args.case in SEEDS
-    ro = CONTROLS.get(args.case, OUTER)
-    seed = SEEDS.get(args.case, 32)
-    args.bundle = "replay32"
+    ro = CONTROLS.get(args.case, OUTER[k])
+    seed = SEEDS.get(args.case, k)
+    args.bundle = "replay32" if k == 32 else tag
+    if k == 34 and full:
+        require(args.stop_unix is not None, "supply an absolute stop for the large disk")
     verdict = "MOAT" if full else "SPANNING"
-    row = dict(k_sq=32, r_inner=101, r_outer=ro, expected=verdict, sample_seed=seed)
+    row = dict(k_sq=k, r_inner=101, r_outer=ro, expected=verdict, sample_seed=seed)
     profile_path = folder / "profile.json"
     samples = folder / "samples.tiles.jsonl"
     manifest = folder / "samples.manifest.json"
-    census = folder / "source32.json"
+    census = folder / f"{tag}.json"
     cert = None if full else folder / "span-cert.json"
-    cmd = [str(driver), "--k-sq", "32", "--r-inner", "101", "--r-outer", str(ro),
+    cmd = [str(driver), "--k-sq", str(k), "--r-inner", "101", "--r-outer", str(ro),
            "--region", "full-octant", "--chunk-size", "200000", "--telemetry", "audit",
            "--profile", str(profile_path), "--no-early-exit", "--tile-sample-count", "512",
            "--sample-seed", str(seed), "--sample-manifest", str(manifest),
            "--tile-sample-out", str(samples), "--exact-integer-bz",
-           "--source32", "--source32-out", str(census)]
+           f"--{tag}", f"--{tag}-out", str(census)]
+    if args.overlap:
+        cmd.append("--overlap-compositor")
+        if not full:
+            # The larger controls use several batches, with some full columns taller than sixteen.
+            cmd[cmd.index("--chunk-size")+1] = "16"
     if cert:
         cmd.extend([paper.IF_SPANNING, str(cert)])
     folder.mkdir(parents=True, exist_ok=False)
@@ -101,7 +114,7 @@ def main():
             profile["host_tileop_counters"]["emitted_overflow_bit_count"] == 0, "overflow")
     _, text = run("boundary", [sys.executable, "-B",
                                paper.ROOT / "tiles-maxxing/cpp-campaign-v2/scripts/bz_check.py",
-                               "--k-sq", "32", "--r-inner", "101", "--r-outer", ro])
+                               "--k-sq", str(k), "--r-inner", "101", "--r-outer", ro])
     if full:
         paper.validate_profile(profile, row, cmd, args, folder)
         paper.validate_boundary(text, row)
@@ -112,7 +125,8 @@ def main():
             "wrong sample count")
     if cert:
         run("span-cert", [vb / "span_cert_check", cert])
-    _, checked = run("census", [vb / "source32_check", "--outer", ro,
+    args_k = ["--k-sq", k] if k == 34 else []
+    _, checked = run("census", [vb / "source32_check", *args_k, "--outer", ro,
                                  "--census", census, "--samples", samples])
     paper.fields(json.loads(checked), dict(status="DIAGNOSTIC_NON_CLAIM",
                                            direct_shell_check=not full, prefix_checked=True,

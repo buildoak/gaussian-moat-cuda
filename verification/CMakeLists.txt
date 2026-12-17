@@ -268,6 +268,11 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME tile_numbers_py
     COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_tile_numbers.py
             $<TARGET_FILE:tile_sample_check>)
+  add_test(NAME tile_sample_overlap
+    COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_coverage.py
+      $<TARGET_FILE:tile_sample_check>)
+  add_test(NAME census_grid_py
+    COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/source32/test_disk.py)
   add_test(NAME postflight_k36_reentry_py
     COMMAND ${Python3_EXECUTABLE} -B -m unittest discover
             -s ${CMAKE_CURRENT_SOURCE_DIR}/postflight -p test_k36_reentry.py)

@@ -132,6 +132,9 @@ struct ColumnBatch {
 
   std::vector<campaign::TileCoord> tiles;
   std::vector<Column> columns;
+#ifdef SOURCE32
+  std::vector<campaign::Source32Tile> census;
+#endif
 
   void clear() {
     tiles.clear();
@@ -143,6 +146,9 @@ struct BatchDispatchResult {
   std::vector<ColumnBatch::Column> columns;
   std::vector<campaign::TileCoord> coords;
   std::vector<campaign::TileOp> tileops;
+#ifdef SOURCE32
+  std::vector<campaign::Source32Tile> census;
+#endif
   cuda_campaign::DispatchStats dispatch;
   Duration cuda = Duration::zero();
   std::uint64_t produced_tiles = 0;
@@ -456,7 +462,8 @@ void print_help(const char* prog) {
       << "  --sample-seed=N        Override deterministic sample seed\n"
       << "  --exact-integer-bz     Require an exact clean boundary check for any K\n"
 #ifdef SOURCE32
-      << "  --source32 --source32-out <path>  Count from the checked K32 disk (diagnostic)\n"
+      << "  " << source32::option << " " << source32::output
+      << " <path>  Count from the checked K" << source32::k << " disk (diagnostic)\n"
 #endif
       << "  --allow-uncertified-boundary-band\n"
       << "                         Allow diagnostics without a clean BZ record\n"
@@ -1028,6 +1035,20 @@ class StratifiedTileSampler {
     }
   }
 
+  static auto membership(const campaign::TileCoord& coord, bool has_i, bool has_o,
+                         std::uint64_t pressure) {
+    std::array<bool, static_cast<std::size_t>(SampleClass::kCount)> member{};
+    member[static_cast<std::size_t>(SampleClass::kGeoI)] = has_i;
+    member[static_cast<std::size_t>(SampleClass::kGeoO)] = has_o;
+    member[static_cast<std::size_t>(SampleClass::kAxis)] = coord.i == 0;
+    member[static_cast<std::size_t>(SampleClass::kDiagonal)] =
+        coord.j == coord.i;
+    member[static_cast<std::size_t>(SampleClass::kHighPressure)] =
+        pressure > 0;
+    member[static_cast<std::size_t>(SampleClass::kDeterministicRandom)] = true;
+    return member;
+  }
+
   void consider(const campaign::TileCoord& coord,
                 const campaign::TileOp& op,
                 bool has_i,
@@ -1039,16 +1060,7 @@ class StratifiedTileSampler {
 #endif
                 ) {
     const std::uint64_t pressure = tile_pressure_score(op);
-    std::array<bool, static_cast<std::size_t>(SampleClass::kCount)> member{};
-    member[static_cast<std::size_t>(SampleClass::kGeoI)] = has_i;
-    member[static_cast<std::size_t>(SampleClass::kGeoO)] = has_o;
-    member[static_cast<std::size_t>(SampleClass::kAxis)] = coord.i == 0;
-    member[static_cast<std::size_t>(SampleClass::kDiagonal)] =
-        coord.j == coord.i;
-    member[static_cast<std::size_t>(SampleClass::kHighPressure)] =
-        pressure > 0;
-    member[static_cast<std::size_t>(SampleClass::kDeterministicRandom)] = true;
-
+    const auto member = membership(coord, has_i, has_o, pressure);
     for (SampleClass sample_class : kSampleClassOrder) {
       const std::size_t idx = static_cast<std::size_t>(sample_class);
       if (!member[idx]) continue;
@@ -1652,20 +1664,28 @@ void write_sample_artifacts(
   nlohmann::json population_exhaustion = nlohmann::json::object();
   const nlohmann::json quotas = sampler.quotas_json();
   const nlohmann::json populations = sampler.population_counts_json();
-  const std::size_t total_unique_population =
-      populations.at(sample_class_name(SampleClass::kDeterministicRandom))
-          .get<std::size_t>();
-  const bool global_population_exhausted =
-      samples.size() >= total_unique_population;
+  // Every emitted tile is assigned to just one class. For exhaustion
+  // it counts in *all* eligible classes. In particular (0,0) belongs
+  // to the axis and diagonal even if geo_I took it first.
+  std::array<std::size_t, static_cast<std::size_t>(SampleClass::kCount)> covered{};
+  for (const auto& point : samples) {
+    const auto member = StratifiedTileSampler::membership(
+        point.coord, tile_has_any_flag(point.tileop.inner_flags),
+        tile_has_any_flag(point.tileop.outer_flags), point.pressure_score);
+    for (std::size_t idx = 0; idx < covered.size(); ++idx)
+      covered[idx] += member[idx];
+  }
+  nlohmann::json coverage = nlohmann::json::object();
   for (SampleClass sample_class : kSampleClassOrder) {
     const char* name = sample_class_name(sample_class);
     const std::size_t quota = quotas.at(name).get<std::size_t>();
     const std::size_t population = populations.at(name).get<std::size_t>();
     const std::size_t emitted = class_counts.at(name).get<std::size_t>();
-    // When the grid has fewer than 512 jobs we may have taken the whole
-    // population even if the fallback stratum exceeded its own quota.
-    const bool exhausted = global_population_exhausted ||
-                           (emitted < quota && population <= emitted);
+    const auto represented = covered[static_cast<std::size_t>(sample_class)];
+    if (represented < emitted || represented > population)
+      throw std::runtime_error("sample coverage disagrees with population");
+    const bool exhausted = represented == population;
+    coverage[name] = represented;
     quota_status[name] = {
         {"quota", quota},
         {"population", population},
@@ -1709,6 +1729,7 @@ void write_sample_artifacts(
           "deterministic_random"}},
         {"quotas", quotas},
         {"population_counts", populations},
+        {"covered_counts", coverage},
         {"sample_class_counts", class_counts},
         {"quota_status", quota_status},
         {"emitted_count", samples.size()}}},
@@ -2008,6 +2029,21 @@ bool ingest_empty_column(std::int32_t i,
   return false;
 }
 
+void log_census_progress([[maybe_unused]] const RunStats& stats) {
+#ifdef SOURCE32
+  if (source32::k == 34 && stats.census &&
+      (stats.app_batches == 1 || stats.app_batches % 32 == 0)) {
+    std::cerr << "source34 progress"
+              << " batches=" << stats.app_batches
+              << " ingested=" << stats.ingested_tiles
+              << " columns=" << stats.ingested_columns
+              << " unix=" << std::chrono::duration_cast<std::chrono::seconds>(
+                     std::chrono::system_clock::now().time_since_epoch()).count()
+              << "\n";
+  }
+#endif
+}
+
 bool flush_batch(ColumnBatch& batch,
                  cuda_campaign::TileBatchDispatcher& dispatcher,
                  campaign::StreamingCompositor& compositor,
@@ -2078,6 +2114,7 @@ bool flush_batch(ColumnBatch& batch,
     }
   }
 
+  log_census_progress(stats);
   batch.clear();
   return false;
 }
@@ -2092,7 +2129,14 @@ BatchDispatchResult dispatch_batch(
 
   auto cuda_start = Clock::now();
   dispatcher.dispatch(batch.tiles.data(), batch.tiles.size(),
-                      result.tileops.data(), &result.dispatch);
+                      result.tileops.data(), &result.dispatch
+#ifdef SOURCE32
+                      , batch.census.empty() ? nullptr : batch.census.data()
+#endif
+                      );
+#ifdef SOURCE32
+  result.census = std::move(batch.census);
+#endif
   result.cuda = Clock::now() - cuda_start;
   result.emitted_overflow_tileops =
       count_emitted_overflow_tileops(result.tileops);
@@ -2103,8 +2147,13 @@ BatchDispatchResult dispatch_batch(
 
 std::future<BatchDispatchResult> launch_dispatch(
     ColumnBatch& batch,
-    cuda_campaign::TileBatchDispatcher& dispatcher) {
+    cuda_campaign::TileBatchDispatcher& dispatcher,
+    [[maybe_unused]] RunStats& stats) {
   ColumnBatch dispatch_batch_input;
+#ifdef SOURCE32
+  if (stats.census)
+    dispatch_batch_input.census = stats.census->take_buffer(batch.tiles.size());
+#endif
   dispatch_batch_input.tiles = std::move(batch.tiles);
   dispatch_batch_input.columns = std::move(batch.columns);
   batch.clear();
@@ -2129,6 +2178,10 @@ bool ingest_dispatch_result(BatchDispatchResult result,
   stats.app_batches += 1;
   stats.emitted_overflow_tileops += result.emitted_overflow_tileops;
   accumulate_dispatch_stats(stats.dispatch, result.dispatch);
+#ifdef SOURCE32
+  if (stats.census)
+    stats.census->accept_buffer(std::move(result.census), result.tileops.size());
+#endif
   account_tile_stats_and_samples(result.coords, result.tileops,
                                  stats.produced_tiles - result.produced_tiles,
                                  stats, sampler, r_inner, r_outer);
@@ -2138,6 +2191,9 @@ bool ingest_dispatch_result(BatchDispatchResult result,
     const std::span<const campaign::TileOp> column_tileops(
         result.tileops.data() + static_cast<std::ptrdiff_t>(offset),
         column.tile_count);
+#ifdef SOURCE32
+    if (stats.census) stats.census->ingest(column.i, column_tileops, offset);
+#endif
 
     auto comp_start = Clock::now();
     compositor.ingest_column(column.i, column_tileops);
@@ -2153,6 +2209,7 @@ bool ingest_dispatch_result(BatchDispatchResult result,
     }
   }
 
+  log_census_progress(stats);
   return false;
 }
 
@@ -2188,12 +2245,12 @@ bool submit_batch_and_ingest_ready(
   }
 
   if (!in_flight.has_value()) {
-    in_flight = launch_dispatch(batch, dispatcher);
+    in_flight = launch_dispatch(batch, dispatcher, stats);
     return false;
   }
 
   BatchDispatchResult ready = take_in_flight_result(in_flight);
-  in_flight = launch_dispatch(batch, dispatcher);
+  in_flight = launch_dispatch(batch, dispatcher, stats);
   if (ingest_dispatch_result(std::move(ready), compositor, timings, stats,
                              r_inner, r_outer, sampler, early_exit_enabled)) {
     discard_in_flight_result(in_flight);
@@ -2324,10 +2381,10 @@ int main(int argc, char** argv) {
     } else if (a == "--no-early-exit") {
       no_early_exit = true;
 #ifdef SOURCE32
-    } else if (a == "--source32") {
+    } else if (a == source32::option) {
       if (source32_enabled) return 2;
       source32_enabled = true;
-    } else if (take_val("--source32-out", val)) {
+    } else if (take_val(source32::output, val)) {
       if (source32_path || val.empty()) return 2;
       source32_path = val;
 #endif
@@ -2412,7 +2469,7 @@ int main(int argc, char** argv) {
 #ifdef SOURCE32
   if (source32_enabled != source32_path.has_value() ||
       (source32_enabled && (!k_sq || !r_inner || !r_outer || !region_spec))) {
-    std::cerr << "Error: source32 requires both options and a complete geometry\n";
+    std::cerr << "Error: source census requires both options and a complete geometry\n";
     return 2;
   }
 #endif
@@ -2516,13 +2573,20 @@ int main(int argc, char** argv) {
 
 #ifdef SOURCE32
   if (source32_enabled) {
-    if (*k_sq != 32 || *r_inner != 101 || *r_outer < 478 || *r_outer > 2823061 ||
+    if (*k_sq != source32::k || *r_inner != 101 || *r_outer < 478 ||
+        *r_outer > source32::largest ||
         *region_spec != "full-octant" || !no_early_exit || snapshot_path ||
         telemetry_level != TelemetryLevel::kAudit || !profile_path ||
         tile_sample_count != 512 || !exact_integer_bz || allow_uncertified_boundary_band) {
-      std::cerr << "Error: source32 requires K32, [101, R] with 478 <= R <= 2823061, "
+      std::cerr << "Error: source census requires K" << source32::k
+                << ", [101, R] with 478 <= R <= " << source32::largest << ", "
                 << "full-octant, --no-early-exit, --profile, --exact-integer-bz, "
                 << "512 audit samples and no snapshot\n";
+      return 2;
+    }
+    if (source32::k == 34 && *r_outer > 16384 &&
+        (span_cert_path || trace_spanning || trace_spanning_path)) {
+      std::cerr << "Error: the K34 disk census cannot retain a spanning trace\n";
       return 2;
     }
     try {
@@ -2540,7 +2604,12 @@ int main(int argc, char** argv) {
     return 2;
   }
 
-  if (overlap_compositor && sample_artifacts_enabled) {
+  // Other campaign modes retain the existing serial sampling contract.
+  bool overlap_census = false;
+#ifdef SOURCE32
+  overlap_census = source32_enabled && source32::k == 34;
+#endif
+  if (overlap_compositor && sample_artifacts_enabled && !overlap_census) {
     std::cerr << "Error: --overlap-compositor is not supported with "
               << "--telemetry=audit/full sample emission\n";
     return 2;
@@ -2699,6 +2768,7 @@ int main(int argc, char** argv) {
 
     ColumnBatch batch;
     if (overlap_compositor) {
+      auto* audit = sampler ? &*sampler : nullptr;
       std::optional<std::future<BatchDispatchResult>> in_flight;
       try {
         for (std::int32_t i = grid.i_min; i <= grid.i_max; ++i) {
@@ -2706,13 +2776,13 @@ int main(int argc, char** argv) {
           if (column_tiles == 0) {
             if (submit_batch_and_ingest_ready(batch, in_flight, dispatcher,
                                               compositor, timings, run_stats,
-                                              *r_inner, *r_outer, nullptr,
+                                              *r_inner, *r_outer, audit,
                                               early_exit_enabled)) {
               break;
             }
             if (drain_in_flight_and_ingest(in_flight, compositor, timings,
                                            run_stats, *r_inner, *r_outer,
-                                           nullptr, early_exit_enabled)) {
+                                           audit, early_exit_enabled)) {
               break;
             }
             if (ingest_empty_column(i, compositor, nullptr, timings, run_stats,
@@ -2726,7 +2796,7 @@ int main(int argc, char** argv) {
               batch.tiles.size() + column_tiles > chunk_size) {
             if (submit_batch_and_ingest_ready(batch, in_flight, dispatcher,
                                               compositor, timings, run_stats,
-                                              *r_inner, *r_outer, nullptr,
+                                              *r_inner, *r_outer, audit,
                                               early_exit_enabled)) {
               break;
             }
@@ -2745,7 +2815,7 @@ int main(int argc, char** argv) {
         if (!run_stats.early_exit_taken) {
           if (submit_batch_and_ingest_ready(batch, in_flight, dispatcher,
                                             compositor, timings, run_stats,
-                                            *r_inner, *r_outer, nullptr,
+                                            *r_inner, *r_outer, audit,
                                             early_exit_enabled)) {
             // SPANNING was observed while ingesting the penultimate result.
           }
@@ -2753,7 +2823,7 @@ int main(int argc, char** argv) {
         if (!run_stats.early_exit_taken) {
           if (drain_in_flight_and_ingest(in_flight, compositor, timings,
                                          run_stats, *r_inner, *r_outer,
-                                         nullptr, early_exit_enabled)) {
+                                         audit, early_exit_enabled)) {
             // SPANNING was observed after the final dispatched column.
           }
         }
@@ -2854,7 +2924,7 @@ int main(int argc, char** argv) {
           d.k1_cand_overflow_count || d.k4_prime_overflow_count ||
           d.k4_group_overflow_count || d.k5_port_overflow_count ||
           (verdict != campaign::Verdict::kMoat && verdict != campaign::Verdict::kSpanning))
-        throw std::runtime_error("incomplete or overflowing source32 run");
+        throw std::runtime_error("incomplete or overflowing source census");
       run_stats.census->write(*source32_path, *r_outer, count,
                               verdict == campaign::Verdict::kSpanning,
                               d.stage_timings.source32_seconds,

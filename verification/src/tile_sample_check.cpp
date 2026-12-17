@@ -36,6 +36,8 @@ struct AuditManifest {
   std::optional<std::uint64_t> target_tile_samples;
   std::map<std::string, std::uint64_t> quotas;
   std::map<std::string, bool> exhausted;
+  std::map<std::string, std::uint64_t> population;
+  std::map<std::string, std::uint64_t> covered;
   std::map<std::string, std::uint64_t> class_counts;
   std::string row_class;
 };
@@ -354,12 +356,28 @@ AuditManifest parse_manifest(const std::string& path) {
                                  "sample class " +
                                  it.key());
       }
-      if (it.value().contains("population")) require_u64(it.value(), "population");
+      if (it.value().contains("population"))
+        manifest.population[it.key()] = require_u64(it.value(), "population");
       manifest.exhausted[it.key()] =
           population_exhausted_in_object(exhaustion, it.key());
     }
   }
 
+  if (j.contains("sample_plan") && j.at("sample_plan").contains("covered_counts")) {
+    const auto& plan = j.at("sample_plan");
+    const auto& covered = plan.at("covered_counts");
+    if (!covered.is_object() || covered.size() != kAllowedSampleClasses.size())
+      throw std::runtime_error("invalid covered_counts");
+    for (const auto* name : kAllowedSampleClasses) {
+      manifest.covered[name] = require_u64(covered, name);
+      for (const auto& choice : j.at("selection"))
+        if (choice.at("class") == name && choice.at("population_exhausted") != manifest.exhausted.at(name))
+          throw std::runtime_error("sample exhaustion flags disagree");
+      if (!manifest.population.count(name) ||
+          require_u64(plan.at("population_counts"), name) != manifest.population.at(name))
+        throw std::runtime_error("sample population mismatch");
+    }
+  }
   if (j.contains("class_counts")) {
     const nlohmann::json& counts = j.at("class_counts");
     if (!counts.is_object()) {
@@ -517,6 +535,37 @@ std::string tile_key(const TileCoord& tile) {
   return std::to_string(tile.i) + "," + std::to_string(tile.j);
 }
 
+// Class assignments are exclusive. Membership can overlap. Check the
+// latter from actual samples when supplied by the producer. Old manifests
+// have no covered_counts and retain the earlier quota checks.
+void check_coverage(const AuditManifest& manifest,
+                    const std::vector<SampleRecord>& samples) {
+  if (manifest.covered.empty()) return;
+  auto nonzero = [](const auto& values) {
+    return std::any_of(values.begin(), values.end(), [](auto n) { return n != 0; });
+  };
+  std::map<std::string, std::uint64_t> hits;
+  for (const auto& item : samples) {
+    const auto& op = item.expected;
+    const bool inner = nonzero(op.inner_flags);
+    const bool outer = nonzero(op.outer_flags);
+    const bool pressure = inner || outer || nonzero(op.n) || nonzero(op.face_groups);
+    const std::array<bool, kAllowedSampleClasses.size()> eligible{
+        inner, outer, item.tile.i == 0, item.tile.i == item.tile.j, pressure, true};
+    for (std::size_t i = 0; i < eligible.size(); ++i) {
+      const auto* name = kAllowedSampleClasses[i];
+      if (eligible[i]) ++hits[name];
+      else if (item.sample_class == name) throw std::runtime_error("sample ineligible for assigned class");
+    }
+  }
+  for (const auto* name : kAllowedSampleClasses) {
+    const auto n = hits[name], total = manifest.population.at(name);
+    if (manifest.covered.at(name) != n || total < n ||
+        manifest.exhausted.at(name) != (n == total))
+      throw std::runtime_error(std::string("sample coverage mismatch for ") + name);
+  }
+}
+
 void check_manifest_counts(const AuditManifest& manifest,
                            std::uint64_t checked,
                            const std::map<std::string, std::uint64_t>& counts) {
@@ -629,6 +678,7 @@ int main(int argc, char** argv) {
       throw std::runtime_error("no tile samples found");
     }
     if (manifest.has_value()) {
+      check_coverage(*manifest, samples);
       check_manifest_counts(*manifest, checked, class_counts);
     }
 
