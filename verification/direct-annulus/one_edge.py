@@ -36,28 +36,28 @@ WITHOUT = """                if (!(a.x==599595631u && b.x==599595637u &&
 INSERT = "            const u32 id = f.insert({p,inner});"
 
 
-def filtered():
+def filtered(tips=TIPS):
     # Point{} is the ordinary empty maximum. It never enters a coordinate
     # comparison for edges. No excluded site is an inner mark or an x cut.
     choices = " ||\n                                 ".join(
-        f"(x=={x}u && y=={y}u)" for x, y in TIPS)
+        f"(x=={x}u && y=={y}u)" for x, y in tips)
     return f"""            const bool omit = {choices};
             const u32 id = f.insert({{omit ? Point{{}} : p,inner}});"""
 
 
-def modified(other=False):
+def modified(other=False, tips=TIPS):
     source_check()
     sources = {name: (HERE / name).read_bytes() for name in SOURCE}
     code = sources["direct.cpp"]
-    before, after = (INSERT, filtered()) if other else (LINK, WITHOUT)
+    before, after = (INSERT, filtered(tips)) if other else (LINK, WITHOUT)
     exact(code.count(before.encode()), 1, "location of the single source edit")
     sources["direct.cpp"] = code.replace(before.encode(), after.encode())
     fingerprint = digest(b"".join(sources.values()))
     return sources, fingerprint
 
 
-def build_variant(tmp, other=False):
-    sources, fingerprint = modified(other)
+def build_variant(tmp, other=False, tips=TIPS):
+    sources, fingerprint = modified(other, tips)
     for name, content in sources.items():
         create(tmp / name, content)
     create(tmp / "build.sh", (HERE / "build.sh").read_bytes())

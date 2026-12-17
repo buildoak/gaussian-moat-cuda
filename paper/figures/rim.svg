@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="396" viewBox="0 0 1000 396" role="img" aria-labelledby="title desc">
+<title id="title">Two limits on the width of a crossing</title><desc id="desc">The outer radius is 66,869,534. Each end of the interval is included. The left enlargement asks when the first prime fits. The right asks when we lose the last possible start.</desc>
+<rect x="0" y="0" width="1000" height="396" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="36" y="30" fill="#172F40" font-size="24" font-weight="700" text-anchor="start">I have fixed the outer circle. How wide a ring can I cross?</text>
+<path d="M 49,84 L 949,84" stroke="#BC5029" stroke-width="6"  fill="none"/>
+<path d="M 49.00000000039255,84 L 911.7437507685408,84" stroke="#08776B" stroke-width="8"  fill="none"/>
+<path d="M 49,92 L 49,99" stroke="#627684" stroke-width="1.8"  fill="none"/>
+<text x="49" y="125" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">0</text>
+<path d="M 199,92 L 199,99" stroke="#627684" stroke-width="1.8"  fill="none"/>
+<text x="199" y="125" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">100,000</text>
+<path d="M 349,92 L 349,99" stroke="#627684" stroke-width="1.8"  fill="none"/>
+<text x="349" y="125" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">200,000</text>
+<path d="M 499,92 L 499,99" stroke="#627684" stroke-width="1.8"  fill="none"/>
+<text x="499" y="125" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">300,000</text>
+<path d="M 649,92 L 649,99" stroke="#627684" stroke-width="1.8"  fill="none"/>
+<text x="649" y="125" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">400,000</text>
+<path d="M 799,92 L 799,99" stroke="#627684" stroke-width="1.8"  fill="none"/>
+<text x="799" y="125" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">500,000</text>
+<path d="M 949,92 L 949,99" stroke="#627684" stroke-width="1.8"  fill="none"/>
+<text x="949" y="125" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">600,000</text>
+<text x="485" y="71" fill="#08776B" font-size="21" font-weight="700" text-anchor="middle">A crossing</text>
+<circle cx="49.00000000039255" cy="84" r="8.5" fill="#08776B" stroke="white" stroke-width="1.6"/>
+<circle cx="911.7437507685408" cy="84" r="8.5" fill="#08776B" stroke="white" stroke-width="1.6"/>
+<path d="M49 132 V153 H237 V168" stroke="#bcced4" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<path d="M911.7437507685408 132 V153 H754 V168" stroke="#bcced4" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<path d="M 500,172 L 500,387" stroke="#bcced4" stroke-width="1.6"  fill="none"/>
+<text x="247.5" y="197" fill="#172F40" font-size="23" font-weight="700" text-anchor="middle">Do we have a prime?</text>
+<text x="247.5" y="227" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">Millionths of one unit</text>
+<rect x="51" y="280" width="170.59055716464692" height="25" fill="#f9eae2"/>
+<rect x="221.59055716464692" y="280" width="222.40944283535308" height="25" fill="#dff2eb"/>
+<path d="M 51,305 L 221.59055716464692,305" stroke="#BC5029" stroke-width="4"  fill="none"/>
+<path d="M 221.59055716464692,305 L 444,305" stroke="#08776B" stroke-width="4"  fill="none"/>
+<text x="136.29527858232348" y="273" fill="#BC5029" font-size="20" font-weight="700" text-anchor="middle">Empty</text>
+<text x="332.7952785823235" y="273" fill="#08776B" font-size="20" font-weight="700" text-anchor="middle">Yes</text>
+<circle cx="221.59055716464692" cy="305" r="7.5" fill="#08776B" stroke="white" stroke-width="1.3"/>
+<path d="M 51,310 L 51,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="51" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">0.24</text>
+<path d="M 129.6,310 L 129.6,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="129.6" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">0.25</text>
+<path d="M 208.2,310 L 208.2,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="208.2" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">0.26</text>
+<path d="M 286.8,310 L 286.8,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="286.8" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">0.27</text>
+<path d="M 365.4,310 L 365.4,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="365.4" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">0.28</text>
+<path d="M 444,310 L 444,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="444" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">0.29</text>
+<text x="247.5" y="381" fill="#285C9D" font-size="20" font-weight="650" text-anchor="middle">Minimum   0.26170363…</text>
+<text x="753.5" y="197" fill="#172F40" font-size="23" font-weight="700" text-anchor="middle">Can we get to the rim?</text>
+<text x="753.5" y="227" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">Units beyond 575,162</text>
+<rect x="557" y="280" width="197.47154278010146" height="25" fill="#dff2eb"/>
+<rect x="754.4715427801015" y="280" width="195.52845721989854" height="25" fill="#f9eae2"/>
+<path d="M 557,305 L 754.4715427801015,305" stroke="#08776B" stroke-width="4"  fill="none"/>
+<path d="M 754.4715427801015,305 L 950,305" stroke="#BC5029" stroke-width="4"  fill="none"/>
+<text x="655.7357713900508" y="273" fill="#08776B" font-size="20" font-weight="700" text-anchor="middle">Yes</text>
+<text x="852.2357713900508" y="273" fill="#BC5029" font-size="20" font-weight="700" text-anchor="middle">No</text>
+<circle cx="754.4715427801015" cy="305" r="7.5" fill="#08776B" stroke="white" stroke-width="1.3"/>
+<path d="M 557,310 L 557,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="557" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">.498</text>
+<path d="M 635.6,310 L 635.6,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="635.6" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">.499</text>
+<path d="M 714.2,310 L 714.2,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="714.2" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">.500</text>
+<path d="M 792.8,310 L 792.8,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="792.8" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">.501</text>
+<path d="M 871.4,310 L 871.4,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="871.4" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">.502</text>
+<path d="M 950,310 L 950,317" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<text x="950" y="341" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">.503</text>
+<text x="753.5" y="381" fill="#285C9D" font-size="20" font-weight="650" text-anchor="middle">Maximum   0.50051236…</text>
+</g></svg>

@@ -1,4 +1,4 @@
-"""Independent K=40 contact replay. Interior connectivity comes from the two runs.
+"""Independent contact replay at K=40 and K=36. Interior links come from the runs.
 
 A contact packet keeps group numbers in column order. Recompute every ordinate
 from the annulus instead of trusting a list of coordinates in the packet.
@@ -23,13 +23,14 @@ def _rank(point):
 
 
 def _row(case, row):
-    require(case.k == 40 and 1 <= case.inner < case.outer <= 10**9 and
-            12 < case.outer-case.inner <= 262144, "unsupported geometry")
+    require(case.k in (36, 40) and 1 <= case.inner < case.outer <= 10**9 and
+            12 < case.outer-case.inner <= (600000 if case.k == 36 else 262144),
+            "unsupported geometry")
     require(type(row) is dict, "expected a run record")
     first, end = row.get("x_begin"), row.get("x_end")
     require(type(first) is type(end) is int and 0 <= first <= end-6 <= case.stop-6
             and (first, end) != (0, case.stop), "expected partial interval")
-    meta = dict(schema="direct40-superset-v1", k_sq=40, inner=case.inner, outer=case.outer,
+    meta = dict(schema=f"direct{case.k}-superset-v1", k_sq=case.k, inner=case.inner, outer=case.outer,
                 cutoff=CUTOFF, effective_cutoff=min(CUTOFF, case.inner**2-1), fermat_base=2,
                 full_x_end=case.stop, scope="SLICE", nested=[], result="SLICE_ONLY",
                 first_outer_without_candidate_crossing=None)
@@ -97,7 +98,7 @@ def _column(case, x):
 def _edges(case, x, a, z, b):
     """Every pair, even if the same two groups already had an edge."""
     ys, zs = _column(case, x), _column(case, z)
-    delta = isqrt(40-(z-x)**2)
+    delta = isqrt(case.k-(z-x)**2)
     for i, y in enumerate(ys):
         start = i+1 if x == z else bisect_left(zs, y-delta)
         for j in range(start, bisect_right(zs, y+delta)):
@@ -111,8 +112,8 @@ def _validate(case, row, ids, groups):
     """
     n = len(groups)
     require(n <= row["components"] <= row["vertices"], "group count")
-    inner = case.inner**2 + 40 + isqrt(160*case.inner**2)
-    outer = limit(40, case.outer)
+    inner = case.inner**2 + case.k + isqrt(4*case.k*case.inner**2)
+    outer = limit(case.k, case.outer)
     best = _rank(row["farthest"])
     maxima = set()
     for g, group in enumerate(groups):
@@ -171,9 +172,8 @@ def _fields(case, row, side):
                 positions_sha256=positions.hexdigest(), record_sha256=digest(original_bytes(row)))
 
 
-def packet(receipt: bytes, case: Case, bounds: tuple[int, int], source: str,
-           side: str, row: dict) -> dict:
-    """Read both GMSEAM01 tails, then project and relabel just one of them."""
+def decode(receipt: bytes, case: Case, bounds: tuple[int, int], source: str, row: dict):
+    """Check the common fields. The caller must check the exact trailer."""
     require(type(receipt) is bytes and 308 <= len(receipt) <= 64*1024**2, "receipt size")
     body = receipt[:-32]
     exact(digest(body), receipt[-32:].hex(), "receipt SHA-256")
@@ -181,7 +181,7 @@ def packet(receipt: bytes, case: Case, bounds: tuple[int, int], source: str,
     require(body[:72] == b"GMSEAM01"+source.encode(), "receipt format or source")
     first, end = _row(case, row)
     exact(bounds, (first, end), "receipt interval")
-    exact(unpack_from("<6I", body, 72), (40, case.inner, case.outer, CUTOFF, first, end),
+    exact(unpack_from("<6I", body, 72), (case.k, case.inner, case.outer, CUTOFF, first, end),
           "receipt geometry")
     stats = [row[k] for k in (*COUNTS[:6], "inner_sites", "outer_sites", "edges")]
     stats.extend((row["vertices"]-row["components"], row["mixed_moment_mod2_64"]))
@@ -226,8 +226,16 @@ def packet(receipt: bytes, case: Case, bounds: tuple[int, int], source: str,
                 prev = y
                 col.append(varint())
             require(ids.setdefault(x, col) == col, "overlapping cuts")
-    require(pos == len(body), "trailing data")
     _validate(case, row, ids, groups)
+    return ids, groups, body[pos:]
+
+
+def packet(receipt: bytes, case: Case, bounds: tuple[int, int], source: str,
+           side: str, row: dict) -> dict:
+    """Read both GMSEAM01 tails, then project and relabel just one of them."""
+    ids, groups, rest = decode(receipt, case, bounds, source, row)
+    require(not rest, "trailing data")
+    first, end = bounds
     projected = _fields(case, row, side)
     start = first if side == "left" else end-6
     rename = {}

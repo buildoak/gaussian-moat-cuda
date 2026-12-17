@@ -1,0 +1,66 @@
+--- seam.hpp
++++ seam.hpp
+@@ -105,6 +105,11 @@
+     w.word(u32(a.boundary.size()));
+     for (const auto& r : a.boundary) {w.point(r.far);w.bytes.push_back(u8(r.inner));}
+     w.cut(a.left); w.cut(a.right);
++    // Extra trailer after both cuts. Every entry has the same index
++    // as its maximum. The outer mark is recoverable from that maximum.
++    for (char z : std::string("GMINLET1")) w.bytes.push_back(u8(z));
++    w.point(s.deepest);
++    for (const auto& r : a.boundary) w.point(r.near);
+     require(w.bytes.size()+32<=file_limit,"oversized receipt");
+     const auto hash=seam_hash::digest(w.bytes);
+     w.bytes.insert(w.bytes.end(),hash.begin(),hash.end());
+@@ -143,6 +148,11 @@
+     return {sites,odd};
+ }
+ static bool same(Point p,Point q) {return p.x==q.x && p.y==q.y;}
++static bool below(Point best,Point other) {
++    Point copy=best;
++    shrink(copy,other);
++    return same(copy,best);
++}
+ static bool dominates(Point best,Point other) {
+     Point copy=best;
+     extend(copy,other);
+@@ -177,9 +187,16 @@
+         return ok;
+     };
+     require(s.inner ? valid(s.best) : same(s.best,{}),"invalid receipt maximum");
+-    const u64 in=inner_limit(c.inner);
++    require(s.outer ? valid(s.deepest) : same(s.deepest,{}),"invalid receipt minimum");
++    const u64 in=inner_limit(c.inner), out=outer_limit(c.outer);
++    require((s.outer && s.deepest.norm()<=in)==(s.inner && s.best.norm()>=out),
++            "inconsistent crossing verdicts");
+     for (const auto& root : p.boundary) {
+         require(valid(root.far),"root maximum fails site predicate");
++        require(valid(root.near) && below(root.near,root.far) && dominates(root.far,root.near) &&
++                root.inner == (root.near.norm()<=in) &&
++                root.outer == (root.far.norm()>=out) &&
++                (!root.outer || below(s.deepest,root.near)), "inconsistent minimum");
+         require((root.inner || root.far.norm()>in) &&
+                 (!root.inner || dominates(s.best,root.far)),"inconsistent marked maximum");
+     }
+@@ -212,7 +229,7 @@
+             const auto& root=p.boundary[h.id];
+             const Point v{col.x,h.y};
+             if (h.y!=regen.hits[i].y || h.id>labels ||
+-                (!root.inner && v.norm()<=in) || !dominates(root.far,v))
++                (!root.inner && v.norm()<=in) || !dominates(root.far,v) || !below(root.near,v))
+                 throw std::runtime_error("cut site or root metadata invalid");
+             labels+=u32(h.id==labels);
+             owner.push_back(h.id);
+@@ -253,6 +270,12 @@
+     }
+     r.cut(p.left,x0,c.outer,max_len,roots);
+     r.cut(p.right,x1-reach,c.outer,max_len,roots);
++    for (char z : std::string("GMINLET1")) require(r.byte()==u8(z),"inlet trailer");
++    s.deepest=r.point();
++    for (auto& root : p.boundary) {
++        root.near=r.point();
++        root.outer=root.far.norm()>=outer_limit(c.outer);
++    }
+     require(r.pos==r.bytes.size(),"trailing receipt data");
+     validate_piece(c,sieve,p,x0,x1);
+     return p;

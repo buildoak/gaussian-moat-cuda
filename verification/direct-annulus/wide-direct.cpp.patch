@@ -1,0 +1,73 @@
+--- direct.cpp
++++ direct.cpp
+@@ -50,3 +50,3 @@
+ constexpr u32 radius_cap = k_sq == 36 ? 100000000 : 1000000000;
+-constexpr u32 width_cap = k_sq == 36 ? 65536 : 262144;
++constexpr u32 width_cap = k_sq == 36 ? 600000 : 262144;
+ constexpr u32 node_cap = 1u << 23;
+@@ -95,2 +95,10 @@
+     if (a < b || (a == b && (p.x < best.x || (p.x == best.x && p.y < best.y))))
++        best = p;
++}
++
++// Zero denotes an absent minimum. The annulus excludes the origin.
++static void shrink(Point& best, Point p) {
++    if (!p.y) return;
++    const u64 a = best.norm(), b = p.norm();
++    if (!best.y || b < a || (a == b && p.x < best.x))
+         best = p;
+@@ -139,3 +147,3 @@
+     u64 moment = 0;
+-    Point best{};
++    Point best{}, deepest{};
+     void add(const Stats& s) {
+@@ -145,3 +153,3 @@
+         sum_x += s.sum_x; sum_y += s.sum_y; moment += s.moment;
+-        extend(best,s.best);
++        extend(best,s.best); shrink(deepest,s.deepest);
+     }
+@@ -246,5 +254,6 @@
+     u8 rank = 0;
+-    bool inner = false;
+-};
+-struct RootData { Point far; bool inner; };
++    bool inner = false, outer = false;
++    Point near;
++};
++struct RootData { Point far; bool inner; Point near{}; bool outer = false; };
+ struct Hit { u32 y, id; };
+@@ -262,3 +271,3 @@
+         const auto id = u32(nodes.size());
+-        nodes.push_back({id,r.far,unset,0,r.inner});
++        nodes.push_back({id,r.far,unset,0,r.inner,r.outer,r.near});
+         return id;
+@@ -285,2 +294,5 @@
+         if (r.inner) extend(s.best,r.far);
++        shrink(r.near,t.near);
++        r.outer = r.outer || t.outer;
++        if (r.outer) shrink(s.deepest,r.near);
+     }
+@@ -310,3 +322,3 @@
+                     root.label=u32(out.size());
+-                    out.push_back({root.far,root.inner});
++                    out.push_back({root.far,root.inner,root.near,root.outer});
+                 }
+@@ -341,3 +353,5 @@
+             const bool inner = p.norm() <= in_mark;
+-            const u32 id = f.insert({p,inner});
++            const bool outer = p.norm() >= out_mark;
++            const u32 id = f.insert({p,inner,p,outer});
++            if (outer) shrink(stats.deepest,p);
+             if (inner) extend(stats.best,p);
+@@ -345,3 +359,3 @@
+             stats.inner += inner;
+-            stats.outer += (p.norm() >= out_mark);
++            stats.outer += outer;
+             stats.sum_x += x;
+@@ -650,2 +664,6 @@
+         if (!c.save.empty()) direct::seam::save(c,result);
++        if (std::getenv("MOAT_SHOW_MINIMUM")) {
++            const auto v=result.total.deepest;
++            std::cerr << "inlet " << v.x << " " << v.y << " " << v.norm() << "\n";
++        }
+         direct::report(c,result.total);

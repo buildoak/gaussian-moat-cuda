@@ -76,6 +76,50 @@ def small_graphs(binary):
     print(f"PASS {cases} tips per order including {axes} axis tips and {exhausted} exhausted searches")
 
 
+def starting_points(binary):
+    """Reverse the whole question. From which dots can I get to any outer mark?"""
+    total, dead = 0, 0
+    for r, R in ((7, 24), (16, 35), (31, 57)):
+        points = [(a, b) for b in range(R+1) for a in range(b+1)
+                  if r*r <= a*a+b*b <= R*R
+                  and (trial(a*a+b*b) if a else b % 4 == 3 and trial(b))]
+        for k in (36, 40):
+            starts = [p for p in points if norm(p) <= r*r+k+isqrt(4*k*r*r)]
+            reached = {p: 1 for p in points if norm(p) >= R*R+k-isqrt(4*k*R*R)}
+            todo = deque(reached)
+            while todo:
+                a, b = todo.popleft()
+                for x, y in points:
+                    if (x, y) not in reached and (x-a)**2+(y-b)**2 <= k:
+                        reached[x, y] = reached[a, b]+1
+                        todo.append((x, y))
+            for p in starts:
+                for flags in ((), ("--greedy",), ("--corridor", "128")):
+                    args = [binary, "--outward", *flags, "--k-sq", str(k), *map(str, (r, R, *p))]
+                    test = subprocess.run(args, capture_output=True)
+                    if p not in reached:
+                        require(test.returncode == 2 and not test.stdout, "false outward hit")
+                        continue
+                    require(test.returncode == 0, "missing hit for a reachable start")
+                    doc = json.loads(test.stdout)
+                    check_path(doc)
+                    require(point(doc["path"][0]) == p and doc["r_outer"] == R, "wrong start or rim")
+                    if flags != ("--greedy",):
+                        require(len(doc["path"]) == reached[p], "wrong distance to rim")
+                total += 1
+                dead += p not in reached
+    # B to an outer mark in one jump. The other case has nowhere to go.
+    for p, r, R, status in [((12460244, 65698371), 66869521, 66869534, 0),
+                            ((39409447, 53308602), 66294124, 66869534, 2)]:
+        run = subprocess.run([binary, "--outward", *map(str, (r, R, *p))], capture_output=True)
+        require(run.returncode == status, "unexpected large-radius control")
+        if not status:
+            doc = json.loads(run.stdout)
+            check_path(doc)
+            require(len(doc["path"]) == 2, "missed a single jump")
+    print(f"PASS outward searches against {total} small starts ({dead} misses) and two large controls")
+
+
 def large_radii(binary):
     args = ["--k-sq", "40", "855000001", "855262145"]
     for tip, count in [((97, 855000032), 7), ((400000111, 755662024), 24),
@@ -165,6 +209,7 @@ def main():
             build(HERE/f"{source}.cpp", folder/source)
         subprocess.run([folder/"test_math"], check=True)
         small_graphs(folder/"reverse36")
+        starting_points(folder/"reverse36")
         large_radii(folder/"reverse36")
         corridors(folder/"reverse36", folder)
 

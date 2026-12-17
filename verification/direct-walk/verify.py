@@ -19,9 +19,12 @@ HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE.parent / "direct-annulus" / "evidence"
 CASES = {"calibration": ("high", 80000000, 80015790), "lower": ("lower", 72739560, 72772328)}
 K40 = ("k40", 855000001, 855262145)
-ALL_CASES = {**CASES, "k40": K40}
+ALL_CASES = {**CASES, "k40": K40, "far40": K40}
+LAST_SLICE = 595312262
 K40_START = (599521883, 609588812)
 K40_TIP = (599595644, 609775515)
+FAR_START = (98285235, 849332104)
+J = (98423873, 849525442)
 BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
 
 
@@ -123,7 +126,7 @@ def check_path(doc):
 def match_tip(name, doc, peak, tip):
     """The search stays at or below the tip norm and uses the last possible collar."""
     _, r, R = ALL_CASES[name]
-    k = 40 if name == "k40" else 36
+    k = 36 if name in CASES else 40
     require((doc["k_sq"], doc["r_inner"]) == (k, r), "incompatible jump or inner radius")
     require(point(doc["path"][-1]) == tip, "wrong tip")
     require(norm(tip) == peak, "the tip must attain the walk's peak")
@@ -138,11 +141,24 @@ def match_k40(doc, peak, inward):
             "wrong K=40 endpoint norm or collar")
     require(len(doc["path"]) == 162856 and inward == 58061, "wrong K=40 walk counts")
     require(search_options(40, doc["source"]) == ["--corridor", "8192"], "wrong K=40 search")
+    require(all(row["a"] >= LAST_SLICE for row in doc["path"]), "leaves the last slice")
+
+
+def match_far40(doc, peak, inward):
+    """Bind the second, longer crossing separately from the last piece."""
+    match_tip("far40", doc, peak, J)
+    require(point(doc["path"][0]) == FAR_START, "wrong start for the walk to J")
+    require(peak == 731380735381615493 and doc["r_outer"] == 855208013,
+            "wrong endpoint norm or collar at J")
+    require(len(doc["path"]) == 184313 and inward == 67136, "wrong counts for the walk to J")
+    require(search_options(40, doc["source"]) == ["--corridor", "8192"], "wrong search for J")
+    require(all(94494009 <= row["a"] < 103943410 for row in doc["path"]),
+            "walk to J leaves piece 10")
 
 
 def record_interval(name, record, full):
     _, r, R = ALL_CASES[name]
-    k = 40 if name == "k40" else 36
+    k = 36 if name in CASES else 40
     require(record["schema"] == f"direct{k}-superset-v1" and integer(record["k_sq"]) == k,
             "wrong sweep schema or squared jump")
     require(integer(record["inner"]) == r and integer(record["outer"]) == R,
@@ -202,7 +218,7 @@ def bound_bytes(path, digest):
     return raw
 
 
-def load_sweep(name, folder=EVIDENCE):
+def load_sweep(name, folder=EVIDENCE, *, last=False):
     """Bind canonical files. The separate direct-annulus checker audits the full execution."""
     case, _, R = ALL_CASES[name]
     digests = checksums(folder/"SHA256SUMS")
@@ -213,7 +229,8 @@ def load_sweep(name, folder=EVIDENCE):
     info = json.loads(bound_bytes(folder/manifest, digests[manifest]), object_pairs_hook=unique)
     require(info["schema"] == "direct-annulus-execution-v1" and info["case"] == case and
             info["record_sha256"] == digests[record], "record and manifest disagree")
-    if name == "k40":
+    require(not last or name == "k40", "last piece is only for the walk to T")
+    if case == "k40":
         require(info["mode"] == "chunks", "expected a merged K=40 run")
         pieces = info["pieces"]
         require(type(pieces) is list and 2 <= len(pieces) <= 4096, "bad partition count")
@@ -229,6 +246,10 @@ def load_sweep(name, folder=EVIDENCE):
                         "merged upper bound lost a slice maximum")
             else:
                 require(local["farthest"] is None, "zero slice maximum with a tip")
+        if last:
+            require(len(pieces) == 64 and pieces[-1]["record"]["x_begin"] == LAST_SLICE,
+                    "wrong partition for the last piece")
+            return pieces[-1]["record"]
     else:
         require(info["mode"] == "single", "expected a single full K=36 run")
     return merged
@@ -297,7 +318,13 @@ def verify(name, opt, temp, digests):
     elif name == "k40":
         match_k40(doc, peak, inward)
         if opt.match_k40_sweep:
+            match_tip(name, doc, peak, record_tip(load_sweep(name, last=True)))
+            print("Matched the maximum in the last piece only (columns 595312262 and up).")
+    elif name == "far40":
+        match_far40(doc, peak, inward)
+        if opt.match_k40_sweep:
             match_sweep(name, doc, peak, load_sweep(name))
+            print("Matched the maximum in the whole octant.")
     else:
         match_sweep(name, doc, peak, load_sweep(name))
     reject = doc["r_outer"] == cutoff(peak, doc["k_sq"])
@@ -323,7 +350,7 @@ def main():
     binding.add_argument("--slice", type=Path, help="partial K=40 record giving the tip")
     parser.add_argument("--sha256", help="expected SHA-256 of a candidate walk")
     parser.add_argument("--match-k40-sweep", action="store_true",
-                        help="also require matching K=40 full-sweep records")
+                        help="match T to the last piece and the longer crossing to the full octant")
     parser.add_argument("--replay", action="store_true", help="build and rerun the C++ search")
     parser.add_argument("--span-checker", type=Path, help="path to span_cert_check")
     parser.add_argument("--memory-mib", type=int, default=768, help="search memory budget")
@@ -335,7 +362,7 @@ def main():
         parser.error("--tip, --slice and --sha256 belong to --candidate")
     if opt.sha256 is not None and not re.fullmatch("[0-9a-f]{64}", opt.sha256):
         parser.error("invalid SHA-256")
-    if opt.match_k40_sweep and (opt.candidate or opt.case not in (None, "k40")):
+    if opt.match_k40_sweep and (opt.candidate or opt.case not in (None, "k40", "far40")):
         parser.error("--match-k40-sweep requires the published K=40 walk")
     digests = checksums(HERE/"SHA256SUMS")
     source = HERE/"reverse36.cpp"
@@ -350,7 +377,7 @@ def main():
                             "-Werror", source, "-o", temp/"reverse36"], check=True)
         for name in names:
             verify(name, opt, temp, digests)
-    if "k40" in names and not opt.match_k40_sweep:
+    if any(name not in CASES for name in names) and not opt.match_k40_sweep:
         print("K=40 positive crossing only. No K=40 upper bound was checked.")
     if any(name in CASES for name in names) or opt.match_k40_sweep:
         print("Matched the requested sweep records. Upper bounds depend on the sweep computations.")

@@ -48,6 +48,140 @@ Start at radius 66,869,528. The [CPU sweep](evidence/edge65536.json) looked at 3
 
 Did it need to? Here are the [42,908 points](../../paper/evidence/release/measurements/a3952f22de7cd0d5a42427bb5037976f2b9f9cdc85529c8c1754ffbca2842146.path.gz) of the shorter walk and the [62,636 points](../../paper/evidence/release/measurements/85c874da5c9fa858aa7765d1335bc46bb5694134ff5b63be66b8ff390b389779.path.gz) of the longer one. Both use actual Gaussian primes. Both start at `(40589, 66869520)`. Can we get to that first point from the origin? The [small separation check](../island/) says no.
 
+## You may visit a prime without finishing there
+
+Take $K=40$ and put the inner circle at 855,000,001. Give me the last prime I can get to. Then put it back and let me **visit** it as often as I like. Where else can I finish?
+
+![The 64 pieces before joining and three endings of one walk](../../paper/figures/ends.svg)
+
+We cut the octant into 64 pieces and numbered them from zero, starting at the vertical axis. Most of the work is in [the interiors](evidence/k40.manifest.json). Here is how to check the joins without repeating those searches.
+
+~~~sh
+python3 -B cuts.py
+python3 -B change_farms.py
+python3 -B edge_replay.py
+python3 -B except_two.py
+python3 -B ../direct-walk/verify.py --match-k40-sweep
+python3 -B ../direct-walk/three_jumps.py --match-sweep
+~~~
+
+* `cuts.py` uses the C++ program to reassemble the [64 original sets of contacts](evidence/k40-cuts.tar.xz). The [answer](evidence/k40.json) has to agree byte for byte. With `--python --verbose` it also checks all 63 cuts independently. This takes several minutes.
+* [Why send the strips at all?](CUTS.md) The impala starts and finishes on the right. Let it jump a fence once, anywhere. It cannot get to the prime I have in mind. Twice will do. `change_farms.py` finds the two jumps on a walk of 170,698.
+* `edge_replay.py` asks for a finish in the last piece, at $x\ge595\,312\,262$ after folding. It checks [the last join three times](evidence/one-jump.json). With the original graph we get T. Removing one edge gives U. Replacing the edge and ignoring T, U and V only when updating the maximum gives D. At this cut, even a walk that enters the last piece from elsewhere cannot improve any of these answers.
+* `except_two.py` asks for a finish anywhere. This is where we get J in piece 10. [Ignore J and L when taking the maximum](evidence/except-two.json) and we get H. The script reconstructs the changed contact file, checks it with a separately compiled reader and repeats the Python check of all 63 cuts.
+* The last two commands check [the actual routes](../direct-walk/) to the reported primes. Try `last_metre.py` in that directory for the entries U, V and D.
+
+Taken together, the [walk to J](../direct-walk/far40.json) and the enlarged graph give a last integer width of **208,012**. This is a statement about starting anywhere in the specified inner collar. The upper bound depends on having computed the interior components correctly.
+
+To repeat the three modified searches use the ordinary collection of 64 pieces described below and fresh directories for the repetitions. Each search covers trillions of lattice sites. The final line checks the new piece 10 against the other pieces distributed with this version.
+
+~~~sh
+python3 -B one_edge.py --jobs 8 --out /tmp/no-jump
+python3 -B one_edge.py --jobs 8 --other-ends --out /tmp/other
+python3 -B edge_replay.py --parts /tmp/moat-collection --altered /tmp/no-jump \
+  --other /tmp/other --out /tmp/moat-result
+python3 -B except_two.py --jobs 8 --run /tmp/except-two
+python3 -B except_two.py --collect /tmp/except-two
+~~~
+
+## Suppose somebody has told me the answer
+
+Here are two of [John Tinsman's last primes](https://doi.org/10.20944/preprints202612.0779.v1).
+I would like to check the distances with as little of the disk as possible.
+Go one jump past each prime and take the next integer radius. To put the
+other circle down, come back 262,144 units. Start on **everything** in
+the inner collar that survives our tests, including any composites.
+
+| $K$ | Proposed last prime in our octant | Inner circle | Outer circle | Did we get farther? |
+|---:|---|---:|---:|---|
+| 34 | (3587889, 24023000) | 24,027,314 | 24,289,458 | [No](evidence/tip34.json). Exact agreement in squared distance. |
+| 36 | (33129139, 58086090) | 66,607,390 | 66,869,534 | [Yes](evidence/tip36.json). We even got across. |
+
+```sh
+python3 -B tips.py --k 34 --match-tip
+python3 -B tips.py --k 36
+python3 -B ../direct-walk/guest.py --match
+```
+
+At 34 the maximum misses the outside collar. Any walk from zero would
+have to get to that collar before it could leave the disk. Go back to
+the last time it was strictly inside the inner circle. We allowed its
+next landing as a start. So our maximum is an upper bound for that
+walk, provided the search is correct. For the other inequality we have
+to [get there from one and one](../origin-walk/).
+
+At 36 the same argument breaks. One would be quite entitled to
+suspect a composite. Try the third command. We get across on primes
+alone. At least one of the free starts has cost us the answer.
+`--match-tip` deliberately fails on this run.
+
+These checks read results. To repeat either large computation use a
+fresh directory and, for example,
+
+```sh
+python3 -B tips.py --k 34 --jobs 8 --run /tmp/ring-34 --match-tip
+python3 -B tips.py --k 36 --jobs 8 --run /tmp/ring-36
+```
+
+The two runs visit 4,973,907,893,750 and 13,740,609,721,452 lattice sites.
+See [Tips](../../formal/TileOp/Tips.lean) for the argument and its premises.
+
+## Inwards
+
+Give me the same outside circle as in the second row. This time, instead
+of lending me the primes at the other end, put me down on **any** prime
+in the last six units. How far in can I get?
+
+I would hate to have to do the calculation twice. Suppose we have
+coloured a group of primes red if it touches the inner band, blue if
+it touches the outer one. All along I have kept the farthest prime of
+each group, just in case its colour changes to red on somebody else's
+farm. Keep the nearest prime too. Whenever a group turns blue I want a
+look at that one. A group may of course acquire both colours.
+
+The [two changes to the sweep](wide-direct.cpp.patch) let us do this
+and widen the ring to 600,000. The [changes to the file](wide-seam.hpp.patch)
+preserve these low points when we move a piece of the calculation
+from one machine to another. There is no need to record a second set
+of connections. A group touches the outer band if and only if its
+highest point does.
+
+The inner circle now has radius 66,269,534. Suppose the lowest blue
+point is more than six units outside that circle. Then the impala
+cannot go farther in by *leaving* the ring. To leave on the inside
+it would first have to come within six units of the circle. What
+about leaving on the outside and coming back somewhere else? We
+already coloured the point where it comes back blue.
+
+~~~sh
+python3 -B wide36.py --python
+python3 -B ../direct-walk/inlet.py --match
+~~~
+
+The first command builds the modified program and joins the 24 pieces.
+It also makes the joins independently in Python. The second checks a
+walk one prime at a time. As before, the joins let us check what we
+did with the pieces. The upper and lower bounds still depend on what
+we computed inside each of them. There is [a different way of getting
+the lower bound](../compare-curves/#outside) using John Tinsman's line.
+It will also tell you what happens if I take away just one unit of
+the width. [Have a go.](../../paper/evidence/bet/)
+
+To repeat the large calculation itself, choose a fresh place to work.
+You can give separate machines different `--chunk` numbers from 0 to 23
+instead of asking one to do them all. Bring the files back into the
+same directory before the merge.
+
+~~~sh
+D=$(mktemp -d)
+python3 -B wide36.py --stage "$D/src"
+python3 -B "$D/src/reproduce.py" --case wide36 --mode chunks --chunks 24 \
+  --all-chunks --slab 64 --jobs 8 --out "$D/parts"
+python3 -B "$D/src/reproduce.py" --case wide36 --mode merge --chunks 24 \
+  --merge-dir "$D/parts" --out "$D/results"
+python3 -B wide36.py --evidence "$D/results" --pack "$D/parts" --python
+~~~
+
 ## A check you can run in a minute
 
 Run the following commands here on Linux or macOS. The scripts use Python 3.10 or newer, its standard library, `patch`, a POSIX shell, and a C++17 compiler with unsigned 128-bit integer support. Set `CXX` to pick the compiler.
@@ -168,7 +302,16 @@ $$
  14\cdot148292+55\cdot111219=8\,193\,133
 $$
 
-sites can reach the graph in a single K40 slab. The four six-column strips in a merge need at most $24\cdot185364=4\,448\,736$ entries. At K36, the widest shell here has 65,536 units of radial width. A 128-column slab plus five extra columns holds at most $133\cdot46341=6\,163\,353$ opposite-parity candidates. The [execution manifests](evidence/) record observed timing and memory separately.
+sites can reach the graph in a single K40 slab. The four six-column strips in a merge need at most $24\cdot185364=4\,448\,736$ entries. In the original K36 sweeps the widest shell had 65,536 units of radial width. A 128-column slab plus five extra columns holds at most $133\cdot46341=6\,163\,353$ opposite-parity candidates.
+
+For the new ring of width 600,000 these bounds must change. There are
+at most 424,265 opposite-parity candidates in a column. This number is
+divisible by five. Even using only the sieve at 5 leaves at most 339,412
+of them. The axis contributes at most 150,001. Thus `--slab 19`, even
+with five extra columns, fits by inspection. The same bound of
+$24\cdot339412=8\,145\,888$ covers the four strips. We used a wider
+slab of 64 with the capacity check in force. The [execution manifests](evidence/)
+record observed timing and memory separately.
 
 ## Which source ran
 

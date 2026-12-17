@@ -9,13 +9,14 @@ import json
 from math import isqrt
 
 from last_metre import absolute, branches, ENDS, load, splice
-from verify import (EVIDENCE, K40_START, bound_bytes, checksums, check_path, cutoff,
-                    load_sweep, match_k40, match_sweep, match_tip, norm, outer_threshold,
-                    point, require, unique)
+from verify import (EVIDENCE, HERE, K40_START, LAST_SLICE, bound_bytes, checksums,
+                    check_path, cutoff, load_sweep, match_far40, match_k40, match_sweep,
+                    match_tip, norm, outer_threshold, point, require, unique)
 
 OLD = 855000001
 INNER = (OLD-1, OLD-2)
 OUTER = 855184849
+FAR_OUTER = 855208014
 SHOWN = range(40, 50)
 SITES = {key: absolute(p) for key, (p, _, _) in ENDS.items()}
 
@@ -81,24 +82,50 @@ def compute():
 
 
 def check_records(doc, n):
-    """Compare upper bounds only. Use edge_replay.py to check the merges themselves."""
-    base = load_sweep("k40")
-    match_sweep("k40", doc, n, base)
+    """Compare maxima in the last piece. edge_replay.py checks the contact lists."""
+    base = load_sweep("k40", last=True)
+    require(point(doc["path"][-1]) == tuple(base["farthest"]), "wrong local maximum")
     digests = checksums(EVIDENCE/"SHA256SUMS")
     raw = bound_bytes(EVIDENCE/"one-jump.json", digests["one-jump.json"])
     report = json.loads(raw, object_pairs_hook=unique)
     require(report["schema"] == "last-join-v1" and report["base_sha256"] == digests["k40.json"],
             "wrong last join")
-    for key, name in (("original_join", "T"), ("altered_join", "U"), ("other_join", "D")):
-        totals = report[key]["totals"]
-        require(tuple(totals["farthest"]) == SITES[name] and
-                totals["max_inner_connected_norm_sq"] == norm(SITES[name]),
-                f"unexpected {key} maximum")
+    for part, name in ((base, "T"), (report["without"]["record"], "U"),
+                       (report["other"]["record"], "D")):
+        require(part["x_begin"] == LAST_SLICE and part["x_end"] == base["full_x_end"] and
+                tuple(part["farthest"]) == SITES[name] and
+                part["max_inner_connected_norm_sq"] == norm(SITES[name]),
+                f"wrong last-piece bound for {name}")
+    for key in ("original_join", "altered_join", "other_join"):
+        best = report[key]["join"]["max_reached_at_seam"]
+        require(best and norm(best) < norm(SITES["D"]), f"{key} could improve a bound")
     # A first step past the old bound could not skip the old outer circle.
     require(cutoff(n, 40) < base["outer"], "no spare room for a step beyond T")
     require(norm(SITES["D"]) < outer_threshold(OUTER, max(SHOWN)),
             "another destination may have entered the collar")
-    print("PASS matching sweep maxima. Upper bounds depend on the recorded computation.")
+    print("PASS for finishes in the last piece, including walks entering at the cut.")
+
+
+def global_test(match):
+    """Change the outer circle too. The new question permits a finish anywhere."""
+    name = "far40.json"
+    raw = bound_bytes(HERE/name, checksums(HERE/"SHA256SUMS")[name])
+    doc = json.loads(raw, object_pairs_hook=unique)
+    peak, inward = check_path(doc)
+    match_far40(doc, peak, inward)
+    r = INNER[0]
+    require(meets(norm(point(doc["path"][0])), r, 40), "the new inner radius loses this walk")
+    require(peak < FAR_OUTER**2 and cutoff(peak, 49) < doc["r_inner"]+262144,
+            "need a walk in the new annulus and room for the upper bound")
+    require(first_k(peak, FAR_OUTER) == 48, "unexpected threshold for the full octant")
+    for k in SHOWN:
+        require((peak >= outer_threshold(FAR_OUTER, k)) == meets(peak, FAR_OUTER, k) ==
+                (k >= 48), "global endpoint table")
+    if match:
+        match_sweep("far40", doc, peak, load_sweep("far40"))
+        print("PASS any finish at radii 855,000,000 and 855,208,014. First K in 40…49 is 48.")
+    else:
+        print("PASS the farther walk reaches its new outer collar at K = 48 and 49.")
 
 
 def main():
@@ -111,6 +138,7 @@ def main():
     for name, doc in splice(walk, branches(side)).items():
         peak, inward = check_path(doc)
         match_tip("k40", doc, peak, SITES[name])
+        require(all(row["a"] >= LAST_SLICE for row in doc["path"]), "walk leaves the last piece")
         require(point(doc["path"][0]) == K40_START and peak < (OUTER-1)**2,
                 "route leaves the smaller of the two outer circles")
         if name == "T":
@@ -118,6 +146,9 @@ def main():
             if opt.match_sweep:
                 check_records(doc, peak)
     print("PASS four walks inside both circles for all twenty settings.")
+    global_test(opt.match_sweep)
+    if opt.match_sweep:
+        print("All exclusions depend on the large sweeps.")
 
 
 if __name__ == "__main__":

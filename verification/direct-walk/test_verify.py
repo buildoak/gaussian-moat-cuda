@@ -13,7 +13,7 @@ import unittest
 
 from verify import (
     CASES, EVIDENCE, HERE, bound_bytes, check_one_more, check_path, checksums, cutoff,
-    load_sweep, match_k40, match_sweep, match_tip, norm, outer_threshold, point, prime,
+    load_sweep, match_far40, match_k40, match_sweep, match_tip, norm, outer_threshold, point, prime,
     record_interval, record_tip, search_options, unique,
 )
 
@@ -41,6 +41,38 @@ def partial(a=0, b=256):
 
 
 class WalkTests(unittest.TestCase):
+    def test_one_piece_does_not_bound_the_whole_octant(self):
+        from three_jumps import endings, stage, translate
+        walk = json.loads(bound_bytes(HERE/"far40.json", checksums(HERE/"SHA256SUMS")["far40.json"]))
+        peak, inward = check_path(walk)
+        match_far40(walk, peak, inward)
+        whole = load_sweep("far40")
+        match_sweep("far40", walk, peak, whole)
+        last = load_sweep("k40", last=True)
+        self.assertGreater(peak, last["max_inner_connected_norm_sq"])
+        with self.assertRaisesRegex(ValueError, "complete full-octant"):
+            match_sweep("far40", walk, peak, last)
+        old = json.loads((HERE/"k40.json").read_bytes())
+        with self.assertRaises(ValueError):
+            match_sweep("k40", old, norm(record_tip(last)), whole)
+        stage(3210, point(walk["path"][3210]))
+        with self.assertRaises(ValueError):
+            stage(3210, point(walk["path"][3209]))
+        tails = dict(endings(walk))
+        self.assertEqual([len(doc["path"]) for doc in tails.values()], [184313,184313,184314])
+        cutoff_h = outer_threshold(855208012, 40)
+        # W is in this collar too. Substituting it for J is an illegal jump.
+        w = translate((-8, 0))
+        self.assertTrue(prime(norm(w)))
+        self.assertLess(norm(point(tails["H"]["path"][-1])), cutoff_h)
+        self.assertGreater(norm(w), cutoff_h)
+        u, v = point(walk["path"][-2])
+        self.assertGreater((u-w[0])**2+(v-w[1])**2, 40)
+        ends = walk["path"][-4:]
+        ends[0] = ends[1]
+        with self.assertRaises(ValueError):
+            next(endings(dict(walk, path=walk["path"][:-4]+ends)))
+
     def test_k36_paths_and_one_more(self):
         for name, (record, _, _) in CASES.items():
             with self.subTest(name=name):

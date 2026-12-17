@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 from one_edge import A, P, T, TIPS, U, build_variant, modified
-from edge_replay import (compare_maxima, difference, ignore_ends, local_check, norm,
+from edge_replay import (D, check_scope, compare_maxima, difference, ignore_ends, local_check, norm,
                          sealed_contact, width)
 from records import (Case, HERE, MAXIMUM, SHARED, build, check_record, compile_one, digest,
                      member, parse)
@@ -128,6 +128,20 @@ class LastSlice(unittest.TestCase):
 
     def test_same_end(self):
         self.assertEqual(self.exercise(855184802), [[T[0]-24, T[1]+48]]*3)
+
+    def test_a_limit_on_the_last_piece_does_not_cover_the_whole_octant(self):
+        tip = [98423873, 849525442]
+        prefix = {"farthest": tip, MAXIMUM: norm(tip)}
+        row = {"totals": dict(prefix),
+               "join": {"max_reached_at_seam": [595315251, 613722890]}}
+        check_scope(prefix, [row]*3)
+        with self.assertRaisesRegex(ValueError, "unrestricted maximum"):
+            check_scope(prefix, [row, dict(row, totals={"farthest": list(T), MAXIMUM: norm(T)})])
+        for point in (T, D, None):
+            with self.assertRaisesRegex(ValueError, "reaching the cut"):
+                check_scope(prefix, [row, dict(row, join={"max_reached_at_seam": point})])
+        with self.assertRaisesRegex(ValueError, "beat the last piece"):
+            check_scope({"farthest": list(T), MAXIMUM: norm(T)}, [row])
 
     def test_sealed(self):
         local_check()

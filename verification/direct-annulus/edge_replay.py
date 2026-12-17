@@ -124,11 +124,29 @@ def sealed_contact(original, other):
 
 def compare_maxima(on, off, rest):
     """Only A,B,C,T become inaccessible. U and V remain accessible, with U farther."""
-    exact(on["farthest"], T, "ordinary maximum in slice or entire graph")
+    exact(on["farthest"], T, "ordinary maximum in the last slice")
     require(rest[MAXIMUM] >= norm(D), "the known route to D was missed")
     best = min((U, rest["farthest"]), key=lambda p: (-norm(p), p[0], p[1]))
     exact(off["farthest"], best, "winner after deletion, including ties")
     exact(off[MAXIMUM], norm(best), "deleted and residual maxima")
+
+
+def check_scope(prefix, results):
+    """Separate endpoints in the last piece from endpoints anywhere.
+
+    Any walk entering the last piece meets one of the twelve contact
+    columns, so its final component is represented in the seam traversal.
+    Even the best marked component there falls short of D. No excursion
+    over this cut can improve any of the three local maxima. The prefix
+    already has a better result than T and keeps it in every experiment.
+    """
+    require(prefix[MAXIMUM] > norm(T), "the prefix should beat the last piece")
+    for row in results:
+        best = row["join"]["max_reached_at_seam"]
+        require(best is not None and norm(best) < norm(D),
+                "a component reaching the cut might affect the last piece")
+        for key in ("farthest", MAXIMUM):
+            exact(row["totals"][key], prefix[key], "unrestricted maximum, "+key)
 
 
 def glue(prefix, last, left, right):
@@ -196,6 +214,8 @@ def scan_paper(data, cuts, base, manifest, geo):
     difference(tail, alternate)
     ignore_ends(tail, other)
     compare_maxima(tail, alternate, other)
+    exact(alternate["farthest"], U, "last piece after deletion")
+    exact(other["farthest"], D, "last piece except T,U,V")
     exact(sorted(cuts), ["left", "original", "other", "without"], "four sets of contacts")
     on = glue(prefix, tail, cuts["left"], cuts["original"])
     off = glue(prefix, alternate, cuts["left"], cuts["without"])
@@ -210,7 +230,7 @@ def scan_paper(data, cuts, base, manifest, geo):
             exact(n, ordinary[key], "baseline native merge, "+key)
     exact(on["totals"]["width"]+CASE.inner+1,
           ordinary["first_outer_without_candidate_crossing"], "ordinary first clear radius")
-    exact(on["totals"]["farthest"], list(T), "ordinary final point")
+    check_scope(prefix, (on, off, rest))
     for key, op, field in (("edges", 1, "seam_edges"), ("components", -1, "seam_unions")):
         cross = op * (prefix[key] - sum(p["record"][key] for p in manifest["pieces"][:PART]))
         require(cross >= 0, f"negative prefix {key} increment")
@@ -220,13 +240,14 @@ def scan_paper(data, cuts, base, manifest, geo):
     difference(dict(a, x_begin=0, x_end=CASE.stop), dict(b, x_begin=0, x_end=CASE.stop))
     c = rest["totals"]
     ignore_ends(a, c)
-    compare_maxima(a, b, c)
     for field in ("seam_edges", "seam_unions", "contact_sites", "contact_groups"):
         exact(on["join"][field], rest["join"][field], "same connectivity "+field)
     print("Contact sites", on["join"]["contact_sites"], "groups", on["join"]["contact_groups"])
-    print("With P–A    ", a["farthest"], a[MAXIMUM], "width", a["width"])
-    print("Without P–A ", b["farthest"], b[MAXIMUM], "width", b["width"])
-    print("Except T,U,V", c["farthest"], c[MAXIMUM], "width", c["width"])
+    print("Best marked group at the cut", on["join"]["max_reached_at_seam"])
+    print(f"Finish at x ≥ {SPLIT:,} after folding")
+    for label, part in (("With P–A    ", tail), ("Without P–A ", alternate), ("Except T,U,V", other)):
+        print(label, part["farthest"], part[MAXIMUM], "width", width(part[MAXIMUM]))
+    print("Any finish, all three runs", a["farthest"], a[MAXIMUM], "width", a["width"])
     print("Upper bounds depend on the sweeps and the component data sent to the seam.")
 
 

@@ -2,6 +2,7 @@
 // The search receives no selected edges, components, candidate lists or paths.
 // Build: c++ -O3 -std=c++17 reverse36.cpp -o walk
 // Run: ./walk --k-sq 40 INNER FULL_OUTER X Y [MEMORY_MiB] > path.json
+// With --outward supply a start in the inner collar and look for an outer mark.
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -59,7 +60,7 @@ static int floor_root(u64 n) {
 }
 
 // floor(sqrt(n) + sqrt(K)) must be floor(sqrt(n)) + 6 or one more.
-static int last_outer(u64 n, int k) {
+[[maybe_unused]] static int last_outer(u64 n, int k) {
     const int s = floor_root(n)+6;
     return s + int(within(sq(s+1), n, k));
 }
@@ -196,20 +197,21 @@ struct Block { std::array<u64,128> bits{}; };
 using Id = std::uint32_t;
 struct Node { Point p; Id link; };
 
-// With --greedy, take the pending point closest to the origin first.
+// With --greedy, take the pending point closest to the destination collar.
 // The same vertices and edges are available. Jump counts can be larger.
 struct Closer {
+    bool outward;
     bool operator()(Node u, Node v) const {
         const u64 x = u.p.norm(), y = v.p.norm();
-        return x != y ? x > y : u.p.a > v.p.a;
+        return x != y ? (outward ? x < y : x > y) : u.p.a > v.p.a;
     }
 };
 class Frontier {
     std::deque<Node> fifo;
     std::priority_queue<Node, std::vector<Node>, Closer> heap;
 public:
-    const bool greedy;
-    explicit Frontier(bool g) : greedy(g) {}
+    const bool greedy, forward;
+    explicit Frontier(bool g, bool f) : heap(Closer{f}), greedy(g), forward(f) {}
     void push(Node n) {
         if (greedy) heap.push(n);
         else fifo.push_back(n);
@@ -312,14 +314,14 @@ class Search {
     }
 public:
     Search(int kSq, int inner, u64 norm, int capMiB, u64 maxVisits, bool greedy,
-           bool screen, const Corridor *mask = nullptr)
+           bool screen, const Corridor *mask = nullptr, bool forward = false)
         : k(kSq), minNorm(sq(inner)), maxNorm(norm), cap(u64(capMiB)*MiB),
-          limit(maxVisits), smallest(norm), queue(greedy), screened(screen), region(mask) {
+          limit(maxVisits), smallest(norm), queue(greedy,forward), screened(screen), region(mask) {
         for (int a=-6; a<=6; ++a) for (int b=-6; b<=6; ++b) {
             const int d = a*a+b*b;
             if (d && d<=k && !(d&1)) steps.at(++directions)={a,b};
         }
-        require(directions == (k == 36 ? 60u : 68u), "bad stencil");
+        require(directions == (k == 34 ? 56u : k == 36 ? 60u : 68u), "bad stencil");
     }
     Node run(Point target) {
         require(gaussian(target), "tip is composite");
@@ -347,16 +349,37 @@ public:
                 const Node child{q, save(active.link,Byte(j))};
                 ++discovered;
                 smallest = std::min(smallest,n);
-                if (within(n,minNorm,k)) { progress(q); return child; }
+                // A zero inner radius is reserved for origin.cpp. Finish
+                // within one jump of the exceptional prime, outside this
+                // odd-coordinate-sum search.
+                if (queue.forward ? within(maxNorm,n,k) :
+                    minNorm ? within(n,minNorm,k) : (q-Point{1,1}).norm()<=u64(k)) {
+                    progress(q);
+                    return child;
+                }
                 queue.push(child);
                 peakFront = std::max(peakFront, u64(queue.size()));
             }
             retire(active.link);
         }
         progress(target);
+        if (queue.forward) throw Exhausted("no path to the outer collar in this search");
         throw Exhausted("no path to the inner collar within the supplied norm cap");
     }
     u64 visits() const { return explored; }
+    // Visit the certificate outwards, including both endpoints. Caller
+    // checks the landing sites and chooses a representation for the jumps.
+    template<class F> void outward(Node hit, F visit) const {
+        Point p = hit.p;
+        u64 n = 0;
+        for (Id i = hit.link; i; i = links.at(i).parent) {
+            const Link& link = links.at(i);
+            require(++n <= links.size() && link.refs && link.step <= directions &&
+                    (link.step == 0) == (link.parent == 0), "invalid link");
+            visit(p);
+            p = p-steps.at(link.step);
+        }
+    }
     // Trace the first walk to obtain its squares, or verify the final walk.
     bool trace(Node hit, Corridor *mask) const {
         Point p = hit.p;
@@ -373,7 +396,8 @@ public:
     void emit(Node hit, int inner, int nested, u64 maxPoints) {
         Point p = hit.p;
         Id id = hit.link;
-        require(within(p.norm(),minNorm,k), "first point outside inner collar");
+        require(queue.forward ? within(maxNorm,p.norm(),k) : within(p.norm(),minNorm,k),
+                "wrong terminal collar");
         // Bound the complete output before producing any of it.
         u64 length = 0;
         for (Id i = id; i; i = links.at(i).parent)
@@ -382,21 +406,36 @@ public:
             std::cerr << "path_points=" << length << '\n';
             throw Incomplete("output length limit reached");
         }
+        std::vector<Point> rev;
+        if (queue.forward) {
+            const u64 measured = rss();
+            if (measured >= cap || length > (cap-measured)/sizeof(Point))
+                throw Incomplete("output memory limit reached");
+            rev.reserve(length);
+            outward(hit,[&](Point v){rev.push_back(v);});
+            require(within(rev.back().norm(),minNorm,k),"bad inner start");
+        }
         std::cout << "{\n  \"schema_version\":1, \"k_sq\":" << k << ", \"region\":\"full-octant\",\n"
                      "  \"r_inner\":" << inner << ", \"r_outer\":" << nested
-                  << ",\n  \"source\":\"reverse" << k << " independent prime ";
+                  << ",\n  \"source\":\"" << (queue.forward ? "outward" : "reverse")
+                  << k << " independent prime ";
         if (region) std::cout << "corridor " << region->side;
         else std::cout << (queue.greedy ? "best-first" : "BFS");
         std::cout << "\",\n  \"path\":[\n";
         u64 count=0;
-        for (;;) {
+        auto print=[&](Point v){
+            require(++count <= discovered, "predecessor cycle");
+            if (count>1) std::cout << ",\n";
+            std::cout << "    {\"a\":" << v.a << ",\"b\":" << v.b << '}';
+        };
+        if (queue.forward) {
+            for (auto i=rev.rbegin(); i!=rev.rend(); ++i) print(*i);
+        } else for (;;) {
             require(id && links.at(id).refs, "missing predecessor");
             unsigned j = links[id].step;
             id = links[id].parent;
             require((j==0)==(id==0) && j<=directions, "invalid predecessor");
-            require(++count <= discovered, "predecessor cycle");
-            if (count>1) std::cout << ",\n";
-            std::cout << "    {\"a\":" << p.a << ",\"b\":" << p.b << '}';
+            print(p);
             if (!id) break;
             p = p-steps[j];
         }
@@ -406,13 +445,15 @@ public:
     }
 };
 
+#ifndef MOAT_SEARCH_ONLY
 int main(int argc, char** argv) {
     try {
         int k = 36, i = 1, side = 0;
         u64 limit = 0, maxPoints = 1000000;
-        bool greedy = false;
+        bool greedy = false, forward = false;
         while (i+1 < argc && argv[i][0] == '-') {
             if (!std::strcmp(argv[i], "--greedy")) { greedy = true; ++i; continue; }
+            if (!std::strcmp(argv[i], "--outward")) { forward = true; ++i; continue; }
             if (!std::strcmp(argv[i], "--k-sq")) k = number(argv[i+1]);
             else if (!std::strcmp(argv[i], "--corridor")) side = number(argv[i+1]);
             else if (!std::strcmp(argv[i], "--max-expanded")) limit = u64(number(argv[i+1]));
@@ -421,7 +462,7 @@ int main(int argc, char** argv) {
             i += 2;
         }
         require(argc-i==4 || argc-i==5,
-                "usage: walk [--k-sq 36|40] [--greedy | --corridor SIDE] [--max-expanded N] [--max-points N] INNER OUTER X Y [MEMORY_MiB]");
+                "usage: walk [--k-sq 36|40] [--outward] [--greedy | --corridor SIDE] [--max-expanded N] [--max-points N] INNER OUTER X Y [MEMORY_MiB]");
         const int inner=number(argv[i]), outer=number(argv[i+1]);
         const Point target{number(argv[i+2]),number(argv[i+3])};
         const int cap=argc-i==5 ? number(argv[i+4]) : 768;
@@ -431,8 +472,12 @@ int main(int argc, char** argv) {
         require(2 <= inner && inner < outer && outer <= 1000000000, "invalid radii");
         require(cap>=32, "need at least 32 MiB");
         require(target.a<=target.b && target.b<=outer && target.norm()<=sq(outer) &&
-                !within(target.norm(),sq(inner),k), "tip must be in the shell beyond its inner collar");
-        const int nested=std::min(outer, last_outer(target.norm(),k));
+                target.norm()>=sq(inner), "point outside the specified shell");
+        if (forward) require(within(target.norm(),sq(inner),k) && !within(sq(outer),target.norm(),k),
+                             "expected a start in the inner collar only");
+        else require(!within(target.norm(),sq(inner),k), "tip must be beyond the inner collar");
+        const int nested=forward ? outer : std::min(outer, last_outer(target.norm(),k));
+        const u64 ceiling=forward ? sq(outer) : target.norm();
         std::cerr << "K=" << k << " inner=" << inner << " full_outer=" << outer
                   << " certificate_outer=" << nested << " tip=(" << target.a << ',' << target.b
                   << ") norm=" << target.norm() << " cap_MiB=" << cap
@@ -448,11 +493,11 @@ int main(int argc, char** argv) {
         for (bool screen = side != 0; ; screen = false) {
             Corridor region{side,{}};
             if (side) {
-                Search first(k,inner,target.norm(),cap,remaining(),true,screen);
+                Search first(k,inner,ceiling,cap,remaining(),true,screen,nullptr,forward);
                 first.trace(first.run(target),&region);
                 used += first.visits();
             }
-            Search search(k,inner,target.norm(),cap,remaining(),greedy,screen,side ? &region : nullptr);
+            Search search(k,inner,ceiling,cap,remaining(),greedy,screen,side ? &region : nullptr,forward);
             const Node hit = search.run(target);
             used += search.visits();
             if (screen && !search.trace(hit,nullptr)) {
@@ -476,3 +521,4 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
+#endif

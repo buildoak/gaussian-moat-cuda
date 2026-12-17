@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="425" viewBox="0 0 1008 425" role="img" aria-labelledby="title desc">
+<title id="title">One of the closest wrong answers</title><desc id="desc">The 24 primes around W make up a separate component. Eight jumps, here in blue, take us from C to W. Moving the inner circle from 855207971 to 855207972 brings C into the inner collar.</desc>
+<rect x="0" y="0" width="1008" height="425" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="6" y="28" fill="#172F40" font-size="24" font-weight="700" text-anchor="start">Eight units to the left of J</text>
+<path d="M 333.1,107.7 L 389.2,89" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 370.5,126.4 L 389.2,89" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 370.5,126.4 L 333.1,107.7" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,98.35 L 333.1,107.7" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 248.95000000000002,135.75 L 286.35,98.35" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 258.3,107.7 L 286.35,98.35" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 258.3,107.7 L 248.95000000000002,135.75" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,154.45 L 286.35,98.35" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,154.45 L 248.95000000000002,135.75" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,154.45 L 258.3,107.7" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 202.2,145.1 L 248.95000000000002,135.75" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 230.25,173.14999999999998 L 248.95000000000002,135.75" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 230.25,173.14999999999998 L 286.35,154.45" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 230.25,173.14999999999998 L 202.2,145.1" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 267.65,173.14999999999998 L 248.95000000000002,135.75" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 267.65,173.14999999999998 L 286.35,154.45" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 267.65,173.14999999999998 L 230.25,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 258.3,201.2 L 286.35,154.45" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 258.3,201.2 L 230.25,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 258.3,201.2 L 267.65,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 277,201.2 L 286.35,154.45" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 277,201.2 L 230.25,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 277,201.2 L 267.65,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 277,201.2 L 258.3,201.2" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,191.85 L 286.35,154.45" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,191.85 L 230.25,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,191.85 L 267.65,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,191.85 L 258.3,201.2" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 286.35,191.85 L 277,201.2" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 220.9,219.9 L 230.25,173.14999999999998" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 220.9,219.9 L 258.3,201.2" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 220.9,219.9 L 277,201.2" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 239.60000000000002,238.6 L 258.3,201.2" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 239.60000000000002,238.6 L 277,201.2" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 239.60000000000002,238.6 L 220.9,219.9" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 174.15000000000003,247.95 L 220.9,219.9" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 220.9,276 L 220.9,219.9" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 220.9,276 L 239.60000000000002,238.6" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 220.9,276 L 174.15000000000003,247.95" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 127.40000000000003,276 L 174.15000000000003,247.95" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 211.55,304.04999999999995 L 220.9,276" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 99.35000000000002,285.35 L 127.40000000000003,276" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 118.05000000000001,285.35 L 127.40000000000003,276" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 118.05000000000001,285.35 L 99.35000000000002,285.35" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 146.10000000000002,332.1 L 127.40000000000003,276" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 146.10000000000002,332.1 L 118.05000000000001,285.35" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 174.15000000000003,322.75 L 211.55,304.04999999999995" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 174.15000000000003,322.75 L 146.10000000000002,332.1" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 52.60000000000002,257.29999999999995 L 99.35000000000002,285.35" stroke="#a1b0bc" stroke-width="2.1"  fill="none"/>
+<path d="M 146.10000000000002,332.1 L 127.40000000000003,276" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<path d="M 127.40000000000003,276 L 174.15000000000003,247.95" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<path d="M 174.15000000000003,247.95 L 220.9,219.9" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<path d="M 220.9,219.9 L 230.25,173.14999999999998" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<path d="M 230.25,173.14999999999998 L 248.95000000000002,135.75" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<path d="M 248.95000000000002,135.75 L 286.35,98.35" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<path d="M 286.35,98.35 L 333.1,107.7" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<path d="M 333.1,107.7 L 389.2,89" stroke="#285C9D" stroke-width="4.5"  fill="none"/>
+<circle cx="389.2" cy="89" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="333.1" cy="107.7" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="370.5" cy="126.4" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="286.35" cy="98.35" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="248.95000000000002" cy="135.75" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="258.3" cy="107.7" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="286.35" cy="154.45" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="202.2" cy="145.1" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="230.25" cy="173.14999999999998" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="267.65" cy="173.14999999999998" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="258.3" cy="201.2" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="277" cy="201.2" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="286.35" cy="191.85" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="220.9" cy="219.9" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="239.60000000000002" cy="238.6" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="174.15000000000003" cy="247.95" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="220.9" cy="276" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="127.40000000000003" cy="276" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="211.55" cy="304.04999999999995" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="99.35000000000002" cy="285.35" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="118.05000000000001" cy="285.35" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="146.10000000000002" cy="332.1" r="6.4" fill="#285C9D" stroke="white" stroke-width="1.4"/>
+<circle cx="174.15000000000003" cy="322.75" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<circle cx="52.60000000000002" cy="257.29999999999995" r="6.4" fill="#627684" stroke="white" stroke-width="1.4"/>
+<path d="M 482.7,219.9 L 464,182.5" stroke="#08776B" stroke-width="3.5"  fill="none"/>
+<path d="M 464,182.5 L 435.95,135.75" stroke="#08776B" stroke-width="3.5"  fill="none"/>
+<path d="M 435.95,135.75 L 464,89" stroke="#08776B" stroke-width="3.5"  fill="none"/>
+<circle cx="464" cy="182.5" r="4.5" fill="#08776B" stroke="white" stroke-width="1.3"/>
+<circle cx="435.95" cy="135.75" r="4.5" fill="#08776B" stroke="white" stroke-width="1.3"/>
+<path d="M 482.7,219.9 L 529.45,191.85" stroke="#172F40" stroke-width="3.5"  fill="none"/>
+<path d="M 529.45,191.85 L 566.85,154.45" stroke="#172F40" stroke-width="3.5"  fill="none"/>
+<circle cx="529.45" cy="191.85" r="4.5" fill="#172F40" stroke="white" stroke-width="1.3"/>
+<path d="M 566.85,154.45 L 594.9,107.7" stroke="#285C9D" stroke-width="3.5"  fill="none"/>
+<path d="M 566.85,154.45 L 622.95,173.14999999999998" stroke="#BC5029" stroke-width="3.5"  fill="none"/>
+<path d="M 622.95,173.14999999999998 L 651,126.4" stroke="#BC5029" stroke-width="3.5"  fill="none"/>
+<circle cx="622.95" cy="173.14999999999998" r="4.5" fill="#BC5029" stroke="white" stroke-width="1.3"/>
+<circle cx="482.7" cy="219.9" r="6" fill="#172F40" stroke="white" stroke-width="2.1"/>
+<circle cx="566.85" cy="154.45" r="6" fill="#172F40" stroke="white" stroke-width="2.1"/>
+<circle cx="464" cy="89" r="6" fill="#08776B" stroke="white" stroke-width="2.1"/>
+<circle cx="594.9" cy="107.7" r="6" fill="#285C9D" stroke="white" stroke-width="2.1"/>
+<circle cx="651" cy="126.4" r="6" fill="#BC5029" stroke="white" stroke-width="2.1"/>
+<circle cx="389.2" cy="89" r="8" fill="#285C9D" stroke="white" stroke-width="1.7"/>
+<text x="389.2" y="72" fill="#285C9D" font-size="22" font-weight="700" text-anchor="middle">W</text>
+<circle cx="464" cy="89" r="8" fill="#08776B" stroke="white" stroke-width="1.7"/>
+<text x="464" y="72" fill="#08776B" font-size="22" font-weight="700" text-anchor="middle">J</text>
+<circle cx="146.10000000000002" cy="332.1" r="8" fill="#285C9D" stroke="white" stroke-width="1.7"/>
+<text x="146.10000000000002" y="362.1" fill="#285C9D" font-size="22" font-weight="700" text-anchor="middle">C</text>
+<path d="M 397.615,89 L 455.585,89" stroke="#172F40" stroke-width="1.7" stroke-dasharray="3 5" fill="none"/>
+<text x="427" y="74" fill="#172F40" font-size="18" font-weight="400" text-anchor="middle">8</text>
+<text x="419" y="291" fill="#285C9D" font-size="22" font-weight="700" text-anchor="middle">24 primes</text>
+<text x="419" y="319" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">49 jumps available</text>
+<path d="M 330,287 L 256,258" stroke="#627684" stroke-width="1.5"  fill="none"/>
+<path d="M 17,396 L 110.5,396" stroke="#627684" stroke-width="2.4"  fill="none"/>
+<path d="M 17,389 L 17,403" stroke="#627684" stroke-width="2"  fill="none"/>
+<path d="M 110.5,389 L 110.5,403" stroke="#627684" stroke-width="2"  fill="none"/>
+<text x="125" y="403" fill="#627684" font-size="18" font-weight="400" text-anchor="start">10 units</text>
+<path d="M 688,5 L 688,416" stroke="#d5e1e5" stroke-width="2"  fill="none"/>
+<text x="709" y="28" fill="#172F40" font-size="23" font-weight="700" text-anchor="start">Can we start at C?</text>
+<text x="710" y="70" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">Move the inner circle</text>
+<text x="710" y="98" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">one unit towards C.</text>
+<text x="710" y="144" fill="#172F40" font-size="20" font-weight="600" text-anchor="start">855,207,971</text>
+<rect x="710" y="161" width="202.3857702507763" height="22" fill="#ddf1e9"/>
+<path d="M 710,172 L 913.0202598571777,172" stroke="#BC5029" stroke-width="3"  fill="none"/>
+<circle cx="913.0202598571777" cy="172" r="6.5" fill="#BC5029" stroke="none" stroke-width="1.5"/>
+<text x="710" y="209" fill="#BC5029" font-size="19" font-weight="600" text-anchor="start">6.344 to C</text>
+<text x="993" y="209" fill="#BC5029" font-size="19" font-weight="700" text-anchor="end">Miss by 0.020</text>
+<text x="710" y="263" fill="#172F40" font-size="20" font-weight="600" text-anchor="start">855,207,972</text>
+<rect x="710" y="280" width="202.3857702507763" height="22" fill="#ddf1e9"/>
+<path d="M 710,291 L 881.0202598571777,291" stroke="#08776B" stroke-width="3"  fill="none"/>
+<circle cx="881.0202598571777" cy="291" r="6.5" fill="#08776B" stroke="none" stroke-width="1.5"/>
+<text x="710" y="328" fill="#08776B" font-size="19" font-weight="600" text-anchor="start">5.344 to C</text>
+<text x="993" y="328" fill="#08776B" font-size="19" font-weight="700" text-anchor="end">In by 0.980</text>
+<text x="710" y="381" fill="#627684" font-size="19" font-weight="400" text-anchor="start">The green strip is one</text>
+<text x="710" y="407" fill="#627684" font-size="19" font-weight="400" text-anchor="start">jump wide, about 6.325.</text>
+</g></svg>

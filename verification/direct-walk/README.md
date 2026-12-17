@@ -23,7 +23,8 @@ The first command checks every point, every jump and both collars. It checks for
 |---|---:|---:|---:|---:|---:|
 | [Calibration](calibration.json) | 36 | 80,000,000 | 80,015,787 | 9,093 | 2,502 |
 | [Lower shell](lower.json) | 36 | 72,739,560 | 72,772,312 | 24,197 | 7,823 |
-| [Long walk](k40.json) | 40 | 855,000,001 | 855,184,848 | 162,856 | 58,061 |
+| [To T](k40.json) | 40 | 855,000,001 | 855,184,848 | 162,856 | 58,061 |
+| [To J](far40.json) | 40 | 855,000,001 | 855,208,013 | 184,313 | 67,136 |
 
 For the two $K=36$ rows we also check that the last prime attains the maximum reported by the full sweeps out to [80,015,790](../direct-annulus/evidence/high.json) and [72,772,328](../direct-annulus/evidence/lower.json). The [earlier calibration walk](../../paper/evidence/witnesses/k36-r80000000-w15782.json) is still there, with its original outer radius of 80,015,782.
 
@@ -33,7 +34,7 @@ For $K=40$ you can check the positive result on its own.
 python3 verify.py --case k40
 ```
 
-It establishes a crossing at width **184,847**. Whether another walk crosses at 184,848 is a different question.
+It establishes a crossing at width **184,847**. Can you cross at 184,848? The last line of the table ought to give you an idea of where to look.
 
 Can I send the six-unit impala along this walk? It gets stuck on the **seventh jump**. From $(599\,521\,906,609\,588\,829)$ to $(599\,521\,908,609\,588\,835)$ it has to go two units to the right and six units up. That costs $2^2+6^2=40$. Count the jumps that use all 40 and you get 38,672.
 
@@ -111,9 +112,12 @@ cmp /tmp/lower.json lower.json
 /tmp/reverse36 --k-sq 40 --corridor 8192 \
   855000001 855262145 599595644 609775515 > /tmp/k40.json
 cmp /tmp/k40.json k40.json
+/tmp/reverse36 --k-sq 40 --corridor 8192 \
+  855000001 855262145 98423873 849525442 2048 > /tmp/far40.json
+cmp /tmp/far40.json far40.json
 ```
 
-The four numbers are the two radii of the search region and the coordinates of the proposed tip. The program reads no path or edge list. It works backwards, staying at norms at most $M$. For $K=40$ the search region extends out to 855,262,145. The walk itself certifies the smaller outer radius 855,184,848.
+The first four numbers are the two radii of the search region and the coordinates of the proposed tip. The optional fifth number sets the memory budget in MiB. The program reads no path or edge list. It works backwards, staying at norms at most $M$. For $K=40$ the search region extends out to 855,262,145. The two walks certify the smaller outer radii in the table.
 
 To recover the longer walk, replace `--corridor 8192` with `--greedy`. The greedy search tries the waiting point closest to zero first. The corridor search uses that order on its first pass and breadth-first order on its second. With neither option the program runs one breadth-first search over the whole allowed region.
 
@@ -222,18 +226,75 @@ This finds the three branches again by breadth-first search inside a small box. 
 
 [Move the outer circle a fraction of a unit.](../../paper/evidence/finish/) The first three walks stop working at three distinct widths. The fourth row answers another question. How far could we get if we allowed ourselves to jump on all three primes but insisted on finishing somewhere else? This walk gives a lower bound. [Finding an upper bound](../direct-annulus/) takes more work.
 
+## Suppose I let you finish anywhere
+
+There is a catch in the question about the fourth row. I have asked you to finish near $T$. To be precise, after folding I want the first coordinate of the last prime to be at least 595,312,262. The rest of the walk can go wherever it pleases in the ring.
+
+Now go to a completely different part of the ring. [Walk to J](far40.json) at $(98\,423\,873,849\,525\,442)$. Seven hundred and thirty-one quadrillion is rather a lot to write down every time, so on the right we just show you the last few primes relative to J.
+
+![The 64 local maxima. Near J we have a choice of three endings.](../../paper/figures/ends.svg)
+
+Stop three jumps before J. You are at $(2,-14)$ in the picture. Go right five and up three, then right four and up four. Where would you like to go next?
+
+| Destination | Offset from J | Jumps after the fork | Inwards in the whole walk | Last integer width |
+|---|---|---:|---:|---:|
+| J | (0, 0) | 3 | 67,136 | 208,012 |
+| L | (14, −2) | 3 | 67,136 | 208,012 |
+| H | (20, −4) | 4 | 67,137 | 208,010 |
+
+The route to J goes left at the fork. The other two begin with the pair of jumps we just made.
+
+~~~sh
+python3 -B verify.py --case far40 --match-k40-sweep
+python3 -B three_jumps.py --match-sweep
+~~~
+
+For three files containing every coordinate, give `three_jumps.py` a new directory with `--out DIR`. These are witnesses. The [other computation](../direct-annulus/) asks whether any fourth destination, after folding, could get us across at width 208,011. Give the impala every landing in the larger graph and ask it to finish anywhere except J or L. The highest it can get is H, subject to the large scans.
+
+There is a rather good objection to this. I can show you [a prime only eight units away from J](../../formal/neighbor/) that gets into the outer collar and lies farther out than H. Try getting to it.
+
 ## How can the answer change if we get no new jumps?
 
 [Try the second experiment.](../../paper/evidence/finish/) Fix the outer radius at 855,184,849. Move the inner radius in by one unit, to 855,000,000. The first prime in the file is still in the inner collar even at $K=40$. Increase $K$ through 49. All 68 jump vectors stay the same. The end of the original walk first comes within reach of the circle at 42. At 48 we can finish at $U$ and avoid $P$ altogether.
 
-`python3 -B moving_collar.py` checks both collars and all four routes, and repeats the calculation with an inner radius one unit smaller still. The comparisons use integer square roots. Whether some *other* route could achieve a crossing sooner is a separate upper bound question.
+`python3 -B moving_collar.py --match-sweep` checks both collars and all four routes, and repeats the calculation with an inner radius one unit smaller still. The comparisons use integer square roots. With the large scans, the answers above cover every finish in the last piece.
+
+Now move the outer circle to 855,208,014. Leave the inner one at 855,000,000. You may finish **anywhere**. From 40 to 47 you can't cross. At 48 and 49 you can finish at J. The same proof works with the bound on the entire octant.
 
 Why move the inner circle? We want to use the original upper bound at $K=40$. If a new walk starts above the old inner circle, its start lies at most $7-1=6$ beyond it. If it comes from below, the jump by which it enters the original ring still has length at most $\sqrt{40}$. Either way the old inner collar covers the beginning of the part of the walk we need to consider.
+
+## On which jump can you tell I gave the impala a lift?
+
+Give it six units. I am going to set it down at
+$(12\,421\,548,65\,438\,905)$ and let you see its distance from zero
+after every jump. [Tinsman's endpoint](https://doi.org/10.20944/preprints202612.0779.v1)
+is about 66,869,527.457 units from zero.
+
+For the first 280,807 jumps we stay within that distance. Let it make the next one.
+
+![Distance to the outer circle on the last four primes](../../paper/figures/guest.svg)
+
+```sh
+python3 -B guest.py --match
+python3 -B guest.py --replay
+```
+
+The first command reads [the walk](guest36.json.gz), checks its primes,
+both collars, every jump and the extra five units of width. It compares
+the result with the [short sweep](../direct-annulus/tips.py). Omit
+`--match` if all you want is the walk. The other command repeats the
+search from the far end. It needs a C++17 compiler and about 2 GiB.
+
+There is a small puzzle in the drawing. The jump from $B$ to $C$ costs
+34. Put the inner circle at 66,869,521 and the outer one at 66,869,534.
+Why does it take **36** to cross in that particular jump?
+See [Guest.lean](../../formal/TileOp/Guest.lean). You can throw away
+the other 280,808 jumps to answer this one.
 
 ## What gets checked
 
 * `--candidate FILE` checks one K=40 walk against either `--tip X Y` or `--slice FILE`. Add `--sha256 HASH` to require specific bytes. This mode never reports a full sweep.
-* `--case k40` checks the [recorded bytes](SHA256SUMS), all the coordinates, the jump count, the two endpoints and both collars. It needs no sweep record.
+* `--case k40` and `--case far40` check the [recorded bytes](SHA256SUMS), all the coordinates, the jump count, the two endpoints and both collars. They need no sweep record. The former matches the last piece. The latter matches the full octant.
 * The optional `--match-k40-sweep` comparison requires a matching full record and merge manifest in [direct-annulus/evidence](../direct-annulus/evidence/). It fails if they are missing or if the reported maximum differs. It checks their hashes, the ordered intervals, the tip, its norm and the first clear radius. The [sweep verifier](../direct-annulus/verify.py) checks the execution records. Even a match leaves the upper bound conditional on the correctness of the full sweep.
 * The prime of norm two lies below these annuli. All remaining primes have odd coordinate sum. This leaves 60 jumps to try at $K=36$ and 68 at $K=40$.
 * An off-axis site requires the norm to be prime. On the axis, the coordinate must be a prime congruent to 3 modulo 4.
@@ -242,3 +303,24 @@ Why move the inner circle? We want to use the original upper bound at $K=40$. If
 The search uses a conservative memory budget of 768 MiB by default. Set `--memory-mib` on the verifier or append the number after the four positional arguments of the search. To bound a trial, add `--max-expanded 2000000`. The standalone search also limits output to one million points by default. Change that with `--max-points N`. A search that exhausts its budget exits with code 3. Code 2 means the component ran out within the supplied norm cap. Neither result rules out a crossing elsewhere.
 
 The C++ search uses seven Miller–Rabin bases with Montgomery multiplication. The Python checker uses the first twelve prime bases and Python's modular exponentiation, all within the 64-bit range. For the repository's separate C++ check, pass `--span-checker /path/to/span_cert_check` to `verify.py`. [WalkArithmetic.lean](../../formal/TileOp/WalkArithmetic.lean) proves why the integer tests agree. The [Lean path checker](../../formal/paths/) explains how to check primality by recursive Lucas certificates.
+
+## Inwards
+
+Fix the **outer** circle this time. Its radius is 66,869,534. I want to know how close to zero the impala can start and still get to the last six units. I found [this walk](inlet36.json.gz). It has 860,104 distinct primes.
+
+Try the first jump.
+
+~~~text
+(39,436,262, 53,289,077)  →  (39,436,265, 53,289,076)
+~~~
+
+With the inner circle at 66,294,372 I can start on the left. With the inner circle at 66,294,373 I can start on either. Put it at 66,294,371 and neither will do. How do we know somebody else cannot get there from a better starting point? There are [two rather different checks](../compare-curves/#outside).
+
+~~~sh
+python3 -B inlet.py
+python3 -B test_inlet.py
+~~~
+
+The first command decompresses the file and tests every landing, every jump and both marks. It checks that the first prime has the least norm on the walk. Hence the whole route also fits in the second annulus. It then requires rejection of the first prime on moving the inner radius down by one. For a second checker add `--span-checker /path/to/span_cert_check`. With `--replay` it compiles [the search](reverse36.cpp) and reproduces the uncompressed file byte for byte. This uses more memory and time than just reading the walk.
+
+With `--match` it compares the first prime to the minimum reported by [the complete scan](../direct-annulus/#inwards). The ordinary check only needs the [two recorded coordinates](../compare-curves/below.json) from the other computation. Matching either file does not verify how that computation found its bound.
