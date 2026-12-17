@@ -8,6 +8,8 @@ scope: tiles-maxxing/cuda-campaign-v2-sqrt-36
 
 # Poster 3 Source: TileOp Math to CUDA Engineering Synthesis
 
+> **December 2026 correction to this May source.** The implementation marks radial collars. Every jump across a circle has its annular endpoint in the corresponding collar. The converse fails even when both BZ intervals contain no Gaussian-prime norm. See the [two examples](../../paper/main-appendix/appendix-e-proof-details.md) and the [formal proof](../../formal/TileOp/Boundary.lean). The theorem numbers below refer to the original notes.
+
 ## Authority And Evidence Boundary
 
 This poster-source synthesizes the two existing source artifacts:
@@ -129,7 +131,7 @@ This is the poster's exact engineering+math crosswalk:
 | Closed snapped tile grid | `Grid`, `TileCoord[]` | CPU grid build, region clip, canonical tile enumeration | grid invariants; stable tile order | defensive Lemma 4 prerequisite checks |
 | Halo prime set `V(G_tile)` | `d_bitmap`, `d_prime_pos[]`, `d_prime_count[]` | K1 sieve, K2 MR, K3 compaction | FJ64 hash; CPU/CUDA prime-stream parity | MR hot path specialization; memory overlay |
 | Local connectivity `ufs_local` | `d_parent[]`, `d_wire_label_by_raw_root[]` | K4 backward-offset UF, path compression, dense remap | parent/debug parity; deterministic dense labels | evidence-led UF tuning only if labels stay byte-stable |
-| Boundary sets `geo_I`, `geo_O` | `d_prime_geo_bits`, `d_group_flags`, TileOp flag bitsets | K4 norm-form geo tests; K5 flag unpack | parity and BZ deployment awareness | make boundary reconciliation more visible in run artifacts |
+| Boundary sets `geo_I`, `geo_O` | `d_prime_geo_bits`, `d_group_flags`, TileOp flag bitsets | K4 norm-form geo tests; K5 flag unpack | parity on both radial tests | show exact inner and outer inequalities |
 | Face-strip ports | `d_face_reps`, `d_face_rep_counts` | K5a face filtering, mini-DSU, representative selection | deterministic port ordinals | specialize face encode without changing port semantics |
 | `TileOp_T` | 256-byte `TileOp` | K5b sort and pack | layout asserts; full byte parity; snapshot SHA | keep capacity docs aligned with current caps and overflow behavior |
 | `G_ports_grid` verdict | CPU compositor DSU | CPU column ingest, shared-face bridges, finalize | Tsuchimura known-answer gate | overlap compositor with GPU slabs while preserving canonical order |
@@ -139,7 +141,7 @@ This is the poster's exact engineering+math crosswalk:
 | Math concept | Canon obligation | Data structure / code surface | Implementation evidence | Validation gate |
 |---|---|---|---|---|
 | `G_full` over octant annulus | Gaussian-prime graph with edges `||p-q||^2 <= K`; verdict concerns `geo_I !~ geo_O` | `CampaignConstants`, annulus/radius fields | `apps/campaign_main_cuda.cpp:264-389`; `include/cuda_campaign/campaign_constants.cuh:10-33` | input validation; static constant checks; known-answer gate |
-| `geo_I`, `geo_O` | Boundary bands are norm-form tests on primes, later reconciled per deployment with witness form | `d_prime_geo_bits`, `d_group_flags`, `inner_flags`, `outer_flags` | K4 geo bits: `src/kernel_uf_v2.cu:84-125`, `276-285`; K5 flag unpack: `src/kernel_face_encode_v2.cu:20-41` | CPU/CUDA parity; no exposed-face shortcut; BZ reconciliation remains deployment-sensitive |
+| `geo_I`, `geo_O` | Boundary bands are radial tests on annular primes. For the polynomial forms assume `R_inner >= sqrt(K)` and adequate integer width | `d_prime_geo_bits`, `d_group_flags`, `inner_flags`, `outer_flags` | K4 geo bits: `src/kernel_uf_v2.cu:84-125`, `276-285`; K5 flag unpack: `src/kernel_face_encode_v2.cu:20-41` | CPU/CUDA parity; no exposed-face shortcut; BZ intervals are a separate diagnostic |
 | Closed snapped tiles and halos | Proper tile is closed; collar `C=floor(sqrt(K))` preserves neighbors of proper-region primes | `Grid`, `TileCoord`, compile-time `S`, `C`, `SIDE_EXP` | grid construction: `apps/campaign_main_cuda.cpp:400-433`; constants: `include/cuda_campaign/constants.cuh:9-80` | grid invariants; static asserts for K-specific geometry |
 | Active towers | Active tiles form contiguous towers with no diagonal orphan gaps | `Grid` tower offsets and sorted active tile stream | CPU grid/reference surface: `cpp-campaign-v2/include/campaign/grid.h:48-167` | canonical tile order; methodology I1-I4 obligations |
 | `G_tile` | Local graph uses primes in a tile halo and edges inherited from `G_full` | `d_bitmap`, `d_prime_pos`, `d_prime_count` | K1/K2/K3 pipeline: `src/kernel_sieve.cu`, `src/kernel_mr.cu`, `src/kernel_compact.cu` | FJ64 witness hash; candidate/bitmap/prime-stream parity |
@@ -437,7 +439,7 @@ static_assert layout
 ```
 
 6. **Caution badges:** small red annotations for open/proof-hardening issues:
-   BZ reconciliation, non-square K prefilter, deterministic stitching
+   radial and witness semantics, non-square K prefilter, deterministic stitching
    prerequisite, engineering caps, and tower/corner proof notes.
 
 ## Improvement Areas Without Weakening Correctness
@@ -485,7 +487,7 @@ clarify only after the same gates still pass.
 6. **Defensive proof-to-code assertions**
 
    Poster 2 notes that stitching should explicitly assert Lemma 4's uniform
-   snapped-grid prerequisite, and future deployments must rerun BZ reconciliation.
+   snapped-grid prerequisite. Record the two BZ interval checks separately.
    These are strengthening moves: they make assumptions executable or visible
    without changing the theorem.
 

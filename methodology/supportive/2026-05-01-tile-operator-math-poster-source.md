@@ -1,5 +1,7 @@
 # Poster 2 Source: Tile Operator Mathematical Spine
 
+> **December 2026 correction to this May source.** The implementation marks radial collars. Every jump across a circle has its annular endpoint in the corresponding collar. The converse fails even when both BZ intervals contain no Gaussian-prime norm. See the [two examples](../../paper/main-appendix/appendix-e-proof-details.md) and the [formal proof](../../formal/TileOp/Boundary.lean). The theorem numbers below refer to the original notes.
+
 Source canon: `methodology/tile-operator-definition-v-claude.md`
 
 Backlog consulted only for open-status clarification: `methodology/BACKLOG.md` items B1, B2, B6, B11-B13, B16, B18-B19.
@@ -143,7 +145,7 @@ geo_I = { p in V(G_full) : ||p||^2 <= (R_inner + sqrt(K))^2 }
 geo_O = { p in V(G_full) : ||p||^2 >= (R_outer - sqrt(K))^2 }
 ```
 
-Integer arithmetic tests:
+Integer arithmetic tests on annular primes, assuming `R_inner >= sqrt(K)` and sufficient integer width
 
 ```text
 p in geo_I iff (||p||^2 - R_inner^2 - K)^2 <= 4 * R_inner^2 * K
@@ -154,11 +156,11 @@ Canon nuance:
 
 - The earlier lattice-witness form uses a lattice point `q`, not necessarily a Gaussian prime.
 - The norm form and witness form are not equal in general.
-- They reconcile per deployment if the "bad zones" `BZ_I` and `BZ_O` contain no Gaussian-prime norm.
+- The witness form implies the radial form by the triangle inequality. In the opposite direction the lattice may offer no jump in the needed direction.
 
 Open/backlog:
 
-- B6: BZ reconciliation is per-deployment. Future deployments must rerun the check.
+- B6 was an interval diagnostic. A witness test would answer a different question.
 - B19: prefilters for non-square `K` must use `ceil(sqrt(K))`, not `floor(sqrt(K))`, to preserve completeness.
 
 Visual block:
@@ -1002,7 +1004,7 @@ Gate from repo instructions:
 
 Warning:
 
-Do not confuse narrow-shell self-connectivity runs with moat-detection runs. Moat detection anchors `R_inner` on the origin-containing side and varies `R_outer`.
+Keep the inner radius fixed for this comparison. A crossing here tells us that one component meets both collars. It does not say how to reach that component from zero.
 
 ---
 
@@ -1032,7 +1034,7 @@ The poster can compress language, but should not erase these obligations:
    Theorem 11 completeness depends on Lemma 10 plus annulus thickness to rule out a hidden inner-to-outer connection entirely inside one tile.
 
 8. Full-annulus obligation:
-   The octant result becomes the full-annulus result only under D4 symmetry closure and `R_inner > sqrt(2K)`.
+   The old adjacent-octant argument assumes `R_inner > sqrt(2K)`. The direct folding proof in paper §4.6 dispenses with the radius restriction.
 
 ---
 
@@ -1060,13 +1062,13 @@ R_outer - R_inner > S * sqrt(2) + 2 * sqrt(K)
 R_inner > sqrt(2K)
 ```
 
-- BZ reconciliation for norm-form flags is per deployment.
+- The flags mark the entire radial collar.
 
 Open/backlog or proof-hardening status:
 
 - B1: active-tile axis-boundary wording should avoid overclaiming `i_min = 0` under closed-boundary convention.
 - B2: Lemma 3 corollary may overstate `G_full` breadth relative to downstream use.
-- B6: BZ-prime-free status must be rerun for future deployments.
+- B6 records the integer intervals for each deployment.
 - B11: Theorem 9 entry/exit hop deserves a named geometric micro-lemma.
 - B12: tower-closing margin has a discrete-to-continuous proof-hardening note.
 - B13: Theorem 11 could use a tighter no-face-prime interior diameter, but current bound is valid under the stated annulus thickness.
@@ -1089,7 +1091,7 @@ Mathematical failure modes:
 - Missing diagonal common face-neighbor: Theorem 9 reverse direction can fail for diagonal halo transitions.
 - Boundary flags derived from exposed faces instead of UF groups: interior boundary-band primes can be lost.
 - Insufficient annulus thickness: Theorem 11's isolated-interior contradiction can fail.
-- BZ not checked for a deployment: norm-form `geo_I` / `geo_O` may not equal witness-form boundary semantics.
+- Replacing radial marks by lattice witnesses can lose valid starts and ends of collar crossings.
 - Side-exposed faces treated as ordinary moat boundary: full-annulus closure logic is bypassed.
 
 Implementation-adjacent but math-relevant failure modes:
@@ -1128,8 +1130,8 @@ Symmetry line:
 
 Gate line:
 
-> Tsuchimura's `K = 36` boundary is the implementation known-answer gate: `80,015,782` spans, `80,015,790` moats.
+> For the `K = 36` calibration at inner radius 80,000,000, `80,015,782` spans, `80,015,790` moats.
 
 Final caution:
 
-> Exactness comes from the obligations: snapped grid, closed boundaries, collar coverage, deterministic ports, corner closure, per-deployment boundary reconciliation, and reflection closure.
+> Exactness comes from the obligations: snapped grid, closed boundaries, collar coverage, deterministic ports, corner closure, radial marking, and reflection closure.

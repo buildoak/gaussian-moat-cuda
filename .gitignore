@@ -47,3 +47,6 @@ legacy/**/census_output/
 legacy/campaign-sqrt-40/tile-cpp/test_compact_uf
 legacy/campaign-sqrt-40/tile-cpp/test_sieve
 legacy/campaign-sqrt-40/tile-cpp/test_sieve_asan
+
+# Historical source exports sometimes carried a stale checkout ID.
+/.git-commit
