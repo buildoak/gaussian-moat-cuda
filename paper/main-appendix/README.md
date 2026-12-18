@@ -39,7 +39,7 @@ To work on one section, for instance, run `bash build.sh --only=03-algorithm`. R
 The build also produces `paper-source.zip`. It contains `paper.tex` and the PDF figures it needs under `assets/`. Extract it into an empty directory and keep that layout. From there run
 
 ```sh
-TZ=UTC SOURCE_DATE_EPOCH=1797465600 tectonic --untrusted paper.tex
+TZ=UTC SOURCE_DATE_EPOCH=1797552000 tectonic --untrusted paper.tex
 ```
 
-The date in that command is 17 December 2026 at 00:00 UTC. The build fixes it for repeatability. Different TeX resources, font substitutions and graphics libraries can still affect the output. The archive is for typesetting only. For the computational supplement, keep the repository revision as well.
+The date in that command is 18 December 2026 at 00:00 UTC. The build fixes it for repeatability. Different TeX resources, font substitutions and graphics libraries can still affect the output. The archive is for typesetting only. For the computational supplement, keep the repository revision as well.

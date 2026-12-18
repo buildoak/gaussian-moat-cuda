@@ -2414,6 +2414,13 @@ output{font-variant-numeric:tabular-nums;font-weight:650}
 details{border-top:1px solid var(--line);padding:11px 0}
 summary{font:600 1.07em/1.4 Georgia,serif;cursor:pointer}
 details p{max-width:68ch;font-size:.93rem;margin-top:9px}
+#tariff{margin-top:14px}
+#tariff p{margin:6px 0}
+#tariff label:last-child{justify-content:flex-start;align-items:center;font-size:.9rem}
+#retrace{accent-color:var(--green);width:1.25rem;height:1.25rem;flex-shrink:0}
+#bill{padding:10px;background:var(--pale);border-radius:6px}
+#chart{max-width:520px}
+@media print{details:not([open])&gt;div{display:none}}
 table{border-collapse:collapse;max-width:535px;width:100%;text-align:center;margin-top:12px;font-variant-numeric:tabular-nums;font-size:clamp(.75rem,2.6vw,.94rem)}
 td,th{padding:.4em .1em;border-bottom:1px solid var(--line)}
 th{text-align:left}
@@ -2457,11 +2464,29 @@ td:nth-child(5){background:#e1ebf8;font-weight:730;color:#214979}
 &lt;table&gt;&lt;tbody&gt;&lt;tr id=&quot;steps&quot;&gt;&lt;th scope=&quot;row&quot;&gt;Jumps&lt;/th&gt;&lt;/tr&gt;&lt;tr id=&quot;bounds&quot;&gt;&lt;th scope=&quot;row&quot;&gt;Nearest to fence&lt;/th&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
 &lt;p&gt;The closest prime labelled 38 is 17 units to the left. So a longer walk can’t help. We’ll still have to leave our five-unit margin for at least seven landings in a row.&lt;/p&gt;
 &lt;/details&gt;
+&lt;details&gt;
+&lt;summary&gt;A dollar each time you jump towards zero&lt;/summary&gt;
+&lt;p&gt;Come back from Z to E. You can use the entire farm next door. Find a walk that costs just $11 and needs only 17 units of the neighbour’s land. Can you avoid making five payments in a row?&lt;/p&gt;
+&lt;div class=&quot;layout&quot; id=&quot;tariff&quot;&gt;
+&lt;figure&gt;
+&lt;svg id=&quot;chart&quot; viewBox=&quot;0 0 464 246&quot; role=&quot;img&quot; aria-label=&quot;Radius of the returning impala&quot;&gt;&lt;/svg&gt;
+&lt;figcaption&gt;The height of the line measures how much farther the impala is from zero than when it started at Z. Each tick below the line costs a dollar.&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;div&gt;
+&lt;label for=&quot;which&quot;&gt;Walk &lt;output id=&quot;name&quot; for=&quot;which&quot;&gt;&lt;/output&gt;&lt;/label&gt;
+&lt;input type=&quot;range&quot; id=&quot;which&quot; min=&quot;1&quot; max=&quot;720&quot; step=&quot;1&quot; value=&quot;562&quot;&gt;
+&lt;nav aria-label=&quot;Try these walks&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;eleven&quot;&gt;An $11 walk&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;fourteen&quot;&gt;A $14 walk&lt;/button&gt;&lt;/nav&gt;
+&lt;div id=&quot;bill&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;&lt;b id=&quot;paid&quot;&gt;&lt;/b&gt;&lt;p id=&quot;series&quot;&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;retrace&quot;&gt;After each paid jump, go back and make the jump again.&lt;/label&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Count all the walks that answer the first question. There are 90. None answers the second. Try allowing the impala to visit a prime more than once. What happens to your bill?&lt;/p&gt;
+&lt;/details&gt;
 &lt;p class=&quot;hint&quot;&gt;In the actual calculation both farmers keep a margin of five. Ask the one on the left whether ports 11 and 13 are joined.&lt;/p&gt;
 &lt;/main&gt;
 &lt;script&gt;
 'use strict';
-const diagram={&quot;layers&quot;:[[[0,0]],[[1,-3]],[[-1,-7]],[[-3,-9]],[[-6,-12]],[[-4,-16]],[[-4,-18],[-3,-21]],[[-1,-23],[-1,-25]],[[3,-27],[1,-29]],[[6,-28]],[[11,-31]],[[6,-34]],[[1,-37],[8,-38]],[[0,-40],[6,-42],[10,-40]],[[-4,-44],[9,-45]],[[-3,-49],[4,-48]],[[1,-51]],[[-1,-55]],[[-5,-55]],[[-7,-57]],[[-11,-53]],[[-15,-49]],[[-20,-46]],[[-24,-48]],[[-28,-50]],[[-32,-48]],[[-34,-46]],[[-32,-42]],[[-34,-38]],[[-39,-37],[-38,-34]],[[-44,-38],[-43,-39],[-43,-35],[-41,-35]],[[-46,-38],[-45,-31]],[[-50,-34]],[[-52,-38]],[[-54,-42]],[[-59,-39]],[[-62,-42],[-61,-43]],[[-67,-45],[-65,-45]],[[-66,-48]],[[-64,-52]],[[-60,-54],[-59,-51]],[[-57,-55]],[[-52,-58]],[[-48,-54]]],&quot;pair&quot;:[[8,0],[9,-3]],&quot;rightmost&quot;:[-59,-61,-65,-66,-64,-59,-57]};
+const diagram={&quot;layers&quot;:[[[0,0]],[[1,-3]],[[-1,-7]],[[-3,-9]],[[-6,-12]],[[-4,-16]],[[-4,-18],[-3,-21]],[[-1,-23],[-1,-25]],[[3,-27],[1,-29]],[[6,-28]],[[11,-31]],[[6,-34]],[[1,-37],[8,-38]],[[0,-40],[6,-42],[10,-40]],[[-4,-44],[9,-45]],[[-3,-49],[4,-48]],[[1,-51]],[[-1,-55]],[[-5,-55]],[[-7,-57]],[[-11,-53]],[[-15,-49]],[[-20,-46]],[[-24,-48]],[[-28,-50]],[[-32,-48]],[[-34,-46]],[[-32,-42]],[[-34,-38]],[[-39,-37],[-38,-34]],[[-44,-38],[-43,-39],[-43,-35],[-41,-35]],[[-46,-38],[-45,-31]],[[-50,-34]],[[-52,-38]],[[-54,-42]],[[-59,-39]],[[-62,-42],[-61,-43]],[[-67,-45],[-65,-45]],[[-66,-48]],[[-64,-52]],[[-60,-54],[-59,-51]],[[-57,-55]],[[-52,-58]],[[-48,-54]]],&quot;pair&quot;:[[8,0],[9,-3]],&quot;rightmost&quot;:[-59,-61,-65,-66,-64,-59,-57],&quot;E&quot;:[3587889,24023000]};
 const el=id=&gt;document.getElementById(id);
 const {layers,pair,rightmost}=diagram;
 const reach=(a,b)=&gt;(a[0]-b[0])**2+(a[1]-b[1])**2&lt;=34;
@@ -2556,10 +2581,65 @@ for(const b of document.querySelectorAll('button[data-m]')){
   b.onclick=()=&gt;{el('margin').value=b.dataset.m;redraw();};
 }
 el('margin').oninput=redraw;
-document.querySelector('details').addEventListener('toggle',size);
+for(const detail of document.querySelectorAll('details'))detail.addEventListener('toggle',size);
 if(window.ResizeObserver)new ResizeObserver(size).observe(document.querySelector('main'));
 window.addEventListener('resize',size);
 redraw();
+
+// First list the paths in the same order we drew them. Then walk each
+// path backwards. The price is decided before taking square roots.
+let returning=[[layers[0][0]]];
+for(const layer of layers.slice(1)){
+  returning=returning.flatMap(p=&gt;layer.filter(q=&gt;reach(p.at(-1),q)).map(q=&gt;p.concat([q])));
+}
+returning.forEach(p=&gt;p.reverse());
+function receipt(){
+  const number=+el('which').value;
+  const route=returning[number-1];
+  const square=([x,y])=&gt;(x+diagram.E[0])**2+(y+diagram.E[1])**2;
+  const width=-49-Math.min(...route.map(p=&gt;p[0]));
+  const norms=[square(route[0])];
+  for(const q of route.slice(1)){
+    const old=norms.at(-1),n=square(q);
+    norms.push(n);
+    if(n&lt;old&amp;&amp;el('retrace').checked)norms.push(old,n);
+  }
+  const count=norms.length-1;
+  const X=i=&gt;36+i*406/count;
+  const Y=t=&gt;181-2.48*t;
+  const H=i=&gt;Y(Math.sqrt(norms[i])-Math.sqrt(norms[0]));
+  let money=0,streak=0,longest=0;
+  let svg='';
+  for(const h of [0,20,40,60]){
+    svg+='&lt;path stroke=&quot;#bdcbd0&quot; d=&quot;M36 '+Y(h)+'h406&quot;/&gt;';
+    svg+='&lt;text x=&quot;29&quot; y=&quot;'+(Y(h)+5)+'&quot; text-anchor=&quot;end&quot; font-size=&quot;16&quot; fill=&quot;'+muted+'&quot;&gt;'+h+'&lt;/text&gt;';
+  }
+  for(let i=1;i&lt;=count;i++){
+    const paid=norms[i]&lt;norms[i-1];
+    if(paid){
+      money++;
+      longest=Math.max(longest,++streak);
+      svg+='&lt;path d=&quot;M'+X(i)+' 207v11&quot; stroke=&quot;'+no+'&quot; stroke-width=&quot;3.5&quot;/&gt;';
+    }else streak=0;
+    svg+='&lt;path d=&quot;M'+X(i-1)+' '+H(i-1)+'L'+X(i)+' '+H(i)+'&quot; stroke=&quot;'+(paid?no:ok)+'&quot; stroke-linecap=&quot;round&quot; stroke-width=&quot;3.4&quot;/&gt;';
+  }
+  for(const i of [0,count]){
+    svg+='&lt;circle cx=&quot;'+X(i)+'&quot; cy=&quot;'+H(i)+'&quot; r=&quot;4.6&quot; fill=&quot;'+ink+'&quot;/&gt;';
+    svg+='&lt;text x=&quot;'+X(i)+'&quot; text-anchor=&quot;middle&quot; y=&quot;'+(H(i)-11)+'&quot; font-size=&quot;16&quot; font-weight=&quot;bold&quot; fill=&quot;'+ink+'&quot;&gt;'+(i?'E':'Z')+'&lt;/text&gt;';
+  }
+  svg+='&lt;text x=&quot;239&quot; text-anchor=&quot;middle&quot; y=&quot;240&quot; font-size=&quot;16&quot; fill=&quot;'+ink+'&quot;&gt;'+count+' jumps&lt;/text&gt;';
+  el('name').textContent=number+' of '+returning.length;
+  el('paid').textContent='$'+money+' in '+count+' jumps';
+  el('series').textContent='At most '+longest+' payments in a row. The impala uses '+width+' units of the farm next door.';
+  el('chart').innerHTML=svg;
+  el('chart').setAttribute('aria-label','From Z to E. '+el('paid').textContent+'. '+el('series').textContent);
+  size();
+}
+el('eleven').onclick=()=&gt;{el('which').value='3';el('retrace').checked=false;receipt();};
+el('fourteen').onclick=()=&gt;{el('which').value='562';el('retrace').checked=false;receipt();};
+el('which').oninput=receipt;
+el('retrace').onchange=receipt;
+receipt();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;

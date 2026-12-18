@@ -58,7 +58,7 @@ We tried a small experiment on 9 June. Take a band beginning at $60\,000\,000$ w
 
 On 12 June we ran an origin continuation at $K=26$. By the end of chunk 45, at radius $385\,024$, the source was still alive. The time projection was $38\,101$ seconds against a budget of $14\,000$. The run was stopped for that reason.[^continuation] In particular we had observed the death of neither the source nor our need for a faster program.
 
-Tinsman's construction (§6) takes another route. Its adaptive corridors seek paths from a specified source, and its exclusion test addresses the missing upper bound. A useful test for a future implementation of our handoff would be to recover his reported endpoints from the origin with independent code and compare the certificates.
+Tinsman's construction (§6) takes another route. Its adaptive corridors seek paths from a specified source, and its exclusion test addresses the missing upper bound. For the walks of §6.15 we were told where to start looking. For the searches of §6.16 we were told where to stop. A good test of a continuation program would be to give it neither piece of information. How soon would it know it had finished?
 
 ## 7.4. Other finite-range connectivity problems
 
@@ -72,7 +72,7 @@ I would compare the total time with an efficient streaming union–find or flood
 
 Let me finish with a question to one of the farmers.
 
-At eighty million I have a perfectly good walk. It takes $10\,332$ jumps. I can tell you which primes it visits, in order. I can prove that every one of them is prime. I can even tell you that in the piece of land I gave the impala there was no shorter crossing.
+Take the walk at eighty million and give it the extra jump to $T$ in §6.5. I now have $10\,333$ primes and $10\,332$ jumps. I can tell you which primes it visits, in order. I can prove that every one of them is prime. I can even tell you that in the piece of land I gave the impala there was no shorter crossing.
 
 I give it one more square and its margin. Same start, same finish. It saves 576 jumps.
 

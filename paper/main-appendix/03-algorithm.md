@@ -159,7 +159,11 @@ p\mid a^2+b^2
 \end{aligned}
 $$
 
-The first case marks two regularly spaced sequences of positions along the line; coincident sequences are marked once. The second marks multiples of $p$ only when $a$ is itself a multiple of $p$. A small table entry therefore identifies many exclusions without dividing every candidate norm separately. This optimized sieve does not restore small prime norms removed by these rules. We take $R_{\mathrm{in}}>100$, so every retained norm exceeds the sieve limit $10\,000$.[^generation-domain]
+The first case marks two regularly spaced sequences of positions along the line; coincident sequences are marked once. The second marks multiples of $p$ only when $a$ is itself a multiple of $p$. A small table entry therefore identifies many exclusions without dividing every candidate norm separately.
+
+For example, take $p=5$ and fix $a=42$. One square root of $-1$ is 2. Take $b=84$ and step up and down by five. Do the same from $-84$. We have just marked all positions in the column whose heights leave remainder 4 or 1 on division by five. Try column 45. Both lists now mark exactly the same positions. For $p=3$ we mark every third position in these two columns, and none at all in the two columns between them. You can move the column yourself in `paper/evidence/sieve/`. There will be a reason for including 409 in this little exercise (§6.15).
+
+This optimized sieve does not restore small prime norms removed by these rules. We take $R_{\mathrm{in}}>100$, so every retained norm exceeds the sieve limit $10\,000$.[^generation-domain]
 
 How close can we come? At radius 100 the only new possibility at or below the limit is $100^2$, which is composite. At radius 99 we are in trouble. The norm of $(57,82)$ is $9\,973$, the last prime in our sieve table. The sieve would cross out the point for being divisible by its own norm. We have found exactly where this particular shortcut stops working. Appendix C.2 shows a case where it would change the answer.
 
@@ -177,7 +181,7 @@ After clipping, an off-axis survivor is accepted when its norm $a^2+b^2$ is an o
 
 The primality routine follows Forišek and Jančina's **FJ64\_262k** construction. After small-factor screening, it applies a base-2 strong probable-prime test. A fixed hash of the surviving integer then selects the base for a second test. The published construction chooses these bases to reject the remaining composites in its bounded 64-bit domain. This exchanges a reusable lookup table for at most two modular-exponentiation tests per survivor.[^fj64]
 
-Do we actually need the second test? In the selected $K=40$ annulus of §6.3 we can point to $2\,644$ places in one octant where stopping at base two would give us a landing on a composite norm. Figure 36 shows one of the connections we would invent.
+Do we actually need the second test? In the selected $K=40$ annulus of §6.3 we can point to $2\,644$ places in one octant where stopping at base two would give us a landing on a composite norm. Figure 50 shows one of the connections we would invent.
 
 Each accepted point sets its corresponding bit in the tile's **prime bitmap**. The bitmap uses rows along $b$ and columns along $a$, transposing the sieve's temporary line arrangement. It records the vertices needed for local connectivity in §3.2.2, without storing a coordinate pair for every lattice site.
 
@@ -339,7 +343,7 @@ $$
 
 The position identifies a shared port; the value identifies its group within this halo. Several positions may carry the same value. Figure 17 uses a full-size tile near radius 73 million and its right neighbour. Three consecutive shared ports, $P_5,P_6,P_7$, have roots $[5,5,746]$ in $T$ and $[301,174,174]$ in $U$. Thus $T$ joins $P_5$ to $P_6$, while $U$ joins $P_6$ to $P_7$. Neither halo alone connects $P_5$ to $P_7$, but combining both reports recovers that connection. These numbers address different local arrays; matching uses port positions, not equal root numbers.
 
-![Shared ports, different halo connections, using actual Gaussian primes near radius 73 million. The highlighted $P_5,P_6,P_7$ are three of 16 ports on the common right/left face of two $S=256$ tiles. Their sizes are 5, 30 and 1 primes. A checked route in $T$ joins the first pair; a checked route in $U$ joins the second. Both leave the shared strip. Root numbers describe each halo's own partition, not shared identifiers. The full tile and its compact report appear in Appendix A.5 (Figure 33). The routes were reconstructed from the primes. Both reports were also captured directly on the GPU (§A.5).](../figures/module323-real-mapping.svg){width=100%}
+![Shared ports, different halo connections, using actual Gaussian primes near radius 73 million. The highlighted $P_5,P_6,P_7$ are three of 16 ports on the common right/left face of two $S=256$ tiles. Their sizes are 5, 30 and 1 primes. A checked route in $T$ joins the first pair; a checked route in $U$ joins the second. Both leave the shared strip. Root numbers describe each halo's own partition, not shared identifiers. The full tile and its compact report appear in Appendix A.5 (Figure 47). The routes were reconstructed from the primes. Both reports were also captured directly on the GPU (§A.5).](../figures/module323-real-mapping.svg){width=100%}
 
 An empty strip gives an empty list. A prime near a halo corner can contribute to lists on two faces, with both entries referring to its same halo group. The coordinates used to order ports are temporary; the report keeps the ordered group entries, not those coordinates.
 
@@ -550,7 +554,7 @@ $$
 
 A component can acquire $I$ from one tile and $O$ from another. The host combines existing marks; it does not perform new radial membership tests.
 
-Let us put three reports, $A,B,C$, in one row. Figure 21 below shows what we keep after each join. For the individual report entries see Figure 34 in Appendix B. The lists facing each other between $A$ and $B$ are $[1,2,1,3]$ and $[2,2,3,1]$. The first two matches connect $A$'s distinct groups 1 and 2 through $B$'s group 2. The third connects $B$'s groups 2 and 3 through $A$'s group 1. The fourth joins $A$'s group 3 to $B$'s group 1 in a separate component. Equal label numbers across tiles have no special meaning.
+Let us put three reports, $A,B,C$, in one row. Figure 21 below shows what we keep after each join. For the individual report entries see Figure 48 in Appendix B. The lists facing each other between $A$ and $B$ are $[1,2,1,3]$ and $[2,2,3,1]$. The first two matches connect $A$'s distinct groups 1 and 2 through $B$'s group 2. The third connects $B$'s groups 2 and 3 through $A$'s group 1. The fourth joins $A$'s group 3 to $B$'s group 1 in a separate component. Equal label numbers across tiles have no special meaning.
 
 Group 1 of $A$ carries $I$. Although $B$ has no collar marks, both entries of its right-face list $[2,3]$ now belong to that same $I$-marked component. The next tile, $C$, presents left-face labels $[1,2]$, with $O$ on group 1. Matching the two positions connects the collars. This example also shows why routes need not move rightward or radially outward: each tile can supply a connection between groups in an earlier tile. Appendix B.1.1 gives the complete report table and joins.
 
@@ -588,7 +592,7 @@ Either. At radius 47 I got a crossing in column three. By the time I wrote down 
 
 **How few letters could we have got away with?** At 47 there are 28 letters. Give me the letter from the right-hand farmer in §3.2.5 and the one immediately below it. I can give you the answer. Take the first of these two letters away from me and give me all the remaining 27. I can no longer give you the answer.
 
-Call these farmers $A$ and $B$. Call their respective neighbours on the left $C$ and $D$. Look at Figure 42 if you would like to try it. All four see the prime $(15,34)$. Farmer $A$ can go from there to the outer collar. Both $B$ and $D$ can take me there from the inner collar, in one jump from $(15,32)$. So why would the letters from $A$ and $D$ alone be insufficient?
+Call these farmers $A$ and $B$. Call their respective neighbours on the left $C$ and $D$. Look at Figure 57 if you would like to try it. All four see the prime $(15,34)$. Farmer $A$ can go from there to the outer collar. Both $B$ and $D$ can take me there from the inner collar, in one jump from $(15,32)$. So why would the letters from $A$ and $D$ alone be insufficient?
 
 I have just told you something I did not put in the letters. The two farmers see the *same prime*. With neither a coordinate nor a common side to go by, the reader of the letters has no way of knowing this. Put $C$ back. Match port two on $D$'s top edge to port two on $C$'s bottom edge. Now match port one on $C$'s right edge to port one on $A$'s left edge. The reader can get across. Appendix F.2 determines all the ways of doing this with a subset of the letters.
 

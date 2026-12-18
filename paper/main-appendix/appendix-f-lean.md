@@ -70,7 +70,7 @@ Two more checks are small enough to repeat while reading. In `OracleRange.lean` 
 
 `LastFour.lean` proves the local facts of Figure 28 in the entire plane. `exactly_four` identifies the component of $T$ for $26\le K<40$. `unique_exit` shows that there is exactly one way out precisely for $40\le K\le49$. Reverse the direction and `from_inner` gives the two consecutive entries $P,A$ in any checked walk to $T$ from the specified collar at 40. `three_jumps` checks the two shortest finishes. These statements use neither the long path nor a large negative computation.
 
-In Figure 36 we have gone in the opposite direction and added a landing. `FalseBridge.lean` checks the primality certificates, the neighbourhood, the hash and the witness arithmetic. The entry at index $70\,807$ is supplied by the table. The check on all its entries in Appendix C.2 is a separate computation.
+In Figure 50 we have gone in the opposite direction and added a landing. `FalseBridge.lean` checks the primality certificates, the neighbourhood, the hash and the witness arithmetic. The entry at index $70\,807$ is supplied by the table. The check on all its entries in Appendix C.2 is a separate computation.
 
 At radii 48 and 450, `LostCrossing.lean` proves that the true prime graph admits the 75-jump walk of Appendix C.2. It proves that there are 40 possible starts, that both boundary checks pass and that the small-prime sieve used out of range eliminates every possible start, whatever subsequent primality test we apply.
 
@@ -102,7 +102,13 @@ Then the order of $a$ modulo $n$ is exactly $n-1$. The first $n-1$ powers are di
 
 Run `python3 paths/verify.py calibration --count --cut` to replay the May coordinates and derive the extension of §6.5. `WalkExtension.lean` checks the extra jump and shows that the new prime has just one neighbour. `WalkThreshold.lean` gives the implication from the positive and a valid next negative to the integer cutoff. The other paths, digests and regeneration commands are listed in `formal/paths`. For a much smaller check, `LargeExamples.lean` proves the endpoint arithmetic in §6.4 and the example showing why local maximality is insufficient.
 
-For the exchange in Figure 39, run `python3 splice/verify_splice.py`. We can check both coordinate lists, keep the first $8\,154$ jumps and the last $1\,425$ jumps of the first walk, and prove that the result visits $9\,757$ distinct primes. `WalkSplice.lean` also lets us check the count of 43 and the extra tile against the supplied list of 157 tiles. The claim about the shortest walk in the enlarged union is a separate search.
+Ask for `direct-k40 --count` and `direct-far40 --count` in place of `calibration --count --cut`. In the first proof $162\,855$ jumps get us to $T$. Now why should we go through the trouble of checking another $184\,312$ jumps to $J$? There is a proposed bound that works very well in the piece containing $T$. A single walk is enough to disprove it in the whole ring. Read `above_T` in the generated `Peak.lean`. Compare the hypotheses of `integer_finishes` in the same file.
+
+For the exchange in Figure 53, run `python3 splice/verify_splice.py`. We can check both coordinate lists, keep the first $8\,154$ jumps and the last $1\,425$ jumps of the first walk, and prove that the result visits $9\,757$ distinct primes. `WalkSplice.lean` also lets us check the count of 43 and the extra tile against the supplied list of 157 tiles. What about the word *shortest*?
+
+Run `python3 distance/verify.py --with-splice`. The two drawings of Appendix D.4 come from a search. You need not trust the search. For every point we have omitted in the two unions we must produce a reason for doing so. A common factor with a small fixed product, or a failed base-two Fermat test on the norm, will do here. We are allowed to give a number to a composite. In that case we have to satisfy the inequalities for its jumps too.
+
+`Distance.lean` proves the argument for arbitrary proposed numbers. Compiled Lean evaluates the two checks, visiting the lattice points in every clipped halo. In `distance/Splice.lean`, `crossing_lengths` and `from_X_to_Y` retain these two Boolean results as hypotheses. Thus the kernel checks the walks and the implication. For the lower bounds we also rely on the compiler and the execution of the two checks. The proofs of these four lower bounds no longer apply once we give the impala the rest of the annulus.
 
 ## F.4. Exactly where the negative enters
 
@@ -112,7 +118,7 @@ The second starts with an array of columns, each a list of intervals. In `Island
 
 With the complete Lean toolchain, run `python3 -B formal/island/verify.py` from the repository root. We read $107\,865$ columns containing $829\,875$ intervals. The compiled Lean program returned true. This last step is a measurement. The kernel proves the implication and does not evaluate these millions of tests. Notice that the proof does not require us to reconstruct the author's intended picture. If we can supply *any* picture that passes the test, we have a separation.
 
-**How to repair a hole by making it bigger.** There are five legal jumps to $66\,899\,419i$. Follow the jumps in the other direction and keep going until there is nowhere new to go. We get the eleven primes and 22 jumps of Figure 43, including every way in and out. This time we can afford to check all 415 sites in the union of their jump disks in the kernel (`Puncture.lean`).
+**How to repair a hole by making it bigger.** There are five legal jumps to $66\,899\,419i$. Follow the jumps in the other direction and keep going until there is nowhere new to go. We get the eleven primes and 22 jumps of Figure 58, including every way in and out. This time we can afford to check all 415 sites in the union of their jump disks in the kernel (`Puncture.lean`).
 
 ![The component of $66\,899\,419i$ in the full plane. The vertical line is the imaginary axis. A filled dot means a coloured prime. An open dot is still a prime. We have drawn every jump between two different primes in this component. The five jumps in red are the ones that spoil the test in the middle drawing.](../figures/puncture.svg){width=100%}
 
@@ -137,11 +143,52 @@ An arbitrary real outer radius is compared with rationals by specifying which ra
 
 Neither `Wide` nor its counterpart at eighty million is introduced as an axiom. Both remain visible hypotheses. A reader checking the positive needs just one walk. A reader wishing to check the entire exclusion independently still has a large computation to do.
 
+Why do we need the 63 in `Slice63.lean`? Try applying its bound to the whole octant. The point $J$ is a counterexample. In `Slice63.Return` we allow a walk to leave the last piece and come back. We need an upper bound for the entire component which reaches a cut. Knowing the most distant point *on* the cut would tell us very little.
+
+In `Cuts40.lean`, `of_representatives` proves the test for a group occurring at both ends. Then `only_one_cut` and `from_tables` give the second method of joining the answers in Appendix D.7. `masked_tables` handles the repetition in piece 10. The inputs include the local bounds, the connectivity information carried to the ends and bounds on all groups reached at each cut.
+
+One can check the cost of the excursion in Appendix D.7 with just two of the pieces. In `Farms.lean` write on each group the least number of fence crossings needed to reach it from an inner mark. We can stop writing at two. Every jump costs at least the increase in the number on the group. Lemma `closed_pair` in `Cuts40.lean` tells us why we can ignore the other 62 pieces. To use `Farms.minimum` we still need the two sets of component data and the checked walk.
+
+Given these bounds and a genuine arrival at $J$, `PeakPair.classes` gives exactly two folded endpoints at the two integer widths in §6.11. `closed_endpoints` checks the equalities at the real cutoffs. `CollarTransfer.lean` proves the argument about the last visit to the old inner disk. `PeakCollar.lean` checks the change of answer from 47 to 48 and the possible last primes. For the small component of $W$, `Neighbor.lean` starts with the coordinates. No large search is needed for that example.
+
+**Why did the proof of a prime fail?** Go $3\,210$ jumps along the walk to $J$. We are at $(98\,289\,106,849\,338\,855)$. Put $n$ equal to its norm. In preparing the certificates for Lean we needed
+$$
+\begin{aligned}
+n-1&=4\cdot5\cdot3\,631\cdot10\,066\,610\,286\,023,\\
+10\,066\,610\,286\,023-1&=2\cdot43\cdot23\,789\cdot4\,920\,493,\\
+4\,920\,493-1&=12\cdot410\,041.
+\end{aligned}
+$$
+
+The program preparing the proof tried to prove that $410\,041$ was prime. It had tried the first twelve prime bases and got a one every time. Look at the exponent. We had asked for $a^{410\,040}$ modulo $410\,041$. These were twelve *Fermat* tests. In fact $410\,041=41\cdot73\cdot137$. One strong test to base two would have done a good deal better. The failure came before a certificate for this landing could even be submitted to Lean. In `Twelve.lean` we finish the proof of the original prime, and prove that no list of factors and witness could have certified the composite.
+
+**What if I had asked for the preceding column?** Here are four of the bases. I have written down the remainder on dividing $a^e$ by $410\,041$. To go from one column to the next, square the last remainder and reduce.
+\begin{center}
+\small
+\begin{tabular}{@{}r|rrrr@{}}
+$a\;\backslash\;e$ & $51\,255$ & $102\,510$ & $205\,020$ & $410\,040$\\
+\hline
+$2$ & $280\,613$ & $\mathbf{202\,211}$ & $1$ & $1$\\
+$5$ & $183\,179$ & $70\,929$ & $\mathbf{130\,012}$ & $1$\\
+$7$ & $63\,605$ & $131\,519$ & $\mathbf{77\,817}$ & $1$\\
+$13$ & $264\,177$ & $99\,088$ & $\mathbf{410\,040}$ & $1$
+\end{tabular}
+\end{center}
+I had asked only for the last column. In the first row even the preceding column would have given me the same answer. Go back once more. We know that $410\,041$ divides $202\,210\cdot202\,212$ and both factors are smaller than $410\,041$.
+
+In each row stop immediately before the first one. Subtract one from the number in bold and take the greatest common divisor with $410\,041$. We get $73,41,137,1$. In the first three rows we have recovered all three missing factors. In the fourth we just squared $-1$. Of the twelve bases only 13 and 29 pass the strong test. See `TwelveBases.lean`, or uncover the columns one at a time in `paper/evidence/twelve/`.
+
 ## F.5. A walk there and a count here
 
 Imagine giving the two primes $E$ and $Z$ of §6.13 to somebody who has never seen a tile. Ask for the shortest walk. Now ask how far to the left one has to go.
 
 `Detour.lean` answers both questions in the whole lattice. The proof of `complete` accounts for every shortest walk, `product` separates the beginnings and endings and `margins` counts the two possible depths. For a walk of *any* length, `excursion` gives the seven consecutive landings and `margin_iff` gives the exact threshold of 17. For a rejected candidate off the axes, even a single proper divisor of its norm will do. There is no need to run the search which first found the walk.
+
+Try to collect the eleven dollars of §6.14. In `Retreat.lean`, `eleven` checks the argument up to the first visit to layer 43. The proof uses only the inequalities on the prices. Lowering a price is quite all right as long as the inequalities, and the test on the last layer, still work. To check that every price is in fact attained, see the predecessor check in `retreat.py`. To check the walk that pays eleven dollars, see `attained`. For the second question I called $G$ by the name `A` in Lean. Compare `simple_run` with `any_run` and try `with_repeats`.
+
+Why 90? `joint_iff` at the end of `FromOne.lean` spells out all four requirements. There is a small trap here. We measured how far we had gone over the fence on the way from $E$ to $Z$. We want to count inward jumps on the way *back*. Reversing the list makes no difference to the first test. It makes quite a difference to the second.
+
+The same file takes us back to §6.15. The two proofs `lower34` and `lower36` start with an arbitrary walk in the plane. For the converse, give `route34` or `route36` the uncompressed bytes. Two premises remain. The check on the decoded jumps must succeed, including the last comparison of coordinates, and every landing must pass the appropriate primality test. We check those premises on the long files outside Lean. To see what happened to the proposed 250th jump, try `rejected250`. Both residues, the base-two test and the proper divisor are checked in the kernel.
 
 For $P,Q$ of the same example start with `OuterPair.lean`, where they are called `A,B`. The proof checks all possible exits at once. The same argument gives the neighbours of $563i$ and the isolated prime at radius $2\,048$ in Appendix D.6. In `CarryPair.lean` two other primes share a port. `old_words` and `new_words` do both comparisons on unsigned words. The general results about the order, the maximum and the recovery of the coordinates are in `PackedPeak.lean`.
 
@@ -150,6 +197,8 @@ We can even check what each neighbour should say to the other. There are 94 prim
 What if we do this on all the tiles? We could first prove the absence of a crossing, then use the negative to say that our computation accounts for the entire component, then give its farthest point. Could we also get the negative from the maximum?
 
 Yes. In `Source34.lean`, `grouped_census` says that a negative is equivalent to the maximum on the groups reached from the inner collar being strictly less than $589\,977\,486\,672\,476$. This is the first integer norm that would get an outer mark. No route leaving the disk can be missed, since it would have to get to a marked prime first. `weighted_replay` and `from_table` spell out what we need from the local reports and the count tables. These are assumptions about the computation. The two proofs do not ask for a pre-existing negative or for a path from zero to $E$.
+
+What if you give me the two numbers the program actually returned? See `Disk34.missed` in `Disk34.lean`. Give me the correct groups with their correct weights and peaks, the two aggregates, two counts of ordinary primes congruent to one modulo four and one count of primes congruent to three. The conclusion counts the reached primes and those missed, both up to $E$ and up to the outer circle. I can get away with one count on the axis. Between $24\,289\,451$ and $24\,289\,458$, excluding the former, the only possible addition ends in 55.
 
 **When do we add the 249?** Put a pencil mark beside just one row of just one farmer's report. After the next column of farms is processed, the mark may be visible at a dozen ports. All twelve point to the same class. Run out of ports, and the mark can never come back. This is the one time at which we add the weight to our answer, provided we have met a starting mark. For a marked group without ports it happens in the very column where we read the row.
 
@@ -173,6 +222,69 @@ I had got there already. If I keep the last two units I lose it. If I keep three
 
 Why not start on all the primes we keep? Even if I give you the whole plane, this can invent a route. Allow jumps of $\sqrt2$. When we reach $7i$, we have a perfectly good path back to zero. Keep a guard of two units. We have also kept $4+5i$. Give me that prime as a starting point and I can jump straight to $5+6i$. The two of them and their reflections in the diagonal are an entire connected component. Read `four` and `false_origin` in the same file.
 
-For Figure 31, `contact_iff` gives all four contacts after the cut. `partition` and `bit_iff` give the two classes and tell us which one has the mark. `eight` and `door` check the eight-prime list and both ways out. `plane` gives the exact threshold and `two_answers` compares the three shortcuts with the true answer in the octant. These little proofs require no input from a run.
+For Figure 45, `contact_iff` gives all four contacts after the cut. `partition` and `bit_iff` give the two classes and tell us which one has the mark. `eight` and `door` check the eight-prime list and both ways out. `plane` gives the exact threshold and `two_answers` compares the three shortcuts with the true answer in the octant. These little proofs require no input from a run.
 
 For the general argument go to `Bands.lean`. `factor` allows a walk to cross the cut any number of times. `stitch` proves equality of the whole handoff. `continuation` iterates it. `origin` and `terminal` concern the inherited mark and what happens when the last one disappears. The guard parameter in the file is the square of its width. In particular `guard_iff` gives a test involving just integers when we round up.
+
+## F.7. One way in and no way out
+
+When can I check an answer without knowing how it was found?
+
+**One particular walk.** I can check the bytes as in §6.15. I get the lower bound as soon as I have checked the last jump. If the impala has gone round and round in circles it is a nuisance for the reader of the file. It makes no difference to the argument. To check the *upper* bound I need a statement about every walk, including ones which are never going to appear in anybody's file.
+
+For the extra $329\,186$ jumps see `Five.lean`. `residues` includes the axes. `score` stores twice the score in §6.15. Twice the number of extra points is simply the remainder of $h+3$ on division by ten. `increase` bounds one change of score, `blocks` bounds the gain in height in four consecutive jumps and `lower` applies to every walk to this endpoint in the whole plane. For Figure 35, every jump has to gain at least sixteen. `fast` leaves five possible displacements before we test primality. `all_roads` and `three_roads` give all the answers.
+
+**Why eleven?** Here is the short argument for the result of Crandall and Pomerance used in §6.15. Let $p>5$ be prime. Put $n=(4^p+1)/5$. It is an integer since $p$ is odd. Put $a=2^p+1$ and $b=2^{(p+1)/2}$. We have $5n=(a-b)(a+b)$, with both factors greater than five and consequently smaller than $n$. If $n$ were prime it would have to divide one of them.
+
+Write $n-1=4d$. Here $5d=4^{p-1}-1$. Thus $d$ is odd and by Fermat's little theorem $p$ divides $d$. It follows that $2^{2d}=(4^p)^{d/p}$ is congruent to $-1$ modulo $n$. This is the second residue in the strong test to base two.
+
+Read `family` in `Eleven.lean`. Fermat's little theorem is proved in `Overgraph.lean`. For the two failures near zero see `example178`. The first residue is $2\,048$ itself. In Figure 36, `seven` gives all the places we can stop, `repair` picks out the only prime, and `both` checks the two corrected routes through it. `primes` checks the three takeoffs and the factors in the two products of §6.15. For the more distant landing, `later` needs the value 75 in entry $36\,822$. The check on the tables below includes this entry.
+
+**How far back should I go?** Try `bypass/Conclusion.lean`. In `local_scene` we have allowed $X$ for the purpose of finding its neighbours. We have also proved that we may not use it. In Figure 37 take any proposed route from $S$ to $A$ or $B$ in at most 123 jumps. From `junction` we know where you have to be after 56. From `halves` we know how many lists of primes can bring you there from each end. `bypass` puts these together. The two answers in Figure 38 are `actual` and `added`. Look at the change of predicate on the allowed sites.
+
+There is a small trap in checking the shorter route. At some point the checker will be asked to look at $X$. We have even supplied a divisor of its norm. In `added` we must make sure that the checker does **not** use that divisor to discard the point. Try `lake env python3 bypass/prove.py` from `formal` after the library build. All six conclusions are about pairs of points in the plane. The byte comparison at the end of §6.15 is separate.
+
+**Too many starts.** Look at `Tips.lean`. The observation I need is that the impala could not have got *out of the disk altogether* in order to come back in from the other side. For this I need the maximum reported by the search to be strictly below the first squared norm in the outside collar. `clearance` gives the arithmetic in §6.16. `of_scan` gives a ceiling. `bracket` accepts a gap between the two answers. In `example34` the gap has disappeared. The proof still asks for an upper bound in the enlarged graph and for a way to get to $E$. `of_slabs` shows how the former follows from covering the vertices and edges and bounding the labels which carry the inner mark. These premises concern the computation.
+
+What if the two answers refuse to meet? `too_short` shows why I cannot use the very same argument with a width of $262\,144$ at six. For the last four primes of Figure 39, see `Guest.lean`. `thirteen` and `twenty_two` need no reports. `cost` explains how a jump costing 34 can require 36. For `unreachable` I have to supply a hypothesis about the origin.
+
+Now run `python3 paths/verify.py guest36`. We check $280\,809$ jumps. Read `guest_last_two` in the generated `LastTwo.lean`. At what point could you tell from the distance alone that I had given the impala a lift? We check the norm at **every** earlier landing. Only the last two are beyond the record. To prove `guest_five` in `paths/Guest.lean` we keep the whole walk and move the circle five units. To explain why I cannot move it six units and keep this finish we need just the last prime. Try `guest_last`. It is `guest_under_reported` that asks us to supply an upper bound on how far the impala could get from $1+i$.
+
+**A change of colour.** In `Curve.lean`, `rectangle_iff` and `dilation` give the rule for the pencil in §6.17. Read `Report`. The list of outside intervals may omit almost all of the plane. It *must* cover every outside point within reach of an inside point. The first test on the sites may admit composites. It *must* keep the primes. `must_test` is the reason we may skip so much of a row. `stays` says that one jump preserves the colour. `upper` folds an arbitrary walk in the plane and uses the additional check on the ends of the intervals. `together` puts the two halves of the answer together. Neither the file of instructions for the pencil nor the entire list of jumps has been read into Lean.
+
+Try `ApparentExit.lean`. Exchange the axes as usual. `straddle` checks the two parities on the given rows, `good` proves that the landing is prime and `bad` gives the factorisation at takeoff. `slot` computes the address in the table used on the GPU. `rejection` needs the value at that address. In the namespace `Six` the same exercise gives address $210\,529$ and base 197. Finally, `Six.beyond` is the calculation with the square just beyond the endpoint. It is the computation on the curve which says that this is the *only* such square.
+
+Now go to `TrySix.lean`. I have put the four primes in one list and the remaining two in another. `takeoffA` and `takeoffB` check primality, distance and the obstruction to making each of the six jumps. `testsA` and `testsB` check that the two norms at landing get past the first test and fail the second, given the entries at $101\,784$ and $110\,066$. To check the four entries used in this section against both copies of the table run `python3 formal/verify_positivity.py .` from the repository root. `last_three` checks the arithmetic for the three squares directly above the endpoint. The completeness of both short lists is a result of the sweep.
+
+**Three units to either side.** `Radii.touch` allows either piece of a walk, before or after meeting a band, to be empty. In `both`, a way of getting from the first impala to the second at any time would give a way of getting to the second one's last prime. `interval` proves the assertion for an arbitrary second walk ending beyond the record. In `guest` the integer parameter is the lower radius of the band, three less than the radius down its middle.
+
+**Next in the list.** For the two pairs in §6.18 read `Adjacent.lean`. `consecutive` rules out an intervening norm. `next_orbits` takes account of signs and the exchange of coordinates. `six` checks the six jumps from $A$ to $D$. Think of the two rows of yeses and noes as two separate tests. To put the ticks in the table we need the road from $1+i$ to Tinsman's endpoint. For the two components we need only the local roads and the cut. Run `python3 adjacent/verify_island.py --with-tip`. We check the two endings of the walk from the tip on 422 primes. For the other component the two roads together use $9\,981$ different primes. We check these as well. Now look at the statement of `PaperRoute.together`. What do we still owe Lean? A walk from $1+i$ to the tip and a cut as in §6.8. If we supply the cut alone we already get both noes. To distinguish the components without the long walk, give `different` the further fact that $A$ is outside the cut.
+
+## F.8. The two ends of the interval
+
+**Two jumps will do for a first check.** Return to $P$ and $Q$ in §6.19. From $Q$ go four units to the right and four up. Keep the inner radius $66\,294\,372$, but for the time being put the outer circle at $66\,294\,390$. You are across. The squared distance of this third prime from zero is $66\,294\,384^2+9\,947\,305$. To check the jumps, the collars and all three proofs of primality run `python3 inlet/two.py` from `formal/`.
+
+In `FromRim.lean` I ask which primes can get to a distance of at least $R-\sqrt K$ from zero. `Reaches` allows the path to go anywhere at all. We need a lower bound on the norm of every one of these primes.
+
+Read `lower` first. When I ask for the nearest and farthest point in a group, we may err on the side of making the group bigger. We may even merge two groups which should have been kept separate. Every actual connection must be preserved. The hypotheses in this proof concern the labels we kept and the two bounds carried by each label. `global` takes the result of this test on an annulus and proves a statement about the whole plane. It needs room on the inside. We shall get into trouble if the lower bound extends down to the first collar.
+
+**What if one used the pencil?** In `Below.lean` look at `outside` and `away`. The first uses the same report as in §F.7. The last prime of the walk cannot be inside the line. Consequently neither can the first. The second rules out every prime of a further set. In `Extra` I have written down exactly what I need to know about this set. One may give me a larger one than the $87\,058$ primes in §6.19. Nothing in the argument requires the count to be exact. `two` leaves just $P$ and $Q$ up to symmetry. `forced` tells us where to start at width $575\,162$. For `one_more` I need only the walk beginning with $P,Q$, with the slightly stronger lower bound on the intermediate norms checked by `inlet.py`. See `three` for the entire last column of the table.
+
+Try `isolated`. There are $13^2$ possible offsets in the bounding square. The little table supplies a proper divisor for each of the 112 possible destinations. `primes` checks both this isolated prime and $Q$. We can check `nowhere` before we know anything about either search. We need the data to say where this particular prime occurs in the ordering of the outside.
+
+**Any real radius.** Read `RimRadius.lean` alongside the corresponding argument for moving the outer circle in `Overgraph.lean`. A radius is represented by its rational upper bounds. The expression `Le (cutoff n) T` says that the radius $T$ plus six reaches as far as $\sqrt n$. `comeback` and `suffix` justify cutting off an initial piece of a walk, including the case where the remaining piece is just one prime. `sharp` uses any sufficient lower bound and a walk attaining it. In `Wide`, `closed` and `half` deal with the endpoint and the two decimals in the right-hand panel of Figure 43. `thirty_five`, `thin` and `millionth` deal with the left-hand panel without using any reports.
+
+**The other $860\,101$ jumps.** Run `python3 inlet/replay.py --jobs 4`. Allow some time. The outer circle goes back to $66\,869\,534$. For the purpose of checking this walk I move the inner circle five units *out*, to $66\,294\,377$. Now we have to get through the entire proof without ever going back inside that circle. This is quite a bit to ask of the impala just to let me leave out its first jump.
+
+There are $2\,087\,606$ proofs of primality, including those for the smaller numbers needed on the way. I split the walk in $3\,360$ pieces, with at most 256 jumps in each. Once we have proved the common factors prime, we can work on all the pieces independently.
+
+We can see where the computation fits into the argument by reading the seven statements in `inlet/Inlet.lean`.
+
+* `inlet` puts the inner circle back at $66\,294\,372$. `first_two` compares that position with $66\,294\,373$. For the latter, try leaving out the first jump. This is where we get the benefit of the stronger check on the intermediate positions.
+* `on_the_dot` proves there is a crossing with the inner circle at $\sqrt{N(P)}-6$. We can afford equality. To get this result we do not need to know how we found $P$.
+* `given_sweep` and `given_line` both give the entire interval of real widths. Compare `Wide.both_ends` with `Below.widths`. One asks for a bound from the sweep. The other asks for the tests on the line and the remaining components. Neither large exclusion has been executed by the kernel.
+* `choices` gives all possible starts at the three consecutive integer widths. When I tell you that you can start at $Q$, I can show you the walk. When I tell you that you have to start at $P$, I owe you an exclusion.
+
+Finally try `whole_band`. I can now offer you $575\,156$ consecutive integer radii for the middle of your band. For this last statement we need the walk from $1+i$ and an upper bound on its reach as well.
+
+There it is again. How did we get to the first prime?

@@ -17,7 +17,7 @@ The detailed measurements below accompany Section 6's principal results. Their e
 
 ## D.1. Where execution time and memory go
 
-At fixed inner radius the tile count cannot decrease as we widen the annulus. It may stay put. For instance, with inner radius 101 and $S=256$, outer radii 478 and 479 both require four tiles. The recovered K36 negative series at $R_{\mathrm{inner}}=80\,000\,000$ makes that dependence visible without mixing it with early stopping. Widths $15\,790$, $17\,000$, $18\,000$, $19\,000$, $20\,000$ and $32\,768$ were all scanned completely on an RTX 4090. The endpoints processed $15\,452\,696$ and $31\,735\,020$ tiles in $194.408$ and $398.857$ s respectively. Figure 37A shows the individual observations.
+At fixed inner radius the tile count cannot decrease as we widen the annulus. It may stay put. For instance, with inner radius 101 and $S=256$, outer radii 478 and 479 both require four tiles. The recovered K36 negative series at $R_{\mathrm{inner}}=80\,000\,000$ makes that dependence visible without mixing it with early stopping. Widths $15\,790$, $17\,000$, $18\,000$, $19\,000$, $20\,000$ and $32\,768$ were all scanned completely on an RTX 4090. The endpoints processed $15\,452\,696$ and $31\,735\,020$ tiles in $194.408$ and $398.857$ s respectively. Figure 51A shows the individual observations.
 
 Across these six rows, complete-scan rates range from about $79\,224$ to $79\,590$ tiles/s. Thus the elapsed cost in this particular campaign is approximately proportional to the work processed. Each point is one observation, and the original binary revision is unknown. The near-constant rates support a descriptive result for this fixed-radius series; they do not establish a universal scaling law across radii, $K$, builds or devices. The adjacent certificate-producing positive is excluded because its additional work changes the comparison.
 
@@ -25,7 +25,7 @@ Across these six rows, complete-scan rates range from about $79\,224$ to $79\,59
 
 For the source-identified runs, inspection of their retained revisions fixes the timing boundary. The **engine total** starts at entry to the application and ends after requested sample and coordinate-certificate files are written, before profile serialization. It includes preparation, device production, host composition and any requested witness construction. Independent postflight checks, compilation and rental setup occur outside that timer. External process wall time also includes startup, profile writing and shutdown.
 
-Figure 37B uses the September lower-K36 RTX 4090 run. Its total is $351.761$ s. The host timer around CUDA dispatch calls accumulates $263.307$ s, and column ingestion accumulates $69.205$ s. Dispatch includes allocations, transfers and synchronization; it is not just kernel execution. Grid construction takes $0.228$ s. The remaining elapsed time includes other application work, and is not identified as a separately measured stage by subtraction.
+Figure 51B uses the September lower-K36 RTX 4090 run. Its total is $351.761$ s. The host timer around CUDA dispatch calls accumulates $263.307$ s, and column ingestion accumulates $69.205$ s. Dispatch includes allocations, transfers and synchronization; it is not just kernel execution. Grid construction takes $0.228$ s. The remaining elapsed time includes other application work, and is not identified as a separately measured stage by subtraction.
 
 Device-event measurements provide a more local view of the same run. Sieving accumulates $41.199$ s, primality testing $104.539$ s, local union–find $45.704$ s, and face encoding $33.950$ s. Compaction and face sorting accumulate $1.529$ and $0.331$ s; the timed report downloads accumulate $0.481$ s. Primality testing is the largest of these measured kernel stages. Nevertheless, a prime-generation benchmark alone would omit connectivity, encoding and host composition. Transfer and compute streams can overlap, and the event intervals are nested within dispatch elapsed time, so these values must not be added to the host timers to reconstruct a total.
 
@@ -39,7 +39,7 @@ The profile's device fields named `phase1_peak_bytes` and `phase2_peak_bytes` ar
 
 Early exit changes how much of a positive annulus must be consumed. The most complete matched cohort consists of five full-scan/early-exit pairs on one H100 NVL host. Within each pair, the profiles agree on geometry, source revision `59c23d6`, target architecture, device workspace settings and grid identity. Both modes use a $200\,000$-tile host target, profiling enabled and no CPU/compositor overlap. They do not produce sample or coordinate-certificate artifacts. The comparison therefore measures time to the recorded positive decision, not time to its independent certification.
 
-Table 6.2 gives the exact workloads and the early run's two work counts. The full member of every pair produces and ingests all $N$ tiles. Figure 38 gives the times. Each mode was observed once for each case: these are individual measurements, without a measured variance or a claim about average speedup.
+Table 6.2 gives the exact workloads and the early run's two work counts. The full member of every pair produces and ingests all $N$ tiles. Figure 52 gives the times. Each mode was observed once for each case: these are individual measurements, without a measured variance or a claim about average speedup.
 
 \needspace{17\baselineskip}
 
@@ -153,7 +153,7 @@ There is now a rather good check on the qualification “in this union”. Start
 
 You may object that I let the second impala start somewhere else. Very well. Keep both endpoints.
 
-The two routes have $7\,638$ primes in common, in the same order. Pick two of these primes, $X$ and $Y$ in Figure 39,
+The two routes have $7\,638$ primes in common, in the same order. Pick two of these primes, $X$ and $Y$ in Figure 53,
 $$
 (6\,707\,576,79\,730\,841)\quad\text{and}\quad
 (6\,707\,227,79\,731\,368).
@@ -164,6 +164,24 @@ Add its halo and repeat the search. The number of available primes goes up from 
 
 ![Two walks to $T$, read upwards. At left, the five savings in jumps, starting with the two routes to the first common prime. In the middle, a shortcut of 177 jumps from $X$ to $Y$ replaces 753. At right, all 43 primes of the shortcut outside the union of the 157 halos. They lie in a single additional tile. The scale bars give distances in lattice units.](../figures/two-routes.svg){width=100%}
 
+
+**Could I have saved one more jump?** Give me permission to write a number on each prime in the drawing. I promise to write zero at every possible start. On every jump in either direction the number may increase by at most one. Here are four entries from my two drawings.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\hline
+ & 157 halos & 158 halos\\
+\hline
+Our starting prime & 0 & 0\\
+$X$ & $8\,154$ & $8\,154$\\
+$Y$ & $8\,907$ & $8\,331$\\
+$T$ & $10\,332$ & $9\,756$\\
+\hline
+\end{tabular}
+\end{center}
+
+I have written at least $10\,332$ on **every** possible finish in the first drawing and at least $9\,756$ on every finish in the second. You can now start anywhere you like in the inner collar. After a hundred jumps you cannot be at a prime with a number larger than a hundred. This proves both lower bounds, subject to checking what I have written on the primes.
+
+It proves two more. Subtract the number on $X$ from the one on $Y$. Even for the little piece we cut out and replaced, 753 and 177 were the best we could do on the respective pieces of land. To check all four bounds we made just two drawings. Appendix F.3 describes how to check that no prime has been left out.
 
 ## D.5. Putting the two computations on the same disk
 
@@ -323,6 +341,70 @@ I can. Every prime in the annulus has norm $1\bmod4$. I have been dragging the s
 These two primes really do occur in the same group. There are 126 lattice points at most one jump from either. The other 124 have composite norms. Both primes lie in the common strip of tiles $(1\,024,65\,527)$ and $(1\,024,65\,528)$. Both belong to the lower square. There are 114 primes in the strip making 13 ports. Port three, counting from one, is precisely our pair. The group containing this port has weight two below and zero above. We get to use this example to test the decoding and the ownership convention at the same time. This particular pair is quite safe from the impala. It has no way in.[^carry-example]
 
 ![Above, the whole common strip with port three in green. At left, all 126 sites within one jump of $X$ or $Y$ at $K=34$. At right, the larger value in each row is highlighted. Only the lower tile supplies the word at the bottom.](../figures/carry.svg){width=100%}
+
+**What did the program say?** At radii $478$, $768$, $2\,048$, $8\,192$ and $11\,319$ we ran the calculation twice, once allowing the GPU to get ahead while the CPU joined the reports, once making it wait. The counts were the same. A direct search on the primes of the five disks agreed. The numbers of primes we could not reach, without leaving the respective disks, were $0,0,1,219$ and $605$. We also gave the GPU the two tiles in the last picture and the two of §6.13. The reported groups, counts and maxima agreed with the independent calculations.
+
+I then asked for the whole disk of radius $24\,289\,458$.
+
+One RTX 4090, $3\,535\,361\,206$ tiles, $32\,833.432$ seconds. One group meeting the inner collar. The farthest prime was $E$. As for the number we could get to, the program gave
+$$
+  6\,712\,781\,529\,806+634=6\,712\,781\,530\,440.
+$$
+
+How much of the difference between this number and the last line of our table can we put down to having gone past $E$? We counted $4\,314\,553$ primes past $E$. On this result we had already missed $2\,232\,041\,075\,738$ by the time we got to it.
+
+I give the second answer as a measurement. This is where I have to stop the comparison with §6.9. At 32 I could count the whole component twice, the second time without tiles. At 34 I have a separate walk to $E$ and a separate calculation of an upper bound on the reach (§§6.15–6.16). Both could be perfectly correct if I had lost a million primes from the count.
+
+The device clocks of §6.9 give $4\,863.806$ seconds for the sieve and $11\,837.903$ for the tests on the survivors. Their sum is $50.87\%$ of the elapsed time. The CPU was joining reports during this interval.[^census34]
+
+[^census34]: The records in `paper/evidence/source34/` identify the build at `fffa720`. I used the extra table and ran the two stages concurrently. A separate program reconstructs the grid and 512 sampled reports, including their weights. The two warnings on the annulus check concern missing candidate and prime distributions. The census status `DIAGNOSTIC_NON_CLAIM` is retained. See `Disk34.missed` in Appendix F for the conditional calculation.
+
+## D.7. Can I just take the best of the 64 answers?
+
+For §6.11 we repeated the whole $K=40$ experiment of §6.3 by the direct method of §6.6. No CUDA tile record was used. The radii were $855\,000\,001$ and $855\,262\,145$. The $604\,761\,663$ columns in the folded octant were divided into 64 consecutive pieces, differing in length by at most one column. Two machines with EPYC 9575F processors ran 28 and 8 pieces respectively, an EPYC 7B12 ran 27 and a Mac ran one. The four worked concurrently for part of the time. The sum of the 64 elapsed times is 24.53 hours. The sum of their process times is 605.01 CPU hours. From the earliest recorded start to the last finish took 9 hours 42 minutes. These figures exclude the joins after the 64 reports and the three repetitions below.
+
+The direct search inspected $176\,060\,727\,311\,663$ lattice sites. After the tests of §6.6 it retained $5\,449\,751\,079\,571$ vertices and joined $11\,087\,114\,382\,738$ unordered pairs. The greatest squared distance connected to the inner collar was $731\,380\,735\,381\,615\,493$, at $J$. We are still giving the impala the benefit of every doubtful prime. For a positive answer we have to go back and find a walk on genuine primes.
+
+**An independent way to do the joins.** At a cut just before column $c$ take columns $c-6$ to $c-1$ on the left and $c$ to $c+5$ on the right. Each piece reports its sites in the two strips at its ends, grouped according to connectivity anywhere in the piece. For each group we know whether its component meets the inner collar and the coordinates of its farthest member. At equal distances we choose the same representative at both ends. We also keep the best inner-connected point of the piece, even if its group has disappeared.
+
+Now try to find a group which occurs at both ends of one piece. In these 64 reports there is none. If there were one, we would find the same representative on both lists. This tells us something quite useful about **all** the walks. A walk may go backwards and forwards across one cut. But to cross a different cut it would have to get from one end of an intervening piece to the other.
+
+Thus we may deal with the 63 cuts separately. For each one, regenerate the sites in the twelve columns, insert every permitted jump across the cut, propagate the marks between the groups on the two sides and look at the maxima of the groups reached. Remember that the maximum may be a long way from the twelve columns. Take the best of the original 64 answers and these 63 additional ones. The file `cuts.py` repeats the ordinary ordered join and, with `--python`, this alternative calculation. There were $6\,809\,658$ sites on these strips, in $1\,147\,330$ groups. Of the $3\,319\,251$ edges across the cuts, $797\,934$ joined groups which were still separate. When we had finished, the best answer **in each one of the 64 pieces** had stayed exactly where it was.
+
+What did we buy with three million edges?
+
+**A trip to the neighbour's farm.** Restrict your question to components touching the strips at a particular cut. A component can go as far from the cut as it likes. We shall measure how far out we can get on such a component from an inner mark. At 26 of the cuts the answer improves.
+
+Take the cut between pieces 47 and 48, just before column $c=453\,571\,247$. Give the impala a budget of zero, one, two, or ten trips across the fence. The seven groups with an inner mark on the left and the one on the right cost us nothing. For one trip we may add all their neighbours. Repeat. In the last column below we give $\lfloor w_X\rfloor$ as in §6.11, where $X$ is the farthest point reached in these groups.
+$$
+\begin{array}{r r c r}
+\text{Budget}&\text{Groups}&X&\lfloor w_X\rfloor\\
+0&8&(453\,583\,638,724\,835\,065)&57\,891\\
+1&218&(453\,555\,833,724\,903\,880)&101\,478\\
+2&604&(453\,587\,839,724\,926\,140)&137\,325\\
+10&1\,978&(453\,587\,839,724\,926\,140)&137\,325
+\end{array}
+$$
+The group in the third line has 475 points in the six columns on the right. It has 64 neighbouring groups on the left. Not one of them has an inner mark. So we need at least two trips even if I let you start on either side.
+
+![At left, one walk from the starting collar to the best point in the third line, drawn at the same scale in both directions. At right, the two jumps across the fence. On each grid the first column of piece 48 is numbered zero.](../figures/farms.svg){width=100%}
+
+And on actual primes? Start at $(453\,571\,316,724\,774\,495)$. Jump number $25\,789$ takes us from column $c+2$ to column $c-4$. Jump number $132\,077$ brings us back from $c-3$ to $c+2$. Jump number $170\,698$ gets us to the prime in the third line. This walk fits in the ring of width $137\,325$. The difference between the first and third lines is $79\,434$. The impala has spent $106\,288$ landings on the neighbour's farm.
+
+The program `change_farms.py` checks the two reports at this cut and the walk. Here is a short exercise. Exchange the second and third jumps. We still get to the same point after three jumps. Try dividing the norm of the second landing by 29.
+
+**Can we get round the missing jump?** All of $P,A,T,U,V,D$ are in the last piece. I can afford to repeat the following calculation twice if you let me start at column $595\,312\,262$.
+
+1. Leave the sites alone. Forbid the jump between $P$ and $A$ in both directions. The number of edges decreases by one. The number of components increases by one. The answer in the last piece changes to $U$.
+2. Put the jump back. Allow all the same vertices and edges as before. When comparing distances, pass over $T,U,V$. The answer there changes to $D$.
+
+Join the original first 63 pieces and combine them with each of the three versions of the last piece. We have $132\,427$ contact sites in $22\,560$ groups before making the connections across this cut. Even the best reached group at this cut gives a width less than $18\,154$. So a walk using the cut cannot affect any of the three answers. The unrestricted answer stays at $J$ every time.
+
+There is a check on the three answers which needs hardly any computation. Does the enlarged graph contain an extra way into the four primes of Figure 28? At the 274 positions in the drawing even the weaker test leaves precisely the five primes. The four are outside the starting collar. After the deletion a walk from an inner start can reach none of them. Any visit to them on the way somewhere else could be cut out, since it had to start and end at $P$. If the best answer apart from $T,U,V$ is no farther than $D$, and we have a path to $U$ avoiding $P$, then the best remaining answer in the piece after the deletion has to be $U$.
+
+**One more run.** This time ask piece 10 to pass over $J,L$ when recording a maximum. We have changed no edge. Both contact lists, including the maxima of the groups there, are byte for byte the same. The best remaining answer in piece 10 is $H$. Every local answer from the other 63 pieces and every reached group at a cut falls short of $H$.
+
+In `verification/direct-annulus/` the programs `edge_replay.py` and `except_two.py` check these comparisons. The original 64 sets of contacts are included. To check whether the workers told the truth about all the components in the interiors, we still have to repeat the searches. The proofs in Appendix F spell out just what we need them to have got right.
 
 [^carry-example]: See `verification/source32/wrap/` for the two 64-bit words in each layout, the divisors and both ways of ordering the groups. The smaller disk used the original layout within its range.
 

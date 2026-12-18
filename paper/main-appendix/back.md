@@ -64,6 +64,8 @@ D. A. Bader and J. JáJá. [Parallel Algorithms for Image Histogramming and Conn
 
 N. R. Moloney and G. Pruessner. [Asynchronously Parallelized Percolation on Distributed Machines](https://doi.org/10.1103/PhysRevE.67.037701). *Physical Review E* **67**, 037701, 2003.
 
+R. Crandall and C. Pomerance. [Prime Numbers. A Computational Perspective](https://doi.org/10.1007/0-387-28979-8). Second edition, Springer, 2005. See Theorem 3.5.10.
+
 M. Forišek and J. Jančina. [Fast Primality Testing for Integers That Fit into a Machine Word](https://ceur-ws.org/Vol-1326/020-Forisek.pdf). *CEUR Workshop Proceedings* **1326**, 2015. See §3.
 
 J. Feitsma and W. Galway. [Tables of pseudoprimes and related data](https://www.cecm.sfu.ca/Pseudoprimes/). For Appendix C.2 we used the [list filtered to base-two strong pseudoprimes](https://miller-rabin.appspot.com/) below $2^{64}$.

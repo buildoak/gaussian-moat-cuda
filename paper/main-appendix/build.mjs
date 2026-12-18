@@ -10,8 +10,8 @@ import {spawnSync} from 'node:child_process';
 process.chdir(path.dirname(fileURLToPath(import.meta.url)));
 const title = 'Independent Tile Operators for Gaussian Moat Computation';
 const author = 'Nick Oak';
-const date = '17 December 2026';
-const epoch = Date.parse('2026-12-17T00:00:00Z') / 1000;
+const date = '18 December 2026';
+const epoch = Date.parse('2026-12-18T00:00:00Z') / 1000;
 const env = {...process.env, TZ: 'UTC', SOURCE_DATE_EPOCH: String(epoch)};
 const args = process.argv.slice(2);
 const only = args.find(a => a.startsWith('--only='))?.slice(7).split(',');
@@ -52,8 +52,8 @@ for (const name of ['assets', 'generated']) fs.mkdirSync(name, {recursive:true})
 // Store each number with its example so that individual modules retain the full paper numbering.
 const example = 'detached-example.svg';
 const ids = JSON.parse(read('figure-ids.json'));
-need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:43}, (_,i) => i+1).join(),
-  'Use exactly one figure master per number from 1 to 43.');
+need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:58}, (_,i) => i+1).join(),
+  'Use exactly one figure master per number from 1 to 58.');
 const protectedFiles = ['build.mjs', 'build.sh', 'check-assembly.mjs', 'figure-ids.json',
   ...selected.map(n => n + '.md'), ...Object.keys(ids).map(n => '../figures/' + n)];
 const inputs = Object.fromEntries(protectedFiles.map(f => [f,hash(f)]));
@@ -128,7 +128,7 @@ function moduleSource(name) {
   }).join('\n');
 }
 const sources = selected.map(name => ({name, body:moduleSource(name)}));
-if (!only) need(Object.values(ids).every(n => all.has(n)), 'All 43 figures must be present.');
+if (!only) need(Object.values(ids).every(n => all.has(n)), 'All 58 figures must be present.');
 
 // LaTeX supplied to Pandoc is embedded verbatim in paper.tex. Only the usual
 // TeX distribution fonts are needed in the standalone source archive.
@@ -177,7 +177,7 @@ const preamble = String.raw`\usepackage{booktabs,array,float,caption,needspace,t
 \newcommand{\figrow}[2]{%
   \noindent\hyperref[tilefig:#1]{\makebox[2.5em][l]{\color{sea}\textbf{#1}}#2\enskip
   \dotfill\enskip\pageref*{tilefig:#1}}\par}
-\newcommand{\figgroup}[1]{\vspace{6pt}\textbf{\textcolor{ink}{#1}}\par}
+\newcommand{\figgroup}[1]{\vspace{4pt}\textbf{\textcolor{ink}{#1}}\par}
 \newcommand{\appendixcontents}{\clearpage\thispagestyle{indices}\section*{${selected.includes('back') ? 'Appendices and end matter' : 'Appendices'}}}
 \AtBeginDocument{\hypersetup{linktoc=all,linkcolor=ink,urlcolor=reference,citecolor=reference,
   pdfsubject={Connectivity of annular Gaussian prime graphs},
@@ -192,22 +192,44 @@ function figureIndex() {
     [ids['module6-k36-neighborhood.svg'], 'Experiments'],
     [ids['module324-packing.svg'], 'Implementation, checks and proofs']
   ]);
-  const rows = [];
+  const design = [], experiments = [];
+  const start = ids['module6-k36-neighborhood.svg'];
   for (const f of figures.filter(f => f.number).sort((a,b) => a.number-b.number)) {
+    const rows = f.number < start ? design : experiments;
     if (groups.has(f.number)) rows.push('\\figgroup{' + groups.get(f.number) + '}');
     rows.push('\\figrow{' + f.number + '}{' + f.label + '}');
   }
   const worked = figures.find(f => f.number === null);
-  if (worked) rows.push(String.raw`\vspace{5pt}
+  if (worked) design.push(String.raw`\vspace{5pt}
 \hyperref[tileexample]{\textbf{\textcolor{sea}{Worked example}}\enskip ${worked.label}\enskip\dotfill\enskip\pageref*{tileexample}}\par`);
+  function sample(name,question) {
+    const f = figures.find(x => path.basename(x.master) === name);
+    return f ? String.raw`\vspace{6pt}
+\noindent\hyperref[tilefig:${f.number}]{\includegraphics[width=\linewidth]{${f.asset}}}\par
+\vspace{3pt}\noindent\hyperref[tilefig:${f.number}]{\textcolor{sea}{\textbf{${f.number}}}\enskip\emph{${question}}}\par
+\vspace{5pt}` : '';
+  }
   return String.raw`\clearpage
 \thispagestyle{indices}
 \phantomsection\label{tileindex}\pdfbookmark[1]{Figures}{figurelist}
-\section*{Figures}
+\section*{Figures. The construction}
 \begingroup
-\renewcommand{\baselinestretch}{.97}\small
+\small
 \setlength{\parskip}{1pt}
-${rows.join('\n')}
+${sample('module32-intuition.svg','If you had to throw away the picture, what would you write down?')}
+${design.join('\n')}
+\vspace{8pt}
+\noindent\hyperref[tileindexnext]{\textcolor{sea}{Experiments, implementation and proofs on the next page}}\par
+\endgroup
+\clearpage
+\thispagestyle{indices}
+\phantomsection\label{tileindexnext}\pdfbookmark[2]{Experiments, implementation and proofs}{experimentlist}
+\section*{Figures. What happened when we ran it}
+\begingroup
+\small
+\setlength{\parskip}{.4pt}
+${sample('twice.svg','Can you correct two walks by moving the same dot?')}
+${experiments.join('\n')}
 \endgroup`;
 }
 function assemble() {
@@ -218,8 +240,8 @@ function assemble() {
   sections.push(String.raw`\thispagestyle{indices}
 \phantomsection\label{tilecontents}\pdfbookmark[1]{Contents}{navigation}
 \begingroup
-\setlength{\parskip}{1pt}
-\renewcommand{\baselinestretch}{.89}\normalsize
+\setlength{\parskip}{.3pt}
+\renewcommand{\baselinestretch}{.885}\small
 \tableofcontents
 \endgroup`, figureIndex());
   for (const {name, body} of sources) {
@@ -243,9 +265,15 @@ const navigation = String.raw`\fancyhead[R]{\footnotesize
 const numbered = new Map(headings.filter(h => h.number).map(h => [h.number, h.title]));
 const theorem = /^(?:Lemma|Theorem|Corollary|Proposition) (4\.\d+)\b/;
 function references(line) {
-  if (/^(?:[\\#!|*]|\s*$)/.test(line) || /\\(?:href|footnote|url)\b/.test(line)) return line;
-  return line.replace(/\\\(.+?\\\)|\\texttt\{.*?\}|\b(?:Figure|Table|Lemma|Proposition|Theorem|Corollary|Section|Appendix) [0-9A-F][\d.]*(?<!\.)\b|§[1-7](?:\.\d+)*|\(4\.\d+\)/g, token => {
+  if (/^(?:\\(?!textbf\{|emph\{)|[#!|*]|\s*$)/.test(line) || /\\(?:href|footnote|url)\b/.test(line)) return line;
+  return line.replace(/\\\(.+?\\\)|\\texttt\{.*?\}|\b(?:Figure|Table|Lemma|Proposition|Theorem|Corollary|Section|Appendix) [0-9A-F][\d.]*(?<!\.)\b|§§[1-7A-F](?:\.\d+)*--[1-7A-F](?:\.\d+)*|§[1-7A-F](?:\.\d+)*|\(4\.\d+\)/g, token => {
     if (token.startsWith('\\')) return token;
+    if (token.startsWith('§§')) {
+      const [a,b] = token.slice(2).split('--');
+      return numbered.has(a) && numbered.has(b)
+        ? '\\hyperref[tilesec:' + a + ']{§§' + a + '}--\\hyperref[tilesec:' + b + ']{' + b + '}'
+        : token;
+    }
     const n = token.replace(/^(?:[a-zA-Z]+ |§|\()|\)$/g, '');
     const ref = token.startsWith('Figure ') && all.has(+n) ? 'tilefig'
       : token.startsWith('Table ') && /^(?:6\.[123]|D\.[12])$/.test(n) ? 'tiletab'

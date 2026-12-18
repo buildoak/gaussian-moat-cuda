@@ -1,4 +1,4 @@
-// Figure 39. Run with Node from any directory in the release checkout.
+// Figure 53. Run with Node from any directory in the release checkout.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';

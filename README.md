@@ -47,15 +47,21 @@ I use **K** for the square of the longest jump. A crossing means that *some* pri
 | K | Question | Answer and how to check it |
 |---:|---|---|
 | 32 | Can we reproduce Tsuchimura's farthest prime **and** the size of its component in one octant? | In 0 ≤ x ≤ y the [GPU](paper/evidence/source32/) and a [separate CPU program](verification/whole32/) both give (1,879,505, 2,106,442) and 103,711,268,594 reachable primes. |
+| 34 | And the next line of the table? | (3,587,889, 24,023,000) and [6,712,781,530,440 primes](paper/evidence/source34/). We checked the last prime separately. I have only one GPU measurement for the count. |
 | 34 | Both primes are on my farm. Can I get from one to the other without leaving it? | [Try giving the farmer more land.](paper/evidence/turn/) Even with 16 units of his neighbour's farm he cannot do it. At 17 he has 480 shortest walks to choose from. |
+| 36 | How far apart can two consecutive primes in order of distance from zero be? | [More than 34 million units.](verification/island/#how-far-apart-can-two-consecutive-primes-be) Their distances from zero differ by less than 0.00000003. Only one can be reached. |
 | 36 | Start the ring at 80,000,000. What's the largest whole number of units I can get across? | [15,787 units.](paper/evidence/release/) At 15,788 none of the reachable primes gets close enough to the outer circle. |
 | 36 | What if I start at 72,739,560? | [32,752 units.](verification/direct-annulus/) The May run tested 32,768. |
 | 36 | Can I find a long walk just beyond the reported reach of the origin? | [62,636 primes.](verification/island/) I can also give you a small boundary to check why the impala can't use this path. |
+| 36 | I’ll give you a ring 575,162 units wide. Can I predict where you will start? | [One prime will do.](paper/evidence/bet/) Take one unit off the width and you can start at either of two primes. |
+| 36 | Two jumps looked fine until I checked the prime in the middle. How many do I need now? | [123 jumps.](paper/evidence/bypass/) Choose how to make them. There are 4,245,696,000 ways to get to the same dot. |
 | 40 | Can I find a barrier for jumps of length √40? | [A ring from 855,000,001 to 855,262,145](reference/archive/campaign-ledgers/k40-w524288-fine-and-855000001-audit-20260516.md) took 2,689,814,835 tiles. [I did it again in December.](paper/evidence/release/#twice-around-the-big-ring) |
 | 40 | Can you guess one jump out of 162,855 if I tell you just the last prime? | [Give it a try.](paper/evidence/exit/) |
 | 40 | What if I take that jump away? | [Move the outer circle half a unit](paper/evidence/finish/) and see what happens to three different ways of crossing the ring. |
+| 40 | Now let me finish anywhere. How wide can the ring be at 855,000,001? | [208,012 units](verification/direct-walk/far40.json). At 208,013 the [CPU sweep](verification/direct-annulus/) finds no way across. |
+| 40 | What if I move the last dot eight units to the left? | Another prime. In the right place to finish. And [here are all 24 primes](formal/neighbor/) you could ever get to if you started on it. |
 
-The long paths come with coordinates. For an assertion that *no* path gets through, I still have to trust a complete computation. At both of the six-unit width limits there is a second, [independently written CPU search](verification/direct-annulus/) which even lets the impala land on some composite numbers. It still gets stuck. The [Lean development](formal/) proves the mathematics of the method and checks particular examples. The large machine runs are separate evidence.
+The long paths come with coordinates. For an assertion that *no* path gets through one of the large rings, I still have to trust a complete computation. At the three width limits above there is an [independently written CPU search](verification/direct-annulus/) which even lets the impala land on some composite numbers. It still gets stuck. The [Lean development](formal/) proves the mathematics of the method and checks particular examples. The large machine runs are separate evidence.
 
 ### Hasn't this problem been solved?
 
@@ -65,11 +71,17 @@ I started playing with Gaussian primes in February. I put the first version of t
 
 I came across John's paper in December while doing what I thought would be the final read of mine. He credits [the sieve](tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu) in §3.2 and the [May results](reference/cuda-band-results-ledger.md) in his references. Naturally, having been told exactly where the impala stopped, I went off to look for a crossing on the other side.
 
+I also wanted to know how to get there. So I took the two coordinates of his last prime for √34 and [looked for my own way back to 1+i](verification/origin-walk/). Took 10,489,765 jumps. For six it took 29,341,098. You can check both trips one byte at a time. [Try dividing by 409](paper/evidence/sieve/) to see what happened to the 250th jump on a walk we threw away.
+
+And what if he just gives us the answers and we try to check them? For each of six jump lengths John gives us [a walk](verification/compare-paths/) and [a line](verification/compare-curves/). We followed all 597,684,171 positions on the walks and looked for every possible way of jumping across the lines. I particularly recommend [this attempt](paper/figures/escape.svg). Three to the left and three up. What goes wrong?
+
+I ended up [using his line a second time](verification/compare-curves/#outside). It allowed me to turn a question about trillions of lattice points into a question about 1,030 primes. Which is how I know where you are going to start.
+
 [Here are the dates, early drafts, code and results](reference/tileop-history.md), including something I had managed to get precisely backwards in March.
 
 ## Run something
 
-For the short tour run `python3 -B paper/check.py` with Python 3.10 or later. Add `--walks` to check the individual jumps in the long direct walks. The [guide](paper/#what-can-i-check-right-now) also gives the commands to compare the recorded GPU answers with the CPU programs and to rebuild the proofs.
+For the short tour run `python3 -B paper/check.py` with Python 3.10 or later. Add `--walks` to check the individual jumps in the annuli or `--origin` for the trip from 1+i. The [guide](paper/#what-can-i-check-right-now) also gives the commands to compare the recorded GPU answers with the CPU programs and to rebuild the proofs.
 
 **A small disaster, in Python.** From the root of the repository, run
 

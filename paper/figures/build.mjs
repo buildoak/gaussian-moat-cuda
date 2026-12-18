@@ -303,7 +303,7 @@ function grid(x,y,d,left,right,bottom,top,step){
       s+=dot([x+92,y-49],9.5,'none',red,2)+dot([x+92,y-49],5.6,green);
       s+=text(x+108,y-43,'Extra point',19,red,'start',700);
     }
-    const lines=[['Each band has radial','width √K.'],['This annulus','establishes a moat.'],['A path from the origin','remains unverified.']][j];
+    const lines=[['Each band has radial','width √K.'],['This annulus','establishes a moat.'],['Can we reach the first','prime from zero?']][j];
     lines.forEach((t,i)=>{s+=mid(x+80,413+25*i,t,20);});
     console.log('Annulus',j+1,'reflected points',all.length,'crossing',crosses);
   }

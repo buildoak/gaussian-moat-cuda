@@ -1,6 +1,6 @@
 # Independent Tile Operators for Gaussian Moat Computation
 
-Nick Oak · 17 December 2026 · [Read the paper](main-appendix/paper.pdf) · [How to cite](../CITING.md)
+Nick Oak · 18 December 2026 · [Read the paper](main-appendix/paper.pdf) · [How to cite](../CITING.md)
 
 Suppose I have a very large piece of graph paper and a very large number of friends. I cut the paper into little squares and post each of them a square. I would like to know if an impala can get from one end of my sheet to the other.
 
@@ -17,7 +17,7 @@ If you have ten minutes, take [Nine questions for an impala](experiments/). Try 
 The PDF has a linked table of contents and a separate index of the pictures. Figures keep their numbers when we return to them in the appendices. Click **Figures** at the top of a page to jump back to the index.
 
 - **I have never heard of Gaussian primes.** Start at §1. Try [these three rings](evidence/four/) when you get to the impala at radius 46. Then try making [one mistake](evidence/errors/). It is a mistake I made in the [first draft](../reference/tileop-history.md).
-- **I want to build it.** Sections 2 and 3 are the route I have in mind. Watch the same fifty primes travel through Figures 11, 14, 15, 16, 18 and 32. The last one is in Appendix A. There is a real 2,506-prime tile in Figure 33. Appendix B puts the reports together.
+- **I want to build it.** Sections 2 and 3 are the route I have in mind. Watch the same fifty primes travel through Figures 11, 14, 15, 16, 18 and 46. The last one is in Appendix A. There is a real 2,506-prime tile in Figure 47. Appendix B puts the reports together.
 - **I don't believe you can forget that much.** Start at Figure 23. Try removing the component in the picture that has touched neither band. Then read §4.5. The [first column of an actual run](evidence/frontier/) contains 710 such components. Section 4.7 and Appendix E ask how big this list can get. [Lean proofs](../formal/).
 - **What did we find?** Sections 5 and 6. The answer changes if I give you the first prime for free. The most satisfying example, for me, is [a walk of 62,636 primes with no way to get to the start](../verification/island/). Appendix D follows the money, memory and individual jumps.
 - **Is this reproducible?** Start with [one path and an ordinary computer](evidence/). Then [look at what changed in December](evidence/release/). The [second computation](../verification/direct-annulus/) gives the impala extra places to land. It makes the negative answer harder to get.
@@ -29,6 +29,12 @@ If you have read a much earlier version, [here is the sequence of drafts, public
 [Build the paper](main-appendix/) · [Regenerate the pictures](figures/) · [Bibliography](main-appendix/references.bib) · [Experiments and independent checks](evidence/) · [Proof guide](../formal/)
 
 The paper answers a finite question. [OpenAI's general theorem](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Bounded-Step-Walks-on-Gaussian-Primes-September-26-2026/paper.pdf) and [John Tinsman's endpoint calculations](https://doi.org/10.20944/preprints202612.0779.v1) answer two other questions. Section 6.4 explains why you might want all three.
+
+For the independent check of all six of Tinsman's answers in §6.17, start with [one jump from the wrong prime](figures/escape.svg). The two programs for [following his paths](../verification/compare-paths/) and [checking his boundaries](../verification/compare-curves/) take their inputs from [his deposit](https://doi.org/10.5281/zenodo.24600452).
+
+In §6.19 we turn around. Start near an outer circle and try to get in. [Choose a starting prime](evidence/bet/) and move the other circle one unit at a time. I know which prime you need for width 575,162 even if I have never seen your walk.
+
+Or start with §6.15. [Give me four bytes.](evidence/bypass/) I’ll show you one of 4,245,696,000 shortest walks around a single bad dot. The next picture in the paper explains why it cost just one extra jump on the long road from zero.
 
 ## What can I check right now?
 
@@ -52,9 +58,10 @@ python3 -B paper/check.py --walks --native build/verify
 
 CMake fetches nlohmann/json 3.11.3. For an offline build add `-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON=/path/to/unpacked/source` to the first line. The checks themselves need no network or GPU.
 
-Two further options work with either command.
+Three further options work with either command.
 
+- `--origin` starts at $1+i$ and checks every jump to the [two proposed endpoints](../verification/origin-walk/) for $\sqrt{34}$ and $6$. Allow considerably longer for this one. The Python version uses twelve bases for primality. With `--native` the C++ version uses seven and checks for repeated primes as well.
 - `--pictures` rebuilds [the figures](figures/) in a temporary directory and compares [the book](experiments/) with its sources. Add Node.js 20+ and a C++17 compiler with 128-bit integers.
-- `--lean` rebuilds [the mathematical library](../formal/) and checks its axiom dependencies. Install Lean 4.22.0. The [long path certificates](../formal/paths/) and the [executable island check](../formal/island/) have separate instructions.
+- `--lean` rebuilds [the mathematical library](../formal/) and checks its axiom dependencies. Install Lean 4.22.0. The [long path certificates](../formal/paths/), the [four shortest walk counts of §6.15](../formal/bypass/), the [walk from the other end in §6.19](../formal/inlet/) and the [executable island check](../formal/island/) have separate instructions.
 
 What does a clean run tell you? A path can be checked one jump at a time. The CPU checker can also reconstruct a sample of what the GPU sent. It cannot read a letter we did not keep. To redo the exhaustive computations see [the direct annulus search](../verification/direct-annulus/) and [the disk at K = 32](../verification/whole32/).

@@ -2,7 +2,7 @@
 
 Which part did you use?
 
-- **The method or its proof.** Nick Oak, *Independent Tile Operators for Gaussian Moat Computation*, manuscript dated 17 December 2026. [Paper and source](paper/main-appendix/) · [Lean proofs](formal/).
+- **The method or its proof.** Nick Oak, *Independent Tile Operators for Gaussian Moat Computation*, manuscript dated 18 December 2026. [Paper and source](paper/main-appendix/) · [Lean proofs](formal/).
 - **The implementation.** Nick Oak, *Gaussian Moat CUDA*. Include the revision you ran or adapted, and preferably a link to the file. The [software metadata](CITATION.cff) points to the version of the CUDA code with the lower-radius check. The table below gives the earlier versions we actually ran.
 - **A measurement.** Include the row, geometry, stopping rule and source identity in addition to the paper. There may be more than one time for the very same annulus. The [historical evidence](paper/evidence/) and [December checks](paper/evidence/release/) distinguish them.
 

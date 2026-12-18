@@ -70,7 +70,7 @@ The mathematical construction retains the radial collars actually tested and use
 
 ## E.3. Why three?
 
-I would have been quite happy with a two in Theorem 4.15. Have a look at Figure 41.
+I would have been quite happy with a two in Theorem 4.15. Have a look at Figure 56.
 
 ![Column 28 of the annulus from 205 to 217 with $S=5$. In the enlargement every dark green dot is a lattice point of the annulus in this column. The red dots are two more such points. $P=(145,145)$ and $Q=(140,165)$ are the only witnesses for the bottom and top squares. Counts include both edges of a square, so a dot may count twice. Primality plays no part in selecting these jobs.](../figures/height.svg){width=100%}
 
@@ -98,7 +98,7 @@ For an integer check of “sufficiently large”, write $a=qS$ and $c=S^2(q^2+2q
 $$
 (na+c)^2+W^2\le n^2(a^2+1)\le 2n^2W^2=(mW)^2+W^2.
 $$
-Thus $mW-na\ge c$. This deliberately wasteful cutoff proves existence. The third pair already works in Figure 41.
+Thus $mW-na\ge c$. This deliberately wasteful cutoff proves existence. The third pair already works in Figure 56.
 
 ## E.4. Neighbours already joined
 

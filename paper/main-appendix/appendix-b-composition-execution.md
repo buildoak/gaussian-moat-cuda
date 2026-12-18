@@ -17,7 +17,7 @@ Section 3.4 defines the report graph and live-frontier invariant. This appendix 
 
 ### B.1.1. Worked report joins
 
-Figure 17 showed this mechanism with actual primes: one tile connected the first two of three highlighted ports, while its neighbour connected the last two. Figure 34 isolates the report operations in a schematic example used for the verdict and frontier in §3.4. It contains three tiles in one row, with the following nonempty lists:
+Figure 17 showed this mechanism with actual primes: one tile connected the first two of three highlighted ports, while its neighbour connected the last two. Figure 48 isolates the report operations in a schematic example used for the verdict and frontier in §3.4. It contains three tiles in one row, with the following nonempty lists:
 
 | Tile | Left-face labels | Right-face labels | Collar marks |
 |:---|:---|:---|:---|
@@ -33,7 +33,7 @@ At the $A$–$B$ interface, port 1 joins $(A,1)$ to $(B,2)$ and port 2 joins $(A
 
 Applying this construction at every shared face defines the **report graph**: its vertices are the tile-qualified groups $(T,\ell)$, and its edges are the identifications above. Union–find computes its connected components without storing an explicit edge list. It does not rewrite reports or return a larger, composite TileOp. The reports remain local descriptions; the host structure holds the connections learned from combining them.
 
-In Figure 34, $B$ has no collar marks, yet it supplies essential connections. After joining $A$ and $B$, the component containing $(A,1)$ carries the $I$ mark to both $(B,2)$ and $(B,3)$. The next two matches join these groups to $(C,1)$ and $(C,2)$. Since $(C,1)$ carries $O$, the resulting six-node component has both marks. The component containing $(A,3)$ and $(B,1)$ remains unmarked and separate. Neither an unmarked report nor a disconnected group within a useful tile can simply be discarded before composition.
+In Figure 48, $B$ has no collar marks, yet it supplies essential connections. After joining $A$ and $B$, the component containing $(A,1)$ carries the $I$ mark to both $(B,2)$ and $(B,3)$. The next two matches join these groups to $(C,1)$ and $(C,2)$. Since $(C,1)$ carries $O$, the resulting six-node component has both marks. The component containing $(A,3)$ and $(B,1)$ remains unmarked and separate. Neither an unmarked report nor a disconnected group within a useful tile can simply be discarded before composition.
 
 The report graph is undirected. Processing columns from left to right does not require a route to move rightward, radially outward, or through each tile only once. The example already uses both directions: $B$ connects two groups of $A$, and $A$ connects two groups of $B$. Union–find retains these connections regardless of the order in which the matches are processed.
 
@@ -91,7 +91,7 @@ The saving concerns accumulated connectivity history. During a transition, live 
 
 We now put these parts into one run. The CPU first constructs the grid and prepares the shared arithmetic tables. The GPU then produces TileOps for those jobs, and the CPU composes the returned reports. The two sides have different ordering requirements: a tile needs no neighbour's result, whereas frontier composition must consume complete columns in grid order. Batching connects these two forms of work without changing the graph being tested.
 
-We describe the current full-octant CUDA application, using its default schedule without CPU/compositor overlap. Optional overlap changes when work is performed, as discussed below; it does not change the interfaces or the column order. Figure 35 shows the data that moves between CPU and GPU and the distinct units used to schedule it.
+We describe the current full-octant CUDA application, using its default schedule without CPU/compositor overlap. Optional overlap changes when work is performed, as discussed below; it does not change the interfaces or the column order. Figure 49 shows the data that moves between CPU and GPU and the distinct units used to schedule it.
 
 A detector output and an accepted mathematical result are different things. A positive result requires valid connectivity data; a negative additionally requires complete coverage. Detected overflow invalidates the evidence, even when the implementation conservatively reports `SPANNING`. Section 5 specifies the checks required to accept a run.
 
@@ -130,7 +130,7 @@ The complete job list can be much larger than GPU memory. We therefore limit how
 
 The application forms a **host batch** from consecutive whole columns, aiming for a configured tile-count target $H$; the default is $200\,000$. It closes a nonempty batch before adding a column that would exceed the target. A single taller column is kept intact, so a host batch can exceed $H$. An empty scheduled column is handled explicitly between batches and requires no GPU job.
 
-Inside each dispatch, the same ordered coordinate list is divided into **chunks** of at most $H$ tiles, then into **device slabs** small enough for the allocated workspace. A chunk or slab may end halfway through a column. These are storage and transfer boundaries; they are not composition boundaries. The dispatcher writes each returned slab into its original positions in the host result array. When the dispatch finishes, those positions again form complete columns. Figure 35 uses a ten-tile column to show why a column can be larger than both the chunk and slab limits without being ingested in pieces.
+Inside each dispatch, the same ordered coordinate list is divided into **chunks** of at most $H$ tiles, then into **device slabs** small enough for the allocated workspace. A chunk or slab may end halfway through a column. These are storage and transfer boundaries; they are not composition boundaries. The dispatcher writes each returned slab into its original positions in the host result array. When the dispatch finishes, those positions again form complete columns. Figure 49 uses a ten-tile column to show why a column can be larger than both the chunk and slab limits without being ingested in pieces.
 
 **The actual kernel order.** In the ordinary detector, for each slab, the dispatcher copies its coordinates to the GPU, waits for that transfer, and launches the following six kernels in order on one compute stream. Each main kernel assigns one cooperating thread block to each tile in the slab; block sizes differ as described in Appendix A.
 
@@ -165,13 +165,13 @@ $$
 
 A valid positive may stop with strict inequalities: additional reports cannot undo the connection. A negative requires every scheduled column, including empty ones, and $N_{\mathrm{ingested}}=N$. Tile count alone is insufficient; correct identities, ordering and valid contents matter too. A valid empty report still counts as one completed tile job.
 
-An internal positive status is not always a crossing. The actual executable does not immediately abort after every overflow. As described in Appendix A.4, it can carry bounded partial work forward, emit an overflow report and conservatively latch `SPANNING` when that report is ingested. That latch prevents a false moat but supplies no crossing witness. Overflow anywhere in a returned batch is counted, including reports beyond an early stopping column. Independent acceptance rejects the run; a printed verdict alone is insufficient.
+An internal positive status is not always a crossing. The actual executable does not immediately abort after every overflow. As described in Appendix A.4, it can carry bounded partial work forward, emit an overflow report and conservatively latch `SPANNING` when that report is ingested. That latch prevents a false moat but supplies no crossing witness. Overflow anywhere in a returned batch is counted, including reports beyond an early stopping column. The independent checks reject the run.
 
 The optional `--overlap-compositor` mode launches the next host batch while the CPU ingests the preceding one. If ingestion finds a positive, already launched work is awaited and its result discarded rather than cancelled. Such discarded speculative work is not accumulated into the current produced-tile statistics, so those counters are not an exhaustive GPU-work measure in this mode. The original audit runs, the new ordinary scans and the $K=32$ census all use serial ingestion with early exit disabled. Snapshots also require complete serial ingestion.
 
 There is one exception to serial audit sampling. In the December counting program at $K=34$, we can start work on the next batch while the CPU processes the previous one. The program requires the full octant, inner radius 101, $478\le R\le24\,289\,458$, the exact integer boundary test, a profile, a target of 512 audit samples, no snapshot and no early exit. It must still ingest every report once in the prescribed order. Both the ordinary and the weighted calculation see the same reports. The weights travel with the corresponding batch.
 
-**Complete-run pseudocode.** The inputs are the configuration above, host target $H$ and an early-stop option $E$; $D$ is the slab capacity selected for each dispatch. `Columns` partitions the schedule into whole-column batches as described above, treating an empty column as a batch with no tiles. `ComposeColumn` is the transition in Appendix B.1.2, including its persistent positive flag. This is a sequential description of the valid computation: it suppresses transfer overlap and interprets detected failures as `INVALID`, rather than reproducing the implementation's conservative overflow latch.
+**Complete-run pseudocode.** Give `Columns` the host target $H$. It returns batches of whole columns as above, giving each empty column a batch of its own. Put $E$ for early stopping and $D$ for the slab capacity chosen at each dispatch. `ComposeColumn` retains the flag of Appendix B.1.2. We omit transfer overlap and show a detected failure as `INVALID`, including the overflow case just discussed.
 
 \begin{center}
 \begin{minipage}{\linewidth}
@@ -207,4 +207,4 @@ There is one exception to serial audit sampling. In the December counting progra
 \end{minipage}
 \end{center}
 
-Lines 10–15 act independently on each tile, in kernel order. For an empty column we still do lines 19–22. An interruption before a conclusive return leaves the computation incomplete. An overflow invalidates the affected result. Neither establishes a moat. Section 5 explains what we check after a successful return.
+Lines 10–15 give the kernel order within each independent tile. Even an empty column needs lines 19–22. An interruption before a verdict leaves the answer open. An overflow invalidates it. For the checks after a successful return see §5.

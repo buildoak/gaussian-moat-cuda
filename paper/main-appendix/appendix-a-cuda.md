@@ -80,7 +80,7 @@ Each kernel assigns one cooperating thread block to each tile. In the first kern
 
 The count needed at a neighbour is its rank in the bitmap. A thread checks the bit, then adds the row prefix to the number of earlier one-bits on that row. There are at most nine 32-bit words to count, including a masked last word. All tiles share the same jump-offset table in GPU constant memory.
 
-**Two jumps and a race.** Consider three actual entries of the compact array in Figure 33. We give their absolute coordinates so the example can be checked independently.
+**Two jumps and a race.** Consider three actual entries of the compact array in Figure 47. We give their absolute coordinates so the example can be checked independently.
 
 $$
 \begin{array}{c|r r|c}
@@ -203,7 +203,7 @@ $$
 
 These are the radial tests of §3.1 without computing square roots per prime, in the supported domain where $R_{\mathrm{in}}\ge\sqrt K$ and $p\in A$. Before squaring, a cheap conservative test rejects $|n-R^2-K|>2R\lceil\sqrt K\rceil+1$ for the relevant radius $R$. Rounding **up** here prevents false rejection when $K$ is not a square; the tile margin still uses $\lfloor\sqrt K\rfloor$. The surviving squared comparison uses two 64-bit limbs for the 128-bit product, rather than floating-point distances. The signed differences and norm calculations remain subject to §3.2.1's arithmetic domain.
 
-**Packing both outputs into one record.** Figure 32 shows the fixed 256-byte output. Connectivity occupies four count bytes and one 192-byte array shared by the ordered bottom, top, left and right lists. Each port uses one byte to store its report label, so the array holds at most 192 ports *in total*, not 192 per face. The implementation names the bottom and top faces `I` and `O`; these face identifiers must not be confused with radial collar membership.
+**Packing both outputs into one record.** Figure 46 shows the fixed 256-byte output. Connectivity occupies four count bytes and one 192-byte array shared by the ordered bottom, top, left and right lists. Each port uses one byte to store its report label, so the array holds at most 192 ports *in total*, not 192 per face. The implementation names the bottom and top faces `I` and `O`; these face identifiers must not be confused with radial collar membership.
 
 \needspace{9\baselineskip}
 
@@ -211,9 +211,9 @@ Collar membership occupies two separate 16-byte masks, one for $I$ and one for $
 
 $$4+192+16+16+1+27=256\text{ bytes}.$$
 
-The array's 192 bytes are allocated capacity, not the number of ports a tile must produce. In Figure 32, the four counts are $3,1,2,2$: eight label entries are used and the remaining 184 are zero. Unused mark bits are zero too. The report remains 256 bytes regardless of occupancy; its 27 reserved bytes stay zero and provide no overflow storage.
+The array's 192 bytes are allocated capacity, not the number of ports a tile must produce. In Figure 46, the four counts are $3,1,2,2$: eight label entries are used and the remaining 184 are zero. Unused mark bits are zero too. The report remains 256 bytes regardless of occupancy; its 27 reserved bytes stay zero and provide no overflow storage.
 
-The 128-group limit is separate: it counts retained halo groups, including marked groups without ports. Repeating a label uses another port entry without adding a group; Figure 32's eight entries refer to just two groups. These are checked implementation capacities, not universal bounds on the number of ports or groups a tile can contain. The candidate and prime buffers used earlier have their own capacity checks.
+The 128-group limit is separate: it counts retained halo groups, including marked groups without ports. Repeating a label uses another port entry without adding a group; Figure 46's eight entries refer to just two groups. These are checked implementation capacities, not universal bounds on the number of ports or groups a tile can contain. The candidate and prime buffers used earlier have their own capacity checks.
 
 Exceeding a checked capacity invalidates the tile's report. The packing path clears its payload and sets the `OVERFLOW` status bit; it neither extends the record nor retries automatically. Some earlier kernels may still have performed bounded partial work. To prevent the missing connectivity from yielding a false moat, the host compositor latches an internal `SPANNING` status on receiving an overflow report. **This status is not evidence of a crossing.** Independent acceptance checks reject the run unless all overflow counters and emitted overflow flags are zero (Section 5). This is how detected capacity failures poison the result rather than silently truncating a valid report.
 
@@ -275,7 +275,7 @@ The face strips turn that local answer into a shared interface. Each strip recei
 
 Finally, the job records which halo groups contain primes from the annulus's inner or outer collar. It retains groups with ports or collar marks, assigns compact labels, and stores the ordered port labels and group marks in a 256-byte record. The detailed prime records and union–find arrays are working data, not part of this output. Capacity checks are part of the contract: an overflowing job does not return a usable connectivity answer. The result is a local summary for composition, not a verdict on the whole annulus.
 
-**A worked tile.** Figure 33 shows this construction at the production size $S=256$, with $K=36$ and $C=6$. The tile's lower-left corner is $(19\,999\,744,70\,206\,976)$, in the annulus $73\,000\,000\le|p|\le73\,008\,192$. Its closed halo has $269^2=72\,361$ integer positions. For this interior tile, the entire halo lies inside the tested region. The calculation gives:
+**A worked tile.** Figure 47 shows this construction at the production size $S=256$, with $K=36$ and $C=6$. The tile's lower-left corner is $(19\,999\,744,70\,206\,976)$, in the annulus $73\,000\,000\le|p|\le73\,008\,192$. Its closed halo has $269^2=72\,361$ integer positions. For this interior tile, the entire halo lies inside the tested region. The calculation gives:
 
 | Stage | Result | Meaning |
 |:---|:---|:---|
@@ -285,7 +285,7 @@ Finally, the job records which halo groups contain primes from the annulus's inn
 | Group retention | 53 retained; 67 omitted | Omitted groups have neither ports nor collar primes. |
 | Packed report | 75 entries; zero masks | Entries name groups; no group meets $I$ or $O$. |
 
-The graph and lists in Figure 33 show what these counts mean. One halo group may contain several ports, so the 75 entries do not describe 75 independent halo groups. For example, positions 5 and 6 of the right-face list both contain label 5; position 7 contains label 23. Thus this tile connects the first pair of contacts but not the third. These are the same contacts used in Figure 17, where the neighbouring tile supplies the missing connection. Within the 256-byte record, 75 of the 192 port slots are used and the remaining 117 are zero; 53 group labels fit within the 128-group capacity.
+The graph and lists in Figure 47 show what these counts mean. One halo group may contain several ports, so the 75 entries do not describe 75 independent halo groups. For example, positions 5 and 6 of the right-face list both contain label 5; position 7 contains label 23. Thus this tile connects the first pair of contacts but not the third. These are the same contacts used in Figure 17, where the neighbouring tile supplies the missing connection. Within the 256-byte record, 75 of the 192 port slots are used and the remaining 117 are zero; 53 group labels fit within the 128-group capacity.
 
 Both collar masks are zero because this halo contains no collar primes, not because it has no useful connections. Its report can still join routes between neighbouring tiles. Figure 18 supplies the complementary case: a group carries a collar mark even at ports whose own primes lie away from that collar. Together the examples separate the two pieces of information that composition needs: which contacts connect locally, and which local groups meet the annulus's boundary sets.
 
@@ -295,4 +295,4 @@ Both collar masks are zero because this halo contains no collar primes, not beca
 
 For all seven tiles the independent CPU reconstruction, the diagnostic pass and the production output agreed on all 256 bytes. This includes the 27 reserved bytes, which are omitted from the field-by-field campaign sample files. The comparison tests this particular implementation on these seven inputs. The proof of the report contract has to work for *any* valid input.
 
-[^gpu-tile-release]: The matched December captures used revision `9380e08`, CUDA 12.4 and targets `sm_89` and `sm_80`, respectively. The earlier 4090 capture at `3d9342a` gives the same seven reports. The companion material includes the capture, the comparison program and the SHA-256 digest of each report. In the capture, `T` and `right` are the adjacent pair used in the detour of Figure 17, with `T` shown in full in Figure 33.
+[^gpu-tile-release]: The matched December captures used revision `9380e08`, CUDA 12.4 and targets `sm_89` and `sm_80`, respectively. The earlier 4090 capture at `3d9342a` gives the same seven reports. The companion material includes the capture, the comparison program and the SHA-256 digest of each report. In the capture, `T` and `right` are the adjacent pair used in the detour of Figure 17, with `T` shown in full in Figure 47.

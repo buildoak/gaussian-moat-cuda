@@ -1,4 +1,4 @@
-// Figure 42. Coordinates on one side, the postman's information on the other.
+// Figure 57. Coordinates on one side, the postman's information on the other.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ink,green,red,blue,gray,text,mid,box,path,dot,line,write} from './build.mjs';

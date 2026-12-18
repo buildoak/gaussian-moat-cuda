@@ -122,14 +122,18 @@ for (const h of meta.headings.filter(h => h.number)) {
 }
 for (const id of '1234567ABCDE' + ('appendix-f-lean.md' in meta.inputs ? 'F' : ''))
   check(sections.has(id), 'Missing section ' + id);
-for (const key of ['tilecontents','tileindex']) check(labels.has(key), 'Missing index destination ' + key);
+for (const key of ['tilecontents','tileindex','tileindexnext']) check(labels.has(key), 'Missing index destination ' + key);
 check(dest.get('navigation.1') === labels.get('tilecontents')?.page &&
   dest.get('figurelist.1') === labels.get('tileindex')?.page,'Missing navigation bookmarks.');
 const contentsPage = labels.get('tilecontents')?.page, figurePage = labels.get('tileindex')?.page;
 check(figurePage === contentsPage + 2 && pages[contentsPage-1].includes('7.5.') &&
   pages[contentsPage].includes('Appendices and end matter') &&
-  labels.get('tilesec:1')?.page === figurePage + 1 &&
-  pages[figurePage-1].includes('Worked example'), 'Check for a split index or orphaned entries.');
+  labels.get('tileindexnext')?.page === figurePage + 1 &&
+  dest.get('experimentlist.2') === figurePage + 1 &&
+  labels.get('tilesec:1')?.page === figurePage + 2 &&
+  pages[figurePage-1].includes('Worked example') &&
+  pages[figurePage].includes('Implementation, checks and proofs'),
+  'Check for a split index or orphaned entries.');
 
 const fixed = JSON.parse(read('figure-ids.json'));
 const figures = meta.figures.map(f => {
@@ -151,7 +155,7 @@ check(island && images.length === 1 && +images[0][0] === island.page &&
   images[0].slice(2,8).join(' ') === 'image 1689 1788 rgb 3 8' &&
   Math.min(+images[0][12],+images[0][13]) >= 570, 'Check the single island coverage map.');
 const ids = new Set(figures.map(f => f.number).filter(Boolean));
-check(ids.size === 43 && [...ids].every(n => n>=1 && n<=43), 'Expected Figures 1–43.');
+check(ids.size === 58 && [...ids].every(n => n>=1 && n<=58), 'Expected Figures 1–58.');
 const numbered = figures.filter(f => f.number);
 check(numbered.every((f,i) => i === 0 || f.page >= numbered[i-1].page),
   'Figures out of page order.');
