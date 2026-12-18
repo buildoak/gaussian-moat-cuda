@@ -18,6 +18,7 @@ import TileOp.Curve
 import TileOp.Cuts40
 import TileOp.Detour
 import TileOp.DetourData
+import TileOp.Disk34
 import TileOp.Distance
 import TileOp.Eleven
 import TileOp.Examples
