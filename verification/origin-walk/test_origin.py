@@ -3,6 +3,7 @@ from collections import deque
 from hashlib import sha256
 from math import isqrt
 import gzip
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -12,6 +13,7 @@ import zlib
 
 import bypass
 import find
+import meeting
 import verify
 
 HERE = Path(__file__).resolve().parent
@@ -32,6 +34,33 @@ def controls(k=34):
                 distance[a, b] = 1 + distance[x, y]
                 queue.append((a, b))
     return distance
+
+
+class TwoBounds(unittest.TestCase):
+    def test_keep_the_same_outer_circle(self):
+        def load(name):
+            return json.loads((meeting.EVIDENCE/name).read_bytes())
+        narrow = load('tip36.json')['record']
+        wide = load('wide36.json')
+        walk = json.loads((HERE/'k36.json').read_bytes())
+        self.assertEqual(narrow['outer'], wide['outer'])
+        self.assertEqual(meeting.compare(36, wide, walk), 72_573_363)
+        # Even putting the desired bit into the file cannot rescue this bound.
+        with self.assertRaisesRegex(ValueError, 'reaches the outer collar'):
+            meeting.upper(36, dict(narrow, result=wide['result']))
+        with self.assertRaisesRegex(ValueError, 'wrong search'):
+            meeting.upper(36, dict(wide, scope='PARTIAL'))
+        with self.assertRaisesRegex(ValueError, 'wrong destination'):
+            meeting.compare(36, wide, dict(walk, end=narrow['farthest']))
+
+    def test_outer_edge(self):
+        scan = json.loads((meeting.EVIDENCE/'wide36.json').read_bytes())
+        R = scan['outer']
+        edge = dict(scan, farthest=[0, R-6], max_inner_connected_norm_sq=(R-6)**2)
+        with self.assertRaisesRegex(ValueError, 'reaches the outer collar'):
+            meeting.upper(36, edge)
+        scan = json.loads((meeting.EVIDENCE/'tip34.json').read_bytes())['record']
+        self.assertEqual(meeting.upper(34, scan), (589_977_476_476_321, 589_977_486_672_476))
 
 
 class Bypass(unittest.TestCase):

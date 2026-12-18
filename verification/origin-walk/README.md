@@ -9,6 +9,19 @@ I took this destination and a second one from [John Tinsman, Table 3](https://do
 | $\sqrt{34}$ | $(3\,587\,889,24\,023\,000)$ | [10,489,765](k34.steps.gz) | 2,017,100 | 111 |
 | $6$ | $(33\,129\,139,58\,086\,090)$ | [29,341,098](k36.steps.gz) | 6,200,722 | 125 |
 
+## Do the answers meet?
+
+Try `python3 -B meeting.py`. We have given the impala a very generous head start. It can begin on **any** prime in the inner collar. We have even allowed it a few composite landing sites. The [search at 34](../direct-annulus/evidence/tip34.json) and the [one at 36](../direct-annulus/evidence/wide36.json) still report the very same last primes as the walks.
+
+| K | Width | Largest squared norm reported from the inner collar | First squared norm in the outer collar |
+|---:|---:|---:|---:|
+| 34 | 262,144 | 589,977,476,476,321 | 589,977,486,672,476 |
+| 36 | 600,000 | 4,471,533,702,369,421 | 4,471,533,774,942,784 |
+
+Try using width 262,144 twice. In the second row we would have to put 4,471,534,577,369,269 in the third column. The inequality goes the wrong way. [Here is the walk which spoils the argument.](../direct-walk/guest.py)
+
+The comparison reads the maximum, checks the first mark with an integer square root and identifies the two jump files. To verify the lower bounds, use the walks below. For the upper bounds see [the checks and the full searches](../direct-annulus/). In particular, rejoining the 24 pieces at six checks what happened at their boundaries. We still rely on the computations in their interiors.
+
 ## Read the first jump
 
 Uncompress [the walk](k34.steps.gz). Divide each unsigned byte by 11. Subtract five from the quotient and five from the remainder. You now have the two displacements.
@@ -145,4 +158,4 @@ Intermediate `.jumps` files have a first line giving the inner coordinates. The 
 
 [FromOne.lean](../../formal/TileOp/FromOne.lean) proves the decoding argument and lower bounds on the length of **any** walk from $1+i$. The decompression, execution of the checks and primality tests on the millions of actual landings remain outside Lean.
 
-This proves a way in. There is no test here for a way out.
+This gives us a way in. For the other half of the argument go back to [the two inequalities](#do-the-answers-meet).
