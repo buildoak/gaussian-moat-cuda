@@ -104,3 +104,8 @@ minimum across the whole annulus.
 For the [matching lower bounds in each union](../distance/), and the
 two minima between X and Y, use `formal/distance/verify.py --with-splice`
 from the repository root with Python 3.10 or newer.
+
+For [the kernel proof of all four minima](../distance/pages/),
+run `python3 -B formal/distance/pages/run.py`. It uses the two walks
+above and checks the price of every jump. Add `--five` to try the
+first jump from Y in isolation.

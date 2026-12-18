@@ -70,5 +70,10 @@ python3 -B adjacent/verify_island.py --with-tip
 [The combined proof](Together.lean) needs just `Island.Cut U` and a walk
 from $1+i$ to the tip. The walks from the island seed supply membership
 of B and C. The walk from $1+i$ to A shows that A is outside $U$.
+The [kernel check of the boundary](../island/shore/) supplies a
+particular cut, both noes and a proof that A lies outside. See
+[Joined.lean](../island/shore/Joined.lean) for the two components
+without any walk from $1+i$.
+
 The theorem `together` gives the two components and answers the four
 reachability questions in order. The answers are yes, no, no, yes.

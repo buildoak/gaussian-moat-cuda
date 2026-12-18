@@ -151,3 +151,11 @@ results as explicit premises. The theorem `impossible` uses just the two
 walks to prove that the last three controls must fail, whatever numbers
 we write down. The printed population of proposed sites
 is a diagnostic. This proof of distance does not require a census of primes.
+
+## Can we check the divisions in the kernel as well?
+
+[Start with five squares.](pages/) Two of them contain primes. You
+can do the three divisions yourself. This second proof allows use
+of the full halos, checks the four minima without any premises about
+the execution of a checker, and gives the first arrival time at all
+1,426 primes from Y to the finish on both drawings.

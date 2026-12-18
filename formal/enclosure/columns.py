@@ -35,6 +35,7 @@ def windows(work):
     rows = [tuple(map(int, s.split())) for s in raw.decode().splitlines()]
     need(len(rows) == len({x for x, lo, hi in rows}) == 386, 'expected one interval per column')
     s = '''import Enclosure
+import TileOp.Below
 
 /-! The 386 closed intervals in verification/compare-curves/below.txt.
     We check them as given. Their relation to the much larger line is

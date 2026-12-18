@@ -29,6 +29,6 @@ For an odd prime $p$ write $p-1=2^s d$ with $d$ odd. Take a base $a$ coprime to 
 
 This gives us a second way to apply the negative argument. Keep the same enlarged vertex set on every tile, including every copy of a shared strip. Compute all its edges and marks and finish the entire calculation without losing information or exceeding capacity. A prime crossing would also cross in this graph and set the bit. For this implication we need no theorem saying that the table catches every composite. We still need the sieve to preserve the primes, the arithmetic to implement the test correctly and the machine to execute the calculation we have described (Appendix F.1).
 
-A positive is quite different. For a reported walk I want to check the primality of *every* landing. And for a census of primes, a single extra dot could change the answer.
+A positive is quite different. For a reported walk I want to check the primality of *every* landing. And for a census of primes, a single extra dot could change the answer. In Appendix C.2 I give you every byte of every report and you still cannot tell me whether I put in two extra dots.
 
 The October records and the new experiments are listed separately. Where an old build identity or a file is missing we say so. Appendix C describes the checks, their exceptions and the timing convention. Appendix D gives the detailed measurements.

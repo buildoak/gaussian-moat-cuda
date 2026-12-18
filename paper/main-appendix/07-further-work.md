@@ -92,11 +92,17 @@ Let me finish with a question to one of the farmers.
 
 Take the walk at eighty million and give it the extra jump to $T$ in §6.5. I now have $10\,333$ primes and $10\,332$ jumps. I can tell you which primes it visits, in order. I can prove that every one of them is prime. I can even tell you that in the piece of land I gave the impala there was no shorter crossing.
 
-I give it one more square and its margin. Same start, same finish. It saves 576 jumps.
+I give it one more square and its margin. In Figure 58 take just the 177 jumps from $X$ to $Y$. Keep the old walk before $X$ and after $Y$. Same start, same finish. It saves 576 jumps.
 
 What on earth did the farmer in charge of that square put in his report?
 
 Exactly what all the others did. He told us which of his ports were connected and which collars their groups reached. There is nowhere on the form to put 576. To discover the saving we had to go back and look at the primes (Appendix D.4).
+
+From $Y$ we make exactly the same last $1\,425$ jumps. Pick any one of the $1\,426$ primes on this stretch, including $Y$ itself. You have your pick of the 103 primes in our piece of the inner collar. Stay on the land I have given you. Choosing the best start, how few jumps will get you there? Whatever the answer was before I gave you the extra square, subtract 576. For every single one of these primes.
+
+How many of the 157 reports do we have to change?
+
+None.
 
 I find this quite a satisfactory way of describing what we have built. We can give out all the squares on Monday morning. Nobody has to wait for the impala to arrive. By the time we ask whether it can get across, everybody may have forgotten every prime on their land. And we can still give the right answer.
 

@@ -54,13 +54,17 @@ I use **K** for the square of the longest jump. A crossing means that *some* pri
 | 34 | And the next line of the table? | (3,587,889, 24,023,000) and [6,712,781,530,440 primes](paper/evidence/source34/). We checked the last prime separately. I have only one GPU measurement for the count. |
 | 34 | Both primes are on my farm. Can I get from one to the other without leaving it? | [Try giving the farmer more land.](paper/evidence/turn/) Even with 16 units of his neighbour's farm he cannot do it. At 17 he has 480 shortest walks to choose from. |
 | 36 | Which two of the 30 primes on the fence would you keep? | [Keep A and D.](paper/evidence/release/thirty/) We still have 24 shortest walks. Give me a third prime and I can make it 32. |
-| 36 | How far apart can two consecutive primes in order of distance from zero be? | [More than 34 million units.](verification/island/#how-far-apart-can-two-consecutive-primes-be) Their distances from zero differ by less than 0.00000003. Only one can be reached. |
+| 36 | List the primes in one octant in order of distance from zero. How far apart can two neighbours on the list be? | [More than 34 million units.](verification/island/#how-far-apart-can-two-consecutive-primes-be) Their distances from zero differ by less than 0.00000003. Only one can be reached from zero. |
 | 36 | Start the ring at 80,000,000. What's the largest whole number of units I can get across? | [15,787 units.](paper/evidence/release/) At 15,788 none of the reachable primes gets close enough to the outer circle. |
 | 36 | What if I start at 72,739,560? | [32,752 units.](verification/direct-annulus/) The May run tested 32,768. |
 | 36 | Can I find a long walk just beyond the reported reach of the origin? | [62,636 primes.](verification/island/) I can also give you a small boundary to check why the impala can't use this path. |
-| 36 | I’ll give you a ring 575,162 units wide. Can I predict where you will start? | [One prime will do.](paper/evidence/bet/) Take one unit off the width and you can start at either of two primes. |
-| 36 | May I finish on a different prime? | [I can get you there a jump sooner.](paper/evidence/runner/) The [proof of the minimum](formal/enclosure/price/) lets you go anywhere in the plane. |
+| 36 → 40 | Can we get off this island? | [Try to break the jump into two.](paper/evidence/split/) I can get you to an island of four primes. Whatever route you took to get there, [I know the jump you used to get in.](formal/island/shore/) |
+| 36 | I’ll give you a ring 575,162 units wide. Can I predict where you will start? | [One prime up to symmetry.](paper/evidence/bet/) Take one unit off the width and you can start at either of two primes in the octant. |
+| 36 | Bring the outer circle in to 66,297,536. May I finish on a different prime? | [I can get you there a jump sooner.](paper/evidence/runner/) The [proof of the minimum](formal/enclosure/price/) lets you go anywhere in the plane. |
 | 36 | Two jumps looked fine until I checked the prime in the middle. How many do I need now? | [123 jumps.](paper/evidence/bypass/) Choose how to make them. There are 4,245,696,000 ways to get to the same dot. |
+| 40 | I shall invent roads between 205 pairs of primes. How many of the 256-byte reports will change? | [None. Now shrink the tiles.](paper/evidence/witness-table/letters/) |
+| 40 | Take away one prime. How many ways can I now go eight units straight up as fast as possible? | [One for every pixel on a 640 × 480 screen.](paper/evidence/columns/) |
+| 40 | That little detour costs me 47 jumps. Can I do better if I change my mind earlier? | [Try walks 401 and 385.](paper/evidence/columns/reunion/) |
 | 40 | Can I find a barrier for jumps of length √40? | [A ring from 855,000,001 to 855,262,145](reference/archive/campaign-ledgers/k40-w524288-fine-and-855000001-audit-20260516.md) took 2,689,814,835 tiles. [I did it again in December.](paper/evidence/release/#twice-around-the-big-ring) |
 | 40 | Can you guess one jump out of 162,855 if I tell you just the last prime? | [Give it a try.](paper/evidence/exit/) |
 | 40 | What if I take that jump away? | [Move the outer circle half a unit](paper/evidence/finish/) and see what happens to three different ways of crossing the ring. |
@@ -80,6 +84,8 @@ I came across John's paper in December while doing what I thought would be the f
 I also wanted to know how to get there. So I took the two coordinates of his last prime for √34 and [looked for my own way back to 1+i](verification/origin-walk/). Took 10,489,765 jumps. For six it took 29,341,098. You can check both trips one byte at a time. [Try dividing by 409](paper/evidence/sieve/) to see what happened to the 250th jump on a walk we threw away.
 
 And what if he just gives us the answers and we try to check them? For each of six jump lengths John gives us [a walk](verification/compare-paths/) and [a line](verification/compare-curves/). We followed all 597,684,171 positions on the walks and looked for every possible way of jumping across the lines. I particularly recommend [this attempt](paper/figures/escape.svg). Three to the left and three up. What goes wrong?
+
+On the longest walk we went to 199,462 primes twice. Can I just cross out the second visit to each of them? [Try it.](verification/compare-paths/VISITS.md) I've added a small detour to the walk at the top of this page.
 
 I ended up [using his line a second time](verification/compare-curves/#outside). It allowed me to turn a question about trillions of lattice points into a question about 1,030 primes. Which is how I know where you are going to start.
 

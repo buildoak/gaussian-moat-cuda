@@ -107,11 +107,37 @@ $$
 n=731\,188\,657\,998\,898\,037
  =9\,046\,733\cdot80\,823\,503\,689.
 $$
-Both factors are primes larger than $10\,000$. The hash sends us to entry $70\,807$, numbering from zero. It contains 491. Base 491 rejects $n$. With $Z$ gone, neither prime has a neighbour anywhere in the plane. In this little example a single mistaken bit changes two components into one. The example is well inside the annulus and changes neither collar.
+Both factors are primes larger than $10\,000$. The hash sends us to entry $70\,807$, numbering from zero. It contains 491. Base 491 rejects $n$. With $Z$ gone, neither prime has a neighbour anywhere in the plane. How many places to land would we have invented by giving the wrong answer about this **one integer**?
+
+Let $a=2\,258+1\,987i$ and $b=247\,500+139\,883i$. Square and add the coordinates in each case. We get the two prime factors of $n$. Multiply $a$ by $\bar b$ and interchange the coordinates. There is $Z$. Now forget to conjugate $b$.
+$$
+ Z'=ab=(280\,907\,479,807\,638\,314).
+$$
+We have moved more than $108\,956\,495$ units without changing our distance from zero. These are the only two places in the octant with norm $n$.
+
+At $Z'$ I can make six jumps. Five take me to primes which can already reach one another in a single jump. The sixth takes me to $A=Z'+(-2,-4)$. From $A$, if I take away $Z'$, I cannot go anywhere. From any one of the five I can get to 204 primes, including the one I started on.
+
+How do we know we have them all? Put a disk of radius $\sqrt{40}$ about each of the 205 primes and one more about $Z'$. The disks cover $6\,966$ lattice points. Only the centres pass even the base-two Fermat test. For the 204 we also give the order in which to draw the disks, each new centre on paper we have already covered.
+
+![On the left we keep just the disk about $Z'$. On the right we follow every possible jump from the five blue primes. Each of the 440 solid edges counts once, in either direction. The six dashed jumps require the extra landing.](../figures/twin.svg){width=100%}
+
+**May I see the two reports?** Start with the true primes in the octant annulus and add just $Z,Z'$. We have changed the answer to “Can I get from this prime to that one?” for exactly $1+204=205$ unordered pairs of genuine primes. We have changed neither the existence of a crossing nor a single byte of the two reports.
+
+It is worth asking why. Neither new component gets to a strip or a collar. Even if I start at the very first prime of a group I do report, there is no way I can get to either extra dot. So the first prime of each reported group is the same as before. Its number in the list of primes may change. Its number in the list of **reported groups** cannot. And neither tile was empty to begin with.
+
+This argument works for the entire collection of $2\,689\,814\,835$ mathematical reports, keeping the earlier storage checks fixed. We also calculated the two reports both ways with the C++ encoder. Both tiles fit. All 512 bytes agree.
+
+**Can we make the letter give us away?** Go back to Figure 53. Keep the grid anchored at zero and the margin at six. Find an integer tile side for which $P$ and $Q$ are on strips of the same tile and $Z$ is in the tile but on no strip. There is just one answer.
+
+Take $S=24$. In coordinates relative to the lower left corner we have $P=(13,22)$, $Z=(14,17)$ and $Q=(19,16)$. None of the eleven ports moves. Read bytes 7 and 14, counting from zero. With the primes alone we read 5 and 4. With the extra dot we read 4 and 4. There is our road.
+
+At $Z'$ try the two primes on the vertical line two units to its left. Start at $A$ and go ten up. On the way, two to the right and four up, we have put the impala a place to stand. It spends 20 on the first jump and 40 on the second. Both primes are on the left strip. Again, the extra landing is on no strip at all.
+
+These are the only two letters which change on the new grid. The ordered ports on **every** strip are exactly where they were. See `paper/evidence/witness-table/` for the letters and Appendix F.2 for the proof.
 
 [Tinsman (§3.2)](https://www.preprints.org/manuscript/202612.0779) describes checking the table against the Feitsma–Galway enumeration. We repeated this check. Of the $31\,894\,014$ composites on the [base-two strong pseudoprime list](https://miller-rabin.appspot.com/), all passed base two and all failed on the selected second base using direct double-width arithmetic. For the $23\,355\,139$ below $2^{63}$ we also ran the device formulas as host code. We rely on the published enumeration for completeness.
 
-How many such sites were there in our example annulus? The list contains $2\,050$ numbers between the squared radii, of which $1\,595$ are $1\bmod4$ and survive division through $10\,000$. Of these, 282 are not sums of two squares, $1\,304$ occur twice in the octant, and nine occur four times. This gives the $2\,644$ sites of §3.2.1. The calculation and factorizations are in `paper/evidence/witness-table/`. On the axis we test the coordinate itself. Base two agreed with an ordinary sieve on all $65\,536$ coordinates congruent to $3\bmod4$ in this interval. The one-sided argument for excluding a crossing in §5 does not require a perfect test for composites.
+How many such sites were there in our example annulus? The list contains $2\,050$ numbers between the squared radii, of which $1\,595$ are $1\bmod4$ and survive division through $10\,000$. Of these, 282 are not sums of two squares, $1\,304$ occur twice in the octant, and nine occur four times. This gives the $2\,644$ sites of §3.2.1. Try changing just the word 491 at index $70\,807$ to 2, repeating the first test. Of these $2\,644$ sites exactly $Z,Z'$ get through. This is a deliberate experiment. The new table would fail the digest check before upload. On the axis we test the coordinate itself. Base two agreed with an ordinary sieve on all $65\,536$ coordinates congruent to $3\bmod4$ in this interval. The one-sided argument for excluding a crossing in §5 does not require a perfect test for composites.
 
 **Bounded storage.** The current CUDA configuration allocates up to $16\,384$ sieve candidates, $8\,192$ prime records, 128 retained groups and 192 ports per tile. These count different objects. Candidates are collected before geometric clipping; the last two limits constrain the exported record. A tile that fits one allocation can exceed another. The 27 reserved report bytes provide no additional port capacity, and exceeding a limit does not trigger an automatic enlarged retry.
 
@@ -238,19 +264,53 @@ $$
 $$
 The boundary calculation takes very little work. Establishing that the program really processed all the necessary connections is the expensive part.
 
-A complete run record has three linked parts. The **specification** records the question, run role, exact geometry, build and device, command, scheduling options and stopping rule. The **execution record** contains counts and completed columns, capacity evidence, raw profile and output, BZ source, sample manifest and records, and any positive path. The **verification record** identifies checker source and build, commands, coverage, results and warnings. Artifact paths, sizes, schema versions and hashes connect these parts. The public files include selected fields, original file hashes where available, and the retained path and sample data identified in `paper/evidence/`. They omit most raw logs. A hash can identify a file if we have it. It cannot recover a missing field. The gaps in the historical records are described in §6.
+Keep three things together. The **specification** gives the question, purpose, geometry, build, device, command, schedule and stopping rule. The **execution record** gives counts, completed columns, capacity evidence, raw profile and output, BZ source, sample manifest and records, and any positive path. The **verification record** identifies the checker source and build, coverage, commands, results and warnings. Link them by path, size, schema version and hash.
 
-The orchestrator computes artifact hashes, while the compact bundle checker validates their recorded form rather than hashing every referenced file. Reproduction therefore verifies the preserved files themselves. Section 6 associates each observation with its evidence and limitations. Under the execution assumptions of Theorem 4.14, a negative implies $|p|<R_{\mathrm{outer}}-\sqrt K$ for every $p\in C_K(0)$. This is an upper bound on origin reach, not its exact extent; the audit status alone does not establish those execution assumptions.
+The orchestrator hashes the files. The compact checker checks the form of the saved hashes. On replay we have to check the files themselves. In `paper/evidence/` we give the retained paths, samples, selected fields and original hashes where available. We have omitted most raw logs. A hash cannot recover a missing field. See §6 for the gaps. The strict upper bound from Theorem 4.14 still requires the execution assumptions. A sample pass by itself cannot give it.
+
+**How did we know how many letters to expect?** I would rather check the number $2\,689\,814\,835$ without asking the program which sent me the letters.
+
+Draw just the corners of the squares. Let $U$ count the corners in the closed octant on or inside the outer circle, $V$ those strictly inside the inner circle. Which tiles have we counted if we take $U-V$?
+
+For the first count use each corner as the **lower left** of a tile. For the second use it as the **upper right**. This works for every tile $(i,j)$ with $i\le j$. If the bottom left is too far out, we lose the tile. If the top right is too far in, we lose it too. Otherwise start at the bottom left and go up to the top and then right, one unit at a time. We stay in the octant. We cannot step right over a closed annulus of positive integer width.
+
+I have made two mistakes. A corner on the vertical axis can never be an upper right corner. Put back all $3\,339\,844$ of these in $V$, counting the origin. And we can have $j=i-1$. The tile has just one point in the octant, its top left corner on the diagonal. Put in the 724 such corners in the annulus. We get
+$$
+ N=4\,383\,073\,341\,249-4\,380\,386\,866\,982
+       +3\,339\,844+724=2\,689\,814\,835 .
+$$
+
+![Radii 11 and 12, side two. We get $20-17+6+1=10$ squares. Each orange square owes its existence to one point. The blue square has three points in the ring. All four of its corners miss.](../figures/ten.svg){width=100%}
+
+For 35 to 47 with side five I get $43-24+7+2=28$ letters. We open just two in Appendix F.2. The counts are in `formal/corners/`.
 
 [^negative-example]: Historical run `w262144_855000001_audit`, 16 May 2026. The October recheck at `d4fdf95aaa8c` verified the profile, manifest, sample, BZ log and stdout hashes and reran the sample and postflight checkers. The exact nonsquare boundary calculation and the fresh CUDA work belong to the December revision.
+
+\clearpage
 
 ## C.5. Reproduction and measurement
 
 To check a saved path I can use a laptop. To reproduce the observation I can write a different program that answers the same mathematical question. To reproduce the timing I would very much like the original machine back.
 
-**What did we count?** For a complete scan divide the number of tiles by the elapsed time. For an early exit report time to a positive decision and the numbers of tiles produced and ingested, each as a fraction of the scheduled grid. If the program worked ahead, include the amount discarded where measured. Dividing the size of the entire grid by the time to the first crossing would give splendid figures.
+**What did we count?** How would you like to go through nearly eight million tiles a second? Take the last line of Table 6.2. We have a grid of $23\,802\,929$ tiles. My program gives me an answer in $2.992411759$ seconds. I make that
+$$
+   \frac{23\,802\,929}{2.992411759}\simeq 7\,954\,430 \qquad\text{tiles per second.}
+$$
+Can I have the reports?
 
-To study a code change keep the hardware and workload fixed. To study a change of hardware keep the implementation and workload comparable and record target-specific builds. Changing $K$, radius or width changes the experiment. In particular the number of groups, the number of ports and the work of joining them can change even if the number of tiles stays put. We identify changes to scheduling, stopping rules and instrumentation. We give no speed ratio for different workloads as a measure of algorithmic improvement.
+We made $199\,958$ of them. I make that about $66\,822$ a second. How many of them would you have liked to see?
+
+Just the first 259.
+
+Where on earth did 259 come from? With $S=256$ the width of this ring is exactly 128 tile sides. In the first two columns every lattice point of the ring has height between $60\,000\,000$ and $60\,032\,768$. Both heights are grid lines. Take all 128 rows between them and, since our squares are closed, one more on each side. That makes 130. In the second column we lose the top row. Can you see why? The one point which gave us that row was on the axis. So $130+129=259$.
+
+And $199\,958$? We put as many **whole columns** as we can in a batch of $200\,000$. We fit $1\,550$. One more would bring us to $200\,087$. I had asked the program to stop at the first positive. It read two columns and threw $199\,699$ letters straight into the wastepaper basket.
+
+The other experiment took $324.186$ seconds to do all the work. Use that clock for the full grid. For an early exit give the time to the answer and both fractions of the grid, produced and ingested.
+
+Neither timing supplied a path. I went back to see what one could actually prove with the first 259 letters. It turns out that we can name three consecutive primes on every crossing if we give the impala just enough room. See Appendix F.3.
+
+To time a code change keep the hardware and workload fixed. To compare machines keep the implementations comparable and record the builds. Changing $K$, radius or width can change the number of groups, the number of ports and the work of joining them even if the number of tiles stays put.
 
 **Which clock?** The current engine starts its timer at entry to `main` and stops after writing requested samples and certificates, before serialising the profile. External process time also includes startup, profile writing and shutdown. Compilation and independent checks are separate.
 
@@ -258,6 +318,6 @@ To study a code change keep the hardware and workload fixed. To study a change o
 
 For performance tests use an otherwise idle GPU. Record the device, host, compiler, driver, CUDA version, chunk and slab sizes, and instrumentation. For new short comparisons use a warm-up and at least three timed runs. Give the individual times. A long run done once has no observed run-to-run variance.
 
-**Memory and cost.** Count entries to measure the live frontier. Count allocated slots to measure reserved storage. To find out how much of the process was resident, ask the operating system. These can give quite different pictures of the same run. On the device `phase1_peak_bytes` and `phase2_peak_bytes` estimate allocations. A compiler register limit says how many registers we allowed, not how many were used. We leave missing counters blank. To put a price on the computation we need the rate and the time actually billed, including any charge for provisioning or idle time.
+**Memory and cost.** Count entries to measure the live frontier. Count allocated slots to measure reserved storage. To find out how much of the process was resident, ask the operating system. These can give quite different pictures of the same run. On the device `phase1_peak_bytes` and `phase2_peak_bytes` estimate allocations. The compiler register limit tells us how many registers we allowed. Read the build report to find how many the kernel uses. We leave missing counters blank. To put a price on the computation we need the rate and the time actually billed, including any charge for provisioning or idle time.
 
 [^oracle]: See `verification/test_annulus_numbers.py` and `verification/test_tile_numbers.py`. The tests also check the rejection of fractional coordinates, oversized radii and out-of-range fields in sampled reports. The device implementation has its own domain checks (Appendix C.2).

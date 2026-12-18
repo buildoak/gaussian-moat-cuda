@@ -13,6 +13,9 @@ You can also [count the primes the impala can get to](source32/CHECKER.md). For 
 
 ## Checking an annulus
 
+The checkers sometimes print “squared norm”. This means squared distance
+from zero. At $(2,1)$ they print five, the Gaussian norm of §1.1.
+
 `verification/` is the independent checker surface for current static-annulus
 campaign evidence. It reads campaign artifacts, but it must not link against or
 import campaign `Grid`, `TileOp`, sieve, compositor, CUDA kernels, or validator

@@ -77,3 +77,10 @@ The run on this file supplies the Boolean result by computation.
 The kernel does not evaluate the large input. The decoder, compiler
 and machine are part of that measurement. Even a different decoder
 would suffice for separation if it produced any drawing that passed.
+
+## Could the kernel check the separation itself?
+
+Yes. [Give it two drawings](shore/) and a reason for each square
+on the larger one missing from the smaller. We get the separation
+in §6.8 and both negative answers in §6.18. For a quick exercise
+in the same spirit, [cut one jump in two](../../paper/evidence/split/).

@@ -19,6 +19,26 @@ The fives let me walk from port 5 to port 6. The nineteens let me walk from 6 to
 
 Look at the green circle in Figure 17. Did we visit it? [Drawing.lean](Drawing.lean) checks the 20 jumps shown there. Both farmers can see the three green jumps. Make them just once. Cross out landing 11 to get a shortest walk. Now insist on meeting at the representative. We will need 21 jumps.
 
+## Please pass the pencil back
+
+Can we put two walks together by having the farmers meet at a single prime? I rather liked [the idea in March](../../reference/tileop-history.md). [Try all ten places](../../paper/evidence/handover/) where two farmers could meet in the little drawing in §3.4.1.
+
+* [SmallMeeting.lean](SmallMeeting.lean) checks all 23 dots and the three ports. Read `walk_iff` and `meeting_iff`. With the same two pieces of land, the least squared jump bound is 10 if we can change hands as often as we like, 16 if we can change only once. Even the number of jumps on the two drawings is optimal. Try `shortest_at_ten` and `shortest_meeting`.
+* [MeetingPrices.lean](MeetingPrices.lean) works out what each of the ten possible meeting places would cost. Look at `table` and `each`. Why bother with the first prime when you can also meet at the second? The two numbers are (2,16) and (10,16). They cost the same if you have to use one impala for both halves.
+* [Rectangle.lean](Rectangle.lean) gives the general rule. Think of the two lists of numbers as row and column indices in a table. Put a mark in the cell for each port. Do any three corners of a rectangle give you the fourth? In `criterion` this is both necessary and sufficient for every connected pair of groups on opposite sides to share a port directly.
+
+Try Figure 17 now. Here are all sixteen pairs. See `read` and `positions` in [ReadBoth.lean](ReadBoth.lean).
+
+~~~text
+Port   1  2  3  4  5  6  7  8       9 10 11 12 13 14 15 16
+T      5 19 20 21  5  5 23 26      28 25 31 25 34 41 46 48
+U     14  1 21 23 22 19 19 19      19 25 26 19 28 19 34 36
+~~~
+
+Look at columns 12, 6 and 5. We can go from T's 25 to U's 19, back to T's 5, and on to U's 22. Where is (25,22)?
+
+[FirstMeeting.lean](FirstMeeting.lean) goes all the way back to the primes. Start in T's 25 outside the strip. Finish in U's 22 outside it. The theorem `populations` checks that we have 948 choices at one end and 7 at the other. In `between_groups` we can connect the two primes, but no single meeting works. Assign each jump to a farmer who can see both ends. There is always such a farmer. By `forced`, every assignment of every such walk changes hands in ports 12, 6 and 5 in that order. There may be other changes in between. All of this concerns walks confined to these two halos.
+
 ## Rebuild the proof
 
 From the repository root, with Lean **4.22.0** and Python 3.11 or later, run

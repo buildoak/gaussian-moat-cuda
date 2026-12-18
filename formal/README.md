@@ -6,7 +6,13 @@ Start with the two circles of radii 35 and 47. Give the impala a maximum jump of
 
 Now try the same thing at eighty million. For a positive answer I can still show Lean every single prime. For a negative I have considerably more explaining to do.
 
+If you've got Lean installed and ten minutes to spare, [start with four dots](REPLAY.md). Each small experiment lets you try one of the checks we use on the large ones.
+
 ## Read §4 with Lean
+
+For the arithmetic I use `Radial.normSq`. This is the square of the
+Euclidean distance from zero, $a^2+b^2$. In §1.1 I call the same
+integer the Gaussian norm. Thus the prime $(2,1)$ has `normSq` five.
 
 [Read.lean](Read.lean) opens the definitions and asks for the statements as you encounter them in the paper. Look at `Annulus.reported_of_packets`. What do I have to give you besides a sequence of 256-byte answers before you will believe the last bit? Can I get away with sending you fewer tiles if the bit is set?
 
@@ -21,6 +27,8 @@ lake env lean Read.lean
 There are two exercises at the end. In the first, three columns have told me nothing yet. What happens if I read one more? [Latch.lean](TileOp/Latch.lean) lets me do something even better. [Choose any subset of 28 letters](../paper/evidence/letters/). Two will do if you pick the right two. You may run out of luck with 27.
 
 The other asks what we can deduce when we have the negative answer. Try removing the condition that we've accepted all the columns.
+
+How far have we got after the first seven? [Corollary 4.11](corners/Columns.lean) answers this for every nonempty prefix. On the little ring from 41 to 53 we can actually [leave the eighth column unread](corners/LastColumn.lean). From the repository root run `python3 -B formal/corners/join.py --last` with Python 3.10 or later. This separate replay includes the exact cut and the negative example.
 
 ## Run the proofs
 
@@ -39,6 +47,8 @@ Add `--statements` to `check.py` to see the same statements as in the shorter gu
 
 The second command examines a data assumption. Both the CPU and GPU headers contain 262,144 positive witness values. It checks the range, the equality of the tables and a digest of their little-endian words. It cannot tell you which bytes were actually uploaded on a particular day.
 
+You can now do this inside Lean as well. From the repository root run `python3 -B formal/locations/run.py --table` with Python 3.10 or later. Try [replacing a table entry](locations/#will-206-do) by a multiple of 103. Does zero work?
+
 For ordinary interactive use, `lake build` in this directory builds the library. To see the central statements, save these lines as a Lean file and run `lake env lean` on it after the build.
 
 ```lean
@@ -55,6 +65,8 @@ Yes. In Figure 17, take the second 5 and the first 19. One is at offset 68 in T,
 
 Try [two whole farms](farm/). From the `formal` directory run `python3 -B farm/replay.py`. This is a separate build. We check the dots, the blanks, all possible jumps, the ports and all 512 bytes in these two letters. Then have a look at `same_two` in [Pencil.lean](farm/Pencil.lean). Which two landings can I remove from every one of 56 walks?
 
+And when you give the pencil to your neighbour, do you ever need it back? [Try ten different meeting places](../paper/evidence/handover/). In [Rectangle.lean](farm/Rectangle.lean), `criterion` tells you how to answer the question from the reports alone. In [FirstMeeting.lean](farm/FirstMeeting.lean), `forced` tells you in which port the pencil has to come back on the actual two farms.
+
 ## Which statement should I read?
 
 The [paper](../paper/main-appendix/paper.pdf) gives the argument in §4 and a guide in Appendix F. These are useful places to interrupt it.
@@ -67,6 +79,9 @@ The [paper](../paper/main-appendix/paper.pdf) gives the argument in §4 and a gu
 | What exactly is being compared? | [Theorem](TileOp/Theorem.lean). `Annulus.exact_verdict` relates the last bit of a scan of valid local reports to a crossing in the full plane. `barrier` gives a strict bound on walks from the origin. |
 | What if a path leaves a tile at a corner? | [Grid](TileOp/Grid.lean), [Towers](TileOp/Towers.lean), [Ports](TileOp/Ports.lean) and [Host](TileOp/Host.lean). The intermediate face neighbour matters. |
 | How can I forget all but the latest column? | [Frontier](TileOp/Frontier.lean). Inspect the induction step. A component without a collar mark can still be essential. |
+| Why did the last timing in Table 6.2 stop after 259 letters? | [Count the corners](corners/). Then let the impala go 449 units to the right, and then 450. |
+| Do I owe you 47 jumps for taking away one prime? | [Only eight](corners/eight/). Try counting the fastest crossings before and after the erasure. |
+| Can I erase a prime and still get through in two columns? | [Give it 47 more units](corners/OneFurther.lean). We get exactly [307,200 shortest detours](corners/Step49.lean) between the two neighbours. |
 | Does a column get taller forever as I increase the radius? | [Height](TileOp/Height.lean) and [the equality examples](TileOp/HeightSharp.lean). [LiveBound](TileOp/LiveBound.lean) counts classes. [LivePorts](TileOp/LivePorts.lean) counts entries, even repeated ones. |
 | Are the 50 primes in Figure 11 really all there are? | [Fifty](TileOp/Fifty.lean) checks the enumeration. [Worked](TileOp/Worked.lean) checks the components. |
 | How many of the 56 directions could never have worked? | [EvenStencil](TileOp/EvenStencil.lean) takes out 26 directions. `same_scan` gives the very same list of successful lookups, in order. Try `first_step` before using this near zero. |
@@ -76,10 +91,14 @@ The [paper](../paper/main-appendix/paper.pdf) gives the argument in §4 and a gu
 | Are there really 8,948 primes in the little ring that broke the sieve? | [SmallCounts](TileOp/SmallCounts.lean) checks this count and the 1,229 primes in the small table. |
 | What can a 256-byte report express? | [Local](TileOp/Local.lean), [Packing](TileOp/Packing.lean) and the end of [Theorem](TileOp/Theorem.lean). The bounds on capacity and arithmetic appear in the hypotheses. |
 | Can the sieve delete a prime? | [Sieve](TileOp/Sieve.lean), [the sharp lower limit](TileOp/SieveEdge.lean) and [a lost 75-jump crossing](TileOp/LostCrossing.lean). [Barrett reduction](TileOp/CudaBarrett.lean) and [the nine words of a row](TileOp/CudaRow.lean) follow the machine arithmetic. |
+| How many reports did we expect? | [Count the corners](corners/) instead of repeating the search for tiles. The tile in the first column that we have to include for the sake of a single point is worth a look. |
+| Could I invent roads between 205 pairs of primes without changing a single letter? | [Read both letters](locations/). Keep the extra dots but shrink the tiles to side 24. [Exactly two letters change](locations/TwoLetters.lean). |
 | What if a composite passes the test? | [NoMiss](TileOp/NoMiss.lean), [Montgomery arithmetic](TileOp/CudaMontgomery.lean) and [OutsideDomain](TileOp/OutsideDomain.lean). [FalseBridge](TileOp/FalseBridge.lean) gives two isolated primes that appear to be connected until we apply the second test. |
 | Can two coordinates get the same rank in one sample class? | [SampleRank](TileOp/SampleRank.lean) actually inverts the rank function at fixed inputs. The [distribution across columns](../paper/evidence/release/) is a separate measurement. |
 | Have we confused an extra edge with a longer walk? | [Threshold](TileOp/Threshold.lean) and [Collars](TileOp/Collars.lean). The edges, components and radial test can change at different times. |
-| How can a very long walk be unreachable? | [Island](TileOp/Island.lean) proves the boundary test. [IslandCheck](TileOp/IslandCheck.lean) proves a checker sound. Run it on the packed drawing in [Lean](island/) or use the [C++ checker](../verification/island/). [IslandCount](TileOp/IslandCount.lean) accounts for the axis under reflection. |
+| How can a very long walk be unreachable? | [Island](TileOp/Island.lean) proves the boundary test. Run [compiled Lean](island/) or the [C++ checker](../verification/island/) on the original drawing. For a proof of separation in the kernel, [change the drawing](island/shore/). [IslandCount](TileOp/IslandCount.lean) accounts for the axis under reflection. |
+| May I have one longer jump? | [Four primes](island/shore/Pebble.lean), one way in and [a walk to the point of departure](island/shore/Bridge.lean). Start with `python3 -B formal/island/shore/run.py --four` from the repository root. |
+| What about the jump in Figure 28? | [Three ways in](island/tickets/). With one ticket only one works. With two all three work. Try `python3 -B formal/island/tickets/run.py`. |
 | How did we count the same prime only once? | [Source32Data](TileOp/Source32Data.lean) checks the little disk. [Collar32](TileOp/Collar32.lean) puts all 59 starts in one local group. [Source32](TileOp/Source32.lean) assigns each prime to its owner. [Whole32](TileOp/Whole32.lean) gives the argument for a separate strip calculation. |
 | Which part of the width limit needs a large search? | [Overgraph](TileOp/Overgraph.lean), [Sharp](TileOp/Sharp.lean) and [Sharp40](TileOp/Sharp40.lean). Read the hypotheses `Reached` and `Wide` separately. |
 | What if we forbid the jump to A? | [OneJump](TileOp/OneJump.lean) describes the last branch. [LastMetre](TileOp/LastMetre.lean) gives two ways round it. [LastThree](TileOp/LastThree.lean) orders the finishes. [ExitCheck](TileOp/ExitCheck.lean) checks every site near the branch and gives a second way of bounding the answer after the cut. |
@@ -206,7 +225,7 @@ Jump 3,210 of [the walk to J](../verification/direct-walk/far40.json) is worth a
 
 For the experiment with fixed endpoints in Appendix D.4, [exchange a section of one walk for a section of another](splice/). Lean checks the original coordinates, proves that the exchange saves 576 jumps and checks which landings require another tile. The [proof of the exchange](TileOp/WalkSplice.lean) makes no claim of optimality.
 
-Could we have saved 577? [Two drawings suffice to check the four minima](distance/). The shortest crossing takes 10,332 jumps on 157 halos and 9,756 on 158. Between two specified primes the corresponding minima are 753 and 177. [Distance](TileOp/Distance.lean) checks the reasoning with the kernel. The lower bounds also depend on two successful executions of the compiled Lean checker.
+Could we have saved 577? The shortest crossing takes 10,332 jumps on 157 halos and 9,756 on 158. Between two specified primes the corresponding minima are 753 and 177. For the [two clipped drawings](distance/) we prove the reasoning in [Distance](TileOp/Distance.lean) and evaluate the checks with compiled Lean. For [a second proof](distance/pages/) we give the impala the entire halos and check even the divisions in the kernel. Try the five sites in the first jump after the two impalas meet again.
 
 Those are separate, optional builds. [Try three dots first](paths/). The generator is free to suggest coordinates, factorizations and witnesses. Lean checks the certificates, the distances, the sequence of pieces and the collars. The [ledger](paths/checked.csv) identifies the individual proof inputs. Rechecking all the long walks takes substantial time.
 

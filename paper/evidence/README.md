@@ -4,11 +4,13 @@ Yes. Take the annulus starting at 80,000,000. With a step of at most 6 and a wid
 
 Now move the outer circle out by **eight**. The program reports `MOAT`. What would I have to give you to check that *every* possible crossing fails? This is where the two answers become very different to verify.
 
+For a smaller question, use [just two farms and a pencil](handover/). We can try all ten places where the two farmers could meet. The best answer is 4. Why can we do it with a shorter jump?
+
 Here are the two paths, the saved tile reports and the numbers behind Sections 5–6 and Appendices C–D. The independent CPU code checks both paths and rebuilds the sampled reports. An unsampled tile or a mistake while joining tiles could still change a negative answer. The full scans remain computations with the execution assumptions in Section 4.
 
 For the December experiments you can [check longer walks](../../verification/direct-walk/), [find the one compulsory jump near the last prime](exit/), [check a boundary around an island of primes](../../verification/island/) or [repeat the complete CPU sweeps](../../verification/direct-annulus/). The two paths below belong to the earlier selection of runs.
 
-If you have two minutes, try [inventing a road between two isolated primes](witness-table/). The entire example fits in 256 lattice sites. You can also replay the test on all 31,894,014 entries in a published list of composites.
+If you have two minutes, try [inventing a road between two isolated primes](witness-table/). You can settle this one on 256 lattice sites. Now ask what happens when we meet the *same integer* somewhere else in the octant. [Try to tell the two sets of letters apart](witness-table/letters/). You can also replay the test on all 31,894,014 entries in a published list of composites.
 
 Here is a smaller example. [Cross out the multiples of 409](sieve/). This catches a real mistake on a proposed [walk from one and one](../../verification/origin-walk/). We kept the starting point fixed when we repeated the search with full primality tests.
 
@@ -24,6 +26,8 @@ A little later a proof failed on a prime which was perfectly all right. I had as
 
 Give me two circles. [Can I predict your starting prime?](bet/) At a width of 575,162 I can. Try changing it by one unit in either direction.
 
+Can a single jump take you from a component of 215 million primes to a component of four? [Try picking a middle square.](split/) The [little proof](../../formal/island/shore/Pebble.lean) of the only way into the four needs no large computation.
+
 What if you want to start on one of the primes that didn't make it? [Try saving a jump.](runner/) I know how far you can go, to the last decimal place. I think I know how many jumps you need. Try charging me for one more.
 
 How many primes can we get to? At [32](source32/) we have two computations of the entire component. At [34](source34/) we have a measurement and a check on 512 tiles.
@@ -37,6 +41,10 @@ There is also [one small file with nine experiments](../experiments/). You can p
 3. [Give me another two bits.](../../verification/source32/wrap/) I want to know which of two primes is farther out. One is immediately above and to the right of the other. I still managed to come up with a way of getting the answer wrong.
 
 ## Try it
+
+[How far to the right do we need to go?](columns/) One pair of timings in Table 6.2 has no saved walks. The new check takes the same ring and constructs two. The [interactive drawing](columns/index.html) also lets you follow any of the 307,200 shortest detours after erasing one prime.
+
+Or [pick one of the 77,568 original walks between A and B](columns/reunion/). I erase the same prime. Who said you had to go all the way to the break before changing course?
 
 From the repository root, with Python 3.9 or later, run
 
@@ -98,4 +106,4 @@ The two intervals each contain one integer, 731025012524989651 and 7314733258516
 
 ## File identities
 
-[SHA256SUMS](SHA256SUMS) covers the data files distributed here. The `source_sha256` fields identify historical originals, including files represented here only by a summary. The original profiles and full run directories are outside this package. Sample JSON Lines files are gzip-compressed without changing the uncompressed bytes. Their manifests retain the original sampling data and use local file names. Read the seeds as unsigned 64-bit integers. The summaries also carry them as decimal strings to avoid rounding.
+[SHA256SUMS](SHA256SUMS) covers the historical runs, records, samples, summaries and witnesses. The `source_sha256` fields identify historical originals, including files represented here only by a summary. The original profiles and full run directories are outside this package. Sample JSON Lines files are gzip-compressed without changing the uncompressed bytes. Their manifests retain the original sampling data and use local file names. Read the seeds as unsigned 64-bit integers. The summaries also carry them as decimal strings to avoid rounding.

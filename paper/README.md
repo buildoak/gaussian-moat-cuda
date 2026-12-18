@@ -28,11 +28,21 @@ If you have read a much earlier version, [here is the sequence of drafts, public
 
 [Build the paper](main-appendix/) · [Regenerate the pictures](figures/) · [Bibliography](main-appendix/references.bib) · [Experiments and independent checks](evidence/) · [Proof guide](../formal/)
 
+There is a formula from March that I would like you to try for yourself. [Two farmers, one pencil.](evidence/handover/) Which word is missing from the instruction “give the pencil to your neighbour”? See §3.4.1.
+
 The paper answers a finite question. [OpenAI's general theorem](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Bounded-Step-Walks-on-Gaussian-Primes-September-26-2026/paper.pdf) and [John Tinsman's endpoint calculations](https://doi.org/10.20944/preprints202612.0779.v1) answer two other questions. Section 6.4 explains why you might want all three.
 
 For the independent check of all six of Tinsman's answers in §6.17, start with [one jump from the wrong prime](figures/escape.svg). The two programs for [following his paths](../verification/compare-paths/) and [checking his boundaries](../verification/compare-curves/) take their inputs from [his deposit](https://doi.org/10.5281/zenodo.24600452).
 
 In §6.19 we turn around. Start near an outer circle and try to get in. [Choose a starting prime](evidence/bet/) and move the other circle one unit at a time. I know which prime you need for width 575,162 even if I have never seen your walk.
+
+At the end of Appendix C.2 one integer gives the impala two extra places to stand. [Can you spot the mistake](evidence/witness-table/letters/) with all 512 bytes of the two reports in front of you? Look at Figures 53 and 54. Then [try a different size of tile](../formal/locations/TwentyFour.lean).
+
+I went back to an experiment which had stopped after just 259 reports. [Try giving the impala one more unit on the right](evidence/columns/index.html). Now erase Z. How did a question about the speed of an H100 give me the resolution of a VGA screen? [See the proofs for Appendix F.3.](../formal/corners/)
+
+[Try to split the jump in Figure 66](evidence/split/). This one lands on an island with four primes. To understand how we can tell, [read the 17 rows of numbers](../formal/island/shore/Pebble.lean). To see how we get from the long walk to those four primes, [start on the mirror](../formal/island/shore/).
+
+Remember P in Figure 28? In Figure 67 we find [three ways into a pair of primes](../formal/island/tickets/). I can use any one of them if you give me two long jumps. Give me just one and I can tell you where I will take it.
 
 One last exercise in Appendix F. The nearest prime on the list doesn't have a neighbour. The next nearest can get to 86,868 other primes. [Try erasing one landing](evidence/runner/) on the way to the farthest one. Then [check that you can't do any better](../formal/enclosure/price/).
 

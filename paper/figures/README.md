@@ -18,7 +18,7 @@ node replay.mjs
 
 No packages or network access are required. The script puts fresh copies of the drawing programs in a temporary directory, gives them access to the evidence and the reference implementation, and runs each one. It checks exact agreement with every saved SVG. It leaves the sources alone. To update the illustrations after editing the programs use `node replay.mjs --write`. The real-tile check uses `c++` or the executable named by `CXX`. Run the script from a full checkout on Linux or macOS.
 
-The paper itself builds directly from the saved SVGs. [figure-ids.json](../main-appendix/figure-ids.json) assigns the numbers. The [six-prime crossing](detached-example.svg) has a caption of its own. Text, paths and geometry are vector graphics. The overview of the [island](island.svg) has a raster layer giving coverage in 64 by 64 blocks. Its walk and the magnified boundary are drawn separately.
+The paper itself builds directly from the saved SVGs. [figure-ids.json](../main-appendix/figure-ids.json) assigns the numbers. The [three worked examples](../main-appendix/examples.json) have captions of their own. Text, paths and geometry are vector graphics. The overview of the [island](island.svg) has a raster layer giving coverage in 64 by 64 blocks. Its walk and the magnified boundary are drawn separately.
 
 ## A few places to check the arithmetic
 
@@ -29,9 +29,10 @@ The paper itself builds directly from the saved SVGs. [figure-ids.json](../main-
 | [14](module322-connectivity.svg) and [15](module322-groups.svg) | [Compare the stencil with all pairs](build-module322-connectivity.mjs). A pointer to the root of a tree can be much longer than one legal jump. |
 | [17](module323-real-mapping.svg) and [48](module32-real-tile.svg) | [Select a tile, regenerate its neighbours and compare with C++](build-module32-real-tile.mjs). The C++ program [returns coordinates, marks and all 256 bytes](fixtures/check-reference.cpp). |
 | [19](letters.svg) | [Read both farmers' letters](../evidence/letters/) on a very small example and [redraw the detour](build-letters.mjs). |
+| [Two farms](handover.svg) | [Find all 23 primes](build-handover.mjs). Allow one change of farm and see how far the impala must jump. [Check both answers in Lean](../../formal/farm/SmallMeeting.lean). |
 | [21](slide.svg) | [Move one square by one unit](../evidence/slide/) and [check the resulting false crossing](../../formal/TileOp/Slide.lean). |
 | [22](module34-frontier.svg) and [51](module34-composition.svg) | The [three reports](fixtures/composition.json) are schematic. The [builder](build-module34-composition.mjs) checks the matches before and after each join. |
-| [26](module6-k36-neighborhood.svg), [54](module6-full-scan-cost.svg) and [55](module6-early-exit.svg) | [Observations](fixtures/scans.json) and [plotting code](build-module6-results.mjs). Connecting the observations would suggest we had measured the intervening radii too. |
+| [26](module6-k36-neighborhood.svg), [56](module6-full-scan-cost.svg) and [57](module6-early-exit.svg) | [Observations](fixtures/scans.json) and [plotting code](build-module6-results.mjs). Connecting the observations would suggest we had measured the intervening radii too. |
 | [27](last-jump.svg) | [Check the 10,333 points](last-jump-points.mjs) and [divide by trial](check-last-jump.mjs) in the neighbourhood of the last jump. |
 | [28](island.svg) | [Decode the cut and trace both routes](build-island.mjs). Run the [boundary check](../../verification/island/) separately. |
 | [29](last-four.svg) | [Check all 274 positions](last-four.mjs) at the end of the long walk and [try the jumps](../evidence/exit/). |
@@ -55,15 +56,22 @@ The paper itself builds directly from the saved SVGs. [figure-ids.json](../main-
 | [49](thirty.svg) | [Erase 28 of the 30 primes](../evidence/release/thirty/). How many shortest walks survive? |
 | [50](meeting.svg) | [Give the impala an appointment](build-meeting.mjs) and [cancel it with a pencil](../evidence/release/thirty/#where-shall-we-meet). |
 | [53](false-bridge.svg) | [Find the two isolated primes](build-false-bridge.mjs) and [check the second witness](../evidence/witness-table/). |
-| [56](two-routes.svg) | [Compare the two coordinate lists](build-two-routes.mjs), locate the common points and plot the shortcut. |
-| [57](carry.svg) | [Rebuild the common strip](build-carry.mjs), find the third port and compare two ways of storing the maximum in [64 bits](../../verification/source32/wrap/). |
-| [58](farms.svg) | [Walk to the neighbour and back](build-farms.mjs). Count the [jumps over the fence](../../verification/direct-annulus/CUTS.md). |
-| [59](height.svg) | [Draw every eligible lattice site](build-height.mjs). Removing either extreme corner would cost us a tile. |
-| [60](latch.svg) | [Check all seven jumps and four shared ports](build-latch.mjs). Then [give the reader only two letters](../evidence/letters/). |
-| [61](puncture.svg) | [Find the eleven primes](build-puncture.mjs), then [erase one or seven squares in the folded drawing](../../verification/island/puncture.py). |
-| [62](runner.svg) | [Follow 1,426 jumps](../evidence/runner/) and [redraw the green region](../../formal/enclosure/draw.py). |
-| [63](six-left.svg) | [Check each of the seventeen landings](build-runner.mjs) and [take out the composite at the extreme left](../../formal/enclosure/test_quick.py). |
-| [64](two-shortcuts.svg) | [Erase one landing](../evidence/runner/), then [put a price on every jump](../../formal/enclosure/price/). |
+| [54](twin.svg) | [Find the other place](build-twin.mjs) where the norm is the same. [Open both letters.](../evidence/witness-table/letters/) |
+| [55](ten.svg) | [Count the ten squares](build-ten.mjs) and [try doing it with the corners](../../formal/corners/Twelve.lean). |
+| [58](two-routes.svg) | [Compare the two coordinate lists](build-two-routes.mjs), locate the common points and plot the shortcut. |
+| [59](carry.svg) | [Rebuild the common strip](build-carry.mjs), find the third port and compare two ways of storing the maximum in [64 bits](../../verification/source32/wrap/). |
+| [60](farms.svg) | [Walk to the neighbour and back](build-farms.mjs). Count the [jumps over the fence](../../verification/direct-annulus/CUTS.md). |
+| [61](height.svg) | [Draw every eligible lattice site](build-height.mjs). Removing either extreme corner would cost us a tile. |
+| [62](latch.svg) | [Check all seven jumps and four shared ports](build-latch.mjs). Then [give the reader only two letters](../evidence/letters/). |
+| [63](belt.svg) | [Read a pair of heights for every column](../evidence/columns/boundary.json). [Try to get round the orange](../evidence/columns/). |
+| [64](forty-nine.svg) | [Check either drawing](build-belt.mjs) or [count the walks from P to Q](../evidence/columns/detour.py). |
+| [Eight jumps](reunion.svg) | [Draw every fastest road from A to B](build-reunion.mjs). [Choose a walk](../evidence/columns/reunion/) and see how much of it you can keep. |
+| [65](puncture.svg) | [Find the eleven primes](build-puncture.mjs), then [erase one or seven squares in the folded drawing](../../verification/island/puncture.py). |
+| [66](split.svg) | [Break one jump into two](../evidence/split/). Or [check all 203 sites](../../formal/island/shore/Pebble.lean) to see why no detour works. |
+| [67](tickets.svg) | [Three entrances](build-tickets.mjs). [Where will you spend your ticket?](../../formal/island/tickets/) |
+| [68](runner.svg) | [Follow 1,426 jumps](../evidence/runner/) and [redraw the green region](../../formal/enclosure/draw.py). |
+| [69](six-left.svg) | [Check each of the seventeen landings](build-runner.mjs) and [take out the composite at the extreme left](../../formal/enclosure/test_quick.py). |
+| [70](two-shortcuts.svg) | [Erase one landing](../evidence/runner/), then [put a price on every jump](../../formal/enclosure/price/). |
 
 Figures 41, 42 and 45 use data from John Tinsman,
 [Gaussian Prime Moat Certificates, K20–K40](https://doi.org/10.5281/zenodo.24600452)

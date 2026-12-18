@@ -181,7 +181,7 @@ After clipping, an off-axis survivor is accepted when its norm $a^2+b^2$ is an o
 
 The primality routine follows Forišek and Jančina's **FJ64\_262k** construction. After small-factor screening, it applies a base-2 strong probable-prime test. A fixed hash of the surviving integer then selects the base for a second test. The published construction chooses these bases to reject the remaining composites in its bounded 64-bit domain. This exchanges a reusable lookup table for at most two modular-exponentiation tests per survivor.[^fj64]
 
-Do we actually need the second test? In the selected $K=40$ annulus of §6.3 we can point to $2\,644$ places in one octant where stopping at base two would give us a landing on a composite norm. Figure 53 shows one of the connections we would invent.
+Do we actually need the second test? In the selected $K=40$ annulus of §6.3 we can point to $2\,644$ places in one octant where stopping at base two would give us a landing on a composite norm. Figures 53 and 54 show what happens in two of these places. We shall have to ask the primality routine the very same question twice.
 
 Each accepted point sets its corresponding bit in the tile's **prime bitmap**. The bitmap uses rows along $b$ and columns along $a$, transposing the sieve's temporary line arrangement. It records the vertices needed for local connectivity in §3.2.2, without storing a coordinate pair for every lattice site.
 
@@ -562,6 +562,30 @@ Keep only the first occurrence of each number. Both tiles still send lists of eq
 
 We have also lost a connection. Put the second 9 back. From port 3 we can get to port 6 through the lower halo in eight jumps, joining groups 13 and 2 of the upper tile. What I was trying to save space on was the answer. Using all 22 positions recovers the correct answer for every one of the $118\times118$ pairs of shared primes. The program `paper/evidence/release/repeats.py` checks this example against the actual reports.
 
+\clearpage
+
+**Please pass the pencil back.** In March I [asked GPT-5.4 Pro](https://github.com/buildoak/gaussian-moat-cuda/blob/64efd42a789af4e5eaef36b77dbb9a4c9960ad25/research/2026-03-20-og-ideas.md#L32-L48) what I could change about the problem while leaving connectivity intact. It suggested keeping the connections between the boundary primes. Very good. How do we put two tiles together?
+
+Give the left farmer a pencil. Ask him to draw a walk from $u$ to a prime $v$ he shares with his neighbour. Hand the pencil to the neighbour to finish the walk to $w$. Let $\beta_T$ be the least jump bound that connects two primes in $V_T$. Applied to our two fixed square surveys, the rule in [§5.4 of the March notes](https://github.com/buildoak/gaussian-moat-cuda/blob/64efd42a789af4e5eaef36b77dbb9a4c9960ad25/research/2026-03-20-gpt54pro-pto-analysis.md#L153-L197) reads
+
+$$
+\min_{v\in V_T\cap V_U}\max\{\beta_T(u,v),\ \beta_U(v,w)\}.
+$$
+
+Try all ten meeting places below. Three require a jump of $4$, the other seven $\sqrt{26}$. The impala can get there with $\sqrt{10}$.
+
+![All 23 primes. Use $S=7$, $C=3$ and lower left corners $(8596,8659)$ and $(8603,8659)$. Keep both surveys fixed. Blue jumps belong to the left farmer and green ones to the right. The three numbered dots tell us where we change hands and in which port.](../figures/handover.svg){width=100%}
+
+At $K=10$ the ten primes in the overlap form three ports of sizes 3, 3 and 4. From $u$ the left farmer can reach only port 1. Working backwards from $w$, his neighbour can reach only port 3. Where are they to meet? Let the neighbour have the pencil at 1. He can get around to 2. Now **give it back**. The first farmer can get from 2 to 3. The neighbour takes over again and finishes the walk.
+
+Below $\sqrt{10}$ we cannot get past the first two dots. Above it the next possible jump length here is $4$ (squared distances are even sums of two squares). The broken line then lets the neighbour finish unaided from 1.
+
+When would one handover suffice for every connected pair of groups on opposite sides? Give each left group a row and each right group a column. Mark a cell if the groups share a port. **Any three marked corners of a rectangle must imply the fourth.** The three marks give us a walk, $A,B,C,D$ in the drawing. A single handover would require a mark at $(A,D)$. Conversely, given this rule, replace the first three handovers by one. A walk between opposite sides has an odd number of handovers. Repeat until one remains.
+
+Try Figure 17 again. Read entries 12, 6 and 5 of the two letters. We have exactly the same three marks, $(25,19),(5,19),(5,22)$, and no $(25,22)$. Start in group 25 of $T$ and finish in group 22 of $U$, both endpoints outside the strip. There are $948\times7$ such pairs. Cross out the other groups with just one neighbour. All that remains of this component is our chain. Among the handovers on any such walk we must find 12, 6 and 5 in that order. See `formal/farm`.
+
+\clearpage
+
 Every node starts with its group's reported collar bits. A merge combines the bits by logical OR, so each component $D$ has
 
 $$
@@ -596,7 +620,7 @@ In the example, keeping only $B$'s local labels $[2,3]$ would lose the connectio
 
 To advance, create the new column's port-referenced groups, load their marks, and join vertical neighbours. Match its left ports to the previous frontier at equal rows and port positions. Then replace the composed graph by its partition and marks on **all** current right ports, including exposed ones. A component with no current right port cannot meet a later report and may retire. A complete empty column clears the frontier; no match skips across the gap. Reports must be supplied as complete columns in grid order, with correct increasing-row placement.
 
-For valid inputs, a component with both marks establishes a crossing that later joins cannot undo. A separate Boolean $\mathit{span}$ therefore remains true even after that component retires. A negative requires every scheduled column: a later report may still contain a crossing, even when the current frontier is empty. Valid empty or portless reports are local contributions, not negative grid answers.
+For valid inputs, a component with both marks establishes a crossing that later joins cannot undo. A separate Boolean $\mathit{span}$ therefore remains true even after that component retires. For a negative we read every scheduled column. Even if our frontier is empty, a later column may contain a crossing. Corollary 4.11 gives the precise region we have checked so far.
 
 The implementation names these outcomes \texttt{SPANNING} and, after complete ingestion without a crossing, \texttt{MOAT}. Their annular meaning depends on the stated validity conditions; the overflow-induced positive status is not a witness. A valid collar crossing still gives no route from the origin. Section 4 proves the composition and frontier arguments; Section 5 distinguishes detector outcomes from accepted execution evidence.
 
@@ -610,7 +634,7 @@ Either. At radius 47 I got a crossing in column three. By the time I wrote down 
 
 **How few letters could we have got away with?** At 47 there are 28 letters. Give me the letter from the right-hand farmer in §3.2.5 and the one immediately below it. I can give you the answer. Take the first of these two letters away from me and give me all the remaining 27. I can no longer give you the answer.
 
-Call these farmers $A$ and $B$. Call their respective neighbours on the left $C$ and $D$. Look at Figure 60 if you would like to try it. All four see the prime $(15,34)$. Farmer $A$ can go from there to the outer collar. Both $B$ and $D$ can take me there from the inner collar, in one jump from $(15,32)$. So why would the letters from $A$ and $D$ alone be insufficient?
+Call these farmers $A$ and $B$. Call their respective neighbours on the left $C$ and $D$. Look at Figure 62 if you would like to try it. All four see the prime $(15,34)$. Farmer $A$ can go from there to the outer collar. Both $B$ and $D$ can take me there from the inner collar, in one jump from $(15,32)$. So why would the letters from $A$ and $D$ alone be insufficient?
 
 I have just told you something I did not put in the letters. The two farmers see the *same prime*. With neither a coordinate nor a common side to go by, the reader of the letters has no way of knowing this. Put $C$ back. Match port two on $D$'s top edge to port two on $C$'s bottom edge. Now match port one on $C$'s right edge to port one on $A$'s left edge. The reader can get across. Appendix F.2 determines all the ways of doing this with a subset of the letters.
 
@@ -630,6 +654,6 @@ The example can be repeated in a few seconds by direct enumeration and by readin
 
 The grid specifies the jobs, TileOp produces their reports, and the frontier combines them. The CPU first constructs the ordered grid and prepares the shared arithmetic tables. The GPU computes independent tiles in batches with bounded working storage; the CPU consumes returned reports at their prescribed tile positions, as complete columns in grid order. Production may divide a column into smaller units, but composition receives the whole column, including empty scheduled columns. Appendix B.2 gives the supported execution conditions, CUDA schedule, storage lifetimes and complete-run pseudocode.
 
-A valid crossing can stop consumption after a complete column; a negative requires every scheduled column and tile report. Reports already produced beyond a positive may remain unused. An interruption before either valid completion is incomplete, while detected capacity or execution failures invalidate the affected evidence; the implementation's conservative overflow-induced \texttt{SPANNING} status is not a crossing witness. Section 4 proves the construction under its assumptions. Section 5 specifies how an actual run is checked, including an independent coordinate path for an accepted positive; a negative detector audit is not an independent negative certificate.
+On a valid crossing we can stop after a complete column. For a negative the program requires every column and tile report. Reports already produced beyond a positive may remain unused. An interruption before either valid completion is incomplete, while detected capacity or execution failures invalidate the affected evidence; the implementation's conservative overflow-induced \texttt{SPANNING} status is not a crossing witness. Section 4 proves the construction under its assumptions. Section 5 specifies how an actual run is checked, including an independent coordinate path for an accepted positive; a negative detector audit is not an independent negative certificate.
 
 [^letters]: See `paper/evidence/letters/` for the two letters and all seven columns in each calculation. The lists here record the partition and marks. Even when these agree, the primes can differ. In the last port of row eight, $(23,42)$ joins three other primes when we go out to 48.

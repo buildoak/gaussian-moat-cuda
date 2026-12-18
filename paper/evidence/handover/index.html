@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Please pass the pencil back · Gaussian primes</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#172f40;--a:#285c9d;--b:#06695e;--wrong:#a23816;--rule:#c8d6dc;background:white}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:49rem;margin:auto;padding:clamp(.55rem,2vw,1.2rem)}
+h1{font:600 clamp(1.5rem,4.8vw,2.1rem)/1.16 Georgia,serif;margin:0}
+p{margin:.6rem 0}
+.controls{display:flex;gap:.38rem;flex-wrap:wrap;margin:.8em 0}
+button,select{background:white;border:1px solid #8ca2ad;color:inherit;font:600 .95rem/1.15 system-ui,sans-serif;border-radius:5px;min-height:43px;padding:.48rem .74rem;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#172f40;border-color:#172f40}
+button:hover:not([disabled]):not([aria-pressed=true]),select:hover{background:#f2f6f6}
+button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:3px solid #ac4c20;outline-offset:3px}
+nav button{flex:1 0 7.7rem}
+.select{display:grid;grid-template-columns:2.75rem minmax(0,1fr) 2.75rem;gap:.38rem}
+.select button{padding:0}
+.select select{text-align:center;width:100%;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#route{max-width:41.5rem;margin:auto}
+svg{display:block;width:100%;height:auto;margin:auto;font-weight:600}
+svg [data-dot]{cursor:pointer}
+svg [data-dot]:hover .guide{stroke:#80390d;stroke-width:3;fill:#fad482}
+#method{min-height:2.8rem;display:flex;align-items:center;justify-content:center;gap:.4rem;flex-wrap:wrap;font-size:.95rem}
+#method span{display:inline-block;color:#6c390a;border:1px solid #885014;background:#ffe8b3;border-radius:50%;min-width:1.7rem;text-align:center;line-height:1.58rem;font-weight:700}
+.results{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;background:#f5f8f9;border-block:1px solid var(--rule);padding:.5rem 0;margin:.4rem 0 .6rem}
+.results small{display:block;font-size:.86rem}
+.results b{font:600 1.6rem/1.23 Georgia,serif}
+.results>div+div{border-left:1px solid var(--rule)}
+.a{color:var(--a)}.b{color:var(--b)}#price{color:var(--wrong)}#price.ok{color:var(--b)}
+#comment{margin:.6rem auto;font-size:.98rem}
+summary{cursor:pointer;font-weight:600;min-height:39px;padding:.5em 0}
+details{border-top:1px solid var(--rule);font-size:.95rem}
+ol{margin:.3rem 0;padding-left:1.6rem;font-variant-numeric:tabular-nums}
+li{padding:.22rem 0}
+strong{font-weight:650}
+@media(max-width:380px){:root{font-size:15px}.select select{font-size:.91rem;padding:.2rem}.controls button{padding:.45rem}.results small{font-size:.81rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>Please pass the pencil back</h1>
+<p>You start at <b class="a">u</b>. I finish at <b class="b">w</b>. At which of the ten dots on our common land would you like to meet me?</p>
+<nav class="controls" aria-label="How often may we change hands?">
+<button id="once" aria-pressed="true">Meet once</button>
+<button id="again" aria-pressed="false">Give it back</button>
+</nav>
+<div id="picker" class="select">
+<button id="prev" aria-label="Previous meeting place">←</button>
+<select id="pick" aria-label="Try any of ten primes"></select>
+<button id="next" aria-label="Next meeting place">→</button>
+</div>
+<div id="method" hidden>
+<b class="a">You</b> <span>1</span> <b class="b">Me</b> <span>2</span> <b class="a">You</b> <span>3</span> <b class="b">Me</b>
+</div>
+<div id="route"></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="results">
+<div class="a"><small>Your longest</small><b id="mine"></b></div>
+<div class="b"><small>My longest</small><b id="yours"></b></div>
+<div><small>Impala needs</small><b id="price"></b></div>
+</div>
+<p id="comment"></p>
+</div>
+<details><summary>Every jump, starting from (8599, 8656)</summary>
+<ol id="steps"></ol>
+</details>
+<details><summary>Check my arithmetic</summary>
+<p>The blue and green regions belong to just one farmer each. The cream strip belongs to both. The big dots are all 23 Gaussian primes. Here we can find them by testing each sum of two squares for primality by trial division. We keep the land fixed.</p>
+<p>Each farmer separately tries longer and longer jumps until the selected prime can be reached. Each draws a shortest walk at that farmer’s own limit. I draw the second one backwards from the finish and then turn it around. Now look at the larger of our two answers.</p>
+<p>With one handover, three choices require 4. The other seven require √26. If we can hand the pencil back, an ordinary breadth-first search of all 23 primes first succeeds at √10. The circles numbered 1, 2 and 3 name the three groups of primes in the shared strip at this limit. A broken line in either colour is a jump longer than √10.</p>
+</details>
+<noscript>This experiment needs JavaScript. With one meeting a jump of 4 is necessary. Passing the pencil three times brings that down to √10.</noscript>
+</main>
+<script>
+'use strict';
+// Only the location of the two farms and the endpoints are supplied.
+function survey(){
+  const prime=n=>{
+    if(n<2)return false;
+    for(let d=2;d*d<=n;d++)if(n%d===0)return false;
+    return true;
+  };
+  const dots=[];
+  for(let y=8656;y<=8669;y++)for(let x=8593;x<=8613;x++)
+    if(prime(x*x+y*y))dots.push([x,y]);
+  const T=dots.filter(([x])=>x<=8606),U=dots.filter(([x])=>x>=8600);
+  const strip=T.filter(p=>U.includes(p));
+  const start=dots.find(([x,y])=>x===8599&&y===8656);
+  const end=dots.find(([x,y])=>x===8608&&y===8667);
+  const cost=([x,y],[a,b])=>(x-a)**2+(y-b)**2;
+  function visit(land,p,K){
+    const seen=new Map([[p,[p]]]);
+    for(const [v,walk] of seen)for(const w of land)
+      if(cost(v,w)<=K&&!seen.has(w))seen.set(w,[...walk,w]);
+    return seen;
+  }
+  function cheapest(land,p,q){
+    for(let K=0;K<=cost(p,q);K++){
+      const walk=visit(land,p,K).get(q);
+      if(walk)return {K,walk};
+    }
+    throw Error('Missing direct jump');
+  }
+  // A port here and in the labels below always refers to K = 10.
+  const ports=[];
+  for(const p of strip)if(ports.every(s=>!s.has(p)))ports.push(visit(strip,p,10));
+  const choices=ports.flatMap((s,i)=>strip.filter(p=>s.has(p)).map(p=>{
+    const left=cheapest(T,start,p),right=cheapest(U,end,p);
+    return {p,port:i+1,left,right,K:Math.max(left.K,right.K),
+      walk:[...left.walk,...right.walk.slice(0,-1).reverse()],changes:[left.walk.length-1]};
+  }));
+  // Find a shortest road first, then choose who holds the pencil
+  // on the shared stretches. Give the neighbour the pencil after one
+  // jump. Get it back upon re-entry. Pass it on in the last port.
+  const {K,walk}=cheapest(dots,start,end);
+  const changes=[walk.findIndex(p=>ports[0].has(p)),walk.findIndex(p=>ports[1].has(p)),
+                 walk.findLastIndex(p=>ports[2].has(p))];
+  return {dots,T,U,strip,start,end,cost,choices,ports,three:{K,walk,changes}};
+}
+
+const byId=k=>document.getElementById(k);
+const {choices,three,dots,cost,start,end}=survey();
+const picker=byId('pick');
+const lengthOf=k=>Number.isInteger(Math.sqrt(k))?String(Math.sqrt(k)):'√'+k;
+const point=p=>'('+p[0]+', '+p[1]+')';
+const ink='#172f40',blue='#285c9d',green='#06695e',rust='#813913';
+let returning=false;
+for(const [i,row] of choices.entries()){
+  const option=document.createElement('option');
+  option.value=i;
+  option.textContent=(i+1)+' / 10 · '+point(row.p);
+  picker.add(option);
+}
+
+const xy=([x,y])=>[80+(x-8593)*25,390-(y-8656)*25];
+function plot(row,caption){
+  const {walk,changes}=row;
+  const route=byId('route');
+  const circle=([x,y],r,fill,rest='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+rest+'/>';
+  const text=(x,y,t,c,n=25)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+n+'" fill="'+c+'">'+t+'</text>';
+  let s='<svg viewBox="0 0 660 447" role="img" aria-labelledby="picTitle picDesc">'+
+    '<title id="picTitle">A walk from u to w</title><desc id="picDesc">'+caption+' The list of jumps is below.</desc>';
+  for(const [i,place,c,shade] of [[0,'You',blue,'#e9f1fa'],[1,'Both',rust,'#fff5db'],[2,'Me',green,'#e2f4ef']]){
+    const x=67.5+i*175;
+    s+='<rect x="'+x+'" y="52.5" width="175" height="350" fill="'+shade+'"/>'+text(x+87.5,36,place,c,28);
+  }
+  for(let x=8593;x<=8613;x++)for(let y=8656;y<=8669;y++)s+=circle(xy([x,y]),1.5,'#b1c8d3');
+  for(const x of [8593,8600,8606,8613])s+=text(xy([x,0])[0],434,x,ink,23);
+  for(const y of [8656,8669])s+=text(33,xy([0,y])[1]+7,y,ink,23);
+  // One choice doubles back on a common edge. Draw both directions.
+  for(let i=1;i<walk.length;i++){
+    const a=walk[i-1],b=walk[i],p=xy(a),q=xy(b);
+    const over=cost(a,b)>10;
+    const colour=changes.filter(j=>j<i).length%2?green:blue;
+    const d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+    const dx=(q[0]-p[0])/d,dy=(q[1]-p[1])/d;
+    const offset=walk.some((v,k)=>v===b&&walk[k+1]===a)?5:0;
+    const coord=(u,v=0)=>[p[0]+u*dx-(v+offset)*dy,p[1]+u*dy+(v+offset)*dx];
+    s+='<path data-jump="'+i+'" d="M '+coord(0)+' L '+coord(d)+'" stroke="'+colour+'" '+
+       'stroke-width="5" stroke-linecap="round" '+(over?'stroke-dasharray="9 9"':'')+'/>';
+    if(d>45)s+='<path d="M '+coord(d/2+7)+' L '+coord(d/2-5,7)+' '+coord(d/2-5,-7)+'Z" fill="'+colour+'"/>';
+  }
+  s+=text(205,391,'u',blue,29)+text(482,120,'w',green,29);
+  const at=changes.map(i=>walk[i]);
+  for(const p of dots){
+    const centre=xy(p),idx=choices.findIndex(r=>r.p===p);
+    if(idx>=0&&!returning)s+='<g data-dot="'+idx+'"><title>'+point(p)+'</title>'+
+      circle(centre,13,'transparent','class="guide" stroke="#aa7632" stroke-width="1.8"');
+    if(at.includes(p)){
+      s+=circle(centre,16,'#ffe5a3','stroke="'+rust+'" stroke-width="2.6"');
+      s+=text(centre[0],centre[1]+8.5,choices[idx].port,rust);
+    }else if(row===choices[0]&&three.changes.some(i=>three.walk[i]===p)){
+      s+=circle(centre,15,'white','stroke="'+rust+'" stroke-width="1.9"');
+      s+=text(centre[0],centre[1]+8.5,choices[idx].port,rust);
+    }else s+=circle(centre,p===start||p===end?10:7.6,ink,'stroke="white" stroke-width="2"');
+    if(idx>=0&&!returning)s+=circle(centre,14,'transparent')+'</g>';
+  }
+  route.innerHTML=s+'</svg>';
+}
+function show(){
+  const n=picker.selectedIndex;
+  const row=returning?three:choices[n];
+  const {K,walk,changes}=row;
+  byId('once').setAttribute('aria-pressed',String(!returning));
+  byId('again').setAttribute('aria-pressed',String(returning));
+  byId('picker').hidden=returning;
+  byId('method').hidden=!returning;
+  byId('prev').disabled=n===0;
+  byId('next').disabled=n===choices.length-1;
+  const price=[0,0];
+  const list=byId('steps');
+  list.replaceChildren();
+  for(let i=1;i<walk.length;i++){
+    const who=changes.filter(j=>j<i).length%2;
+    const d=cost(walk[i-1],walk[i]);
+    const li=document.createElement('li');
+    li.className=who?'b':'a';
+    li.textContent=(who?'Me':'You')+' · '+point(walk[i])+' · '+lengthOf(d)+
+      (changes.includes(i)?' · Pass the pencil':'');
+    list.append(li);
+    price[who]=Math.max(price[who],d);
+  }
+  byId('mine').textContent=lengthOf(price[0]);
+  byId('yours').textContent=lengthOf(price[1]);
+  byId('price').textContent=lengthOf(K);
+  byId('price').classList.toggle('ok',returning);
+  const words=returning?'Eleven jumps. I return the pencil at 2. You go the long way round and give it back to me at 3. I have just one jump left.':
+    n<3?(n===0?'We meet at 1. I can get to 2. The broken jump from 2 to 3 costs four. Try a different meeting place or ask me for the pencil back.':'We meet in port 1. I still need the broken jump of four. Try any other ring, or ask me for the pencil back.'):
+    n===3?'Meet in port 2. You need √26. I need 4. Look at the two arrows on the same line. I take your last jump in reverse.':
+    n<6?'Meet in port 2. You need √26 just to get to me. I still need the jump of four to get to w.':
+    'Meet in port 3. I can finish with √10. Have a look at the broken blue jumps you would have to make.';
+  byId('comment').textContent=words;
+  plot(row,words);
+  resize();
+}
+function selectDot(n){
+  if(returning||n<0||n>=choices.length)return;
+  picker.selectedIndex=n;
+  show();
+}
+picker.addEventListener('change',show);
+byId('prev').onclick=()=>selectDot(picker.selectedIndex-1);
+byId('next').onclick=()=>selectDot(picker.selectedIndex+1);
+byId('once').onclick=()=>{returning=false;show()};
+byId('again').onclick=()=>{returning=true;show()};
+byId('route').onclick=e=>{
+  const item=e.target.closest('[data-dot]');
+  if(item)selectDot(Number(item.dataset.dot));
+};
+function resize(){
+  if(parent!==window)parent.postMessage({type:'moat-handover-height',
+    height:document.querySelector('main').getBoundingClientRect().height},'*');
+}
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(document.querySelector('main'));
+addEventListener('resize',resize);
+addEventListener('load',resize);
+for(const item of document.querySelectorAll('details'))item.addEventListener('toggle',resize);
+show();
+
+</script>
+</body>
+</html>

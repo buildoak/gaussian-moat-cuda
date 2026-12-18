@@ -63,8 +63,9 @@ canonical decimal text goes through a pipe.
   62 pieces against the pinned `pieces.json` manifest, including every link.
   The files list 550,562,884 positions. Keep each of the 61 shared ends once
   and you have 550,562,823 positions and 550,562,822 jumps. The joined digest
-  is an extra result of this replay. The count makes no assumption about
-  revisiting a vertex elsewhere.
+  is an extra result of this replay. How many **different** primes did we
+  visit? [550,363,361. And there is a little trap in crossing out the
+  repetitions.](VISITS.md)
 * `control20.py` independently decodes the complete `K=20` walk and checks
   primality by a second method. Every composite up to the endpoint norm has
   a prime factor at most 133,679. Sieve to that number, multiply the 12,471

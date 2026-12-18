@@ -163,7 +163,7 @@ $$
 N_{\mathrm{ingested}}\le N_{\mathrm{produced}}\le N.
 $$
 
-A valid positive may stop with strict inequalities: additional reports cannot undo the connection. A negative requires every scheduled column, including empty ones, and $N_{\mathrm{ingested}}=N$. Tile count alone is insufficient; correct identities, ordering and valid contents matter too. A valid empty report still counts as one completed tile job.
+A valid positive may stop with strict inequalities: additional reports cannot undo the connection. Our run protocol requires every scheduled column for a negative, including empty ones, and $N_{\mathrm{ingested}}=N$. Tile count alone is insufficient; correct identities, ordering and valid contents matter too. A valid empty report still counts as one completed tile job.
 
 An internal positive status is not always a crossing. The actual executable does not immediately abort after every overflow. As described in Appendix A.4, it can carry bounded partial work forward, emit an overflow report and conservatively latch `SPANNING` when that report is ingested. That latch prevents a false moat but supplies no crossing witness. Overflow anywhere in a returned batch is counted, including reports beyond an early stopping column. The independent checks reject the run.
 

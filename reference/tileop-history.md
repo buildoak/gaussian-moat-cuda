@@ -7,6 +7,8 @@ I wrote five lines on a plane. Each of them starts with “Maybe”. Two survive
 
 The [note](https://github.com/buildoak/gaussian-moat-cuda/blob/64efd42a789af4e5eaef36b77dbb9a4c9960ad25/research/2026-03-20-og-ideas.md#L50-L59) is still there. I got the number of kernels wrong.
 
+I had another question for GPT-5.4 Pro. Could we [leave connectivity intact and change *something else*](https://github.com/buildoak/gaussian-moat-cuda/blob/64efd42a789af4e5eaef36b77dbb9a4c9960ad25/research/2026-03-20-og-ideas.md#L32-L48)? The model suggested keeping the connections between the boundary primes of a tile. I liked that answer very much. Look at [§5.4 of the notes](https://github.com/buildoak/gaussian-moat-cuda/blob/64efd42a789af4e5eaef36b77dbb9a4c9960ad25/research/2026-03-20-gpt54pro-pto-analysis.md#L153-L197) in the same 20 March push. The proposed formula joins two walks at one common prime. How many times are you allowed to change your mind about which tile you want to be in? In December we drew [a case with 23 primes](../paper/figures/handover.svg) where you have to change tiles at least three times. The Rust code in the very same push already made multiple joins.
+
 The public history is a little hard to follow. The repository changed names. Large experiment files blocked a push and I rewrote the history. The dates on a file, a local commit, a GitHub push and a paper can be quite different. Below I use the dates GitHub recorded for the pushes. For the March links I use the original identifiers, before the rewrite.
 
 ## What you could read, and when
@@ -25,13 +27,13 @@ The public history is a little hard to follow. The repository changed names. Lar
 | 26 May | The [results ledger](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/reference/cuda-band-results-ledger.md#L24-L58) on `main`. |
 | 20 September | The [reproduction branch](https://github.com/buildoak/gaussian-moat-cuda/tree/d4fdf95aaa8cf8fdea8fbeb526a8ceef39017f4c). |
 
-Between March and May a very simple question took a rather long time to answer. Two tiles could agree about all their primes, yet disagree about where one contact ended and the next began. In April I stopped allowing neighbouring columns to slide past one another. Give both jobs the very same strip. Let them first agree on the groups *inside the strip*. Only then let them tell us which of those groups their own interiors connect. Now the name of a contact can be its position in a list. There is no April push in the history I recovered. The [oversized files and repair](https://github.com/buildoak/gaussian-moat-cuda/blob/8c91a869d228c85ed684cfcba0076cf1627aff17/reference/heavy-history-cleanup-plan.md#L1-L9) explain the gap.
+Between March and May a very simple question took a rather long time to answer. Two tiles could agree about all their primes, yet disagree about where one contact ended and the next began. In April I stopped allowing neighbouring columns to slide past one another. Give both jobs the very same strip. Let them first agree on the groups *inside the strip*. Only then let them tell us which of those groups their own interiors connect. Now the name of a contact can be its position in a list. [Here are the lines which join them](https://github.com/buildoak/gaussian-moat-cuda/blob/8c91a869d228c85ed684cfcba0076cf1627aff17/tiles-maxxing/cpp-campaign-v2/src/compositor.cpp#L196-L204). Look for the same `p` on both sides. There is no April push in the history I recovered. The [oversized files and repair](https://github.com/buildoak/gaussian-moat-cuda/blob/8c91a869d228c85ed684cfcba0076cf1627aff17/reference/heavy-history-cleanup-plan.md#L1-L9) explain the gap.
 
 ## What happened to the paper
 
 I spent September and early October explaining how the computation actually works. The 7 October manuscript was a private review copy. In the meantime [OpenAI released a proof](https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Bounded-Step-Walks-on-Gaussian-Primes-September-26-2026) of the general theorem.
 
-On 17 December, going back through the results for a final read, I learnt of John Tinsman's work. His [certificate record](https://doi.org/10.5281/zenodo.24600452) dates from 27 November. His [first preprint](https://doi.org/10.20944/preprints202612.0779.v1) appeared on 8 December. He reports the farthest prime reachable from the start for three jump limits. Readers of my paper now have the luxury of knowing where the walk ends while watching us spend quite alarming amounts of computation looking for a ring it cannot cross.
+On 17 December, going back through the results for a final read, I learnt of John Tinsman's work. His [certificate record](https://doi.org/10.5281/zenodo.24600452) dates from 27 November. His [first preprint](https://doi.org/10.20944/preprints202612.0779.v1) appeared on 8 December. I give his answers for K = 34, 36 and 40 in §6.4. In §6.17 I check his walks and regions for all six jump limits. Readers of my paper now have the luxury of knowing where the walk ends while watching us spend quite alarming amounts of computation looking for a ring it cannot cross.
 
 I would like to put the dates on both sides of this story. The March draft and code, May results and October manuscript all predate the deposit. Three things I did **after** I saw John's results.
 
@@ -43,7 +45,7 @@ His §3.2 describes the part of the sieve he used. His references 7 and 8 point 
 
 ## How to check the dates
 
-I used [GitHub's repository activity](https://api.github.com/repos/buildoak/gaussian-moat-cuda/activity?direction=asc&per_page=100) and the objects at the pushed revisions. The [extract](tileop-activity.json) records 14 relevant events with timestamps, refs, old and new revisions and SHA-256 digests for 25 files. A push time establishes when GitHub recorded an update. It cannot tell us who read a file, when they read it, or whether access was uninterrupted.
+I used [GitHub's repository activity](https://api.github.com/repos/buildoak/gaussian-moat-cuda/activity?direction=asc&per_page=100) and the objects at the pushed revisions. The [extract](tileop-activity.json) records 14 relevant events with timestamps, refs, old and new revisions and SHA-256 digests for 27 files. A push time establishes when GitHub recorded an update. It cannot tell us who read a file, when they read it, or whether access was uninterrupted.
 
 From the repository root, with Node 20 or newer, run
 

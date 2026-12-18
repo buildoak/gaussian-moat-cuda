@@ -6,7 +6,8 @@
 
 using U = std::uint64_t;
 using Wide = __uint128_t;
-static constexpr unsigned bound = 66297531;
+// Covers the enclosure in F.10 and every full halo in D.4.
+static constexpr unsigned bound = 80016000;
 
 static std::vector<unsigned> primes() {
     std::vector<bool> removed(bound+1);

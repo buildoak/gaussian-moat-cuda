@@ -33,6 +33,7 @@
       "after": "64efd42a789af4e5eaef36b77dbb9a4c9960ad25",
       "files": {
         "research/2026-03-20-og-ideas.md": "f77ecefcea0a5e960a8744ee7d49cf57e944c44815c0312fb2341eaaf77ca482",
+        "research/2026-03-20-gpt54pro-pto-analysis.md": "13d5a7184b7581ccc0af07996cd2310b461bb5be33dbe00ca256b09eb8de3545",
         "tile-probe/src/tile.rs": "0f0c876e29837474bba56e96e44ab41c7e4e7e2a75f1405d29f99b0619b4a805",
         "tile-probe/src/compose.rs": "ad7330d402b1ffdf9f6e63b80205afeeae0602eceea576ffe0243f02a069656a",
         "tile-probe/src/probe.rs": "9cf9214918f927e047630ed05a7e812fde8e041f0f5992816620801fab7422ae"
@@ -103,6 +104,7 @@
       "files": {
         "methodology/tile-operator-definition-v-claude.md": "01a1488f78d90b9aa7bc3661e974e3b147b4f6376c32bc4ce4e5a9df34ee6c10",
         "tiles-maxxing/cpp-campaign-v2/include/campaign/tileop.h": "26a229a1df99071dc58d08a5f87da08a546c528bdc3ea4960a4d57a1cd9ab9a8",
+        "tiles-maxxing/cpp-campaign-v2/src/compositor.cpp": "447c17f783f5b6f8a96dfec0c9404077e0004c8cf415bff9d69138f181c46623",
         "tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu": "5356f9a995b990530e0c53905b5ab9b8b62d1cf9ba3ae0526ccf5c643bb5cd15",
         "tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/constants.cuh": "50c929d057981c39993e84f5de4590ab0ceeef068cdeec8fd55db0908d67d290",
         "tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/gpu_math.cuh": "6f21158da437ec523e9d955730ee502b7856dc2ce8b7742ac612e0059e8749d0",

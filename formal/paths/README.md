@@ -195,7 +195,7 @@ norm is $M$. Put the outer circle at $\sqrt{M}+6$. The point is exactly
 on the inner edge of the outer collar. We can check that the impala gets
 there even when the radius falls between two integers.
 
-| Walk | Inner radius $r$ | Final squared norm $M$ | Attained width $\sqrt{M}+6-r$, approximately |
+| Walk | Inner radius $r$ | Final norm $M$ | Attained width $\sqrt{M}+6-r$, approximately |
 | --- | ---: | ---: | ---: |
 | [direct-calibration](../../verification/direct-walk/calibration.json) | 80,000,000 | 6,402,525,242,690,821 | 15,787.210276395 |
 | [direct-lower](../../verification/direct-walk/lower.json) | 72,739,560 | 5,295,808,621,046,761 | 32,752.690435208 |
@@ -330,6 +330,21 @@ The appendix gives **30,340**. The two walks just outside the reported
 endpoint contain **42,908** and **62,636** distinct sites respectively.
 None of these counts assumes a starting point at zero.
 
+What if we did visit the same prime twice? [Try an eight-position
+walk](../../verification/compare-paths/VISITS.md) with seven different
+primes. Erasing a loop leaves six. From `formal/` run
+
+~~~sh
+lake build TileOp.Walk TileOp.Theorem
+lake env lean --trust=0 -j1 -DwarningAsError=true -DautoImplicit=false paths/Revisit.lean
+~~~
+
+[Revisit.lean](Revisit.lean) checks the example and proves that a checked
+walk can always be shortened to one with no repeated points, possibly
+by removing zero jumps. The endpoints stay put. Two further results
+about cutting a repeated stretch, `same_road` and `places`, explain a
+curious feature of pieces 059 and 060 in Tinsman’s deposit.
+
 ## Why subtract one?
 
 Take the longer of the last two walks and stop after jump 43,532.
@@ -413,7 +428,7 @@ Allow several hours. The first long pause comes before `Checking Shared`.
 Python is preparing 502,389 Lucas certificates. Lean then checks the
 ones used by several pieces, followed by the 637 pieces of the walk.
 Each of the 162,856 points gets a primality proof.
-The last one has squared norm $M=731{,}341{,}114{,}997{,}289{,}961$. So how
+The last one has norm $M=731{,}341{,}114{,}997{,}289{,}961$. So how
 wide a shell can this walk cross?
 
 $$
@@ -559,7 +574,7 @@ every jump**, including the first and the last dot. Which dots let
 me finish?
 
 Go back to the original wide scan of this slice. Leave $T,U,V$
-in the graph. Skip them only when recording the largest squared norm
+in the graph. Skip them only when recording the largest norm
 reached from the inner collar.
 
 **If** that maximum is at most $N(D)$, the table gives **all** the
@@ -611,7 +626,7 @@ $$
 J=(98{,}423{,}873,849{,}525{,}442).
 $$
 
-Its squared norm is 731,380,735,381,615,493. Add one jump to the
+Its norm is 731,380,735,381,615,493. Add one jump to the
 distance from zero. Subtract the inner radius. You get
 
 $$
@@ -662,7 +677,7 @@ can be checked from the coordinates alone.
 
 What would it take to say **only** $J$ and $L$ can finish at
 208,012? Keep both of them as possible landings. Skip them when
-recording the largest squared norm. This time we have to do it
+recording the largest norm. This time we have to do it
 for the **whole octant**. If all the other points reached in the
 larger graph have norm at most $N(H)$, here is what follows.
 
@@ -818,7 +833,7 @@ hypotheses separate.
   72,772,322. Both historical walks begin farther out. No point of either is then
   reachable from zero or from $1+i$.
 * **Under the upper-bound part of [Tinsman's Table 3](https://doi.org/10.20944/preprints202612.0779.v1)**,
-  no point reachable from $1+i$ has a greater squared norm than
+  no point reachable from $1+i$ has a greater norm than
   $(58{,}086{,}090,33{,}129{,}139)$. The next integer radius is
   66,869,528. The same conclusion then holds for walks starting at
   this inner radius or farther out.

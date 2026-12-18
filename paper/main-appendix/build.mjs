@@ -50,12 +50,12 @@ function run(command, args) {
 for (const name of ['assets', 'generated']) fs.mkdirSync(name, {recursive:true});
 
 // Store each number with its example so that individual modules retain the full paper numbering.
-const example = 'detached-example.svg';
+const examples = JSON.parse(read('examples.json'));
 const ids = JSON.parse(read('figure-ids.json'));
-need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:64}, (_,i) => i+1).join(),
-  'Use exactly one figure master per number from 1 to 64.');
-const protectedFiles = ['build.mjs', 'build.sh', 'check-assembly.mjs', 'figure-ids.json',
-  ...selected.map(n => n + '.md'), ...Object.keys(ids).map(n => '../figures/' + n)];
+need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:70}, (_,i) => i+1).join(),
+  'Use exactly one figure master per number from 1 to 70.');
+const protectedFiles = ['build.mjs', 'build.sh', 'check-assembly.mjs', 'figure-ids.json', 'examples.json',
+  ...selected.map(n => n + '.md'), ...[...Object.keys(ids),...Object.keys(examples)].map(n => '../figures/' + n)];
 const inputs = Object.fromEntries(protectedFiles.map(f => [f,hash(f)]));
 const svgFormat = run('rsvg-convert',['--help']).stdout.includes('pdf1.5') ? 'pdf1.5' : 'pdf';
 const all = new Set();
@@ -64,15 +64,14 @@ function prepareFigure(line, name) {
   const found = line.match(/\]\(\.\.\/figures\/([a-zA-Z0-9-]+\.svg)\)\{width=([0-9.]+)%\}\s*$/);
   need(found, 'Expected ../figures/<name>.svg and a percent width in ' + name);
   const [, filename, percent] = found;
-  const number = filename === example ? null : ids[filename];
-  need(number !== undefined && !all.has(number), 'Unmapped or repeated figure ' + filename);
-  all.add(number);
+  const number = examples[filename] ? null : ids[filename];
+  need(number !== undefined && !all.has(number ?? filename), 'Unmapped or repeated figure ' + filename);
+  all.add(number ?? filename);
   const master = '../figures/' + filename;
   const asset = 'assets/' + filename.replace(/\.svg$/, '.pdf');
-  if (filename === example) inputs[master] = hash(master);
   const svg = read(master);
   const label = svg.match(/<title\b[^>]*>([^<]+)<\/title>/)?.[1];
-  need(label && /^[A-Za-z0-9,. \u2013-]+$/.test(label), 'Check SVG title for ' + filename);
+  need(label && /^[A-Za-z0-9,. \u2013-]+\??$/.test(label), 'Check SVG title for ' + filename);
   const width = Number(svg.match(/viewBox="0 0 ([0-9.]+) /)?.[1]);
   const labels = [...svg.matchAll(/font-size="([0-9.]+)"/g)].map(m => Number(m[1]));
   const minPt = Math.min(...labels) * 164 * Number(percent) * 72 / (100 * width * 25.4);
@@ -81,7 +80,8 @@ function prepareFigure(line, name) {
   const rendered = run('rsvg-convert', ['--format='+svgFormat, '--output='+asset, master]);
   need(!rendered.stderr.trim(), filename + ': ' + rendered.stderr);
   figures.push({number, module:name, master, asset, label, minLabelPt:+minPt.toFixed(2), sha256:hash(asset)});
-  const counter = number === null ? '' : '\\setcounter{figure}{' + (number-1) + '}\n\n';
+  // A blank line also separates the counter from a preceding display equation.
+  const counter = number === null ? '' : '\n\\setcounter{figure}{' + (number-1) + '}\n\n';
   return counter + line.replace(master, asset);
 }
 function moduleSource(name) {
@@ -128,7 +128,8 @@ function moduleSource(name) {
   }).join('\n');
 }
 const sources = selected.map(name => ({name, body:moduleSource(name)}));
-if (!only) need(Object.values(ids).every(n => all.has(n)), 'All 64 figures must be present.');
+if (!only) need([...Object.values(ids),...Object.keys(examples)].every(n => all.has(n)),
+  'All 70 figures and three examples must be present.');
 
 // LaTeX supplied to Pandoc is embedded verbatim in paper.tex. Only the usual
 // TeX distribution fonts are needed in the standalone source archive.
@@ -189,19 +190,23 @@ function figureIndex() {
     [ids['01-prime-plane.svg'], 'The problem and previous methods'],
     [ids['module3-annulus-question.svg'], 'Tile operators'],
     [ids['module33-grid.svg'], 'Grid, composition and correctness'],
-    [ids['module6-k36-neighborhood.svg'], 'Experiments'],
+    [ids['module6-k36-neighborhood.svg'], 'The May experiments and what became of them'],
+    [ids['last-metre.svg'], 'Finishes, choices and detours'],
     [ids['module324-packing.svg'], 'Implementation, checks and proofs']
   ]);
   const design = [], experiments = [];
-  const start = ids['module6-k36-neighborhood.svg'];
+  const start = ids['last-metre.svg'];
+  const worked = figures.filter(f => f.number === null);
   for (const f of figures.filter(f => f.number).sort((a,b) => a.number-b.number)) {
     const rows = f.number < start ? design : experiments;
     if (groups.has(f.number)) rows.push('\\figgroup{' + groups.get(f.number) + '}');
     rows.push('\\figrow{' + f.number + '}{' + f.label + '}');
+    for (const w of worked) {
+      const {after,id,caption} = examples[path.basename(w.master)];
+      if (f.number === after) rows.push(String.raw`
+\hyperref[${id}]{\textbf{\textcolor{sea}{${caption}}}\enskip ${w.label}\enskip\dotfill\enskip\pageref*{${id}}}\par`);
+    }
   }
-  const worked = figures.find(f => f.number === null);
-  if (worked) design.push(String.raw`\vspace{5pt}
-\hyperref[tileexample]{\textbf{\textcolor{sea}{Worked example}}\enskip ${worked.label}\enskip\dotfill\enskip\pageref*{tileexample}}\par`);
   function sample(name,question,width='') {
     const f = figures.find(x => path.basename(x.master) === name);
     return f ? String.raw`\vspace{6pt}
@@ -212,10 +217,11 @@ function figureIndex() {
   return String.raw`\clearpage
 \thispagestyle{indices}
 \phantomsection\label{tileindex}\pdfbookmark[1]{Figures}{figurelist}
-\section*{Figures. The construction}
+\section*{Figures. From a dot to a walk}
 \begingroup
 \small
-\setlength{\parskip}{1pt}
+\setlength{\parskip}{.15pt}
+\addtolength{\baselineskip}{-.15pt}
 ${sample('module32-intuition.svg','If you had to throw away the picture, what would you write down?')}
 ${design.join('\n')}
 \vspace{8pt}
@@ -228,7 +234,8 @@ ${design.join('\n')}
 \begingroup
 \small
 \setlength{\parskip}{0pt}
-${sample('twice.svg','Can you correct two walks by moving the same dot?','.76')}
+\addtolength{\baselineskip}{-.32pt}
+${sample('twice.svg','Can you correct two walks by moving the same dot?','.70')}
 ${experiments.join('\n')}
 \endgroup`;
 }
@@ -285,20 +292,23 @@ function references(line) {
 }
 function layout(tex, full) {
   // Add destinations after Pandoc has finished parsing formulas and captions.
-  let n, inBody = false;
+  let n, inBody = false, example;
   return tex.split('\n').map((line,i,lines) => {
     if (line === '\\begin{document}') inBody = true;
     if (!inBody) return line;
     const counter = line.match(/^\\setcounter\{figure\}\{(\d+)\}$/);
     if (counter) n = Number(counter[1]) + 1;
-    if (line.endsWith('{assets/detached-example.pdf}')) {
+    const asset = line.match(/\{assets\/([\w-]+)\.pdf\}$/);
+    if (asset && examples[asset[1]+'.svg']) {
+      example = examples[asset[1]+'.svg'];
       n = null;
-      return '\\phantomsection\\label{tileexample}\n' + line;
+      return '\\phantomsection\\label{' + example.id + '}\n' + line;
     }
     if (n === null && line.startsWith('\\caption{'))
-      return line.replace('\\caption{', '\\caption*{\\textbf{\\textcolor{sea}{Worked example.}} ');
+      return line.replace('\\caption{', '\\caption*{\\textbf{\\textcolor{sea}{' + example.caption + '.}} ');
     if (line === '\\end{figure}') {
-      need(n !== undefined, 'Unmapped figure.');
+      if (n === undefined)
+        throw new Error('Unmapped figure next to ' + lines.slice(Math.max(0,i-7),i).join('\n').slice(-800));
       const label = n === null ? '' : '\\label{tilefig:' + n + '}\n';
       n = undefined;
       return label + line;

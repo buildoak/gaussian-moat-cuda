@@ -59,19 +59,21 @@ private theorem covered_sound {a b : Spans} {d : Nat} (ok : covered d a b = true
     · obtain ⟨k,n,bounds⟩ := ih ok later
       exact ⟨k,.tail _ n,bounds⟩
 
-/-- Check the complete disk of six-unit jumps at every possible
-    takeoff in this column, whether or not the points are prime. -/
-def fan (x : Nat) (f : Nat → Column) : Bool :=
+/-- If the walk has already been folded into the octant, a landing
+    cannot have a negative first coordinate. Column zero is possible.
+    Test the sign before subtracting six in the natural numbers. -/
+def folded (x : Nat) (f : Nat → Column) : Bool :=
   let a := (f x).inside
-  a.isEmpty || (decide (6 ≤ x) && profile.all fun e =>
-    covered e.2 a (f (x - 6 + e.1)).outside)
+  a.isEmpty || profile.all fun e =>
+    let col := x + e.1
+    Nat.ble col 5 || covered e.2 a (f (col - 6)).outside
 
-theorem fan_sound {x : Nat} {f : Nat → Column} (h : fan x f = true) :
-    Contained x f := by
-  intro y u v takeoff near
-  simp only [fan, Bool.or_eq_true, Bool.and_eq_true, List.isEmpty_iff,
-    decide_eq_true_eq, List.all_eq_true] at h
-  rcases h with empty | ⟨base,ok⟩
+theorem folded_sound {x : Nat} {f : Nat → Column} (h : folded x f = true) :
+    ∀ y u v : Int, 0 ≤ u → Mem (f x).inside y → distSq (x,y) (u,v) ≤ 36 →
+      Mem (f u.toNat).outside v := by
+  intro y u v nonneg takeoff near
+  simp only [folded, Bool.or_eq_true, List.isEmpty_iff, List.all_eq_true, Nat.ble_eq] at h
+  rcases h with empty | ok
   · simp [Mem,empty] at takeoff
   have col := (bounds_of_distSq (C := 6) (by decide) (by decide) near).1
   dsimp at col
@@ -85,6 +87,24 @@ theorem fan_sound {x : Nat} {f : Nat → Column} (h : fan x f = true) :
     omega
   have bound := (bounds_of_distSq (Int.natCast_nonneg e.2) width vertical).2
   dsimp at bound
-  exact ⟨x - 6 + e.1,by omega,covered_sound (ok e m) takeoff (by omega) (by omega)⟩
+  rcases ok e m with skip | good
+  · omega
+  · rw [show x + e.1 - 6 = u.toNat by omega] at good
+    exact covered_sound good takeoff (by omega) (by omega)
+
+/-- For an unrestricted walk we must also rule out all landings to
+    the left of column zero. An empty takeoff column is harmless. -/
+def fan (x : Nat) (f : Nat → Column) : Bool :=
+  (Nat.ble 6 x || (f x).inside.isEmpty) && folded x f
+
+theorem fan_sound {x : Nat} {f : Nat → Column} (h : fan x f = true) :
+    Contained x f := by
+  intro y u v takeoff near
+  simp only [fan, Bool.or_eq_true, Bool.and_eq_true, Nat.ble_eq, List.isEmpty_iff] at h
+  obtain ⟨base | empty, ok⟩ := h
+  · have col := (bounds_of_distSq (C := 6) (by decide) (by decide) near).1
+    dsimp at col
+    exact ⟨u.toNat,by omega,folded_sound ok y u v (by omega) takeoff near⟩
+  · simp [Mem,empty] at takeoff
 
 end TileOp.Enclosure

@@ -2,6 +2,8 @@
 
 I can show you [62,636 Gaussian primes](../../paper/evidence/release/measurements/85c874da5c9fa858aa7765d1335bc46bb5694134ff5b63be66b8ff390b389779.path.gz), in order, taking the impala across an annulus 65,536 units wide. You can check every single jump. The longest is six.
 
+For a proof of separation entirely in the Lean kernel, [change the drawing](../../formal/island/shore/). For a shorter exercise, [let the impala make one jump of squared length 40](../../paper/evidence/split/). The new island has just four primes.
+
 Here is the beginning of the walk.
 
 ```text
@@ -44,7 +46,7 @@ I have skipped some primes between B and C.
 | C | (25,266, 66,869,101) | 4,471,477,306,918,957 | No |
 | D | (33,128,500, 58,085,969) | 4,471,477,306,918,961 | Yes |
 
-What have I skipped between A and B? **Nothing.** The squared norms
+What have I skipped between A and B? **Nothing.** The norms
 of all the Gaussian primes this far out leave remainder one on division by
 four. The same goes for C and D. In each pair the two radii agree to
 within three hundred-millionths of a unit. The points themselves are

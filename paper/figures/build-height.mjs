@@ -1,4 +1,4 @@
-// Figure 59. Closed grid squares count both ends of a whole number of steps.
+// Figure 61. Closed grid squares count both ends of a whole number of steps.
 import assert from 'node:assert/strict';
 import {ink,green,red,gray,text,mid,path,dot,box,line,write} from './build.mjs';
 

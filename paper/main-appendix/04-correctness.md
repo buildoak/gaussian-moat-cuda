@@ -264,11 +264,27 @@ Retain unmarked classes too: two later marked groups can connect through an earl
 
 ![Why an unmarked frontier class must survive. Two later groups carrying opposite collar marks attach to contacts already connected through the processed prefix. Preserving that old connection produces the crossing. The nodes are schematic contracted port components, not Gaussian-prime geometry.](../figures/module4-neutral-frontier.svg){width=100%}
 
-**Corollary 4.11 (stopping and production order).** Complete valid ingestion computes Proposition 4.9's answer. A valid positive prefix suffices; a negative requires the complete schedule.
+I have read one column of side 256. Have I answered the crossing question up to $x=256$? At $K=40$ I have paid for six units more. I should like to have them.
 
-*Proof.* At completion the processed graph is $G_{\mathrm{ports\_grid}}$. Earlier marked connections persist as subgraph connections, but an earlier absence says nothing about later columns. Independent production may use any batching provided reports return to their correct tile positions and the prescribed consumption order. It then gives the same frontier transitions. $\square$
+**Corollary 4.11 (where the frontier ends).** After the first $n>0$ complete valid columns, $\mathit{span}$ is true if and only if there is a path from $I$ to $O$ in $R$ using only primes with
+$$
+x\le nS+C.
+$$
+The collars stay where they were. A positive answer is final. Both answers are final as soon as $nS+C\ge X$, where $X=\lfloor R_{\mathrm{outer}}/\sqrt 2\rfloor$.
 
-A column with no ports leaves an empty frontier; this is not an early negative. The host's index/count checks do not validate an arbitrary row permutation. An overflow-induced positive latch is also outside the corollary: it is failure handling, not a crossing witness. Appendix B describes these execution cases.
+*Proof.* Every processed halo ends at or before this cut. By Lemma 4.10 a positive supplies a connection through processed groups. Following the local paths and matching ports as in Lemma 4.6 gives a walk on the required side of the cut.
+
+Conversely, take a crossing on that side. Who saw each jump? If either endpoint is strictly to the left of $x=nS$, a processed proper square contains it. Its halo sees both endpoints.
+
+The difficulty is a jump **entirely in the extra six units**. In general both abscissae lie in $[nS,nS+C]$. Let $y$ be the lower height. There is a lattice point $(nS,h)$ of $R$ with $y\le h\le y+C$. Indeed $U(nS)\ge y$ and by (4.3) $L(nS)\le y+C$. Take $h=\max\{y,L(nS)\}$. The point need not be prime. It gives us an active square in column $n-1$. Both ends of the jump are within $C$ of this point in each coordinate.
+
+We can therefore make every change of tile in the proof of Lemma 4.6 within the prefix. At a diagonal change both possible intermediate tiles are in the same two columns as the original tiles. And the groups at the two ends of our walk must have ports by Lemma 4.8. The two marks reach a common processed component. Apply Lemma 4.10.
+
+At $nS+C\ge X$ we have included every prime in $R$. Independent production in any batches gives the same transitions provided the reports are consumed in the prescribed order. $\square$
+
+Try the ring from 41 to 53 in Appendix C.1. At $S=5$, $K=4$ it has eight columns. After seven we have reached $7\cdot5+2=37=X$. We know there is no crossing. I can leave the last column unread. In general, write $X=qS+t$ with $0\le t<S$. This test saves the last column exactly when $q>0$ and $t\le C$.
+
+Our program still asks for **every** column before it will issue a negative. An empty frontier alone would not justify stopping. The index and count checks do not validate an arbitrary row permutation. An overflow can also set the bit. Appendix B gives the execution rules. In Appendix C.5 we shall find out why a computation with over twenty-three million tiles stopped after two columns.
 
 ## 4.6. From the octant to a Gaussian moat
 

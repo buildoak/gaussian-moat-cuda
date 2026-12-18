@@ -17,7 +17,7 @@ The detailed measurements below accompany Section 6's principal results. Their e
 
 ## D.1. Where execution time and memory go
 
-At fixed inner radius the tile count cannot decrease as we widen the annulus. It may stay put. For instance, with inner radius 101 and $S=256$, outer radii 478 and 479 both require four tiles. The recovered K36 negative series at $R_{\mathrm{inner}}=80\,000\,000$ makes that dependence visible without mixing it with early stopping. Widths $15\,790$, $17\,000$, $18\,000$, $19\,000$, $20\,000$ and $32\,768$ were all scanned completely on an RTX 4090. The endpoints processed $15\,452\,696$ and $31\,735\,020$ tiles in $194.408$ and $398.857$ s respectively. Figure 54A shows the individual observations.
+At fixed inner radius the tile count cannot decrease as we widen the annulus. It may stay put. For instance, with inner radius 101 and $S=256$, outer radii 478 and 479 both require four tiles. The recovered K36 negative series at $R_{\mathrm{inner}}=80\,000\,000$ makes that dependence visible without mixing it with early stopping. Widths $15\,790$, $17\,000$, $18\,000$, $19\,000$, $20\,000$ and $32\,768$ were all scanned completely on an RTX 4090. The endpoints processed $15\,452\,696$ and $31\,735\,020$ tiles in $194.408$ and $398.857$ s respectively. Figure 56A shows the individual observations.
 
 Across these six rows, complete-scan rates range from about $79\,224$ to $79\,590$ tiles/s. Thus the elapsed cost in this particular campaign is approximately proportional to the work processed. Each point is one observation, and the original binary revision is unknown. The near-constant rates support a descriptive result for this fixed-radius series; they do not establish a universal scaling law across radii, $K$, builds or devices. The adjacent certificate-producing positive is excluded because its additional work changes the comparison.
 
@@ -25,7 +25,7 @@ Across these six rows, complete-scan rates range from about $79\,224$ to $79\,59
 
 For the source-identified runs, inspection of their retained revisions fixes the timing boundary. The **engine total** starts at entry to the application and ends after requested sample and coordinate-certificate files are written, before profile serialization. It includes preparation, device production, host composition and any requested witness construction. Independent postflight checks, compilation and rental setup occur outside that timer. External process wall time also includes startup, profile writing and shutdown.
 
-Figure 54B uses the September lower-K36 RTX 4090 run. Its total is $351.761$ s. The host timer around CUDA dispatch calls accumulates $263.307$ s, and column ingestion accumulates $69.205$ s. Dispatch includes allocations, transfers and synchronization; it is not just kernel execution. Grid construction takes $0.228$ s. The remaining elapsed time includes other application work, and is not identified as a separately measured stage by subtraction.
+Figure 56B uses the September lower-K36 RTX 4090 run. Its total is $351.761$ s. The host timer around CUDA dispatch calls accumulates $263.307$ s, and column ingestion accumulates $69.205$ s. Dispatch includes allocations, transfers and synchronization; it is not just kernel execution. Grid construction takes $0.228$ s. The remaining elapsed time includes other application work, and is not identified as a separately measured stage by subtraction.
 
 Device-event measurements provide a more local view of the same run. Sieving accumulates $41.199$ s, primality testing $104.539$ s, local union–find $45.704$ s, and face encoding $33.950$ s. Compaction and face sorting accumulate $1.529$ and $0.331$ s; the timed report downloads accumulate $0.481$ s. Primality testing is the largest of these measured kernel stages. Nevertheless, a prime-generation benchmark alone would omit connectivity, encoding and host composition. Transfer and compute streams can overlap, and the event intervals are nested within dispatch elapsed time, so these values must not be added to the host timers to reconstruct a total.
 
@@ -39,7 +39,7 @@ The profile's device fields named `phase1_peak_bytes` and `phase2_peak_bytes` ar
 
 Early exit changes how much of a positive annulus must be consumed. The most complete matched cohort consists of five full-scan/early-exit pairs on one H100 NVL host. Within each pair, the profiles agree on geometry, source revision `59c23d6`, target architecture, device workspace settings and grid identity. Both modes use a $200\,000$-tile host target, profiling enabled and no CPU/compositor overlap. They do not produce sample or coordinate-certificate artifacts. The comparison therefore measures time to the recorded positive decision, not time to its independent certification.
 
-Table 6.2 gives the exact workloads and the early run's two work counts. The full member of every pair produces and ingests all $N$ tiles. Figure 55 gives the times. Each mode was observed once for each case: these are individual measurements, without a measured variance or a claim about average speedup.
+Table 6.2 gives the exact workloads and the early run's two work counts. The full member of every pair produces and ingests all $N$ tiles. Figure 57 gives the times. Each mode was observed once for each case: these are individual measurements, without a measured variance or a claim about average speedup.
 
 \needspace{17\baselineskip}
 
@@ -153,7 +153,7 @@ There is now a rather good check on the qualification “in this union”. Start
 
 You may object that I let the second impala start somewhere else. Very well. Keep both endpoints.
 
-The two routes have $7\,638$ primes in common, in the same order. Pick two of these primes, $X$ and $Y$ in Figure 56,
+The two routes have $7\,638$ primes in common, in the same order. Pick two of these primes, $X$ and $Y$ in Figure 58,
 $$
 (6\,707\,576,79\,730\,841)\quad\text{and}\quad
 (6\,707\,227,79\,731\,368).
@@ -179,9 +179,13 @@ $T$ & $10\,332$ & $9\,756$\\
 \end{tabular}
 \end{center}
 
-I have written at least $10\,332$ on **every** possible finish in the first drawing and at least $9\,756$ on every finish in the second. You can now start anywhere you like in the inner collar. After a hundred jumps you cannot be at a prime with a number larger than a hundred. This proves both lower bounds, subject to checking what I have written on the primes.
+I have written at least $10\,332$ on **every** possible finish in the first drawing and at least $9\,756$ on every finish in the second. Start at any of the 103 primes in the inner collar and stay in the drawing. After a hundred jumps you cannot be at a prime with a number larger than a hundred. This proves both lower bounds, subject to checking what I have written on the primes.
+
+How did I get the numbers? Write down the level at which the breadth-first search first reaches the prime. On the second drawing, for example, stop after level $9\,755$. Write $9\,756$ on everything left over, even the primes we can never reach.
 
 It proves two more. Subtract the number on $X$ from the one on $Y$. Even for the little piece we cut out and replaced, 753 and 177 were the best we could do on the respective pieces of land. To check all four bounds we made just two drawings. Appendix F.3 describes how to check that no prime has been left out.
+
+Which number goes on the prime four units above $Y$? It is our very next stop on the original walk and on the one we made by replacing just the stretch from $X$ to $Y$. I have no choice. If I lose even one unit on a jump I can never make it up. I must write $8\,908$ on one drawing and $8\,332$ on the other. And if you can get to any of our remaining stops sooner, please do. I will lend you the rest of the walk.
 
 ## D.5. Putting the two computations on the same disk
 

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="285" viewBox="0 0 976 285" role="img" aria-labelledby="title desc">
+<title id="title">Ten squares and ten dots</title><desc id="desc">The octant from radius 11 to 12 on a grid of side 2. The left panel shows 20 grid corners including 17 strictly inside the inner disk. The middle shows all ten active squares and all ten lattice sites in the ring. The two orange squares touch at one point each. The blue square contains three sites, all at height 11. Both rows of corners miss the ring.</desc>
+<rect x="0" y="0" width="976" height="285" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="146" y="26" fill="#172F40" font-size="24" font-weight="700" text-anchor="middle">The corners</text>
+<path d="M 50,251 L 50,66.19999999999999" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 80.8,220.2 L 80.8,66.19999999999999" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 111.6,189.4 L 111.6,66.19999999999999" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 142.4,158.6 L 142.4,66.19999999999999" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 173.2,127.8 L 173.2,66.19999999999999" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 204,97 L 204,66.19999999999999" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,251 L 50,251" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,220.2 L 80.8,220.2" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,189.4 L 111.6,189.4" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,158.6 L 142.4,158.6" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,127.8 L 173.2,127.8" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,97 L 204,97" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,66.19999999999999 L 204,66.19999999999999" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 50,251 L 204,97" stroke="#627684" stroke-width="1.7" stroke-dasharray="5 4" fill="none"/>
+<path d="M 50,66.19999999999999 A 184.8 184.8 0 0 1 180.67333316327398,120.32666683672599 L 169.78388873300116,131.21611126699884 A 169.4 169.4 0 0 0 50,81.6 Z" stroke="none" stroke-width="0"  fill="#8DDAC6"/>
+<path d="M 50,81.6 A 169.4 169.4 0 0 1 169.78388873300116,131.21611126699884" stroke="#08776B" stroke-width="1.7"  fill="none"/>
+<path d="M 50,66.19999999999999 A 184.8 184.8 0 0 1 180.67333316327398,120.32666683672599" stroke="#08776B" stroke-width="1.7"  fill="none"/>
+<circle cx="50" cy="251" r="5.9" fill="#285C9D" stroke="white" stroke-width="1.2"/>
+<circle cx="50" cy="220.2" r="5.9" fill="#285C9D" stroke="white" stroke-width="1.2"/>
+<circle cx="50" cy="189.4" r="5.9" fill="#285C9D" stroke="white" stroke-width="1.2"/>
+<circle cx="50" cy="158.6" r="5.9" fill="#285C9D" stroke="white" stroke-width="1.2"/>
+<circle cx="50" cy="127.8" r="5.9" fill="#285C9D" stroke="white" stroke-width="1.2"/>
+<circle cx="50" cy="97" r="5.9" fill="#285C9D" stroke="white" stroke-width="1.2"/>
+<circle cx="50" cy="66.19999999999999" r="5.9" fill="#08776B" stroke="white" stroke-width="1.2"/>
+<circle cx="80.8" cy="220.2" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="80.8" cy="189.4" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="80.8" cy="158.6" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="80.8" cy="127.8" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="80.8" cy="97" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="111.6" cy="189.4" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="111.6" cy="158.6" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="111.6" cy="127.8" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="111.6" cy="97" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="142.4" cy="158.6" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="142.4" cy="127.8" r="5.9" fill="#172F40" stroke="white" stroke-width="1.2"/>
+<circle cx="142.4" cy="97" r="5.9" fill="#08776B" stroke="white" stroke-width="1.2"/>
+<circle cx="173.2" cy="127.8" r="5.9" fill="#08776B" stroke="white" stroke-width="1.2"/>
+<path d="M 50,251 L 50,97" stroke="#285C9D" stroke-width="2"  fill="none"/>
+<text x="32" y="257" fill="#627684" font-size="19" font-weight="400" text-anchor="end">0</text>
+<text x="32" y="164.6" fill="#627684" font-size="19" font-weight="400" text-anchor="end">6</text>
+<text x="32" y="72.19999999999999" fill="#627684" font-size="19" font-weight="400" text-anchor="end">12</text>
+<text x="134" y="204" fill="#172F40" font-size="20" font-weight="650" text-anchor="start">20 in all</text>
+<text x="134" y="231" fill="#172F40" font-size="20" font-weight="650" text-anchor="start">17 inside</text>
+<text x="134" y="258" fill="#285C9D" font-size="20" font-weight="650" text-anchor="start">6 of 17 on axis</text>
+<path d="M 289,14 L 289,258" stroke="#D4DFE3" stroke-width="1.5"  fill="none"/>
+<text x="481" y="26" fill="#172F40" font-size="24" font-weight="700" text-anchor="middle">Ten squares</text>
+<rect x="359" y="114" width="46" height="46" fill="#E3F3EE"/>
+<rect x="359" y="68" width="46" height="46" fill="#FCEFDF"/>
+<rect x="405" y="114" width="46" height="46" fill="#E9F1FD"/>
+<rect x="451" y="160" width="46" height="46" fill="#E3F3EE"/>
+<rect x="451" y="114" width="46" height="46" fill="#E3F3EE"/>
+<rect x="497" y="206" width="46" height="46" fill="#E3F3EE"/>
+<rect x="497" y="160" width="46" height="46" fill="#E3F3EE"/>
+<rect x="497" y="114" width="46" height="46" fill="#E3F3EE"/>
+<rect x="543" y="206" width="46" height="46" fill="#FCEFDF"/>
+<rect x="543" y="160" width="46" height="46" fill="#E3F3EE"/>
+<path d="M 359,114 A 276 276 0 0 1 554.1614716074871,194.83852839251287 L 537.8980156401965,211.10198435980345 A 253 253 0 0 0 359,137 Z" stroke="none" stroke-width="0"  fill="#8DDAC6"/>
+<path d="M 359,137 A 253 253 0 0 1 537.8980156401965,211.10198435980345" stroke="#08776B" stroke-width="1.7"  fill="none"/>
+<path d="M 359,114 A 276 276 0 0 1 554.1614716074871,194.83852839251287" stroke="#08776B" stroke-width="1.7"  fill="none"/>
+<path d="M 359,114h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 359,68h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 405,114h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 451,160h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 451,114h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 497,206h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 497,160h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 497,114h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 543,206h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 543,160h46v46h-46Z" stroke="#627684" stroke-width="1.65"  fill="none"/>
+<path d="M 497,252 L 589,160" stroke="#627684" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+<path d="M 359,68h46v46h-46Z" stroke="#BC5029" stroke-width="3.6"  fill="none"/>
+<path d="M 543,206h46v46h-46Z" stroke="#BC5029" stroke-width="3.6"  fill="none"/>
+<path d="M 405,114h46v46h-46Z" stroke="#285C9D" stroke-width="3.6"  fill="none"/>
+<circle cx="359" cy="137" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="359" cy="114" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="382" cy="137" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="405" cy="137" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="428" cy="137" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="451" cy="137" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="474" cy="160" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="497" cy="160" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="520" cy="183" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<circle cx="543" cy="206" r="5.4" fill="#172F40" stroke="white" stroke-width="1.4"/>
+<text x="340" y="258" fill="#627684" font-size="18" font-weight="400" text-anchor="end">6</text>
+<text x="340" y="212" fill="#627684" font-size="18" font-weight="400" text-anchor="end">8</text>
+<text x="340" y="166" fill="#627684" font-size="18" font-weight="400" text-anchor="end">10</text>
+<text x="340" y="120" fill="#627684" font-size="18" font-weight="400" text-anchor="end">12</text>
+<text x="340" y="74" fill="#627684" font-size="18" font-weight="400" text-anchor="end">14</text>
+<text x="359" y="276" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">0</text>
+<text x="405" y="276" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">2</text>
+<text x="451" y="276" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">4</text>
+<text x="497" y="276" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">6</text>
+<text x="543" y="276" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">8</text>
+<text x="589" y="276" fill="#627684" font-size="18" font-weight="400" text-anchor="middle">10</text>
+<path d="M 428,114v-30h95" stroke="#285C9D" stroke-width="2.4"  fill="none"/>
+<text x="531" y="91" fill="#285C9D" font-size="20" font-weight="650" text-anchor="start">This one</text>
+<path d="M 646,14 L 646,258" stroke="#D4DFE3" stroke-width="1.5"  fill="none"/>
+<text x="818" y="26" fill="#172F40" font-size="24" font-weight="700" text-anchor="middle">Which corner is in?</text>
+<rect x="711" y="61" width="150" height="150" fill="#F4F8FD"/>
+<path d="M 711,211 L 711,61" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 786,211 L 786,61" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 861,211 L 861,61" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 711,211 L 861,211" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 711,136 L 861,136" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 711,61 L 861,61" stroke="#D4DFE3" stroke-width="1.8"  fill="none"/>
+<path d="M 711,73.58803253505755A900 900 0 0 1 861,112.47186257614294 L 861,192.4786925530301A825 825 0 0 0 711,149.7509630206024Z" stroke="#08776B" stroke-width="1.8"  fill="#8DDAC6"/>
+<path d="M 711,61h150v150h-150Z" stroke="#285C9D" stroke-width="3.5"  fill="none"/>
+<circle cx="711" cy="211" r="5.3" fill="white" stroke="#285C9D" stroke-width="1.8"/>
+<circle cx="711" cy="136" r="7" fill="#172F40" stroke="white" stroke-width="1.8"/>
+<circle cx="711" cy="61" r="5.3" fill="white" stroke="#285C9D" stroke-width="1.8"/>
+<circle cx="786" cy="211" r="5.3" fill="white" stroke="#285C9D" stroke-width="1.8"/>
+<circle cx="786" cy="136" r="7" fill="#172F40" stroke="white" stroke-width="1.8"/>
+<circle cx="786" cy="61" r="5.3" fill="white" stroke="#285C9D" stroke-width="1.8"/>
+<circle cx="861" cy="211" r="5.3" fill="white" stroke="#285C9D" stroke-width="1.8"/>
+<circle cx="861" cy="136" r="7" fill="#172F40" stroke="white" stroke-width="1.8"/>
+<circle cx="861" cy="61" r="5.3" fill="white" stroke="#285C9D" stroke-width="1.8"/>
+<text x="691" y="217" fill="#627684" font-size="19" font-weight="400" text-anchor="end">10</text>
+<text x="691" y="142" fill="#627684" font-size="19" font-weight="400" text-anchor="end">11</text>
+<text x="691" y="67" fill="#627684" font-size="19" font-weight="400" text-anchor="end">12</text>
+<text x="711" y="248" fill="#627684" font-size="19" font-weight="400" text-anchor="middle">2</text>
+<text x="786" y="248" fill="#627684" font-size="19" font-weight="400" text-anchor="middle">3</text>
+<text x="861" y="248" fill="#627684" font-size="19" font-weight="400" text-anchor="middle">4</text>
+<text x="891" y="68" fill="#172F40" font-size="22" font-weight="650" text-anchor="start">Out</text>
+<text x="891" y="143" fill="#08776B" font-size="22" font-weight="650" text-anchor="start">In</text>
+<text x="891" y="218" fill="#172F40" font-size="22" font-weight="650" text-anchor="start">Out</text>
+</g></svg>

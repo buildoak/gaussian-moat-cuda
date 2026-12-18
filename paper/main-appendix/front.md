@@ -8,7 +8,7 @@ Two complete scans, at $K=36$ and $40$, required $28\,855\,587$ and $2\,689\,814
 
 A crossing can exist beyond the reach of the origin. Starting the annulus at the first integer radius beyond the exact endpoint reported by Tinsman for six-unit jumps, we exhibit a crossing through $62\,636$ distinct primes at width $65\,536$. We give an $841\,805$-byte description of a boundary which allows one to check that its starting prime is unreachable from the origin, independently of either large search.
 
-The accompanying Lean development proves the mathematical reduction and checks explicit examples and coordinate paths. Large negative results rely on complete execution with capacity checks and sampled comparisons. We relate the computations to OpenAI's general finiteness theorem and to the exact endpoints subsequently reported by Tinsman.
+The accompanying Lean development proves the mathematical reduction and checks explicit examples and coordinate paths. A second drawing lets us prove the separation in the last example in the Lean kernel. The negative CUDA scans rely on complete execution with capacity checks and sampled comparisons. We relate the computations to OpenAI's general finiteness theorem and to the exact endpoints subsequently reported by Tinsman.
 
 # Introduction {-}
 
@@ -30,4 +30,6 @@ I spent September and the first week of October trying to explain the whole thin
 
 There is a nice way to read the paper now. Keep his answer in mind when we get to the path at eighty million. Every jump in that path is legal. We can even prove it. The difficulty is getting to the first prime.
 
-Sections 1–3 build up the computation from the rules of the walk. Section 4 gives the proof. Sections 5–7 cover the experiments, subsequent results and what I would try next. The appendices follow individual primes through the implementation, describe checks which caught real mistakes, and connect the argument to its formal proof.
+If you would like to see how the thing works before reading the proof, I would suggest taking a pencil to §3.2.5. You have two pieces of paper to read. After that try moving one of the squares up by just one unit (§3.3). You will have a rather good idea of what I have to prove in §4.
+
+Sections 1–3 build up the computation from the rules of the walk. Sections 5–7 give the experiments, subsequent results and what I would try next. In the appendices we can follow individual primes through the implementation, see which checks caught real mistakes and find the corresponding proofs in Lean.

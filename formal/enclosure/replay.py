@@ -84,9 +84,9 @@ def generate(work, refactor):
     read_back(work, path, rows)
 
 
-def prepare(work):
+def prepare(work, root='Result', allowed=MODULES):
     """Only allow imports from this problem, the fixed library and Std."""
-    pending = ['Result']
+    pending = [root]
     graph, body = {}, {}
     while pending:
         key = pending.pop()
@@ -96,7 +96,7 @@ def prepare(work):
         if key.startswith('TileOp.'):
             src.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(FORMAL / src.relative_to(work), src)
-        imports, names = index(src.read_text(encoding='utf-8'), modules=MODULES)
+        imports, names = index(src.read_text(encoding='utf-8'), modules=allowed)
         graph[key] = [k for k in imports if k != 'Std']
         body[key] = src, names
         pending.extend(graph[key])
@@ -108,7 +108,7 @@ def prepare(work):
     return [body[k] for k in TopologicalSorter(graph).static_order()]
 
 
-def verify(work, order):
+def verify(work, order, label='The enclosure and the walk'):
     want = (FORMAL / 'lean-toolchain').read_text().strip().split(':v')[-1]
     version = subprocess.check_output(['lean','--version'], cwd=FORMAL, text=True).strip()
     require(f'version {want},' in version, f'expected Lean {want}, got {version}')
@@ -135,7 +135,7 @@ def verify(work, order):
         if src.parent == work:
             part.update(counts)
         print('PASS', src.relative_to(work), f'({len(names)})', flush=True)
-    print('The enclosure and the walk', dict(sorted(part.items())))
+    print(label, dict(sorted(part.items())))
     print('With all dependencies', dict(sorted(total.items())))
 
 

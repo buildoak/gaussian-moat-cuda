@@ -13,7 +13,7 @@ I took this destination and a second one from [John Tinsman, Table 3](https://do
 
 Try `python3 -B meeting.py`. We have given the impala a very generous head start. It can begin on **any** prime in the inner collar. We have even allowed it a few composite landing sites. The [search at 34](../direct-annulus/evidence/tip34.json) and the [one at 36](../direct-annulus/evidence/wide36.json) still report the very same last primes as the walks.
 
-| K | Width | Largest squared norm reported from the inner collar | First squared norm in the outer collar |
+| K | Width | Largest norm reported from the inner collar | First norm in the outer collar |
 |---:|---:|---:|---:|
 | 34 | 262,144 | 589,977,476,476,321 | 589,977,486,672,476 |
 | 36 | 600,000 | 4,471,533,702,369,421 | 4,471,533,774,942,784 |
@@ -51,7 +51,7 @@ python3 -B verify.py --k 34
 python3 -B verify.py --k 36
 ```
 
-This reads a single gzip stream. It checks the digest of the decompressed bytes, the length of every jump, the octant, the cap on the squared norm, the primality of every landing, the last two coordinates and the [counts](k34.json). We know the starting point is prime. The primality check uses the first twelve prime bases, with Python's modular exponentiation. The relevant bound is Theorem 1.1 in [Sorenson and Webster](https://doi.org/10.1090/mcom/3134).
+This reads a single gzip stream. It checks the digest of the decompressed bytes, the length of every jump, the octant, the cap on the norm, the primality of every landing, the last two coordinates and the [counts](k34.json). We know the starting point is prime. The primality check uses the first twelve prime bases, with Python's modular exponentiation. The relevant bound is Theorem 1.1 in [Sorenson and Webster](https://doi.org/10.1090/mcom/3134).
 
 For a much faster check and a test that the landings are all different, use a C++17 compiler with 128-bit integers. The C++ code uses [a different set of bases and different arithmetic](../include/independent_moat.hpp). The Python reader still recomputes the geometry and compares all the counts.
 

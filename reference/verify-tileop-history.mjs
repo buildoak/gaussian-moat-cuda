@@ -54,7 +54,7 @@ for (const row of data.events) {
   }
 }
 assert.equal(seen.size,14);
-assert.equal(n,25);
+assert.equal(n,27);
 console.log(network ? 'Verified '+n+' pinned files.' : 'Structure only. Use --online to check GitHub.');
 if (checkEvents) {
   console.log((seen.size-misses.length)+' of '+seen.size+' events visible and matching in the first 100 events per branch.');

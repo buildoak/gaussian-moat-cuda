@@ -1,4 +1,4 @@
-// The sources of Figures 62 and 63 and the page that lets you follow the walk.
+// The sources of Figures 68 and 69 and the page that lets you follow the walk.
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 

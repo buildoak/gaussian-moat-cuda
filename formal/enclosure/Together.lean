@@ -10,7 +10,7 @@ larger computation on the deposited curve.
 -/
 
 namespace TileOp.Enclosure
-open Radial FromRim.Wide Overgraph
+open Radial FromRim FromRim.Wide Overgraph
 
 set_option Elab.async false
 set_option maxRecDepth 4096

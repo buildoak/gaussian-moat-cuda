@@ -1,5 +1,5 @@
 // Two enlargements of the actual enclosure. The two highlighted landing
-// columns in Figure 63 are six and four units west of the same point.
+// columns in Figure 69 are six and four units west of the same point.
 import assert from 'node:assert/strict';
 import {ink,gray,green,blue,red,text,mid,box,line,path,dot,write} from './build.mjs';
 import {walk,lone,west,tip,advance,prime,norm,colour,outline,distance} from '../evidence/runner/data.mjs';

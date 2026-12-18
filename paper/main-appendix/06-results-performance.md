@@ -17,7 +17,7 @@ I first give the results as they stood when the October manuscript was assembled
 
 **A qualification added in December.** Nineteen profiles give a source revision. All nineteen point to versions containing the [same concurrent accesses](https://github.com/buildoak/gaussian-moat-cuda/blob/59c23d623800f6dba793414a18c32c95b944e7af/tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_uf_v2.cu#L50-L60) in the local union–find. The other nineteen record the revision as unknown. We repaired the kernel (Appendix A.2) and repeated the principal experiments. The distinction matters most for a negative. If the old program gives me a path, I can go through it and check every jump. What do I check when it says it could not find one? Appendices D.3–D.4 give the comparisons at $K=36$. Section 6.6 gives a second way to compute an upper bound.
 
-**A suggestion for the reader.** If you have come here from the two farmers, try the first two jumps *between groups* in Appendix D.4. They take you out of a tile and straight back into it. If you have come here from Tsuchimura, try §6.9. We shall try to get his numbers back, run over by $76\,390$ primes and have to account for all of them. For the difference between getting across and getting there, start in §6.4. It takes us almost to the end of this section to get to the first prime in the table there.
+**A suggestion for the reader.** If you have come here from the two farmers, try the first two jumps *between groups* in Appendix D.4. They take you out of a tile and straight back into it. If you have come here from Tsuchimura, try §6.9. We shall try to get his numbers back, run over by $76\,390$ primes and have to account for all of them. For the difference between getting across and getting there, start in §6.4. It takes us almost to the end of this section to get to the first prime in the table there. And if you are wondering what we lost when we threw the primes away, try §7.5.
 
 Table 6.1 gives the principal observations and their costs. All geometries use the full octant, zero offset and $S=256$; $W=R_{\mathrm{outer}}-R_{\mathrm{inner}}$. A positive is the stored `SPANNING` outcome; a negative is `MOAT` after complete ingestion. Evidence grades distinguish checked paths from sampled local reports, as defined in Section 5.
 
@@ -87,17 +87,17 @@ If I keep the radii to myself, we have to find them again. Just two of the searc
 
 ## 6.3. Scale and search outcomes at K40
 
-The selected K40 negative at $R_{\mathrm{inner}}=855\,000\,001$ and $W=262\,144$ processed $2\,689\,814\,835$ tiles, about 93.2 times the lower-K36 workload. It produced and ingested every tile in $2\,362\,351$ columns, with early exit disabled and zero recorded device and host overflow. Its RTX 4090 engine total was $32\,931.843$ s, or $9.148$ hours. Appendix C.4's preserved negative example is this exact execution; its 512 manifested TileOps were independently regenerated during the earlier Section 5 verification.
+The selected K40 negative at $R_{\mathrm{inner}}=855\,000\,001$ and $W=262\,144$ processed $2\,689\,814\,835$ tiles, about 93.2 times the lower-K36 workload. It produced and ingested every tile in $2\,362\,351$ columns, with early exit disabled and zero recorded device and host overflow. Its RTX 4090 engine total was $32\,931.843$ s, or $9.148$ hours. This is the run of 16 May. In October we independently regenerated the 512 sampled TileOps (Appendix C.4).
 
-The scale is work processed over time, not work resident at once. At 256 bytes per report, these tiles represent about $688.6$ GB of logical report payload across the scan. This is a derived cumulative volume, excluding coordinates and protocol overhead, not a measured allocation or a claim that the reports were saved to disk. Slab reuse bounds the simultaneous device workspace, while ordered composition retires old connectivity. The completed run demonstrates this distinction at a workload substantially larger than device memory.
+At 256 bytes apiece the reports alone would fill $688.6$ GB. Where did we put them? We used the same space on the device for one slab after another. And on the host, once we had joined a column to its neighbour, we could throw the old reports away.
 
 Its source is identified as `7ddbc3f25d7f`, but its boundary evidence has the qualification described in Appendix C.4. The original runtime enabled the BZ override for nonsquare K40. The saved postflight pass selects a separate external BZ record that reports clean boundary intervals; selecting that record does not remove the override from the execution. The full counts and sample audit support the detector observation. We have since recomputed both boundary intervals independently using only integers. Each consists of a single number congruent to 3 modulo 4, so neither contains even a lattice norm (Appendix C.4). This resolves the arithmetic question. The original runtime setting remains part of the record.
 
-**I would like to see this one again.** On 17 December I repeated the whole scan with an integer boundary check in the program and no override. Same $2\,362\,351$ columns. Same $2\,689\,814\,835$ tiles. Again a negative, with no reported overflow. It took $31\,018.998$ engine seconds on an RTX 4090. Of the 512 reports I asked the CPU to regenerate, 85 were for tiles it had already been asked to check in May. Appendix C.4 compares the two sets. Even together, they tell us very little about the other $2\,689\,813\,896$ reports.
+**I would like to see this one again.** On 17 December I repeated the whole scan with an integer boundary check in the program and no override. Same $2\,362\,351$ columns. Same $2\,689\,814\,835$ tiles. Again a negative, with no reported overflow. It took $31\,018.998$ engine seconds on an RTX 4090. Of the 512 reports I asked the CPU to regenerate, 85 were already in the May sample. Appendix C.4 compares the two sets. Even together, they tell us very little about the other $2\,689\,813\,896$ reports.
 
 Width was an important search parameter. The selected full negatives moved from $R_{\mathrm{inner}}=979\,500\,000$ at $W=32\,768$, through $940\,625\,000$ at $W=49\,152$, to the wider $262\,144$ cases at $870\,000\,000$ and $855\,000\,001$. The first two are historical detector records with unknown build revisions. This sequence describes chosen successful tests, not a threshold curve: both the graph and the collars change when the annulus moves. It also does not make the total search cost equal to the cost of the final selected negative.
 
-A later attempt at $R_{\mathrm{inner}}=840\,000\,000$, $W=720\,896$ illustrates the missing cost. It eventually returned `SPANNING` after $71\,493.7$ engine seconds, or about $19.86$ hours. Before stopping it ingested $5\,595\,879\,483$ of $7\,263\,478\,353$ active tiles, approximately $77.0\%$ of the grid. It had already produced another $143\,876$ reports beyond the stopping column. This execution retained no detailed profile and no independently checked coordinate path; it is a recorded positive scout outcome, not a certified witness.
+Back in May we also tried $R_{\mathrm{inner}}=840\,000\,000$ and $W=720\,896$. The program eventually returned `SPANNING` after $71\,493.7$ engine seconds, or about $19.86$ hours. Before stopping it ingested $5\,595\,879\,483$ of $7\,263\,478\,353$ active tiles, approximately $77.0\%$ of the grid. It had already produced another $143\,876$ reports beyond the stopping column. We kept neither a detailed profile nor a path we could check independently.
 
 At the same inner radius, the separate $W=786\,432$ attempt reached its external $7\,200$-second limit without a final verdict. Its missing completion counters cannot be treated as a zero-work measurement. Neither attempt superseded the selected $855\,000\,001$ negative with a closer separating shell. Their inclusion matters: a long prefix without a crossing may later become positive, and a timeout establishes neither outcome. Searching is expensive even when the final result table contains only a few successful geometries.
 
@@ -107,7 +107,7 @@ Appendix D preserves the full-scan timing and memory analysis, matched early-exi
 
 There is now a very good use for the path at $80\,000\,000$.
 
-On 8 December 2026 [John Tinsman](https://doi.org/10.20944/preprints202612.0779.v1) posted a preprint reporting the following exact endpoints (v1, Table 3), with a [certificate deposit](https://doi.org/10.5281/zenodo.24600452). His starting prime is $1+i$. For these jump limits adjoining zero gives the same reachable primes. All the primes one jump from zero already belong to the component of $1+i$ (§4 and Appendix F).
+On 8 December 2026 [John Tinsman](https://doi.org/10.20944/preprints202612.0779.v1) posted a preprint reporting the following exact endpoints (v1, Table 3), for which he had [deposited certificates](https://doi.org/10.5281/zenodo.24600452) on 27 November. His starting prime is $1+i$. For these jump limits adjoining zero gives the same reachable primes. All the primes one jump from zero already belong to the component of $1+i$ (§4 and Appendix F).
 
 \begin{center}
 \small
@@ -137,7 +137,7 @@ We have got to squared radius 181. Six lattice sites lie within one jump of $(10
 
 **How do the two computations meet?** Tinsman cites the [May ledger](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/reference/cuda-band-results-ledger.md) for the two large static annuli (his reference 7). The separate software reference 8 leads to the project page. In §3.2 he credits the [GPU sieve in this project](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu#L17-L62), including the split and inert cases, the cutoff at $10\,000$ and the hash and witness table used in the primality test. The underlying test is due to Forišek and Jančina. Our [table header](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/fj64_table.cuh#L1-L4) gives its source. His reported factor of about $3.5$ compares that sieve stage to his own earlier sieve.
 
-His tiles are joined by testing possible jumps at seams. Overlapping radial slabs are matched by prime coordinates. Both ideas occur in our [March draft, §3](https://raw.githubusercontent.com/buildoak/gaussian-moat-cuda/a53ee9f17edcab31fc11314cf2b3bc2756651d42/research/2026-03-23-gpcto-methods.pdf#page=5), the latter as an alternative. The construction developed in the present paper instead identifies ordered components inside the common strip. His adaptive corridors and the work of accounting for every possible escape from a candidate region address a further problem. To give an exact endpoint one needs both a route to that prime and an argument that every route to a more distant prime fails.
+His tiles are joined by testing possible jumps at seams. Overlapping radial slabs are matched by prime coordinates. Both ideas occur in our [March draft, §3](https://raw.githubusercontent.com/buildoak/gaussian-moat-cuda/a53ee9f17edcab31fc11314cf2b3bc2756651d42/research/2026-03-23-gpcto-methods.pdf#page=5), the latter as an alternative. By [2 May](https://github.com/buildoak/gaussian-moat-cuda/blob/8c91a869d228c85ed684cfcba0076cf1627aff17/tiles-maxxing/cpp-campaign-v2/src/compositor.cpp#L196-L204) my two neighbours were already matching ports by their position in a list. Each had made the list for himself, in the very same strip (§3.2.3). His adaptive corridors and the work of accounting for every possible escape from a candidate region address a further problem. To give an exact endpoint one needs both a route to that prime and an argument that every route to a more distant prime fails.
 
 ## 6.5. One more jump
 
@@ -302,9 +302,9 @@ Start again with just the line. In each column colour the sites inside it, recor
 
 This leaves $17\,142\,398$ of the $5\,391\,421\,281$ coloured sites to examine. Reject off-axis norms with a divisor from 2 through 79 or failing the base-two Fermat test of §6.6. All norms here exceed 79. On the axis use the exact rule of §1.1. There remain $689\,311$ possible starting sites and $21\,176\,032$ possible jumps out. **None** of the destinations survives. As in §6.6, it does no harm if a composite survives. It gives the impala an extra chance.
 
-The drawing takes $841\,805$ bytes. Checking it took about seven seconds on one CPU core. The file, a short checker and the details of how we drew it are in `verification/island/`. The checker does not even read the two walks. Membership of their common first prime suffices once we have checked the jumps.
+The drawing takes $841\,805$ bytes. Checking it took about seven seconds on one CPU core. The file, a short checker and the details of how we drew it are in `verification/island/`. The checker does not even read the two walks. Membership of their common first prime suffices once we have checked the jumps. In Appendix F.4 we change the drawing a little and check the separation itself in the Lean kernel.
 
-Can a single square in a drawing this large make any difference? Uncolour $66\,899\,419i$. Leave $66\,899\,423i$ coloured. Both are Gaussian primes. We have made a hole which an impala can cross in a jump of four. A second checker, written in Lean, accepts the original drawing and rejects this one (Appendix F). Can our particular impala get to the hole? It cannot. We can list all eleven primes in the component of the hole. This suggests a peculiar way to repair our proof. Erase ten more primes (Figure 61).
+Can a single square in a drawing this large make any difference? Uncolour $66\,899\,419i$. Leave $66\,899\,423i$ coloured. Both are Gaussian primes. We have made a hole which an impala can cross in a jump of four. A second checker, written in Lean, accepts the original drawing and rejects this one (Appendix F). Can our particular impala get to the hole? It cannot. We can list all eleven primes in the component of the hole. This suggests a peculiar way to repair our proof. Erase ten more primes (Figure 65).
 
 **How big is the island?** At the $43\,533$rd prime of the longer walk we are at $(310,66\,903\,267)$. From here we can get to $(0,66\,903\,163)$ in 91 more jumps. We can now turn back and follow the mirror image of the route. And we have forgotten thirty primes. Go back to the fork at $(892,66\,902\,183)$. Keep the other ending as well. These thirty primes and the 91 on the way to the axis are all different and all new. The whole picture and its reflection meet only on the axis, giving us
 $$
@@ -335,6 +335,8 @@ $$
 primes in this one component. The count depends on the sweep and the primality criterion. The much smaller separation check needs neither.
 
 This is what we bought the impala when we advanced the inner circle by less than one unit beyond the reported reach. We let it choose a new starting point.
+
+What if I give it one jump of $\sqrt{40}$? We got it off the island and landed on one which at six had just four primes (Figure 66). And what about $P$ in Figure 28? Can we actually get there to make the jump to $Q$? See Figure 67.
 
 
 ## 6.9. Can we give Tsuchimura his numbers back?
@@ -573,7 +575,7 @@ Keep the outer circle at $855\,208\,012$. Move the inner one all the way out to 
 
 Look at the second to last jump of the blue walk. From $(-19,-1)$ to $(-14,-2)$ we have lost $714\,812\,316$ in squared distance from the origin. We have had to go inwards. I can offer you as many extra jumps as you like. You will still have to make this one. Try getting into the three primes $(-14,-2),(-10,-4),W$ any other way. The same check gives all the integer inner radii at which we can finish at $W$ with the outer circle fixed as above, from $855\,207\,972$ through $855\,208\,006$ inclusive. Here we are testing the two distance inequalities directly, even when the collars overlap. At $855\,208\,000$ we may already start and finish at $W$ without making a jump. At $855\,208\,007$ we have left $W$ behind.
 
-In these last two experiments we have kept the edges. In the first we changed what it means to have arrived. In the second we changed what it means to be allowed to start.
+At $K=47$ the whole road to $J$ was already there. At 48 the finishing collar reached it. When we moved the inner circle from $855\,207\,971$ to $855\,207\,972$ all 24 primes stayed put. This time it was the starting collar that reached $C$.
 
 
 ## 6.13. Both primes are on my farm
@@ -882,7 +884,7 @@ Start with $E$, the first of the three primes in §6.4. It is $24\,289\,451.959\
 
 Let us try to find a separating annulus. Where would you put the outer circle?
 
-I cannot put it at $24\,289\,457$. Even the last prime I know how to get to is in the outer collar. Try **one unit farther**. Now to get an outer mark I need a squared norm of at least
+I cannot put it at $24\,289\,457$. Even the last prime I know how to get to is in the outer collar. Try **one unit farther**. Now to get an outer mark I need a norm of at least
 $$
 589\,977\,486\,672\,476=N(E)+10\,196\,155.
 $$
@@ -903,7 +905,7 @@ We gave the impala too many starts. We gave it too many places to land. **We got
 
 Here is why the two numbers being equal settles the question, subject to the computation. A walk from zero could not have left our disk. To do so it would first have had to cross the annulus. Suppose you give me a walk from zero to a prime farther out than $E$. Go back along the walk to the last visit strictly inside the inner circle. The very next prime is one of my starts. Every subsequent landing is in my annulus. Fold the walk into the octant. I have allowed every single one of these jumps and still got only as far as $E$. The walk in §6.15 supplies the other inequality.
 
-**Very nice. What about six?** The same recipe gives an outer radius of $66\,869\,534$. The outer collar starts at squared norm
+**Very nice. What about six?** The same recipe gives an outer radius of $66\,869\,534$. The outer collar starts at norm
 $$
 4\,471\,533\,774\,942\,784=N(33\,129\,139,58\,086\,090)+72\,573\,363.
 $$
@@ -948,7 +950,7 @@ Draw a band of width six with your circle down the middle. We have two walks, on
 
 How far back would I have to move the inner circle to get rid of the extra starts? We shall come back to this question in §6.19.
 
-[^two-starts]: The short searches are in `verification/direct-annulus/tips.py`. Their only inputs from the endpoint table are the coordinates. At $K=34$ a jump changes either coordinate by at most five. Keeping a sixth column at a cut adds no edge. For the walk see `verification/direct-walk/guest.py`. Its search starts from a prime seen during the run. The completed sweep over $13\,740\,609\,721\,452$ sites in fact got a little farther, to $(21\,066\,855,63\,464\,338)$. The extra $78\,360$ in squared norm is in the enlarged graph. The walk in the figure is quite sufficient to account for a positive. The distances in the last column are rounded to five places.
+[^two-starts]: The short searches are in `verification/direct-annulus/tips.py`. Their only inputs from the endpoint table are the coordinates. At $K=34$ a jump changes either coordinate by at most five. Keeping a sixth column at a cut adds no edge. For the walk see `verification/direct-walk/guest.py`. Its search starts from a prime seen during the run. The completed sweep over $13\,740\,609\,721\,452$ sites in fact got a little farther, to $(21\,066\,855,63\,464\,338)$. The extra $78\,360$ in norm is in the enlarged graph. The walk in the figure is quite sufficient to account for a positive. The distances in the last column are rounded to five places.
 
 ## 6.17. How far have I got?
 
@@ -970,11 +972,11 @@ $49\,978$ units farther from zero, to the nearest unit. Just under half the jump
 
 **What would you like me to check?** In the deposit there is a file telling me where to put my foot next and another telling me where I cannot put it. I found it very useful to have a go at checking both of them. I wrote two readers. Neither runs the program which produced the files.[^tins-replay]
 
-For the first, give me $1+i$, a little table of displacements and an index into that table for each jump. I add the displacement to the present position, check the jump length and test the new prime. At a join I must get exactly the point from which the next piece sets off. There are 62 pieces in the long walk. If I count each of the 61 meetings only once I get $550\,562\,823$ positions. I have made no attempt to count the number of *different* primes on this walk.
+For the first, start at $1+i$. Look up the next jump in a little table, check its length and test the new prime. At every join the two pieces must agree on where we are. Counting each of the $61$ joins once gives $550\,562\,823$ positions in $62$ pieces. How many *different* primes? I get $550\,363\,361$. Try the first jump in piece 006. It undoes the last jump in piece 005.
 
 **What can I do with a line?** The second set of instructions is for a pencil. Put it at a corner of a lattice square just below the horizontal axis. Move it one unit at a time until you get to the diagonal. For the last example there are $12\,522\,627\,569$ instructions.
 
-Take a lattice point, look to the right and count how often you see the pencil line. If you see it an odd number of times you are inside. Two strokes on the same edge count twice. We only use this rule in a prescribed band of squared norms. Everything below the band is inside and everything from the upper limit on is outside. This is Tinsman's prescription. Now forget the pencil.
+Take a lattice point, look to the right and count how often you see the pencil line. If you see it an odd number of times you are inside. Two strokes on the same edge count twice. We only use this rule in a prescribed band of norms. Everything below the band is inside and everything from the upper limit on is outside. This is Tinsman's prescription. Now forget the pencil.
 
 I have a set of squares. The square at $(1,1)$ is in the set. What was it that I needed in §6.8? I need to know that **no jump on primes can change the colour**. If that is all I check, I may still have a large number of unreachable primes *inside*. Is any of them farther from zero than the last prime of the walk?
 
@@ -997,7 +999,7 @@ $K$ & Positions on walk & Inward jumps & Intervals & Farther squares\\
 \end{tabular}
 \end{center}
 
-To get the last column, go to the right end of an inside interval and walk to the left until the squared norm is small enough or the interval runs out. This part of the work is rather pleasant. In the last example there are three points to check.
+To get the last column, go to the right end of an inside interval and walk to the left until the norm is small enough or the interval runs out. This part of the work is rather pleasant. In the last example there are three points to check.
 
 **One jump would spoil it.** Fix two rows, $t$ units apart, with $t^2\le K$. In the second row take an interval of outside squares. Lengthen it at each end by
 $$
@@ -1009,7 +1011,7 @@ Take the second line of the table. I still had $19\,600\,351$ pairs to look at. 
 
 ![Eleven rows of Tinsman's region at K equal to 26. A and B are local names for the two sites here. The arrow points from an inside square to an outside one. All the dots are primes.](../figures/escape.svg){width=100%}
 
-Three to the left, three up. We can afford a squared length of 26. This costs us 18. We have jumped **out** and got **closer** to the origin. The squared norm has gone down by $4\,187\,832$.
+Three to the left, three up. We can afford a squared length of 26. This costs us 18. We have jumped **out** and got **closer** to the origin. The norm has gone down by $4\,187\,832$.
 
 The landing site has prime norm $1\,011\,005\,817\,421$. I am afraid I have made exactly the same mistake as on the 250th jump in §6.15, with a small variation. This time the impala was standing on the composite.
 $$
@@ -1040,13 +1042,13 @@ I shall need two more entries from our table, 207 and 77. They work.
 
 I have forgotten three more points. The ones in the last column of the table. Where should we look for them on a line twelve and a half billion units long?
 
-Put your pencil on Tinsman's last prime, $(825\,296\,609,125\,815\,370)$. Go straight up one, two and three squares. The squared norms end in 2, 5 and 0.
+Put your pencil on Tinsman's last prime, $(825\,296\,609,125\,815\,370)$. Go straight up one, two and three squares. The norms end in 2, 5 and 0.
 
 So I get the same answer as Tinsman for all six jump lengths. Between them the walks have $597\,684\,171$ positions. The eight jumps at which I had to look at both ends again would fit on the back of an envelope. This last number depends on how I chose to check his answer.
 
 One of the things I like about these files is that Tinsman could have told me next to nothing about how he searched for the walk, or how he knew where to put the pencil down. I could still check his answer. It is precisely the part of a calculation one is entitled to leave out in a certificate that I wanted to put into this paper.
 
-[^tins-replay]: The walks and regions are from J. Tinsman, *Gaussian Prime Moat Certificates, K20–K40*, [Zenodo](https://doi.org/10.5281/zenodo.24600452), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I sampled one walk for Figure 41 and redrew parts of two regions in Figure 42 and Figure 45. See `verification/compare-paths/` and `verification/compare-curves/` for the two readers. For the walks we use the twelve prime bases of Appendix C. For a possible exit, small divisors and the strong test to base two can eliminate sites. Trial division settles the remaining pairs and the last column. For all six values of $K$ use the two compact path archives, the two curve archives and the deposit's `CONTENTS_SHA256.txt`. To put the counts in the table together from the two sets of output files, run `python3 paper/evidence/endpoints.py`.
+[^tins-replay]: The walks and regions are from J. Tinsman, *Gaussian Prime Moat Certificates, K20–K40*, [Zenodo](https://doi.org/10.5281/zenodo.24600452), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I sampled one walk for Figure 41 and redrew parts of two regions in Figure 42 and Figure 45. See `verification/compare-paths/` and `verification/compare-curves/` for the two readers. For the walks we use the first twelve prime bases, as in §6.8. For a possible exit, small divisors and the strong test to base two can eliminate sites. Trial division settles the remaining pairs and the last column. For all six values of $K$ use the two compact path archives, the two curve archives and the deposit's `CONTENTS_SHA256.txt`. To put the counts in the table together from the two sets of output files, run `python3 paper/evidence/endpoints.py`.
 
 ## 6.18. How far apart can two consecutive primes be?
 
@@ -1070,7 +1072,7 @@ $D$ & $33\,128\,500$ & $58\,085\,969$ & $4\,471\,477\,306\,918\,961$ & Yes\\
 \end{tabular}
 \end{center}
 
-I have left out the part of the list between $B$ and $C$. I have left out **nothing** between $A$ and $B$, or between $C$ and $D$. Except at $1+i$ the squared norms are all $1\bmod 4$. Each of the two differences is four. A norm determines at most one prime in our octant (Appendix F).
+I have left out the part of the list between $B$ and $C$. I have left out **nothing** between $A$ and $B$, or between $C$ and $D$. Except at $1+i$ the norms are all $1\bmod 4$. Each of the two differences is four. A norm determines at most one prime in our octant (Appendix F).
 
 The first two primes are more than 34 million units apart. How far apart are they in Tsuchimura's order? If we measure the difference in radius we get
 $$
@@ -1080,7 +1082,7 @@ The same estimates hold for the other pair.
 
 **How did I find them?** I knew two places where I could answer the question in the last column. I could get to Tinsman's last prime. I could not get to any prime in the drawing of §6.8. It was a matter of persuading the two places to come a little closer together.
 
-Start at the last prime and try the jumps in breadth-first order. On arriving at a prime of squared norm $n$, try $n-4$ and $n+4$. If either is an ordinary prime, write it as the sum of two squares and look up the corresponding point in the drawing. On the $14\,716$th prime tried I got the first pair. Another 230 primes and I got the other one, with the tick on the other side.
+Start at the last prime and try the jumps in breadth-first order. On arriving at a prime of norm $n$, try $n-4$ and $n+4$. If either is an ordinary prime, write it as the sum of two squares and look up the corresponding point in the drawing. On the $14\,716$th prime tried I got the first pair. Another 230 primes and I got the other one, with the tick on the other side.
 
 **How little of this calculation do you need?** From the end of our walk of §6.15 make 415 jumps to $(33\,128\,481,58\,085\,960)$. Three to the left and three up will take you to $A$. Come back. Five jumps take you to $D$. For the other two, give me the very same drawing as before and change the point at which you ask me to start. We need neither the maximum of §6.16 nor the pencil line of §6.17.[^opposite]
 

@@ -35,6 +35,11 @@ def examples() -> None:
     print("Which mistakes would change the answer?")
     py(EVIDENCE / "lost-crossing/check.py")
     py(EVIDENCE / "witness-table/replay.py")
+    py(EVIDENCE / "witness-table/letters.py")
+    py(EVIDENCE / "columns/check.py")
+    py(EVIDENCE / "columns/test_check.py")
+    py(EVIDENCE / "columns/detour.py")
+    py(EVIDENCE / "columns/reunion.py")
     py(RELEASE / "repeats.py")
     py(RELEASE / "thirty/check.py", "--check")
     py(VERIFY / "source32/turn/replay.py")
@@ -95,7 +100,8 @@ def pictures() -> None:
     for name in ("letters", "seam"):
         run("node", EVIDENCE / name / "replay.mjs")
     for name in ("four", "errors", "letters", "slide", "seam", "turn", "exit", "finish",
-                 "sieve", "five", "bet", "bypass", "twelve", "runner"):
+                 "sieve", "five", "bet", "bypass", "twelve", "runner", "split",
+                 "witness-table/letters", "columns", "columns/reunion", "handover"):
         run("node", EVIDENCE / name / "build.mjs", "--check")
     run("node", "paper/experiments/build.mjs", "--check")
 

@@ -69,7 +69,7 @@ for (const [i,p] of pages.entries()) {
   const prefix = meta.draft ? 'Draft ' : '';
   check(footer.replace(/\s+/g,' ') === prefix + (i+1), 'Wrong visible folio on page ' + (i+1));
   check(dest.get('page.' + (i+1)) === i+1, 'Missing page destination ' + (i+1));
-  for (const [,caption] of p.matchAll(/^\s*(Figure \d+|Table [6D]\.\d+|Worked example)\.\s/gm)) {
+  for (const [,caption] of p.matchAll(/^\s*(Figure \d+|Table [6D]\.\d+|Worked example|Two farms|Eight jumps)\.\s/gm)) {
     check(!captions.has(caption), 'Repeated caption ' + caption);
     captions.set(caption,i+1);
   }
@@ -131,17 +131,22 @@ check(figurePage === contentsPage + 2 && pages[contentsPage-1].includes('7.5.') 
   labels.get('tileindexnext')?.page === figurePage + 1 &&
   dest.get('experimentlist.2') === figurePage + 1 &&
   labels.get('tilesec:1')?.page === figurePage + 2 &&
-  pages[figurePage-1].includes('Worked example') &&
+  pages[figurePage-1].includes('Worked example') && pages[figurePage-1].includes('Two farms') &&
+  pages[figurePage].includes('Eight jumps') &&
   pages[figurePage].includes('Implementation, checks and proofs'),
   'Check for a split index or orphaned entries.');
 
 const fixed = JSON.parse(read('figure-ids.json'));
+const examples = JSON.parse(read('examples.json'));
+check(Object.keys(examples).length === 3 && meta.figures.filter(f => !f.number).length === 3,
+  'Expected three unnumbered examples.');
 const figures = meta.figures.map(f => {
-  const key = f.number ? 'tilefig:' + f.number : 'tileexample';
-  const label = labels.get(key);
-  const caption = f.number ? 'Figure ' + f.number : 'Worked example';
   const basename = path.basename(f.master);
-  check(f.number ? fixed[basename] === f.number : basename === 'detached-example.svg',
+  const example = examples[basename];
+  const key = f.number ? 'tilefig:' + f.number : example?.id;
+  const label = labels.get(key);
+  const caption = f.number ? 'Figure ' + f.number : example?.caption;
+  check(f.number ? fixed[basename] === f.number : example && tex.includes('\\pageref*{' + key + '}'),
     'Figure identity mismatch for ' + f.master);
   check(digest(f.asset) === f.sha256, 'Figure PDF changed for ' + caption);
   check(label && (!f.number || +label.value === f.number) && captions.get(caption) === label.page,
@@ -155,8 +160,10 @@ check(island && images.length === 1 && +images[0][0] === island.page &&
   images[0].slice(2,8).join(' ') === 'image 1689 1788 rgb 3 8' &&
   Math.min(+images[0][12],+images[0][13]) >= 570, 'Check the single island coverage map.');
 const ids = new Set(figures.map(f => f.number).filter(Boolean));
-check(ids.size === 64 && [...ids].every(n => n>=1 && n<=64), 'Expected Figures 1–64.');
+check(ids.size === 70 && [...ids].every(n => n>=1 && n<=70), 'Expected Figures 1–70.');
 const numbered = figures.filter(f => f.number);
+check(new Set(numbered.map(f => f.label)).size === numbered.length,
+  'Two drawings share a title in the figure index.');
 check(numbered.every((f,i) => i === 0 || f.page >= numbered[i-1].page),
   'Figures out of page order.');
 check(labels.get('tilefig:11')?.page === labels.get('tilefig:12')?.page,

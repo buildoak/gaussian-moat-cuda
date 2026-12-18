@@ -29,7 +29,7 @@ import check
 
 SUPPLEMENTS = ("FarmCorner", "Farm", "ThirtyGeometry", "ThirtyPaths", "ThirtyCuts", "Thirty",
                "Choices", "Distances", "Enclosures", "Shortcut", "Appointment", "Eraser", "Pencil",
-               "Drawing")
+               "Drawing", "Rectangle", "SmallMeeting", "MeetingPrices", "FirstMeeting", "ReadBoth")
 MODULES = re.compile(rf"(?:{check.MODULE.pattern}|(?:Farm|East)(?:Table|Packet|Decode|"
                      rf"Ports|Roots|Sites|Letter)|{'|'.join(SUPPLEMENTS)})")
 
@@ -53,7 +53,7 @@ def generate(work):
 
 def prepare(work):
     """Stage exactly the import closure in a fresh directory."""
-    pending = ["Drawing"]
+    pending = ["ReadBoth"]
     graph, declarations = {}, {}
     while pending:
         key = pending.pop()

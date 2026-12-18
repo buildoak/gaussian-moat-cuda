@@ -1,4 +1,4 @@
-// Figure 61. Find the small component in the plane before folding.
+// Figure 65. Find the small component in the plane before folding.
 import assert from 'node:assert/strict';
 import {ink,green,red,gray,text,mid,path,dot,line,write} from './build.mjs';
 const y0=66899419;
