@@ -52,7 +52,17 @@ DIRECT = {
         "f2df7b2f58088584ad39a6a0cda95a96715081ebd4cf5a31665e2455e0576a92",
         "Forty",
     ),
+    "direct-far40": (
+        "far40.json",
+        "df4a443c64b645c498b8c1c491141a06d77c636a0c5cb183589cde7b9f9bfe81",
+        "FarForty",
+    ),
 }
+FORTY = {"direct-k40", "direct-far40"}
+GUEST36 = (
+    "guest36.json.gz",
+    "49095501626ccd60b4ed44433acffc2725bd0beb94e2ffa8067e0f242f72d6a0",
+)
 WIDE_EDGE = "85c874da5c9fa858aa7765d1335bc46bb5694134ff5b63be66b8ff390b389779"
 JUMPS_PER_PIECE = 256
 # The K40 shared module contains over 37,000 short declarations.
@@ -145,6 +155,30 @@ def divisors(maximum):
     return result
 
 
+def prime_hint(x):
+    """A Miller-Rabin filter for proposing factors. The proof uses Lucas."""
+    if x <= 2 or x % 2 == 0:
+        return x == 2
+    d = x - 1
+    s = 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if a >= x:
+            break
+        z = pow(a, d, x)
+        if z == 1 or z == x - 1:
+            continue
+        for _ in range(s - 1):
+            z = z * z % x
+            if z == x - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def factors(n, primes):
     """Propose a complete factorization of n-1, including repeated factors."""
     x = n - 1
@@ -158,9 +192,7 @@ def factors(n, primes):
             x //= q
         # A cheap hint that we can stop trial division. Every factor must
         # still have a complete recursive primality proof, including x.
-        if x > 1 and all(
-            a == x or pow(a, x - 1, x) == 1 for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
-        ):
+        if x > 1 and prime_hint(x):
             break
     if x > 1:
         yield x
@@ -598,7 +630,7 @@ end TileOp.PaperRoute
 """
 
 
-def forty_endpoint(route):
+def forty_endpoint(route, *, include_bound=False):
     """The final point gives an exact radius even when the jump is irrational."""
     require((route.k, route.ri) == (40, 855_000_001), "wrong K40 shell")
     x, y = route.points[-1]
@@ -617,11 +649,10 @@ def forty_endpoint(route):
         "through_limit",
         "through_integer",
         "decimal",
-        "exact_real",
-        "exact_integer",
-        "beyond_reported40",
-        "under_reported40",
     ]
+    if include_bound:
+        names.extend(("exact_real", "exact_integer"))
+    names.extend(("beyond_reported40", "under_reported40"))
     text = f"""import Crossing
 import TileOp.Sharp40
 import TileOp.WalkSeparation
@@ -661,7 +692,9 @@ theorem decimal :
   · rw [Radius.ratio_sum (by decide) (by decide) (by decide) (by decide)]
     decide
 
-theorem exact_real (upper : Radius.Forty.Wide {m}) {{T : Radius.Bound}}
+"""
+    if include_bound:
+        text += f"""theorem exact_real (upper : Radius.Forty.Wide {m}) {{T : Radius.Bound}}
     (valid : Radius.Gap 40 855000001 T) :
     Radius.Across 40 855000001 T ↔ Radius.Le T (Radius.Forty.endpoint {m}) :=
   Radius.Forty.sharp reached upper (by decide) valid
@@ -671,7 +704,8 @@ theorem exact_integer (upper : Radius.Forty.Wide {m}) {{w : Nat}} (gap : 12 < w)
   Radius.Forty.sharp_width (k := {width}) reached upper
     (by decide) (by decide) (by decide) (by decide) gap
 
-theorem beyond_reported40 :
+"""
+    text += f"""theorem beyond_reported40 :
     ∀ z ∈ {route.points[0]} :: landings, normSq (825296609, 125815370) < normSq z := by
   intro z hz
   exact Int.lt_of_lt_of_le
@@ -691,8 +725,8 @@ theorem under_reported40
 
 def endpoint(route, direct):
     """A prime walk attains this real radius. Maximality needs the upper bound."""
-    if direct == "direct-k40":
-        return forty_endpoint(route)
+    if direct in FORTY:
+        return forty_endpoint(route, include_bound=direct == "direct-far40")
     namespace = "Radius." + DIRECT[direct][2]
     r = route.ri
     width = route.ro - r
@@ -729,7 +763,7 @@ theorem exact_integer (upper : {namespace}.Wide) {{w : Nat}} (gap : 12 < w) :
     return text + "end TileOp.PaperRoute\n", names
 
 
-def verify(route, save, cut=False, count_sites=False, direct=None, reflect=False):
+def verify(route, save, cut=False, count_sites=False, direct=None, reflect=False, *, guest=False):
     if count_sites:
         require(
             len({a * a + b * b for a, b in route.points}) == len(route.points),
@@ -754,11 +788,18 @@ def verify(route, save, cut=False, count_sites=False, direct=None, reflect=False
         extra = joined(route, index, axis, tail)
         print("Short crossing JSON SHA-256", SHORT, flush=True)
         print("Axis JSON SHA-256", DIGEST, flush=True)
+    if direct == "direct-k40":
+        from verify_finishes import DIGEST, endings, exits, final_counts, in_slice
+
+        # Check both input files before the long primality calculation.
+        tails = endings(route)
+        print("Final branches JSON SHA-256", DIGEST, flush=True)
     conditional = threshold(route) if cut else None
     subprocess.run(["lake", "build", "TileOp.Walk"], cwd=FORMAL, check=True)
     subprocess.run(["lake", "env", "lean", "--version"], cwd=FORMAL, check=True)
     if save:
         save.mkdir(parents=True)
+    print(f"Preparing prime certificates for {len(route.points):,} sites", flush=True)
     certs = lucas(route.values)
     print(f"{len(route.points):,} sites, {len(certs):,} distinct Lucas proofs", flush=True)
     manifest = []
@@ -815,28 +856,47 @@ def verify(route, save, cut=False, count_sites=False, direct=None, reflect=False
             text, names = extension(route, count_sites)
             log = write_and_run("Longer", text)
             check_axioms(log, names)
-        if direct:
-            if direct == "direct-k40":
-                subprocess.run(["lake", "build", "TileOp.WalkSeparation"], cwd=FORMAL, check=True)
-            endpoint_module = "TileOp.Sharp40" if direct == "direct-k40" else "TileOp.Sharp"
-            subprocess.run(["lake", "build", endpoint_module], cwd=FORMAL, check=True)
-            print(
-                "Attainment follows from the walk. Maximality assumes the overgraph bound.",
-                flush=True,
+        if guest:
+            from verify_guest import last_two
+
+            subprocess.run(
+                ["lake", "build", "TileOp.WalkExtension", "TileOp.WalkSeparation"],
+                cwd=FORMAL,
+                check=True,
             )
+            text = Path(__file__).with_name("Guest.lean").read_text(encoding="utf-8")
+            names = (
+                "guest_gap",
+                "guest_last",
+                "guest_same",
+                "guest_five",
+                "guest_through",
+                "guest_under_reported",
+            )
+            print("Only the separation conclusion assumes the reported upper bound.", flush=True)
+            check_axioms(write_and_run("Guest", text), names)
+            check_axioms(write_and_run("LastTwo", last_two(route)), ("guest_last_two",))
+        if direct:
+            if direct in FORTY:
+                subprocess.run(["lake", "build", "TileOp.WalkSeparation"], cwd=FORMAL, check=True)
+            endpoint_module = "TileOp.Sharp40" if direct in FORTY else "TileOp.Sharp"
+            subprocess.run(["lake", "build", endpoint_module], cwd=FORMAL, check=True)
+            if direct == "direct-k40":
+                print("The walk to T proves a lower bound for the full shell.", flush=True)
+            else:
+                print(
+                    "Attainment follows from the walk. Maximality assumes the overgraph bound.",
+                    flush=True,
+                )
             text, names = endpoint(route, direct)
             log = write_and_run("Endpoint", text)
             check_axioms(log, names)
-        if direct == "direct-k40" and count_sites:
+        if direct in FORTY and count_sites:
             generic = Path(__file__).with_name("StepCounts.lean").read_text(encoding="utf-8")
             write_and_run("StepCounts", generic)
             log = write_and_run("Steps", step_counts(route))
             check_axioms(log, ("steps", "Counts.append"))
         if direct == "direct-k40":
-            from verify_finishes import DIGEST, endings, exits, final_counts
-
-            tails = endings(route)
-            print("Final branches JSON SHA-256", DIGEST, flush=True)
             subprocess.run(
                 ["lake", "build", "TileOp.WalkDistinct", "TileOp.LastThree"], cwd=FORMAL, check=True
             )
@@ -847,6 +907,39 @@ def verify(route, save, cut=False, count_sites=False, direct=None, reflect=False
             if count_sites:
                 text, names = final_counts(route, tails)
                 check_axioms(write_and_run("FinalCount", text), names)
+                print(
+                    "Bounds for T restrict the walk or its finish to slice 063.",
+                    flush=True,
+                )
+                subprocess.run(["lake", "build", "TileOp.SliceReturn"], cwd=FORMAL, check=True)
+                text, names = in_slice(route)
+                check_axioms(write_and_run("InSlice", text), names)
+                generic = Path(__file__).with_name("Moving.lean").read_text(encoding="utf-8")
+                names = (
+                    "shifted",
+                    "shifted_T",
+                    "shifted_U",
+                    "shifted_maximum",
+                    "shifted_far",
+                    "shifted_finishes",
+                    "shifted_bypass",
+                    "returned_real",
+                    "returned_integer",
+                    "returned_shifted",
+                    "returned_bypass",
+                )
+                check_axioms(write_and_run("Moving", generic), names)
+        if direct == "direct-far40" and count_sites:
+            from verify_peak import peak
+
+            subprocess.run(
+                ["lake", "build", "TileOp.PeakCollar", "TileOp.PeakPair"], cwd=FORMAL, check=True
+            )
+            generic = Path(__file__).with_name("FinalPiece.lean").read_text(encoding="utf-8")
+            write_and_run("FinalPiece", generic)
+            text, names = peak(route)
+            print("Exhaustive lists of finishes assume the masked overgraph bound.", flush=True)
+            check_axioms(write_and_run("Peak", text), names)
         if conditional:
             subprocess.run(["lake", "build", "TileOp.WalkThreshold"], cwd=FORMAL, check=True)
             print("The next negative is a hypothesis. This command does not prove it.", flush=True)
@@ -858,13 +951,25 @@ def verify(route, save, cut=False, count_sites=False, direct=None, reflect=False
     print("SHA-256 of generated Lean source manifest", sha256(hashes).hexdigest())
 
 
+def witness(which):
+    """Select the input file and the SHA-256 of its uncompressed JSON."""
+    if which in HISTORICAL:
+        filename, digest = HISTORICAL[which]
+        return EVIDENCE / "witnesses" / filename, digest
+    if which in DIRECT or which == "guest36":
+        filename, digest = GUEST36 if which == "guest36" else DIRECT[which][:2]
+        return FORMAL.parent / "verification" / "direct-walk" / filename, digest
+    require(re.fullmatch(r"[0-9a-f]{64}", which), "expected a known name or path SHA-256")
+    return EVIDENCE / "release" / "measurements" / (which + ".path.gz"), which
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "which",
         nargs="?",
         default="calibration",
-        help="a historical walk, a direct walk, or a release path's SHA-256",
+        help="a historical walk, a direct walk, guest36, or a release path's SHA-256",
     )
     parser.add_argument("--save", type=Path, help="keep generated Lean source in a new directory")
     parser.add_argument(
@@ -878,21 +983,20 @@ def main():
         help="for calibration, add a theorem conditional on a faithful negative one unit wider",
     )
     args = parser.parse_args()
-    if args.which in HISTORICAL:
-        filename, digest = HISTORICAL[args.which]
-        file = EVIDENCE / "witnesses" / filename
-    elif args.which in DIRECT:
-        filename, digest, _ = DIRECT[args.which]
-        file = FORMAL.parent / "verification" / "direct-walk" / filename
-    else:
-        digest = args.which
-        require(re.fullmatch(r"[0-9a-f]{64}", digest), "expected a known name or path SHA-256")
-        file = EVIDENCE / "release" / "measurements" / (digest + ".path.gz")
+    file, digest = witness(args.which)
     route = read_route(file, digest)
     print("JSON SHA-256", digest, flush=True)
     print("K, inner radius, outer radius", route.geometry, flush=True)
     direct = args.which if args.which in DIRECT else None
-    verify(route, args.save, args.cut, args.count, direct, args.count and digest == WIDE_EDGE)
+    verify(
+        route,
+        args.save,
+        args.cut,
+        args.count,
+        direct,
+        args.count and digest == WIDE_EDGE,
+        guest=args.which == "guest36",
+    )
 
 
 if __name__ == "__main__":

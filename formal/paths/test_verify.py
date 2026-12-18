@@ -21,6 +21,7 @@ from verify import (
     DIRECT,
     EVIDENCE,
     FORMAL,
+    GUEST36,
     HISTORICAL,
     WIDE_EDGE,
     Route,
@@ -28,6 +29,7 @@ from verify import (
     count,
     divisors,
     endpoint,
+    factors,
     island,
     lucas,
     positions,
@@ -39,10 +41,12 @@ from verify import (
     step_counts,
     threshold,
     verify,
+    witness,
 )
 from verify_axis import AXIS, INPUT, joined, read_branch, read_tail
-from verify_finishes import F_INDEX, endings, exits, final_counts
+from verify_finishes import F_INDEX, endings, exits, final_counts, in_slice
 from verify_grid import COLUMNS, INNER, OUTER, SIDE, rows
+from verify_peak import VIA_J, VIA_L, VIA_H, peak
 
 # The six points in the detached example make a crossing at K = 4.
 EXAMPLE = Route(4, 46, 58, [(19, 44), (19, 46), (20, 47), (20, 49), (20, 51), (20, 53)])
@@ -87,8 +91,8 @@ class SourceTests(unittest.TestCase):
                 if source == "release":
                     self.assertRegex(digest, r"^[0-9a-f]{64}$")
                     file = EVIDENCE / "release" / "measurements" / (digest + ".path.gz")
-                elif source in DIRECT:
-                    filename, expected, _ = DIRECT[source]
+                elif source in DIRECT or source == "guest36":
+                    filename, expected = GUEST36 if source == "guest36" else DIRECT[source][:2]
                     self.assertEqual(digest, expected)
                     file = FORMAL.parent / "verification" / "direct-walk" / filename
                 else:
@@ -110,6 +114,7 @@ class SourceTests(unittest.TestCase):
                 else:
                     self.assertEqual(row["proof"], "route")
                     self.assertEqual(args.split()[0], digest if source == "release" else source)
+                    self.assertEqual(witness(args.split()[0]), (file, digest))
                 manifest = row["manifest_sha256"]
                 self.assertRegex(manifest, r"^[0-9a-f]{64}$")
                 self.assertEqual(manifests.setdefault(args, manifest), manifest)
@@ -121,6 +126,14 @@ class SourceTests(unittest.TestCase):
         actual = divisors(2 * (end - 2) ** 2)
         expected = [n for n in range(seam - 100, end) if all(n % q for q in range(2, isqrt(n) + 1))]
         self.assertEqual([p for p in actual if p >= seam - 100], expected)
+
+    def test_carmichael_remainder(self):
+        # At the 3,210th jump of the walk to J a predecessor leads to
+        # 4,920,493. The old Fermat filter stopped too soon on 410,041.
+        n = 4_920_493
+        expected = [2, 2, 3, 41, 73, 137]
+        self.assertEqual(list(factors(n, divisors(n))), expected)
+        self.assertEqual(lucas([n])[n][1], expected)
 
     def test_edge_fork(self):
         folder = EVIDENCE / "release" / "measurements"
@@ -181,6 +194,29 @@ class SourceTests(unittest.TestCase):
             altered.write_bytes(INPUT.read_bytes() + b"\n")
             with self.assertRaisesRegex(ValueError, "wrong axis branch SHA"):
                 read_branch(altered)
+
+    def test_moving_collar(self):
+        filename, digest, _ = DIRECT["direct-k40"]
+        walk = read_route(FORMAL.parent / "verification" / "direct-walk" / filename, digest)
+        u, v, d = endings(walk)
+        t = walk.points[-1]
+
+        def norm(point):
+            return point[0] ** 2 + point[1] ** 2
+
+        def fits(x, y, k):
+            excess = x - y - k
+            return excess <= 0 or excess * excess <= 4 * k * y
+
+        steps = {x * x + y * y for x in range(8) for y in range(8) if (x + y) % 2 == 0}
+        self.assertTrue(steps.isdisjoint(range(41, 50)))
+        for k in range(40, 50):
+            for inner in (854_999_999, 855_000_000):
+                self.assertTrue(fits(norm(walk.points[0]), inner**2, k))
+            self.assertTrue(fits(855_184_848**2, norm(t), k))
+            self.assertFalse(fits(855_184_850**2, norm(t), k))
+            finishes = [p for p in [t, u[-1], v[-1], d[-1]] if fits(855_184_849**2, norm(p), k)]
+            self.assertEqual(finishes, [] if k < 42 else [t] if k < 48 else [t, u[-1]])
 
     def test_alternative_finishes(self):
         filename, digest, _ = DIRECT["direct-k40"]
@@ -262,15 +298,95 @@ class SourceTests(unittest.TestCase):
         self.assertGreater(min(lengths), 0)
         self.assertEqual(max(lengths), 40)
         statement, _ = endpoint(route, "direct-k40")
-        self.assertIn(f"(upper : Radius.Forty.Wide {norms[-1]})", statement)
-        self.assertIn(f"↔ w ≤ {route.ro - route.ri}", statement)
+        self.assertNotIn("Radius.Forty.Wide", statement)
+        self.assertNotIn("theorem exact_integer", statement)
+        self.assertIn(f"(le : w ≤ {route.ro - route.ri})", statement)
+        self.assertEqual(min(x for x, _ in pts), 599_498_562)
+        self.assertTrue(all(x >= 595_312_262 for tail in endings(route) for x, _ in tail))
+        restricted, _ = in_slice(route)
+        self.assertEqual(restricted.count("private theorem right"), 637)
+        self.assertIn("Slice63.Wide (normSq T)", restricted)
+        self.assertIn("Slice63.Residual (normSq D)", restricted)
+        self.assertIn("Crosses Slice63.Prime", restricted)
+        self.assertNotIn("Crosses GPrime", restricted)
         self.assertIn("SeedReach GPrime 40 z → normSq z ≤ normSq", statement)
         with self.assertRaisesRegex(ValueError, "wrong K40 shell"):
             endpoint(EXAMPLE, "direct-k40")
 
+    def test_peak(self):
+        filename, digest, _ = DIRECT["direct-far40"]
+        file = FORMAL.parent / "verification" / "direct-walk" / filename
+        route = read_route(file, digest)
+        self.assertEqual(route.geometry, "40 855000001 855208013")
+        self.assertEqual(route.points[0], (98_285_235, 849_332_104))
+        self.assertEqual(route.points[3210], (98_289_106, 849_338_855))
+        self.assertEqual(route.points[-4], (98_423_875, 849_525_428))
+        self.assertEqual(route.points[-3:], VIA_J)
+        self.assertEqual(min(x for x, y in route.points), 98_285_207)
+        self.assertEqual(max(x for x, y in route.points), 98_424_140)
+        stem = route.points[:-3]
+        self.assertEqual(len(stem), 184_310)
+        self.assertEqual(len(set(route.points + VIA_L + VIA_H)), 184_318)
+
+        def fits(x, y, k):
+            delta = x - y - k
+            return delta <= 0 or delta * delta <= 4 * k * y
+
+        cases = [
+            (VIA_J, 184_312, 44_637, 67_136, 731_380_735_381_615_493, 855_208_013),
+            (VIA_L, 184_312, 44_637, 67_136, 731_380_734_739_382_369, 855_208_013),
+            (VIA_H, 184_313, 44_638, 67_137, 731_380_732_522_367_293, 855_208_011),
+        ]
+        for ending, jumps, full, inward, m, radius in cases:
+            pts = stem + ending
+            lengths = [(x - a) ** 2 + (y - b) ** 2 for (x, y), (a, b) in zip(pts, pts[1:])]
+            self.assertEqual((len(lengths), max(lengths), lengths.count(40)), (jumps, 40, full))
+            self.assertEqual(len(set(pts)), jumps + 1)
+            norms = [a * a + b * b for a, b in pts]
+            self.assertEqual(sum(a > b for a, b in zip(norms, norms[1:])), inward)
+            self.assertGreaterEqual(min(norms), route.ri**2)
+            self.assertEqual(norms[-1], m)
+            self.assertEqual(max(norms), m)
+            self.assertLessEqual(m, 855_208_011**2)
+            self.assertTrue(fits(norms[0], route.ri**2, 40))
+            self.assertTrue(fits(norms[0], 855_000_000**2, 40))
+            self.assertTrue(fits(radius**2, m, 40))
+            self.assertFalse(fits((radius + 1) ** 2, m, 40))
+            for k in range(40, 50):
+                self.assertEqual(fits(855_208_014**2, m, k), ending == VIA_J and k >= 48)
+        body, names = endpoint(route, "direct-far40")
+        self.assertIn("exact_integer", names)
+        self.assertIn("Radius.Forty.Wide 731380735381615493", body)
+        self.assertIn("↔ w ≤ 208012", body)
+        branch, names = peak(route)
+        self.assertIn("above_T", names)
+        self.assertIn("¬ Forty.Wide (normSq LastFour.T)", branch)
+        self.assertIn("sites.length = 184318", branch)
+        self.assertIn("PeakPair.Residual (normSq H)", branch)
+        self.assertIn("theorem shifted_flip", branch)
+        route.points[-3:] = VIA_L
+        with self.assertRaisesRegex(ValueError, "wrong last three jumps"):
+            peak(route)
+
+    def test_guest36(self):
+        route = read_route(*witness("guest36"))
+        self.assertEqual(route.geometry, "36 66607390 66869534")
+        self.assertEqual(len(route.points), 280_810)
+        self.assertEqual(route.points[0], (12_421_548, 65_438_905))
+        self.assertEqual(route.points[-1], (12_460_245, 65_698_378))
+        reported = 58_086_090**2 + 33_129_139**2
+        norms = [a * a + b * b for a, b in route.points]
+        self.assertEqual([i for i, n in enumerate(norms) if n > reported], [280_808, 280_809])
+        self.assertEqual(norms[-1], max(norms))
+        self.assertEqual(norms[-1] - reported, 874_921_488)
+        self.assertEqual(route.ro**2 - norms[-1], 86_247)
+        self.assertEqual(isqrt(norms[-1]) + 6 - route.ri, 262_149)
+        with self.assertRaisesRegex(ValueError, "known name"):
+            witness("guest36.json.gz")
+
     def test_direct_tips(self):
         for name, (filename, digest, label) in DIRECT.items():
-            if label == "Forty":
+            if label in {"Forty", "FarForty"}:
                 continue
             with self.subTest(walk=name):
                 file = FORMAL.parent / "verification" / "direct-walk" / filename
@@ -488,6 +604,24 @@ example : Tally 80000000 80015788 256 0 1 63 :=
             self.assertNotIn("Lower36Negative", (save / "Crossing.lean").read_text())
             self.assertIn("Lower36Negative", (save / "Separation.lean").read_text())
             self.assertIn("3 ≤ B", (save / "Count.lean").read_text())
+
+    def test_first_landing_beyond_reported(self):
+        from verify_guest import last_two
+
+        # Repeat two of the four final primes, then pass the reported radius.
+        a, b = (12_460_245, 65_698_366), (12_460_244, 65_698_371)
+        c, d = (12_460_249, 65_698_374), (12_460_245, 65_698_378)
+        route = Route(36, 66_869_517, 66_869_539, [a, b, a, b, a, b, c, d])
+        certs = lucas(route.values)
+        extra = last_two(route, jumps=4)
+        good = dict(sources(route, certs, jumps=4))
+        good["LastTwo"] = extra
+        self.check(good)
+        # This is still a legal crossing. It now exceeds the distance on jump 2.
+        route.points[2] = c
+        bad = dict(sources(route, certs, jumps=4))
+        bad["LastTwo"] = extra
+        self.check(bad, "LastTwo")
 
     def test_bad_lucas_base(self):
         files = variants()

@@ -257,6 +257,58 @@ The two crossing proofs use only the saved points. We can ask whether
 the impala could get to the first point from zero without taking any
 position on the reported upper bound either.
 
+## How long can I hide the lift?
+
+This time let me put the impala **inside** the reported distance,
+at $(12{,}421{,}548,65{,}438{,}905)$. You get to see its distance
+from zero after each jump. When does that one number give me away?
+
+For 280,807 jumps the impala stays within the distance in Table 3.
+On jump 280,808 it goes five units to the right and three up.
+It has just passed the reported endpoint. There is one jump left.
+
+![The last two landings exceed the reported distance.](../../paper/figures/guest.svg)
+
+The [four dots in the drawing](../TileOp/Guest.lean) are enough
+to check the last three jumps. To check how we got there, give Lean
+[all 280,810 coordinates](../../verification/direct-walk/guest36.json.gz).
+Allow many hours for this one. There are 1,097 pieces and 734,662
+primality proofs.
+
+```sh
+python3 -B paths/verify.py guest36
+```
+
+The generated `LastTwo.lean` answers the question in the heading.
+`guest_last_two` splits the list of landings after jump 280,807.
+It checks the start and **every** dot in that first part against
+the reported distance. Both remaining dots lie farther out. This
+comparison uses the coordinates from Table 3 as a ruler. It would
+remain true even if a path from zero were found to go farther.
+
+I started with circles of radii 66,607,390 and 66,869,534. Take the
+last prime, $(12{,}460{,}245,65{,}698{,}378)$, and square its distance
+from zero. We missed the outer circle by
+
+$$
+66{,}869{,}534^2 - 4{,}471{,}534{,}577{,}290{,}909 = 86{,}247
+$$
+
+in **squared** distance. Can I move the circle out by six? Now the
+inner edge of its collar is exactly at the old circle. We fall short
+by those same 86,247. Move it by five and we are in.
+
+In [the proof for the full walk](Guest.lean), `guest_five` gives
+width **262,149** with the very same jumps. The theorem `guest_last`
+puts the limit on what this one last dot can do. A different route
+could get farther.
+
+Where did I need the reported upper bound? Only in
+`guest_under_reported`. If the impala could have got to **any** dot
+of this walk from zero, it could then follow the walk to the end.
+The final squared distance exceeds the reported maximum by 874,921,488.
+The crossing proof itself uses no such upper bound.
+
 ## Did we visit 10,333 different primes?
 
 The impala could spend the whole day jumping between the same two dots.
@@ -357,7 +409,10 @@ we check the totals after each piece and then join the pieces.
 python3 -B paths/verify.py direct-k40 --count
 ```
 
-Allow several hours. Each of the 162,856 points gets a primality proof.
+Allow several hours. The first long pause comes before `Checking Shared`.
+Python is preparing 502,389 Lucas certificates. Lean then checks the
+ones used by several pieces, followed by the 637 pieces of the walk.
+Each of the 162,856 points gets a primality proof.
 The last one has squared norm $M=731{,}341{,}114{,}997{,}289{,}961$. So how
 wide a shell can this walk cross?
 
@@ -376,8 +431,8 @@ The theorem `decimal` places this width strictly between 184,847.915494814941
 and 184,847.915494814942.
 The exact expression and every smaller width with disjoint collars
 admit a crossing. In particular that gives us all integer widths from
-13 to 184,847. The converses in `exact_integer` and `exact_real`
-need the independent upper bound `Radius.Forty.Wide`.
+13 to 184,847. Could another walk get farther? Keep that question
+in mind.
 
 The whole walk lies outside the radius of $(825{,}296{,}609,125{,}815{,}370)$
 in [Tinsman’s Table 3](https://doi.org/10.20944/preprints202612.0779.v1).
@@ -457,9 +512,184 @@ same table. [FinalPiece.lean](FinalPiece.lean) proves the argument.
 None of these positive statements requires a completed scan. To rule
 out other possible finishes we would need an upper bound.
 
+## Give the impala longer legs
+
+Leave the two circles at radii 855,000,000 and 855,184,849. We moved
+the first one inwards by one and the second outwards by one.
+
+Now let $K$ run from 40 to 49. How many extra jumps become legal
+between the primes in this shell?
+
+**Zero.** Out here all the norms are odd. That makes the squared
+length of a jump even. Try making 42, 44, 46 or 48 out of two squares.
+
+So we should get the same answer ten times, right?
+
+Take the very last point $T$ of the long walk. Its distance from the
+outer circle is about 6.409. The square of that distance is between
+41 and 42. Now take $U$. Its squared distance from the circle lies
+between 47 and 48. We get the following table just by looking at
+these two dots.
+
+| $K$ | Which of $T$ and $U$ are in the outer collar? |
+| ---: | --- |
+| 40, 41 | Neither |
+| 42 through 47 | $T$ |
+| 48, 49 | Both |
+
+The first prime of the walk is still in the inner collar. In fact,
+move the inner radius in by **one more** unit to 854,999,999. That
+same prime is still close enough even at $K=40$.
+
+All the positive answers follow from the walks. At 40 and 41 the
+walk to $T$ still works if we put the outer circle back at
+855,184,848. At 48 and 49 we can cross at 855,184,849 even after
+deleting the jump from $P$ to $A$.
+
+Could a completely different dot finish the job?
+
+Let me tell you where I had been looking. Fold the plane into the
+octant $0 \le x \le y$. Draw a vertical line at $x=595{,}312{,}262$.
+Keep the line and everything to its right. This is slice 063.
+The smallest $x$ on our original walk is 599,498,562. Even if
+I forbid the impala to cross that line, all four walks still work.
+
+Now I can ask a much more precise question. Stay in this slice **at
+every jump**, including the first and the last dot. Which dots let
+me finish?
+
+Go back to the original wide scan of this slice. Leave $T,U,V$
+in the graph. Skip them only when recording the largest squared norm
+reached from the inner collar.
+
+**If** that maximum is at most $N(D)$, the table gives **all** the
+possible finishes in the slice at 855,184,849. In particular, at
+$K=47$ every crossing in the slice must use $P \to A$. At 48 we can
+omit it. [SliceCollar.lean](../TileOp/SliceCollar.lean) gives the
+argument. See `shifted_finishes` and `shifted_bypass` in
+[Moving.lean](Moving.lean) for the application to these walks.
+
+At the original inner radius, the generated file `InSlice.lean`
+checks the cut on $x$ for all the points. The theorem `slice_integer`
+takes the upper bound `Slice63.Wide` at $N(T)$ and gives 184,847
+as the largest integer width in this slice. If I also bound the
+remaining points by $N(D)$ as above, `slice_finishes` gives exactly
+$T,U,V$ at widths 184,846 and 184,847.
+
+Here is a slightly nastier question. What if I let it start
+**anywhere** on the inner collar? It can wander out of the slice,
+go wherever it likes in the shell and come back. All I ask is
+that the last dot is in 063.
+
+How far right can a single jump take it? Six columns. So every
+walk that enters from the left lands in one of
+$x=595{,}312{,}262,\ldots,595{,}312{,}267$.
+In the original wide graph, bound the largest norm one can reach
+from the inner collar on a walk that touches those columns.
+If this second bound is also at most $N(D)$, the same list of
+finishes on the right survives.
+
+[SliceReturn.lean](../TileOp/SliceReturn.lean) gives this argument.
+[Cuts40.lean](../TileOp/Cuts40.lean) shows how the check at the
+join of 062 and 063 supplies the extra bound, assuming no local
+component touches both sides of a slice. In `Moving.lean` look at
+`returned_integer` for widths 184,846 through 262,144 and
+`returned_real` for outer radii past $\sqrt{N(D)}+\sqrt{40}$ up
+to 855,262,145. After moving the circles, `returned_shifted`
+and `returned_bypass` give the two changes at 42 and 48, still
+requiring only the **last** point to be on the right.
+
+Can I erase the vertical line and keep the conclusion?
+
+## Another 23,165 units
+
+No. Open [this other walk](../../verification/direct-walk/far40.json).
+Its first dot is $(98{,}285{,}235,849{,}332{,}104)$. Same inner
+circle. Same impala. **184,312 jumps** later it lands on
+
+$$
+J=(98{,}423{,}873,849{,}525{,}442).
+$$
+
+Its squared norm is 731,380,735,381,615,493. Add one jump to the
+distance from zero. Subtract the inner radius. You get
+
+$$
+\sqrt{N(J)}+\sqrt{40}-855{,}000{,}001 =
+208{,}012.409156635343\ldots
+$$
+
+So much for 184,847 as an upper bound on the whole shell.
+The theorem `above_T` in the generated `Peak.lean` disproves the
+corresponding upper bound on the larger graph. One actual walk
+is enough to do that.
+
+```sh
+python3 -B paths/verify.py direct-far40 --count
+```
+
+This command checks 720 pieces. Allow several hours. If you would
+like to see what a difference a few jumps can make, you only need
+the last piece.
+
+Stop **three jumps** before $J$. We are at
+$(98{,}423{,}875,849{,}525{,}428)$. Take the first row below and
+you get my original ending. Try either of the other two rows.
+Everything in the table is an offset from $J$, including the
+starting dot $(2,-14)$.
+
+| From $(2,-14)$ | First landing | Second | Third | Fourth |
+| --- | --- | --- | --- | --- |
+| To $J$ | $(0,-10)$ | $(-3,-5)$ | $(0,0)$ | |
+| To $L$ | $(7,-11)$ | $(11,-7)$ | $(14,-2)$ | |
+| To $H$ | $(7,-11)$ | $(11,-7)$ | $(17,-9)$ | $(20,-4)$ |
+
+| Finish | Attained width, approximately | Jumps | Of squared length 40 | Inward |
+| --- | ---: | ---: | ---: | ---: |
+| $J$ | 208,012.409156635 | 184,312 | 44,637 | 67,136 |
+| $L$ | 208,012.033673058 | 184,312 | 44,637 | 67,136 |
+| $H$ | 208,010.737488352 | 184,313 | 44,638 | 67,137 |
+
+We can finish at $J$ or $L$ at width 208,012. How much room did
+we have to spare on the walk to $L$? About **one thirtieth of a
+unit**. At width 208,010 all three work. We can even push that
+circle out to $\sqrt{N(H)}+\sqrt{40}$ and keep all three.
+
+Count the primes. The walk to $J$ has 184,313 of them. The other
+endings add $3+4-2=5$. We now have at least **184,318 distinct
+Gaussian primes** in one component. Each of these statements
+can be checked from the coordinates alone.
+
+What would it take to say **only** $J$ and $L$ can finish at
+208,012? Keep both of them as possible landings. Skip them when
+recording the largest squared norm. This time we have to do it
+for the **whole octant**. If all the other points reached in the
+larger graph have norm at most $N(H)$, here is what follows.
+
+* At integer widths 208,011 and 208,012 the only finishes in
+  the folded octant are $J$ and $L$. No larger integer width works.
+* Put the outer circle at $\sqrt{N(L)}+\sqrt{40}$. Both points
+  still work. At $\sqrt{N(J)}+\sqrt{40}$ only $J$ works.
+
+[PeakPair.lean](../TileOp/PeakPair.lean) spells out the assumption
+as `Residual`. The generated `Peak.lean` applies it in
+`integer_finishes` and `real_finishes`. If we only want the largest
+radius, we can get by with a weaker assumption. Bound every
+reachable norm in that graph by $N(J)$. That is the `Radius.Forty.Wide`
+argument of `exact_integer` and `exact_real` in the generated
+`Endpoint.lean`.
+
+One more experiment. Put the circles at 855,000,000 and 855,208,014.
+Change $K$ from 47 to 48. Again we add zero edges. Yet at 48,
+$J$ is close enough to the circle and we have a crossing. At 47,
+$J$ falls short. **If** the whole graph has the upper bound at $N(J)$,
+nobody else can make it either. See
+[PeakCollar.lean](../TileOp/PeakCollar.lean) and `shifted_flip`.
+
 ## What's inside
 
-The prime $N$ above is a good place to start. We have
+Take the very first dot in the calibration file. Its norm is the
+prime $N$ from the top of this page. We have
 
 $$
 N-1=2^2\cdot61\cdot622123\cdot42161293.
@@ -477,6 +707,37 @@ primes on the right, recursively down to 2. Lean proves the criterion
 in [PrimeCertificate.lean](../TileOp/PrimeCertificate.lean). Python finds
 the factors and proposes bases. A wrong proposal cannot establish a theorem.
 The prime generation routine in the CUDA code is never called.
+
+### A factor that got me stuck
+
+On the walk to $J$, go to landing 3,210. The theorem `step3210`
+puts us at $(98{,}289{,}106,849{,}338{,}855)$. Its norm is
+731,037,238,970,990,261. We need to certify a prime factor of
+that number minus one. Then a prime factor of **that** number
+minus one. Three levels down we get
+
+$$
+4{,}920{,}493-1=2^2\cdot 3\cdot 410{,}041.
+$$
+
+I used a shortcut when looking for the factors. Take the first
+twelve primes, from 2 to 37. Raise each one to the power 410,040
+modulo 410,041. If all twelve answers are one, try treating the
+remaining factor as a prime.
+
+All twelve answers were one.
+
+$$
+410{,}041 = 41 \cdot 73 \cdot 137.
+$$
+
+The shortcut made the program go looking for a Lucas certificate
+that could never exist. It stopped. Now a stronger test tells the
+program to keep dividing. You can check the twelve answers and
+the complete proof for this one dot in
+[Twelve.lean](../TileOp/Twelve.lean).
+
+### Put the pieces together
 
 Now open a generated `Piece0.lean`. The list `xs0` gives the landing
 sites in order. The first site is a separate argument. At most 256 jumps

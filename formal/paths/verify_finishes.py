@@ -358,3 +358,83 @@ theorem larger_cap {{bound : Nat}} (h : Background.ComponentBound GPrime 40 boun
             "larger_cap",
         ),
     )
+
+
+def in_slice(route):
+    """Check every landing against the left boundary of the final slice."""
+    blocks = (len(route.points) - 2) // JUMPS_PER_PIECE + 1
+    ids = range(blocks)
+    pieces = "\n".join(
+        f"private theorem right{i} : Slice63.Stays xs{i} := accepted rfl" for i in ids
+    )
+    joined = balanced(
+        [f"right{i}" for i in ids], lambda a, b: f"(Slice63.stays_append.mpr ⟨{a}, {b}⟩)"
+    )
+    text = f"""import FinalCount
+import TileOp.Slice63
+
+namespace TileOp.PaperRoute
+open Radial LastFour LastMetre LastThree Overgraph.Radius
+set_option maxRecDepth 4096
+set_option maxHeartbeats 2000000
+
+private def onRight (z : Point) : Bool := decide (Slice63.left ≤ z.1)
+
+private theorem accepted {{xs : List Point}} (yes : xs.all onRight = true) :
+    Slice63.Stays xs :=
+  fun z mem => of_decide_eq_true (List.all_eq_true.mp yes z mem)
+
+{pieces}
+
+theorem stays : Slice63.Stays landings :=
+  {joined}
+
+theorem stays_F : Slice63.Stays throughF := by
+  have yes := stays
+  rw [prefix_F] at yes
+  exact (Slice63.stays_append.mp yes).1
+
+theorem stays_U : Slice63.Stays (throughF ++ viaU) :=
+  Slice63.stays_append.mpr ⟨stays_F, Slice63.U_stays⟩
+
+theorem stays_V : Slice63.Stays (throughF ++ viaV) :=
+  Slice63.stays_append.mpr ⟨stays_F, Slice63.V_stays⟩
+
+theorem stays_D : Slice63.Stays (throughF ++ viaD) :=
+  Slice63.stays_append.mpr ⟨stays_F, Slice63.D_stays⟩
+
+"""
+    names = ["stays", "stays_F", "stays_U", "stays_V", "stays_D"]
+    for z in "TUVD":
+        path = "route" if z == "T" else f"path_{z}"
+        proof = "stays" if z == "T" else f"stays_{z}"
+        names.append(f"slice_{z}")
+        text += f"""theorem slice_{z} : Slice63.Reached {z} :=
+  Slice63.reached_of_walk {path} (Slice63.stays_cons.mpr ⟨by decide, {proof}⟩)
+    (by decide) (by decide)
+
+"""
+    text += """theorem slice_real (bound : Slice63.Wide (normSq T))
+    {R : Bound} (gap : Gap 40 855000001 R) :
+    (∃ z, Slice63.Ends R z) ↔ Le R (sum (normSq T) 40) :=
+  Slice63.sharp bound slice_T gap
+
+theorem slice_integer (bound : Slice63.Wide (normSq T))
+    {w : Nat} (gap : 12 < w) :
+    (Crosses Slice63.Prime 40 855000001 (855000001 + (w:Int)) ↔ w ≤ 184847) ∧
+    (Slice63.Without (855000001 + (w:Int)) ↔ w ≤ 184847) ∧
+    (Crosses Slice63.Outside 40 855000001 (855000001 + (w:Int)) ↔ w ≤ 184847) :=
+  Slice63.widths bound slice_T gap
+
+theorem slice_bypass (bound : Slice63.Residual (normSq D))
+    {R : Bound} (gap : Gap 40 855000001 R) :
+    Slice63.Bypass R ↔ Le R (sum (normSq U) 40) :=
+  Slice63.sharp_bypass bound slice_T gap
+
+theorem slice_finishes (bound : Slice63.Residual (normSq D))
+    {w : Nat} (high : 184845 < w) {q : Point} :
+    Slice63.Ends (ratio (855000001+(w:Int)) 1) q ↔ Listed q ∧ w ≤ 184847 :=
+  Slice63.integer bound slice_T high
+
+"""
+    return checked(text, [*names, "slice_real", "slice_integer", "slice_bypass", "slice_finishes"])
