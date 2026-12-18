@@ -55,6 +55,8 @@ def examples() -> None:
     py(VERIFY / "compare-curves/check.py", "--receipt-only")
     py(VERIFY / "compare-curves/pairs.py")
     py(VERIFY / "compare-curves/test_below.py")
+    py("formal/enclosure/quick.py")
+    py("formal/enclosure/test_quick.py")
     py(EVIDENCE / "endpoints.py")
 
 
@@ -93,7 +95,7 @@ def pictures() -> None:
     for name in ("letters", "seam"):
         run("node", EVIDENCE / name / "replay.mjs")
     for name in ("four", "errors", "letters", "slide", "seam", "turn", "exit", "finish",
-                 "sieve", "five", "bet", "bypass", "twelve"):
+                 "sieve", "five", "bet", "bypass", "twelve", "runner"):
         run("node", EVIDENCE / name / "build.mjs", "--check")
     run("node", "paper/experiments/build.mjs", "--check")
 

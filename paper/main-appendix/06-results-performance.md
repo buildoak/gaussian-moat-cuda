@@ -169,7 +169,13 @@ As for $T$, it has exactly one prime neighbour. We have just come from it. The a
 
 ![One more jump. Offsets are measured from the old endpoint $P$. The two circles have radius six about $P$ and $T$. The enlargement shows the eight lattice sites within six of $P$ that reach the outer collar at width $15\,787$. Only $T$ is prime. At $15\,788$ only $C$ is far enough, and its norm is a multiple of five. Neither statement excludes a different route.](../figures/last-jump.svg){width=100%}
 
-**To rule those out we have to go back to the whole annulus.** The first attempt to do this at $15\,788$ ran out of the memory we had allowed it. In asking for a possible route I had made the program remember exactly the sort of history I had spent the better part of §3 teaching it to forget. Appendix D.4 describes the remedy. The full scan of $15\,450\,740$ tiles then gave a negative. It passed the 512-tile audit.
+**To rule those out we have to go back to the whole annulus.** By the way, where did I get the coordinates of these $10\,332$ jumps? I have taken some pains to leave them out of the 256 bytes.
+
+At $15\,787$ we kept $54\,719\,679$ joins between groups. Following 189 of them took us to 157 farms. We went back to those farmers, generated their primes again and looked for a walk on that little piece of land. We shall have occasion to go back to it once more.
+
+At $15\,788$ we ran out of the 40 GiB I had allowed the program. In asking for a possible route I had made it remember exactly the sort of history I had spent the better part of §3 teaching it to forget. There was a rather obvious question to ask first. Was there a walk to print?
+
+So we did the ordinary scan, keeping the joins on a second pass only in the event of a positive (Appendix D.4). At $15\,788$ the full scan of $15\,450\,740$ tiles gave a negative. It passed the 512-tile audit.
 
 This time we can say something about *every* integer width, subject to the faithful execution of that negative. For fixed inner radius $80\,000\,000$ and integer $W>12$,
 $$
@@ -801,7 +807,7 @@ I should like to mend both walks. You may change only the one landing. You may u
 
 Three to the right and one down. On repeating the searches with the full tests, both make this correction. We have 195 and 188 jumps again. I would have had some difficulty detecting the error from a table giving just the number of jumps.
 
-What else was wrong with the shorter walk? Jump number $6\,147\,977$. I got a little farther this time.
+Back to our proposal with $29\,341\,097$ jumps. What else was wrong with it? Jump number $6\,147\,977$. I got a little farther this time.
 $$
 10\,618\,165^2+18\,503\,182^2=8\,709\,317\cdot52\,255\,897.
 $$
@@ -1154,7 +1160,7 @@ How much of the outside is there closer to zero than $P$?
 
 $31\,667$ lattice points.
 
-This took me a little by surprise. We were talking about trillions of sites a few pages ago. We can ask for a few more. Go as far as $Q$, including $Q$ itself. This gives $31\,977$ squares. Go on to the next integer radius, $66\,294\,379$. Now we have 386 short intervals of the rows of the drawing. Of the $32\,144$ squares in these intervals, $1\,030$ contain primes.
+This took me a little by surprise. We were talking about trillions of sites a few pages ago. We can ask for a few more. Go as far as $Q$, including $Q$ itself. This gives $31\,977$ squares. Go on to the next integer radius, $66\,294\,379$. Now we have 386 short intervals of the rows of Tinsman's drawing. Putting the smaller coordinate first again turns these rows into columns. Of the $32\,144$ squares in these intervals, $1\,030$ contain primes.
 
 ![Two windows on the outside of Tinsman's line. The centres of the shaded squares have norm at most $66\,294\,379^2$. At right we have cropped the picture but kept all eight primes. Five blue dots and the two hollow ones form a whole component. The hollow ones are past the cutoff. Neither red prime has a neighbour.](../figures/below.svg){width=100%}
 
@@ -1194,6 +1200,10 @@ $575\,161$ & $66\,294\,373$ & 62 & $P$, $Q$\\
 
 There are just 81 different primes in the third column, counting each one once in our octant. The fourth column gives all possible starts even if we allow the impala to leave the octant on its way across.
 
+**What became of the second prime?** You may have wondered why I picked it, of all the $1\,028$ I could have tried. The nearest prime to zero cannot move. The next nearest can go as far as any of them.
+
+In Appendix F.9 I give you the road. If you have followed me this far you can save yourself a little work. Somewhere on this road I have made two jumps where one would have done. Where?
+
 **What about the two points we asked the computer to keep?** Put the pencil away. For the rest of this section you can put Tinsman's files away as well.
 
 We tried $31\,370\,154\,358\,687$ lattice sites and kept $1\,108\,645\,094\,150$ of them, allowing composites as in §6.6. There were $2\,909\,834$ jumps across the 23 cuts between the pieces. On putting the pieces together, $712\,710$ of these jumps joined groups which were still separate. Here are the two answers, with the smaller coordinate first.
@@ -1219,7 +1229,7 @@ Let us finish the exercise with the circles in §6.16. I can now start at $66\,2
 
 [^inwards]: The radius used to choose the width comes from the least value of four times the squared distance at a corner of the line, $17\,579\,641\,734\,098\,170$. I used half the square root. Only the size of the region to search depends on this choice. See `verification/direct-annulus/wide36.py` and, for the path on primes, `verification/direct-walk/inlet.py`.
 
-[^list]: In `verification/compare-curves/`, `below.cpp` intersects the outside intervals of the rows with the disk of radius $66\,294\,379$. The result is `below.txt`, in the coordinate order of this section. The other calculation, `below.py`, checks the primes and exhausts the 55 components. It uses the same twelve bases as the walk checker. For the first prime of the list the complete calculation is also in Lean. This argument requires the check of Tinsman's region. It does not require his walk.
+[^list]: In `verification/compare-curves/`, `below.cpp` intersects the outside intervals of the rows with the disk of radius $66\,294\,379$. The result is `below.txt`, in the coordinate order of this section. The other calculation, `below.py`, checks the primes and exhausts the 55 components. It uses the same twelve bases as the walk checker. We can also check the count in the intervals, the upper bound and a walk attaining it in Lean (Appendix F.9). To pass from these intervals to the entire annulus requires the check of Tinsman's region. It does not require his walk.
 
 [^origin-trip]: See `verification/origin-walk/`. The jump from zero to $1+i$ is understood throughout this section. We check the landing coordinates and squared jump lengths directly. For the off-axis norms the two checkers use different sets of bases. On the axis they check the coordinate and its residue modulo four. Appendix F separates what was proved about these files from what was computed.
 

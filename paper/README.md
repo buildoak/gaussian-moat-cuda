@@ -34,6 +34,8 @@ For the independent check of all six of Tinsman's answers in §6.17, start with 
 
 In §6.19 we turn around. Start near an outer circle and try to get in. [Choose a starting prime](evidence/bet/) and move the other circle one unit at a time. I know which prime you need for width 575,162 even if I have never seen your walk.
 
+One last exercise in Appendix F. The nearest prime on the list doesn't have a neighbour. The next nearest can get to 86,868 other primes. [Try erasing one landing](evidence/runner/) on the way to the farthest one. Then [check that you can't do any better](../formal/enclosure/price/).
+
 Or start with §6.15. [Give me four bytes.](evidence/bypass/) I’ll show you one of 4,245,696,000 shortest walks around a single bad dot. The next picture in the paper explains why it cost just one extra jump on the long road from zero.
 
 ## What can I check right now?

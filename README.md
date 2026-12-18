@@ -59,6 +59,7 @@ I use **K** for the square of the longest jump. A crossing means that *some* pri
 | 36 | What if I start at 72,739,560? | [32,752 units.](verification/direct-annulus/) The May run tested 32,768. |
 | 36 | Can I find a long walk just beyond the reported reach of the origin? | [62,636 primes.](verification/island/) I can also give you a small boundary to check why the impala can't use this path. |
 | 36 | I’ll give you a ring 575,162 units wide. Can I predict where you will start? | [One prime will do.](paper/evidence/bet/) Take one unit off the width and you can start at either of two primes. |
+| 36 | May I finish on a different prime? | [I can get you there a jump sooner.](paper/evidence/runner/) The [proof of the minimum](formal/enclosure/price/) lets you go anywhere in the plane. |
 | 36 | Two jumps looked fine until I checked the prime in the middle. How many do I need now? | [123 jumps.](paper/evidence/bypass/) Choose how to make them. There are 4,245,696,000 ways to get to the same dot. |
 | 40 | Can I find a barrier for jumps of length √40? | [A ring from 855,000,001 to 855,262,145](reference/archive/campaign-ledgers/k40-w524288-fine-and-855000001-audit-20260516.md) took 2,689,814,835 tiles. [I did it again in December.](paper/evidence/release/#twice-around-the-big-ring) |
 | 40 | Can you guess one jump out of 162,855 if I tell you just the last prime? | [Give it a try.](paper/evidence/exit/) |

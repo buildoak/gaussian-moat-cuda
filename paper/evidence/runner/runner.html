@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One jump too many</title>
+<style>
+:root{font:16px/1.46 system-ui,sans-serif;color:#193544;--ok:#08675a;--dim:#415c69;--hot:#a83e13;--rule:#c9d8da}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{background:white}
+main{max-width:890px;padding:clamp(10px,2.7vw,22px);margin:auto;font-variant-numeric:tabular-nums}
+header h1{font:600 clamp(1.4rem,4vw,2rem)/1.2 Georgia,serif}
+header p,figcaption,details,.hint{color:var(--dim);font-size:.92rem}
+header p{margin:.3em 0 .8em}
+button,select{font:600 .97rem/1.2 system-ui,sans-serif;cursor:pointer;border:1px solid #8da4a8;border-radius:6px;min-height:40px;padding:.48em .68em;background:white;color:inherit}
+button:hover:not([aria-pressed=true]):not(:disabled),select:hover{background:#f0f6f7}
+:focus-visible{outline:3px solid #cb5623;outline-offset:3px}
+nav,.row{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+nav button,.row button{flex:1}
+button[aria-pressed=true],button.action{background:var(--ok);color:white;border-color:var(--ok)}
+button.action:hover:not(:disabled){background:#084e46}
+button:disabled{cursor:default;color:#617682;background:#eaf0f0;border-color:#d6e2e2}
+.rule{border-top:1px solid var(--rule);margin:.95rem 0}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(278px,1fr);align-items:start;gap:clamp(14px,3.4vw,32px)}
+svg{display:block;width:100%;height:auto;max-height:360px;margin:auto}
+figcaption{text-align:center}
+option,output{font-variant-numeric:tabular-nums}
+h2{font:600 1.27rem/1.24 Georgia,serif;margin-bottom:.4em}
+.choice{display:block;margin:.75rem 0 .25rem;font-weight:620}
+select{width:100%;font-weight:500}
+.pick{display:flex;gap:10px;align-items:center;margin-bottom:.35em}
+.pick button{font-size:1.2rem;flex:0 0 44px}
+input[type=range]{accent-color:#285C9D;flex:1;min-width:70px;min-height:40px;cursor:pointer}
+.row{margin:.5em 0}
+#decision{padding:10px 13px;background:#edf3f9;border-radius:6px;margin:.85em 0 .65em}
+#decision[data-mark=yes]{background:#e2f3ec;color:#075b50}
+#decision[data-mark=no]{background:#fff1e7;color:#7c3116}
+#count{font-size:1.06em;font-weight:680}
+#reason{margin-top:.22em}
+.hint{margin:.6em 0}
+#model{font-weight:580}
+select,.full{max-width:100%;width:100%}
+details{margin-top:.7rem}
+details p{margin:.5em 0}
+summary{cursor:pointer;font-weight:620}
+#map{max-width:445px}
+[hidden]{display:none!important}
+@media(max-width:640px){
+  .panel{display:flex;flex-direction:column;gap:8px}
+  figure,.work{width:100%}
+  figure svg{height:clamp(188px,67vw,300px)}
+  nav button{padding:.35em .18em;font-size:.9rem;flex:1 1 43%}
+  h2{font-size:1.15rem}
+  .rule{margin:.65em 0}
+  figcaption{font-size:.85rem}
+}
+</style>
+<main>
+<header><h1>One jump too many</h1><p>Six units per jump. I’m starting on the second prime in the list. Help me shorten my road.</p></header>
+<nav aria-label="Four experiments">
+<button data-mode="road" aria-pressed="true">Erase a dot</button>
+<button data-mode="last" aria-pressed="false">Race me</button>
+<button data-mode="edge" aria-pressed="false">Keep X?</button>
+<button data-mode="bill" aria-pressed="false">Cheat</button>
+</nav>
+<div class="rule"></div>
+<div class="panel">
+<figure>
+<svg id="view" viewBox="0 0 384 328" role="img" aria-labelledby="key"></svg>
+<figcaption id="key"></figcaption>
+</figure>
+<div class="work">
+<div id="road">
+<h2>Can we skip a landing?</h2>
+<p>Go straight from the blue square to the coloured dot. You have to land inside the circle or on it.</p>
+<label class="choice" for="which">Landing <output id="chosen" for="which"></output> of 1,425</label>
+<div class="pick">
+<button id="back" aria-label="Previous landing">−</button>
+<input type="range" id="which" min="1" max="1425" value="115" step="1">
+<button id="ahead" aria-label="Next landing">+</button>
+</div>
+<div class="row">
+<button data-place="1">Start</button>
+<button data-place="116">The join</button>
+<button data-place="1425">Last turn</button>
+</div>
+<button id="erase" class="action full">Try erasing it</button>
+</div>
+<div id="last" hidden>
+<h2>Where shall we finish?</h2>
+<p>The last six units start at 66,297,530. Choose my starting conditions and my last prime.</p>
+<label class="choice" for="start">Start</label>
+<select id="start">
+<option value="0">Second prime, no circles</option>
+<option value="1">Inner radius 66,294,371</option>
+<option value="2">Inner radius 66,294,372</option>
+<option value="3">Inner radius 66,294,373</option>
+</select>
+<div class="row" role="group" aria-label="Finish">
+<button data-goal="F" aria-pressed="false">F</button><button data-goal="G" aria-pressed="false">G</button><button data-goal="H" aria-pressed="true">H</button>
+</div>
+</div>
+<div id="edge" hidden>
+<h2>I can’t land on X.</h2>
+<p>All the orange squares have composite norms. Can I save myself some work by leaving one out?</p>
+<p class="hint">Every jump of up to six from a green square must land in green or orange. Try going six to the left from W.</p>
+<button id="shave" class="action full">Take out X</button>
+</div>
+<div id="bill" hidden>
+<h2>Can you make me pay more?</h2>
+<p>You want to charge me 1,426 jumps. I can get to H in 1,425. Try changing the prices on the dots.</p>
+<div class="row" role="group" aria-label="Change the prices">
+<button data-add="first" aria-pressed="false">Add 1 at the start</button>
+<button data-add="all" aria-pressed="false">Add 1 everywhere</button>
+</div>
+<button class="full" data-add="none" aria-pressed="true">Original prices</button>
+</div>
+<div id="decision" role="status" aria-live="polite" aria-atomic="true">
+<div id="count"></div><p id="reason"></p>
+</div>
+<p id="model" class="hint"></p>
+<p id="note" class="hint"></p>
+</div>
+</div>
+<details id="overview">
+<summary>Where is this on the whole walk?</summary>
+<svg id="map" viewBox="-120 -120 3286 2780" role="img" aria-label="Walk from the second prime to the farthest reachable prime with a marker showing the selected location.">
+<g transform="translate(-.5 -.5)">
+<path d="@LANDINGS@" fill="#E5A780"/><path d="@TAKEOFFS@" fill="#C8E8DE"/>
+</g>
+<path d="@ROAD@" stroke="#255995" fill="none" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+<circle id="here" cx="0" cy="0" r="56" fill="white" stroke="#B24319" stroke-width="24"/>
+</svg>
+<p>The blue road lies in the western part of the drawing. The orange rim contains possible landings, all composite. My numbering always refers to the original road.</p>
+</details>
+<details>
+<summary>Where did the numbers come from?</summary>
+<p>Appendix F.9 starts with the 386 intervals in §6.19. Set P and Q aside. The other 1,028 primes are the possible starts. You may use the whole plane after the first jump. The maximum is at H. When the outer circle is at 66,297,536 there are only three primes we can reach in the last six units.</p>
+<p>For the race, a free lift drops you in the first six units of the ring. With both circles in place, a winning walk stays between them. Change the inner radius. One new prime becomes cheap enough to deliver and saves a jump.</p>
+<p>The first experiment tests the coordinates in the saved road. The second uses the starting and finishing prices from Appendix F.10. The third shows the first columns in the proof. The last checks every jump on one shortened walk. For a lower bound we need to check every possible jump, even off that walk. See formal/enclosure/price in the repository.</p>
+</details>
+<noscript>Open the paper at Figures 62–64 and read to the end of Appendix F. You can try all four questions with a pencil.</noscript>
+</main>
+<script>
+@SCRIPT@
+</script>
+</html>

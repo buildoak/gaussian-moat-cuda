@@ -61,6 +61,9 @@ The paper itself builds directly from the saved SVGs. [figure-ids.json](../main-
 | [59](height.svg) | [Draw every eligible lattice site](build-height.mjs). Removing either extreme corner would cost us a tile. |
 | [60](latch.svg) | [Check all seven jumps and four shared ports](build-latch.mjs). Then [give the reader only two letters](../evidence/letters/). |
 | [61](puncture.svg) | [Find the eleven primes](build-puncture.mjs), then [erase one or seven squares in the folded drawing](../../verification/island/puncture.py). |
+| [62](runner.svg) | [Follow 1,426 jumps](../evidence/runner/) and [redraw the green region](../../formal/enclosure/draw.py). |
+| [63](six-left.svg) | [Check each of the seventeen landings](build-runner.mjs) and [take out the composite at the extreme left](../../formal/enclosure/test_quick.py). |
+| [64](two-shortcuts.svg) | [Erase one landing](../evidence/runner/), then [put a price on every jump](../../formal/enclosure/price/). |
 
 Figures 41, 42 and 45 use data from John Tinsman,
 [Gaussian Prime Moat Certificates, K20–K40](https://doi.org/10.5281/zenodo.24600452)

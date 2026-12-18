@@ -30,7 +30,7 @@ try {
   for (const file of fs.readdirSync(here).filter(f => f.endsWith('.mjs') || f === 'fixtures')) {
     fs.cpSync(src(file),path.join(target,file),{recursive:true});
   }
-  for (const link of ['../evidence','../../verification','../../tiles-maxxing']) {
+  for (const link of ['../evidence','../../verification','../../tiles-maxxing','../../formal']) {
     fs.symlinkSync(src(link),path.join(target,link),'dir');
   }
   const digest = '7eb6325923b75da11f741035675e2e62e7665e014e03aba7bd8ef1465bc16389';

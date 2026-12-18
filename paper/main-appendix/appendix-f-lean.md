@@ -303,4 +303,151 @@ We can see where the computation fits into the argument by reading the seven sta
 
 Finally try `whole_band`. I can now offer you $575\,156$ consecutive integer radii for the middle of your band. For this last statement we need the walk from $1+i$ and an upper bound on its reach as well.
 
-There it is again. How did we get to the first prime?
+## F.9. What became of the second prime?
+
+Take the 386 intervals of §6.19. You can write them down on a few sheets of paper. Put a dot on every prime. I will give you the use of the whole plane once you have made your choice of a starting dot. You may have any of the $1\,030$ except $P$ and $Q$.
+
+My choice is the second nearest to zero. Here it is alongside the first.
+$$
+\begin{array}{rrr}
+ & x & y\\
+1 & 39\,409\,447 & 53\,308\,602\\
+2 & 39\,409\,466 & 53\,308\,589
+\end{array}
+$$
+The two distances from zero differ by less than one. How far are the two primes from one another?
+
+Nineteen to the right and thirteen down. A little over 23 units. I have to pay for the delivery of the impala again. I can't get you from the first prime to the second.
+
+Now suppose I give you a road of $1\,426$ jumps from the second prime. I will tell you that you may go anywhere you like, you may take as long as you like, and even if I let you pick one of the other $1\,027$ primes instead, you will never get any farther from zero than at the end of my road.
+
+What would you ask to see?
+
+![The first five jumps and the entire walk from the second prime to $H$. At left each dot is a prime. The fourth jump passes over a prime. At right I have drawn the western part of the map. I have left out the little group of squares near $P$ and $Q$. Look at the little circle marked $W$.](../figures/runner.svg){width=100%}
+
+I can take you all the way to
+$$
+H=(39\,411\,816,53\,311\,081),\qquad N(H)=4\,395\,362\,597\,806\,417.
+$$
+This was the largest norm reported by the search in §6.19. How do I convince you that I have given you the best possible answer? I could send you the $87\,058$ primes the program found. You would have the considerable inconvenience of checking that I hadn't left one out.
+
+**Let me send you a bigger drawing.** There are $2\,937\,425$ green squares in it. Call this set $A$. Add the orange squares to the green ones and call the result $B$. I have three things to show you.
+
+1. Every square on your sheets of paper except $P$ and $Q$ belongs to $B$.
+2. From any square in $A$, every jump of at most six units lands in $B$.
+3. Every square of $B$ outside $A$ has composite norm. All are off the axes.
+
+Pick your starting prime. By the first and third statements you are in $A$. Make a jump. By the second and third statements you are in $A$. And so on. We can now take the farthest **square** in $A$. Every column is a list of intervals with positive ordinates. Try the top of each interval. The unique answer is $H$.
+
+**Why am I keeping a composite?** At the extreme left of the green squares in Figure 62 we have
+$$
+W=(39\,408\,844,53\,309\,591).
+$$
+Go six units to the left. There is just one square in that column of the entire drawing.
+$$
+X=(39\,408\,838,53\,309\,591),\qquad N(X)=5\cdot878\,993\,801\,019\,505.
+$$
+Can I take it out? Certainly, if I am making a list of primes. But in my picture I should then have a hole in the second statement. Leave it in. The third statement costs us one division by five.
+
+![The dots on the left are lattice sites, regardless of primality. The circle is centred at $W$. On the right the green column is one to the right of $W$. Read the last three digits of the ordinates, omitting a common $53\,309\,000$.](../figures/six-left.svg){width=100%}
+
+Try the next green column. This time I have eleven squares, from $53\,309\,588$ to $53\,309\,598$. How much land should I buy five columns to the left? I can change the other coordinate by three, since $25+9\le36<25+16$. Buy three more squares at either end of the eleven. All seventeen squares are there. All seventeen have composite norm.
+
+For the second statement we have $8\,339$ intervals and thirteen choices for the horizontal displacement, including zero. That makes $108\,407$ comparisons of intervals. For the third we need $146\,268$ divisors. We have yet to ask whether any particular green square contains a prime. The road to $H$ takes care of the ones which matter.
+
+**How did we draw it?** Start with the squares in the first statement. Add the disks of radius six about all the primes found by the search. Now we have an extraordinary number of little holes. I could save myself quite a few divisions by colouring in some more squares.
+
+To the west of $x=39\,420\,000$ we tried the following. Replace each square by $65$ rows of $65$ squares, with the original one in the middle. Now keep only those centres at which the whole block will fit in the enlarged picture. This closes narrow gaps. Fill in any holes you still can't get out of by walking up, down, left or right on the blank paper.
+
+Of course we may just have given the impala a way out. Look for primes from which we could jump off the coloured paper. Take them out, together with every prime we can get to from them without leaving the paper. Use as green squares the centres at which a disk of radius six still fits. On the eastern side use this last rule straight away. Finally draw a disk about each green square and put back the squares in the first statement. That gives us $B$.
+
+Why 65? We tried several sizes. You can tear out this account of how we found the picture and still check it.
+
+**The files.** In `formal/enclosure/` run `python3 draw.py` to find the drawing and the road, `python3 quick.py` to check them, `python3 replay.py` for the proof. Try removing $X$ in `test_quick.py`. For the counts see `Footprint.lean`. The two tests on the margin are `fan_sound` and `defend_sound`.
+
+Read `exact_peak` in `Result.lean`. We can answer this question without seeing Tinsman's drawing at all. Add the walk of §F.8. In `Together.lean`, `in_the_list` gives the last column of the table in §6.19 for the 386 intervals. For `beyond_the_list` and `all_widths` we still need the tests on the line and the coverage of the relevant primes on its outside.
+
+## F.10. One less jump at either end
+
+How did we find the road? We knew where we wanted to finish. Start at $H$ and look for all the primes one jump away, then two jumps away, and so on. Stop when you find one of our $1\,028$. Can you guess where that one is?
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrr@{}}
+\hline
+ & $x$ & $y$ & Distance from zero\\
+\hline
+$P$ & $39\,436\,262$ & $53\,289\,077$ & $66\,294\,377.499\ldots$\\
+117 & $39\,409\,741$ & $53\,308\,694$ & $66\,294\,377.903\ldots$\\
+$Q$ & $39\,436\,265$ & $53\,289\,076$ & $66\,294\,378.480\ldots$\\
+\hline
+\end{tabular}
+\end{center}
+
+It fits very nicely *between* $P$ and $Q$ on the ruler. We are more than $30\,000$ units away from either of them on the paper.
+
+We can get to $H$ in $1\,309$ jumps from this prime. Can we start here with the three inner circles of §6.19? At $66\,294\,372$ and $66\,294\,373$, yes. At $66\,294\,371$ we cannot quite afford delivery. Go back one more jump in the search. We have a choice of four primes. We can afford **any** of them with **any** of the three circles.
+
+We chose the nearest of the four to zero. Now we had to get there from the second prime in our list. This took 116 jumps. Hence the 117 in the table. And this is how we came to offer you a road which you can improve upon.
+
+![Selected primes. The small grey dots mark lattice sites. Follow the blue road with the original numbering. On the left all four green dots are in the first collar. The upper edge of that collar cuts off number 117. On the right the shaded area is the beginning of the last six units of the smaller disk.](../figures/two-shortcuts.svg){width=100%}
+
+**At the join.** You have just made jump 115. To get to the prime we chose you go four to the right and four down. Now you go two to the right and four up. Or you could go six to the right.
+
+Of the $1\,425$ internal landings you can erase just this one, number 116, without changing anything else. Is there a shorter road if I let you change as much as you like?
+
+**At the finish.** Let us bring the outer circle in. How far out can I leave it and still have a crossing, using only the $1\,028$ for delivery? We know how far the impala can go.
+$$
+66\,297\,530 < \sqrt{N(H)} < 66\,297\,531.
+$$
+The last possible integer outer radius is therefore $66\,297\,536$. We can start at number 116, use the last $1\,310$ jumps and stay in the ring for all three choices of the inner circle. In particular we can still cross at the last possible radius. See `move_outer` in `Result.lean`.
+
+Now I want to get you across as quickly as possible. Do I still want to take you to $H$? Stop at number $1\,424$ in Figure 64. Go four to the right. Where are we?
+
+$$
+\begin{array}{crrr}
+ & x & y & \text{Distance from zero}\\
+F & 39\,411\,812 & 53\,311\,083 & 66\,297\,530.087\ldots\\
+G & 39\,411\,817 & 53\,311\,080 & 66\,297\,530.647\ldots\\
+H & 39\,411\,816 & 53\,311\,081 & 66\,297\,530.857\ldots
+\end{array}
+$$
+
+We are at $F$. We are across. And I can offer you either $G$ or $H$ for one more jump.
+
+Here are the least numbers of jumps. In the first row start on the second prime of Figure 62. No circles. In the others put both circles back, the outer at $66\,297\,536$. I can deliver you to any of the $1\,028$ in the first six units. That leaves 54, 52 and 60 candidates (take $P$ and $Q$ out of the table in §6.19). How many tie for first place **for each finish**?
+\begin{center}
+\small
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}rrrrr@{}}
+\hline
+Start & $F$ & $G$ & $H$ & Choices\\
+\hline
+Second prime & $1\,424$ & $1\,425$ & $1\,425$ & 1\\
+$r=66\,294\,371$ & $1\,309$ & $1\,310$ & $1\,310$ & 4\\
+$r=66\,294\,372$ & $1\,308$ & $1\,309$ & $1\,309$ & 1\\
+$r=66\,294\,373$ & $1\,308$ & $1\,309$ & $1\,309$ & 1\\
+\hline
+\end{tabular}
+\end{center}
+
+**How do we check all twelve answers?** The green squares have one small defect. They let us walk in a straight line across an awful lot of composite numbers.
+
+Let me write numbers on some of the green squares and supply you with a proper divisor of the norm on **every** green square I have left blank. Now make just one test on the numbers. At any two different marked squares within six units of one another the numbers must differ by at most one.
+
+What should I write at $H$? Zero. At $G$? Zero again. I took these two together, worked backwards a jump at a time as before and wrote down the number of jumps. On the dots we never got to I wrote $1\,700$. Any one common number would have done for those groups, so long as it didn't give us an artificially cheap start. The only other marked square in the last six units is $F$. Its number is one.
+
+On the second prime of Figure 62 the number is $1\,425$. Every jump you make can bring it down by at most one. To get to $H$ or $G$ you have to spend the whole $1\,425$. At $F$ you can keep one. This proves the first row. At number 115 on the road I have written $1\,310$. At 116 I have written $1\,310$ again. There is your wasted jump.
+
+Look at the numbers on the $1\,028$ primes. The lowest is $1\,309$, at number 117 alone. The next is $1\,310$, at precisely the four green dots in Figure 64. These give the lower bounds in the remaining rows, even if I let you leave the annulus on the way. Each of the four can jump straight to 117. From there we have $1\,308$ jumps to $F$ and one more to either $G$ or $H$. All these walks stay between the circles.
+
+For this check we have $106\,036$ marked squares, $213\,418$ unordered pairs and $2\,831\,389$ divisions. Nothing in the lower bound requires me to have worked backwards, or even to have put a number on primes alone. We are back to §5. I may let you cheat. I must make sure you can't win by cheating.
+
+Try writing $1\,426$ at the start. One to the left, five up. You have just got to a $1\,424$. Very well, add one to **every** number. Now you can pass all $213\,418$ comparisons. What did you write at $H$? See `Trap.lean`.
+
+**The files.** In `enclosure/price/` try `only_116` in `Erase.lean` and `fork` in `Ends.lean`. The test in `Gradient.lean` slides the little interval of Figure 63 up the next column. For the cost of any walk see `charge` in `Cost.lean`. Compare `lower` with `winners` in `Bound.lean`. One gives you the plane. The other keeps you between the circles.
+
+We have charged for every single jump on the way to the last prime.
+
+Who paid for getting the impala to the prime we started from?

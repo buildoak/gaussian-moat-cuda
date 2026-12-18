@@ -424,7 +424,7 @@ What if we moved the outer circle out by one unit? I can put all four letters on
 
 The two primes have norms $2\,053$ and $2\,081$. Both are between $45^2$ and $46^2$. The outer band used to start at 45. It now starts at 46. Both farmers send me a zero. Compare the remaining 255 bytes of each letter with the ones we had before. Every one agrees.
 
-There are other farmers, of course. We shall have to ask two more of them. And I have left out one rather important bit which we will come to in §3.4.2.
+There are other farmers, of course. I am going to ask two more of them. How many of the four letters do we actually need? I have left out one rather important bit which we will come to in §3.4.2.
 
 ## 3.3. The snapped grid
 

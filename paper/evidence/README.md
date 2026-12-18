@@ -24,6 +24,8 @@ A little later a proof failed on a prime which was perfectly all right. I had as
 
 Give me two circles. [Can I predict your starting prime?](bet/) At a width of 575,162 I can. Try changing it by one unit in either direction.
 
+What if you want to start on one of the primes that didn't make it? [Try saving a jump.](runner/) I know how far you can go, to the last decimal place. I think I know how many jumps you need. Try charging me for one more.
+
 How many primes can we get to? At [32](source32/) we have two computations of the entire component. At [34](source34/) we have a measurement and a check on 512 tiles.
 
 For §6.17 I used [John Tinsman's certificates](https://doi.org/10.5281/zenodo.24600452). Run `python3 -B paper/evidence/endpoints.py` from the root to match the two endpoints for each jump limit, reassemble the counts and compare them with the table in the manuscript. This reads the saved results. To repeat the calculations on the files themselves see [the walks](../../verification/compare-paths/) and [the curves](../../verification/compare-curves/).

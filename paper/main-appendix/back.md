@@ -14,7 +14,7 @@ And Nobuyuki Tsuchimura. I have spent a considerable part of this year thinking 
 
 ## On the use of AI {-}
 
-I used Claude and OpenAI models extensively throughout this project. I worked with them on the design, had them write and test code, sent them off to look for mistakes in each other's arguments, and used them in drafting, editing, drawing the figures and preparing the Lean proofs. Several of the examples in this paper came out of asking for a counterexample to something I was quite sure was true. In December the agents went on to pose and answer questions of their own. The two consecutive primes in §6.18 and the argument with the prime five in §6.15 are examples. I am responsible for the claims made here.
+I used Claude and OpenAI models extensively throughout this project. I worked with them on the design, had them write and test code, sent them off to look for mistakes in each other's arguments, and used them in drafting, editing, drawing the figures and preparing the Lean proofs. Several of the examples in this paper came out of asking for a counterexample to something I was quite sure was true. In December the agents went on to pose and answer questions of their own. The two pairs of consecutive primes in §6.18, the argument with the prime five in §6.15 and the exercise at the end of Appendix F are examples. I am responsible for the claims made here.
 
 The general theorem cited in §1.3 is a separate result of OpenAI. The files in Appendix F concern the finite mathematics and the specific computations in this paper.
 

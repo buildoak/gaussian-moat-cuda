@@ -167,6 +167,14 @@ width decreases by one. `three` says these are the only choices. You can try `is
 on the data. We supply the factors of the norms of all 112 possible
 landing sites around one prime.
 
+Suppose I offered to deliver your impala to any of the other 1,028
+primes. How far could you go? [Draw a second, much smaller region](enclosure/).
+In `exact_peak` you can leave the ring and even the octant. In
+`move_outer` you have to fit between the two circles again. For the
+[shortest walks](enclosure/price/) we have to put numbers on some of
+the dots in the drawing. I can go one jump faster if you let me choose
+where to finish.
+
 ## What would it take to jump out of the drawing?
 
 Pick a row outside the starting cell. In [Curve](TileOp/Curve.lean), `rectangle_iff` gives the range of columns in that row which the impala can reach. `dilation` turns the question round. If one particular interval of columns is outside, which starting cells in the first row do I have to examine? `must_test` shows we miss no possible departure. `together` joins the resulting exclusion to a proof of arrival. Both the check on the region and the walk itself are inputs.

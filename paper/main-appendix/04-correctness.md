@@ -389,4 +389,6 @@ Call the product on the right $B$. The first factor is at most three since $2C<3
 
 No estimate for the density of primes has entered either count. We make no claim of sharpness for these two bounds.
 
-These are counts at a column boundary. With increasing radius we have more columns to compute and index. The grid table grows, coordinates need more bits and reconstructing a path has its own cost. We have bounded the connectivity information we need to carry from one column to the next.
+Think back to Tsuchimura's moving band. The farther out he goes, the longer it gets. We ask the impala to cross the ring and have the computer work its way *round* it. Make the radius ten times as large. What happens to our bound?
+
+Nothing. The width has stayed the same. We do, of course, have more columns to compute and index. The grid table grows, coordinates need more bits and reconstructing a path has its own cost. What we have bounded is the connectivity information we need to carry from one column to the next.

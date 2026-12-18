@@ -165,6 +165,8 @@ Cross P and Q off the last list. At each remaining prime, follow **every** possi
 
 Using the four rows in turn, we can bound the norm, predict the first prime, identify the next one and even say exactly when we gain the second choice. Only P can get across the ring of width 575,162. We have **one** possible first prime in the octant. Move the inner circle out by one unit and now I can start by making the first jump on our walk or by omitting it. These are all the choices. [Here are the 81 different candidates](starts.csv) from the outside in the three starting collars put together. A blank in the last two columns means we have a walk to the rim. For the others the size and greatest norm of the whole component are given.
 
+Where does the figure 4,395,362,597,806,417 come from? Take the **second** nearest prime on the list. Follow [this road](../../formal/enclosure/road.csv), or [make it one jump shorter](../../paper/evidence/runner/). The norm of its last prime is the number in question. For a proof that none of the 1,028 can do better, start with the same 386 intervals and [draw a much smaller picture](../../formal/enclosure/). At this point you can put the large ZIP away.
+
 To run the small search, use
 
 ~~~sh
