@@ -49,6 +49,12 @@ import TileOp
 #print axioms TileOp.Annulus.exact_verdict
 ```
 
+## Can we start with the bytes that came back from the GPU?
+
+Yes. In Figure 17, take the second 5 and the first 19. One is at offset 68 in T, the other at offset 49 in U. Do they talk about the same thirty primes? And can you introduce me to one of them?
+
+Try [two whole farms](farm/). From the `formal` directory run `python3 -B farm/replay.py`. This is a separate build. We check the dots, the blanks, all possible jumps, the ports and all 512 bytes in these two letters. Then have a look at `same_two` in [Pencil.lean](farm/Pencil.lean). Which two landings can I remove from every one of 56 walks?
+
 ## Which statement should I read?
 
 The [paper](../paper/main-appendix/paper.pdf) gives the argument in §4 and a guide in Appendix F. These are useful places to interrupt it.
@@ -63,7 +69,9 @@ The [paper](../paper/main-appendix/paper.pdf) gives the argument in §4 and a gu
 | How can I forget all but the latest column? | [Frontier](TileOp/Frontier.lean). Inspect the induction step. A component without a collar mark can still be essential. |
 | Does a column get taller forever as I increase the radius? | [Height](TileOp/Height.lean) and [the equality examples](TileOp/HeightSharp.lean). [LiveBound](TileOp/LiveBound.lean) counts classes. [LivePorts](TileOp/LivePorts.lean) counts entries, even repeated ones. |
 | Are the 50 primes in Figure 11 really all there are? | [Fifty](TileOp/Fifty.lean) checks the enumeration. [Worked](TileOp/Worked.lean) checks the components. |
+| How many of the 56 directions could never have worked? | [EvenStencil](TileOp/EvenStencil.lean) takes out 26 directions. `same_scan` gives the very same list of successful lookups, in order. Try `first_step` before using this near zero. |
 | Did only one byte change in each of the two letters? | [Letters](TileOp/Letters.lean) proves `single_byte` and `readback` for §3.2.5. Try [changing a bit in the reader's program](../paper/evidence/letters/#let-lean-read-my-post). |
+| Could both neighbours have four ports and still disagree on which is third? | [Lift one farm](../paper/evidence/slide/). In [Slide](TileOp/Slide.lean), `overlap` finds three common ports and `false_positive` shows how we could invent a crossing. |
 | Can I check all 221,015 columns without iterating over them? | [ThreeColumns](TileOp/ThreeColumns.lean) proves that exactly three have 90 tiles. |
 | Are there really 8,948 primes in the little ring that broke the sieve? | [SmallCounts](TileOp/SmallCounts.lean) checks this count and the 1,229 primes in the small table. |
 | What can a 256-byte report express? | [Local](TileOp/Local.lean), [Packing](TileOp/Packing.lean) and the end of [Theorem](TileOp/Theorem.lean). The bounds on capacity and arithmetic appear in the hypotheses. |
@@ -106,7 +114,11 @@ What would I need to prove the last prime from these counts? Read the hypotheses
 
 [Stop at radius 16](../paper/evidence/seam/). There are four primes to carry into the next calculation. I have reached just one of them. The [little example](TileOp/BandExample.lean) shows how I find, lose and invent ways to reach a prime just outside the circle.
 
+An earlier cut can lose an entire crossing before we have even started. Draw the circles of radii 11 and 19. Allow jumps of $\sqrt 2$. Give me only those starts which are already there at radius 12. In [ThinBand](TileOp/ThinBand.lean), `false_negative` reads the same partition twice. The result depends on whether the new prime $(7,10)$ gets its mark. Try `cutoff` to find out exactly how thick the first band would have to be in this example. `no_new_marks` gives a general condition for leaving the flags alone.
+
 [Bands](TileOp/Bands.lean) gives the general rule for passing individual coordinates between bands. `stitch` proves we get exactly the same contacts, partition and marks at the next cut as if we'd searched the whole disk again. `continuation` lets us keep doing this. `terminal` proves what follows when there are no marked contacts left. A port can have members on both sides of a cut. These proofs do not check that more complicated implementation.
+
+What if the guard is so wide that we have kept the origin itself? In [PrimeOnly](TileOp/PrimeOnly.lean), `prime_only` lets us drop that one record. We must first record all the connections and marks on the primes in the guard. Every jump from zero must land in the old disk. Even equality of the jump length and the radius will do, since the old disk owns the circle.
 
 ## Why did the best answer change?
 

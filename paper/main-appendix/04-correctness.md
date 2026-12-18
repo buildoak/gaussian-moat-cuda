@@ -291,12 +291,16 @@ $$
 $$
 Fold every vertex of a full-annulus path. Successive distances remain at most $\sqrt K$ and collar membership is unchanged. Delete consecutive repeated images, which otherwise would give zero-length pairs rather than graph edges. The remaining octant walk connects the same collars; their disjointness prevents collapse to one vertex. Conversely, an octant path is already a full-annulus path. $\square$
 
-**Radial collars and witnesses.** Among primes $p\in V(G_{\mathrm{full}}|_R)$, define $\mathrm{geo}_{I\_w}$ by the existence of a lattice point $q$ with $\|q\|<R_{\mathrm{inner}}$ and $\|p-q\|\le\sqrt K$, and define $\mathrm{geo}_{O\_w}$ using $\|q\|>R_{\mathrm{outer}}$. The witness need not be prime. Triangle inequality gives
+**Radial collars and witnesses.** Suppose the impala is within six units of a circle and can jump six. Can it get to a lattice point on the other side, even if we let it land on a composite?
+
+Among primes $p\in V(G_{\mathrm{full}}|_R)$, define $\mathrm{geo}_{I\_w}$ by the existence of a lattice point $q$ with $\|q\|<R_{\mathrm{inner}}$ and $\|p-q\|\le\sqrt K$, and define $\mathrm{geo}_{O\_w}$ using $\|q\|>R_{\mathrm{outer}}$. The witness need not be prime. Triangle inequality gives
 $$
 \mathrm{geo}_{I\_w}\subseteq\mathrm{geo}_I,\qquad
 \mathrm{geo}_{O\_w}\subseteq\mathrm{geo}_O. \tag{4.10}
 $$
-The full-annulus witness sets use the same conditions with $p\in V(G_{\mathrm{full}}|_A)$ and are contained in $I_A,O_A$. The converses are false in general, even when the BZ intervals are prime-free; Appendix E.2 gives an explicit counterexample at each boundary. The barrier proof needs inclusion of possible crossing endpoints, not equality with witness sets. BZ remains an operational check in Section 5.
+The full-annulus witness sets use the same conditions with $p\in V(G_{\mathrm{full}}|_A)$ and are contained in $I_A,O_A$. Can we reverse the inclusions?
+
+Our program checks two short intervals of squared radii for Gaussian-prime norms. We called these intervals the *bad zones* (BZ). Try circles of radii $1\,000$ and $2\,000$. Neither interval contains a Gaussian-prime norm. Yet even the best of the 112 jumps from $(322,953)$ leaves us outside the smaller circle. Appendix E.2 gives the arithmetic and a counterexample at the other boundary as well. We kept the check in the run protocol (§C.2). For the proof we need only the inclusions in (4.10).
 
 **Lemma 4.13 (strict barrier bound).** If $R_{\mathrm{inner}}>0$, $W>2\sqrt K$ and $I_A\not\sim O_A$ in $G_{\mathrm{full}}|_A$, every point reachable from the origin in $G_K$ has radius strictly below $R_{\mathrm{outer}}-\sqrt K$.
 

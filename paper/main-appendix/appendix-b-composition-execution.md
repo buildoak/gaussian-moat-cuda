@@ -17,7 +17,7 @@ Section 3.4 defines the report graph and live-frontier invariant. This appendix 
 
 ### B.1.1. Worked report joins
 
-Figure 17 showed this mechanism with actual primes: one tile connected the first two of three highlighted ports, while its neighbour connected the last two. Figure 48 isolates the report operations in a schematic example used for the verdict and frontier in §3.4. It contains three tiles in one row, with the following nonempty lists:
+Figure 17 showed this mechanism with actual primes: one tile connected the first two of three highlighted ports, while its neighbour connected the last two. Figure 51 isolates the report operations in a schematic example used for the verdict and frontier in §3.4. It contains three tiles in one row, with the following nonempty lists:
 
 | Tile | Left-face labels | Right-face labels | Collar marks |
 |:---|:---|:---|:---|
@@ -33,7 +33,7 @@ At the $A$–$B$ interface, port 1 joins $(A,1)$ to $(B,2)$ and port 2 joins $(A
 
 Applying this construction at every shared face defines the **report graph**: its vertices are the tile-qualified groups $(T,\ell)$, and its edges are the identifications above. Union–find computes its connected components without storing an explicit edge list. It does not rewrite reports or return a larger, composite TileOp. The reports remain local descriptions; the host structure holds the connections learned from combining them.
 
-In Figure 48, $B$ has no collar marks, yet it supplies essential connections. After joining $A$ and $B$, the component containing $(A,1)$ carries the $I$ mark to both $(B,2)$ and $(B,3)$. The next two matches join these groups to $(C,1)$ and $(C,2)$. Since $(C,1)$ carries $O$, the resulting six-node component has both marks. The component containing $(A,3)$ and $(B,1)$ remains unmarked and separate. Neither an unmarked report nor a disconnected group within a useful tile can simply be discarded before composition.
+In Figure 51, $B$ has no collar marks, yet it supplies essential connections. After joining $A$ and $B$, the component containing $(A,1)$ carries the $I$ mark to both $(B,2)$ and $(B,3)$. The next two matches join these groups to $(C,1)$ and $(C,2)$. Since $(C,1)$ carries $O$, the resulting six-node component has both marks. The component containing $(A,3)$ and $(B,1)$ remains unmarked and separate. Neither an unmarked report nor a disconnected group within a useful tile can simply be discarded before composition.
 
 The report graph is undirected. Processing columns from left to right does not require a route to move rightward, radially outward, or through each tile only once. The example already uses both directions: $B$ connects two groups of $A$, and $A$ connects two groups of $B$. Union–find retains these connections regardless of the order in which the matches are processed.
 
@@ -91,7 +91,7 @@ The saving concerns accumulated connectivity history. During a transition, live 
 
 We now put these parts into one run. The CPU first constructs the grid and prepares the shared arithmetic tables. The GPU then produces TileOps for those jobs, and the CPU composes the returned reports. The two sides have different ordering requirements: a tile needs no neighbour's result, whereas frontier composition must consume complete columns in grid order. Batching connects these two forms of work without changing the graph being tested.
 
-We describe the current full-octant CUDA application, using its default schedule without CPU/compositor overlap. Optional overlap changes when work is performed, as discussed below; it does not change the interfaces or the column order. Figure 49 shows the data that moves between CPU and GPU and the distinct units used to schedule it.
+We describe the current full-octant CUDA application, using its default schedule without CPU/compositor overlap. Optional overlap changes when work is performed, as discussed below; it does not change the interfaces or the column order. Figure 52 shows the data that moves between CPU and GPU and the distinct units used to schedule it.
 
 A detector output and an accepted mathematical result are different things. A positive result requires valid connectivity data; a negative additionally requires complete coverage. Detected overflow invalidates the evidence, even when the implementation conservatively reports `SPANNING`. Section 5 specifies the checks required to accept a run.
 
@@ -130,7 +130,7 @@ The complete job list can be much larger than GPU memory. We therefore limit how
 
 The application forms a **host batch** from consecutive whole columns, aiming for a configured tile-count target $H$; the default is $200\,000$. It closes a nonempty batch before adding a column that would exceed the target. A single taller column is kept intact, so a host batch can exceed $H$. An empty scheduled column is handled explicitly between batches and requires no GPU job.
 
-Inside each dispatch, the same ordered coordinate list is divided into **chunks** of at most $H$ tiles, then into **device slabs** small enough for the allocated workspace. A chunk or slab may end halfway through a column. These are storage and transfer boundaries; they are not composition boundaries. The dispatcher writes each returned slab into its original positions in the host result array. When the dispatch finishes, those positions again form complete columns. Figure 49 uses a ten-tile column to show why a column can be larger than both the chunk and slab limits without being ingested in pieces.
+Inside each dispatch, the same ordered coordinate list is divided into **chunks** of at most $H$ tiles, then into **device slabs** small enough for the allocated workspace. A chunk or slab may end halfway through a column. These are storage and transfer boundaries; they are not composition boundaries. The dispatcher writes each returned slab into its original positions in the host result array. When the dispatch finishes, those positions again form complete columns. Figure 52 uses a ten-tile column to show why a column can be larger than both the chunk and slab limits without being ingested in pieces.
 
 **The actual kernel order.** In the ordinary detector, for each slab, the dispatcher copies its coordinates to the GPU, waits for that transfer, and launches the following six kernels in order on one compute stream. Each main kernel assigns one cooperating thread block to each tile in the slab; block sizes differ as described in Appendix A.
 

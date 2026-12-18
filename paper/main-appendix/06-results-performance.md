@@ -56,7 +56,7 @@ R_{\mathrm{outer}}=72\,772\,328.
 $$
 With $W=32\,768$, the grid contains $28\,855\,587$ tiles in $201\,008$ columns. The original May execution produced and ingested all of them, recorded zero device and host overflow counters, and reported a clean BZ check without an override. Its engine total was $318.397$ s. This is the discovery record; its profile's build identity is unknown.
 
-The neighborhood explains what was localized. Figure 25 shows four selected negative positions between two positive observations. The first negative lies 64 radial units after the preceding positive, and the last lies 64 units before the following positive. Moving the annulus changes its inner and outer collars together. It therefore changes the question, even though $K$ and $W$ remain fixed.
+The neighborhood explains what was localized. Figure 26 shows four selected negative positions between two positive observations. The first negative lies 64 radial units after the preceding positive, and the last lies 64 units before the following positive. Moving the annulus changes its inner and outer collars together. It therefore changes the question, even though $K$ and $W$ remain fixed.
 
 ![The sampled lower-K36 neighborhood. Horizontal positions are exact inner radii after subtracting the stated offset; the two rows distinguish detector outcomes. All six observations are full scans at $W=32\,768$ in the May refinement campaign, whose profiles have unknown source revision. The isolated points assert no result between samples. Later repetitions of the first negative corroborate that one geometry, without adding radial resolution.](../figures/module6-k36-neighborhood.svg){width=100%}
 
@@ -83,7 +83,7 @@ If I tell you both radii, a September replay on one RTX 4090 takes $351.761$ sec
 
 Who reads the $28\,855\,587$ little reports we have ordered? At 256 bytes apiece they add up to $6.88$ GiB. In the same run the CPU spent $69.205$ of the $351.761$ seconds ingesting the columns. I should be careful about predicting what happens if I give one CPU ten times as many GPUs (Appendix D.1).
 
-If I keep the radii to myself, we have to find them again. Just two of the searches, on 7 and 8 May, comprise 139 primary scans. Their two elapsed windows add up to 12 hours 51 minutes 8 seconds. We met the selected shell on scan 31 of the second search, 2 hours 51 minutes 7 seconds into that search, and kept going. The positive on the right of Figure 25 is one reason I am glad we did. These windows include overheads and exclude the break between them. They account for this part of the search only.[^search-time]
+If I keep the radii to myself, we have to find them again. Just two of the searches, on 7 and 8 May, comprise 139 primary scans. Their two elapsed windows add up to 12 hours 51 minutes 8 seconds. We met the selected shell on scan 31 of the second search, 2 hours 51 minutes 7 seconds into that search, and kept going. The positive on the right of Figure 26 is one reason I am glad we did. These windows include overheads and exclude the break between them. They account for this part of the search only.[^search-time]
 
 ## 6.3. Scale and search outcomes at K40
 
@@ -127,9 +127,9 @@ Take the middle row. Our path has 10,332 Gaussian primes. They are all distinct,
 
 In fact our own lower shell already implies the same disconnection, conditional on the execution in §6.2. Conversely, the existence of the path tells us something unconditional about the general theorem. Whatever common bound $B$ one gives for the sizes of the prime components with six-unit jumps, it has to accommodate all 10,332 of these primes in one component. In fact a second path, at $R_{\mathrm{inner}}=73\,339\,843$, gives $B\ge 30\,340$. Lean checks both walks, including the assertions that no point occurs twice in either list (Appendix F). This is a modest lower bound. Its interest here is how little one needs to trust to obtain it.
 
-**What was checked here?** We recomputed the three norms, proved the primality of the points, checked the rounding and excluded all 174 possible displacements leading strictly farther out in one permitted jump from the three listed points. A walk might still go sideways, turn inwards and emerge farther out somewhere else. Starting with just the coordinates, we looked for our own ways of getting there (§6.15). Our annulus experiments do not need these results. Two of them were designed to check the answers with the help of the coordinates alone (§6.16). In a separate experiment we read Tinsman's actual certificates (§6.17).
+**What was checked here?** We recomputed the three norms, proved the primality of the points, checked the rounding and excluded all 174 possible displacements leading strictly farther out in one permitted jump from the three listed points. A walk might still go sideways, turn inwards and emerge farther out somewhere else. Starting with just the coordinates, we looked for our own ways of getting there at $K=34$ and $36$ (§6.15). We also used the coordinates to choose where to look for upper bounds (§6.16). The earlier annulus searches used neither piece of information. In a separate experiment we read Tinsman's actual certificates (§6.17).
 
-Here is how little the last test alone tells us. Set $K=4$. Starting at $(1,1)$ we can follow
+How little does the check of the immediate neighbours tell us? Set $K=4$. Starting at $(1,1)$ we can follow
 $$
 (2,1),(3,2),(5,2),(5,4),(6,5),(8,5),(8,7),(10,7),(10,9).
 $$
@@ -160,7 +160,7 @@ $$
 $$
 So **this one jump buys us five more integer widths**. We ran all five, from $15\,783$ to $15\,787$. The program returned precisely the same list of 10,333 primes each time.
 
-It is tempting to go up six instead (Figure 26). Indeed, of the 112 possible nonzero displacements from $P$, this is the *only* one which takes us into the outer collar for width $15\,788$. It takes us to
+It is tempting to go up six instead (Figure 27). Indeed, of the 112 possible nonzero displacements from $P$, this is the *only* one which takes us into the outer collar for width $15\,788$. It takes us to
 $$
 (6\,707\,371,79\,734\,162),\qquad
 |P+(0,6)|^2=5\cdot1\,280\,505\,083\,114\,777.
@@ -175,7 +175,7 @@ This time we can say something about *every* integer width, subject to the faith
 $$
 \boxed{\qquad\text{there is a crossing}\quad\Longleftrightarrow\quad W\le 15\,787.\qquad}
 $$
-To see this, follow any crossing of a wider annulus. Stop the first time the path reaches the last six units of the narrower one. The preceding point was strictly inside the start of that collar. Since a jump gains at most six in radius, the new point cannot have left the narrower annulus. The inner collar has stayed put. This proves the downward implication, even at widths too small for the production grid. Take its contrapositive for the negative. The picture changes completely when we move *both* circles, as we did in Figure 25.
+To see this, follow any crossing of a wider annulus. Stop the first time the path reaches the last six units of the narrower one. The preceding point was strictly inside the start of that collar. Since a jump gains at most six in radius, the new point cannot have left the narrower annulus. The inner collar has stayed put. This proves the downward implication, even at widths too small for the production grid. Take its contrapositive for the negative. The picture changes completely when we move *both* circles, as we did in Figure 26.
 
 There is a small satisfaction in the arithmetic. The first negative ends at $80\,015\,788$. The radius in the conclusion of Theorem 4.14 is therefore
 $$
@@ -282,15 +282,23 @@ But how did we get the impala to the first prime? We know Tinsman's answer. Can 
 
 **Draw a line round the walk.** I found the idea of checking a curve in [§§3.7–3.9 of his preprint](https://doi.org/10.20944/preprints202612.0779.v1) particularly appealing. The following is our own construction and check. We colour a set of lattice sites in the octant. The first prime of the walk is coloured. The origin and all its neighbours are uncoloured. Try every possible jump from a coloured site to an uncoloured one. If no such jump joins two primes, our impala is stuck on an island. The argument works in the whole plane, by folding. A walk from the origin, read backwards, would have to change colour.
 
+**Where do I put the line?** The first rectangle we tried ended at $x=98\,303$. So did the part of the component we had found. We made the rectangle wider. This time the component stopped at $107\,864$ and we had seven columns to spare.
+
+On squared paper paint the sites left by the test of §6.6. Paint every little square touched by a jump between them. Put a pencil on the outside edge of this patch of paint and follow it all the way round. It took $223\,151\,856$ strokes.
+
+Suppose I leave a patch of blank paper and come back to it a million strokes later. Can I rub out the million strokes and join the two ends through the patch? There is one thing I had better be careful about. I may have just gone round $A$. Draw a ray from $A$ to the right. Keep the number of times we cross the ray the same modulo two. Looking for connected patches of blank paper in squares of side 128 left us with $3\,367\,064$ strokes.
+
+Each stroke is one unit up, down, left or right. Four strokes to a byte. Add a 39-byte header and we can send you the line. How much do you need to believe about the way we found it?
+
 ![The longer walk, inside the coloured set. The dashed arcs are $65\,536$ units apart. On the right we have moved to a prime $P$ near the edge of the set, away from the walk. A jump of length six can reach 66 uncoloured sites, marked by crosses. None is prime. The prime $Q$ is six units to the right and two above $P$, just out of reach. The coloured set can contain several components.](../figures/island.svg){width=100%}
 
-Take the little piece of boundary in Figure 27. How do we do this for the entire drawing? In each column write down the intervals of coloured sites. For instance, suppose the impala intends to jump four units to the right. It can go at most four up or down. Shorten each coloured interval four columns to the right by four at either end. If our height still belongs to one of these intervals, we cannot jump out that way. Do the same for the other twelve horizontal offsets using $\lfloor\sqrt{36-a^2}\rfloor$ at offset $a$. Ignore destinations outside the folded octant.
+Start again with just the line. In each column colour the sites inside it, recording them as intervals. Figure 28 shows a little piece of the boundary. For instance, suppose the impala intends to jump four units to the right. It can go at most four up or down. Shorten each coloured interval four columns to the right by four at either end. If our height still belongs to one of these intervals, we cannot jump out that way. Do the same for the other twelve horizontal offsets using $\lfloor\sqrt{36-a^2}\rfloor$ at offset $a$. Ignore destinations outside the folded octant.
 
 This leaves $17\,142\,398$ of the $5\,391\,421\,281$ coloured sites to examine. Reject off-axis norms with a divisor from 2 through 79 or failing the base-two Fermat test of §6.6. All norms here exceed 79. On the axis use the exact rule of §1.1. There remain $689\,311$ possible starting sites and $21\,176\,032$ possible jumps out. **None** of the destinations survives. As in §6.6, it does no harm if a composite survives. It gives the impala an extra chance.
 
 The drawing takes $841\,805$ bytes. Checking it took about seven seconds on one CPU core. The file, a short checker and the details of how we drew it are in `verification/island/`. The checker does not even read the two walks. Membership of their common first prime suffices once we have checked the jumps.
 
-Can a single square in a drawing this large make any difference? Uncolour $66\,899\,419i$. Leave $66\,899\,423i$ coloured. Both are Gaussian primes. We have made a hole which an impala can cross in a jump of four. A second checker, written in Lean, accepts the original drawing and rejects this one (Appendix F). Can our particular impala get to the hole? It cannot. We can list all eleven primes in the component of the hole. This suggests a peculiar way to repair our proof. Erase ten more primes (Figure 58).
+Can a single square in a drawing this large make any difference? Uncolour $66\,899\,419i$. Leave $66\,899\,423i$ coloured. Both are Gaussian primes. We have made a hole which an impala can cross in a jump of four. A second checker, written in Lean, accepts the original drawing and rejects this one (Appendix F). Can our particular impala get to the hole? It cannot. We can list all eleven primes in the component of the hole. This suggests a peculiar way to repair our proof. Erase ten more primes (Figure 61).
 
 **How big is the island?** At the $43\,533$rd prime of the longer walk we are at $(310,66\,903\,267)$. From here we can get to $(0,66\,903\,163)$ in 91 more jumps. We can now turn back and follow the mirror image of the route. And we have forgotten thirty primes. Go back to the fork at $(892,66\,902\,183)$. Keep the other ending as well. These thirty primes and the 91 on the way to the axis are all different and all new. The whole picture and its reflection meet only on the axis, giving us
 $$
@@ -359,7 +367,7 @@ The two total populations, however, disagree. We processed $76\,390$ more primes
 
 Of the $138\,994\,660\,740$ primes in our disk, the GPU is telling me that $35\,283\,392\,146$ are out of reach. At this point I should very much like to ask somebody who has never heard of my tiles.
 
-We ran a second program on a CPU. It starts at zero, tests divisibility all the way up to the square root where necessary, keeps five columns of primes behind it and joins individual pairs across cuts. It gives the same population, the same reachable count and the same last prime (Appendix D.5).
+We ran a second program on a CPU. It follows the component of $1+i$, checks that it contains all six possible first landings in the octant, tests divisibility all the way up to the square root where necessary, keeps five columns of primes behind it and joins individual pairs across cuts. It gives the same population, the same reachable count and the same last prime (Appendix D.5).
 
 **Could I have sent one bit per prime?** We now know how many different primes there are in the annulus. We also know how many reports we got back in the experiment where all I asked was whether a crossing existed. Count every bit of every report, including the unused slots.
 $$
@@ -493,7 +501,7 @@ $$
 
 Leave $J,L$ on the graph, skip them when taking the maximum and join all the pieces again. This time the answer is $H$. Thus for integer widths $208\,011$ and $208\,012$ there are **exactly two** possible last primes in the octant. For $w_L<w\le w_J$ there is just $J$. Above $w_J$ we cannot cross at all. The first integer width we cannot cross is $208\,013$. Here, as in the last piece, the upper bounds depend on the calculations in Appendix D.7. For the other direction we have the walks.
 
-We have been rather fortunate. In Figure 30 one bar suffices to give the right answer. No matter how we put the machines to work, I would strongly advise against a program which took their best answer and went home. It is precisely the trip from one piece to the next and back again which took us so long to learn to remember.
+We have been rather fortunate. In Figure 31 one bar suffices to give the right answer. No matter how we put the machines to work, I would strongly advise against a program which took their best answer and went home. It is precisely the trip from one piece to the next and back again which took us so long to learn to remember.
 
 ## 6.12. Forty-one
 
@@ -551,9 +559,9 @@ $$
 $$
 It is farther out than $H$. It is in the finishing collar. How did we manage to overlook it?
 
-![In blue, one of the four shortest walks from $C$ to $W$. Here $C$ denotes the prime $J+(-34,-26)$. All 49 edges of this component are drawn. The three endings from Figure 30 are included for scale. At right, the distance from the inner circle to $C$ compared with the width of the starting collar.](../figures/neighbour.svg){width=100%}
+![In blue, one of the four shortest walks from $C$ to $W$. Here $C$ denotes the prime $J+(-34,-26)$. All 49 edges of this component are drawn. The three endings from Figure 31 are included for scale. At right, the distance from the inner circle to $C$ compared with the width of the starting collar.](../figures/neighbour.svg){width=100%}
 
-Try every jump from $W$ and keep going. There are only 24 primes in the whole component. Their neighbourhoods cover 981 lattice points. We can check all of them without knowing anything about the search of the large annulus. The prime nearest the origin among the 24 is $C$ in Figure 31.
+Try every jump from $W$ and keep going. There are only 24 primes in the whole component. Their neighbourhoods cover 981 lattice points. We can check all of them without knowing anything about the search of the large annulus. The prime nearest the origin among the 24 is $C$ in Figure 32.
 
 Keep the outer circle at $855\,208\,012$. Move the inner one all the way out to $855\,207\,971$. We are still short of $C$, by less than two hundredths of a unit. One more unit and I can start at $C$ and get to $W$ in eight jumps. There are exactly four ways to do it in eight.
 
@@ -592,7 +600,7 @@ Perhaps we should have given him a larger margin. How large?
 
 Now take **any** walk from $E$ to $Z$. You may leave the picture altogether. Stop when you first see the number 42. Go back to the last time you saw 34. What can you have seen in between?
 
-The number can go up or down by at most one on a jump. So in between we have at least seven consecutive landings, all numbered 35 to 41. Figure 32 gives the distance to our fence of the nearest prime with each of these numbers. Every one of the primes is to the left of the fence. At 38 the nearest one is **17 units** to the left. You have to go at least that far out, however long a walk you are prepared to make.
+The number can go up or down by at most one on a jump. So in between we have at least seven consecutive landings, all numbered 35 to 41. Figure 33 gives the distance to our fence of the nearest prime with each of these numbers. Every one of the primes is to the left of the fence. At 38 the nearest one is **17 units** to the left. You have to go at least that far out, however long a walk you are prepared to make.
 
 Sixteen units of margin will therefore fail. Seventeen will do. There are 120 ways to make the first 34 jumps of a shortest walk, all arriving at $E+(-54,-42)$. From there we have six choices of how to finish. Four fit in the enlarged halo. The other two take us one unit farther out. So with a margin of 17 we get 480 shortest walks. With 18 we get all 720.
 
@@ -693,7 +701,9 @@ There is a second way of throwing things away. Stop when we come within a jump o
 
 Read the pieces in reverse order. After $14\,624\,066$ jumps, starting at $1+i$, we get to $E$. There are $14\,618\,871$ distinct primes in this walk. On $5\,196$ occasions the impala lands on a prime it has already visited.[^origin-trip]
 
-**Can we do it without the repetitions?** Draw squares of side 128 over the whole walk. For each square visited keep the square and its eight neighbours. That gives us $1\,061\,872$ squares. In this rather thin piece of the plane, take the primes off the list in order of the number of jumps from $E$.
+**Can we do it without the repetitions?** Of course. The second time I come to the same prime I can rub out everything I did since the first visit. What I should quite like to rub out are some of the detours on which I never came to the same prime twice.
+
+The long walk has at least told us where to look. Draw squares of side 128 over the whole walk. For each square visited keep the square and its eight neighbours. That gives us $1\,061\,872$ squares. In this rather thin piece of the plane, take the primes off the list in order of the number of jumps from $E$.
 
 There is a little detail I have left out of both searches. I have been rather generous with the word *prime* while constructing a walk. For a large off-axis norm, trial division by a short list followed by a strong test to base two was enough to get us on the list. I was going to check every landing on the proposed walk anyway. If any failed, I would repeat that search with the full test.
 
@@ -723,7 +733,9 @@ This is a statement about one list of primes. There is no reason to suppose that
 
 **How few jumps could one possibly make?** Each step can take us up by at most five. So to get from height 1 to height $24\,023\,000$ takes at least $4\,804\,600$ jumps. We can do slightly better for very little work. Read the walk backwards until we get to layer 43 of §6.14. We have made at least 43 jumps. The lowest of the 18 primes in this layer has height $24\,022\,932$. To get back down to height 1 takes at least another $4\,804\,587$ jumps. Thus the shortest walk, even if allowed the whole plane, has length at least $4\,804\,630$. There is a considerable gap.
 
-If you would like to try this with six-unit jumps, I suggest replacing height by $x+3y$. A jump $(u,v)$ changes our new height by at most 18. Indeed
+What about six-unit jumps? Six straight up uses the whole jump. Give up one unit of height and I can go three to the right as well. How much credit shall we give the impala for moving to the right? Let $(0,6)$ and $(3,5)$ earn the same amount. This makes one unit up worth three units to the right. Our new height is $x+3y$.
+
+Can any jump earn more? A jump $(u,v)$ changes our new height by at most 18. Indeed
 $$
 (u+3v)^2\le10(u^2+v^2)\le360<19^2.
 $$
@@ -739,7 +751,9 @@ On the axes this would require the prime coordinate, in absolute value, to be fi
 
 Can I gain eighteen four times in succession? Look at the five heights, including the one I started at. I have just visited every residue modulo five.
 
-In fact, above seven, I can tell you from the last digit of the height how many eighteens you have left before I can be quite sure of stopping you.
+Stay above seven. Three gains of eighteen and one of at most sixteen give at most seventy in four jumps. How do we keep accounts at $17\tfrac12$ a jump if you stop in the middle of the four?
+
+Look at the last digit of the height. I can tell you how many eighteens you have left before I can be quite sure of stopping you.
 $$
 3 \ \longrightarrow\ 1 \ \longrightarrow\ 9 \ \longrightarrow\ 7 \ \longrightarrow\ \underbrace{5}_{\text{out}}.
 $$
@@ -799,7 +813,7 @@ $29\,341\,098$.
 
 One more. The walk is shorter than the first one by $11\,820\,994$ jumps and visits no prime twice. We come closer to zero on $6\,200\,722$ occasions. On one stretch of the walk we do so 125 times in succession. The last time we do it we have only five jumps left.
 
-**Can we change just this landing also?** On the left of Figure 37, the impala is at $S$. It would like to go to $A$. Or to $B$, if this is any help. The red cross is our second composite. I have marked **all** the primes within six of it. Here are the coordinates, in case you would like to try.
+**Can we change just this landing also?** On the left of Figure 38, the impala is at $S$. It would like to go to $A$. Or to $B$, if this is any help. The red cross is our second composite. I have marked **all** the primes within six of it. Here are the coordinates, in case you would like to try.
 $$
 \begin{array}{c|rr}
 S&10\,618\,164&18\,503\,179\\
@@ -924,7 +938,7 @@ The extra start was the problem. If I could get to **any** of the dots in the pi
 
 **Could I tell by watching the distance from zero?** Here is a test. Draw a circle of any integer radius between $66\,607\,393$ and $66\,869\,530$, both included. I can find you two primes, each within **three** units of this circle. I can get to one of them from $1+i$. I cannot get to the other, provided the upper bound is correct.
 
-Draw a band of width six with your circle down the middle. We have two walks, one from $1+i$ to Tinsman's last prime and the other in Figure 39. Both start at or below the outer edge of the band and end at or above the inner edge. If the first prime is already in the band, keep it. Otherwise keep the first prime at or above the inner edge. We cannot have jumped over the band. It is rather nice to be able to answer this question about $262\,138$ different circles without looking at the intermediate positions on either of the two walks.
+Draw a band of width six with your circle down the middle. We have two walks, one from $1+i$ to Tinsman's last prime and the other in Figure 40. Both start at or below the outer edge of the band and end at or above the inner edge. If the first prime is already in the band, keep it. Otherwise keep the first prime at or above the inner edge. We cannot have jumped over the band. It is rather nice to be able to answer this question about $262\,138$ different circles without looking at the intermediate positions on either of the two walks.
 
 How far back would I have to move the inner circle to get rid of the extra starts? We shall come back to this question in §6.19.
 
@@ -1026,7 +1040,7 @@ So I get the same answer as Tinsman for all six jump lengths. Between them the w
 
 One of the things I like about these files is that Tinsman could have told me next to nothing about how he searched for the walk, or how he knew where to put the pencil down. I could still check his answer. It is precisely the part of a calculation one is entitled to leave out in a certificate that I wanted to put into this paper.
 
-[^tins-replay]: The walks and regions are from J. Tinsman, *Gaussian Prime Moat Certificates, K20–K40*, [Zenodo](https://doi.org/10.5281/zenodo.24600452), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I sampled one walk for Figure 40 and redrew part of one region in Figure 41. See `verification/compare-paths/` and `verification/compare-curves/` for the two readers. For the walks we use the twelve prime bases of Appendix C. For a possible exit, small divisors and the strong test to base two can eliminate sites. Trial division settles the remaining pairs and the last column. All six values of $K$ can be checked with the two compact path archives and the two curve archives. To put the counts in the table together from the two sets of output files, run `python3 paper/evidence/endpoints.py`.
+[^tins-replay]: The walks and regions are from J. Tinsman, *Gaussian Prime Moat Certificates, K20–K40*, [Zenodo](https://doi.org/10.5281/zenodo.24600452), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I sampled one walk for Figure 41 and redrew parts of two regions in Figure 42 and Figure 45. See `verification/compare-paths/` and `verification/compare-curves/` for the two readers. For the walks we use the twelve prime bases of Appendix C. For a possible exit, small divisors and the strong test to base two can eliminate sites. Trial division settles the remaining pairs and the last column. For all six values of $K$ use the two compact path archives, the two curve archives and the deposit's `CONTENTS_SHA256.txt`. To put the counts in the table together from the two sets of output files, run `python3 paper/evidence/endpoints.py`.
 
 ## 6.18. How far apart can two consecutive primes be?
 
@@ -1140,7 +1154,7 @@ How much of the outside is there closer to zero than $P$?
 
 $31\,667$ lattice points.
 
-This took me a little by surprise. We were talking about trillions of sites a few pages ago. We can ask for a few more. Go as far as $Q$, including $Q$ itself. This gives $31\,977$ squares. Go on to the next integer radius, $66\,294\,379$. Now we have $32\,144$ squares in 386 short intervals of the rows of the drawing. There is a prime in $1\,030$ of them.
+This took me a little by surprise. We were talking about trillions of sites a few pages ago. We can ask for a few more. Go as far as $Q$, including $Q$ itself. This gives $31\,977$ squares. Go on to the next integer radius, $66\,294\,379$. Now we have 386 short intervals of the rows of the drawing. Of the $32\,144$ squares in these intervals, $1\,030$ contain primes.
 
 ![Two windows on the outside of Tinsman's line. The centres of the shaded squares have norm at most $66\,294\,379^2$. At right we have cropped the picture but kept all eight primes. Five blue dots and the two hollow ones form a whole component. The hollow ones are past the cutoff. Neither red prime has a neighbour.](../figures/below.svg){width=100%}
 
@@ -1215,9 +1229,9 @@ Let us finish the exercise with the circles in §6.16. I can now start at $66\,2
 
 [^sixty-four]: See Appendix D.7 for the hypotheses on these exclusions and `verification/direct-walk/` for the positive checks. The file `far40.json` gives the walk to $J$. Run `three_jumps.py` to recover the other two endings and `moving_collar.py` to check the shifted radii of §6.12.
 
-[^forty-walk]: See `verification/direct-walk/k40.json`. For Figure 28 the file `exit.csv` in the same directory gives a proper divisor for each of the 269 composite norms. The local argument can be checked independently of the long walk.
+[^forty-walk]: See `verification/direct-walk/k40.json`. For Figure 29 the file `exit.csv` in the same directory gives a proper divisor for each of the 269 composite norms. The local argument can be checked independently of the long walk.
 
-[^forty-fork]: The file `last-metre.json` records only the new branches, in coordinates relative to $T$. Run `last_metre.py --search` in `verification/direct-walk/` to find both routes from $F$ again and check all three walks. The search box suffices for these two paths. It cannot exclude a fourth one.
+[^forty-fork]: The file `last-metre.json` lists the two branches as offsets from $T$. To find both of them and the route to $D$ below, go to `verification/direct-walk/` and run `last_metre.py --search`. It checks all four walks. Searching this little box cannot exclude other finishes.
 
 [^forty-move]: For $R=855\,184\,849$ the last column is $R^2+N(z)-\lfloor\sqrt{4R^2N(z)}\rfloor$. One can check the three thresholds with `moving_collar.py` in `verification/direct-walk/`. To move the circle and the collar separately, open the experiment in `paper/evidence/finish/`.
 

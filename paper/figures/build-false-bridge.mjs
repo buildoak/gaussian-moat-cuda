@@ -1,4 +1,4 @@
-// Figure 50. One composite between two isolated primes in the recorded K40 geometry.
+// Figure 53. One composite between two isolated primes in the recorded K40 geometry.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ink,green,blue,red,gray,text,mid,path,dot,line,write} from './build.mjs';

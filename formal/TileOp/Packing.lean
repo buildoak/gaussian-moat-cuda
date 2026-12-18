@@ -200,7 +200,7 @@ namespace TileOp.Examples
 
 open Annulus
 
-/-! ## The 24-job shell in Figures 9 and 21
+/-! ## The 24-job shell in Figures 9 and 20
 
 Here K = 36 and S = 16. The closed 29 × 29 halo fits in six cells of
 width five along each axis. A cell has squared diameter at most 32.

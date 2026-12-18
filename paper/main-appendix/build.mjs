@@ -52,8 +52,8 @@ for (const name of ['assets', 'generated']) fs.mkdirSync(name, {recursive:true})
 // Store each number with its example so that individual modules retain the full paper numbering.
 const example = 'detached-example.svg';
 const ids = JSON.parse(read('figure-ids.json'));
-need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:58}, (_,i) => i+1).join(),
-  'Use exactly one figure master per number from 1 to 58.');
+need(Object.values(ids).sort((a,b) => a-b).join() === Array.from({length:61}, (_,i) => i+1).join(),
+  'Use exactly one figure master per number from 1 to 61.');
 const protectedFiles = ['build.mjs', 'build.sh', 'check-assembly.mjs', 'figure-ids.json',
   ...selected.map(n => n + '.md'), ...Object.keys(ids).map(n => '../figures/' + n)];
 const inputs = Object.fromEntries(protectedFiles.map(f => [f,hash(f)]));
@@ -128,7 +128,7 @@ function moduleSource(name) {
   }).join('\n');
 }
 const sources = selected.map(name => ({name, body:moduleSource(name)}));
-if (!only) need(Object.values(ids).every(n => all.has(n)), 'All 58 figures must be present.');
+if (!only) need(Object.values(ids).every(n => all.has(n)), 'All 61 figures must be present.');
 
 // LaTeX supplied to Pandoc is embedded verbatim in paper.tex. Only the usual
 // TeX distribution fonts are needed in the standalone source archive.
@@ -202,10 +202,10 @@ function figureIndex() {
   const worked = figures.find(f => f.number === null);
   if (worked) design.push(String.raw`\vspace{5pt}
 \hyperref[tileexample]{\textbf{\textcolor{sea}{Worked example}}\enskip ${worked.label}\enskip\dotfill\enskip\pageref*{tileexample}}\par`);
-  function sample(name,question) {
+  function sample(name,question,width='') {
     const f = figures.find(x => path.basename(x.master) === name);
     return f ? String.raw`\vspace{6pt}
-\noindent\hyperref[tilefig:${f.number}]{\includegraphics[width=\linewidth]{${f.asset}}}\par
+\noindent\makebox[\linewidth][c]{\hyperref[tilefig:${f.number}]{\includegraphics[width=${width}\linewidth]{${f.asset}}}}\par
 \vspace{3pt}\noindent\hyperref[tilefig:${f.number}]{\textcolor{sea}{\textbf{${f.number}}}\enskip\emph{${question}}}\par
 \vspace{5pt}` : '';
   }
@@ -227,8 +227,8 @@ ${design.join('\n')}
 \section*{Figures. What happened when we ran it}
 \begingroup
 \small
-\setlength{\parskip}{.4pt}
-${sample('twice.svg','Can you correct two walks by moving the same dot?')}
+\setlength{\parskip}{.2pt}
+${sample('twice.svg','Can you correct two walks by moving the same dot?','.89')}
 ${experiments.join('\n')}
 \endgroup`;
 }

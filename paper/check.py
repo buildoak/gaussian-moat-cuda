@@ -36,6 +36,7 @@ def examples() -> None:
     py(EVIDENCE / "lost-crossing/check.py")
     py(EVIDENCE / "witness-table/replay.py")
     py(RELEASE / "repeats.py")
+    py(RELEASE / "thirty/check.py", "--check")
     py(VERIFY / "source32/turn/replay.py")
     py(VERIFY / "source32/turn/retreat.py")
     py(VERIFY / "origin-walk/bypass.py")
@@ -86,11 +87,12 @@ def pictures() -> None:
     print("\nCan I reproduce the drawings?")
     run("node", EVIDENCE / "endpoint-audit.mjs")
     run("node", "paper/figures/replay.mjs")
+    run("node", RELEASE / "thirty/build.mjs", "--check")
     run("node", EVIDENCE / "four/verify.mjs")
     run("node", EVIDENCE / "errors/test.mjs")
     for name in ("letters", "seam"):
         run("node", EVIDENCE / name / "replay.mjs")
-    for name in ("four", "errors", "letters", "seam", "turn", "exit", "finish",
+    for name in ("four", "errors", "letters", "slide", "seam", "turn", "exit", "finish",
                  "sieve", "five", "bet", "bypass", "twelve"):
         run("node", EVIDENCE / name / "build.mjs", "--check")
     run("node", "paper/experiments/build.mjs", "--check")

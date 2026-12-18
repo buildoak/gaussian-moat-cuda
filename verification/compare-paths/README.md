@@ -93,7 +93,7 @@ take a different turn.
 
 ![The red part turns through nineteen degrees, barely changing its distance from zero.](../../paper/figures/detour.svg)
 
-[Figure 40](../../paper/figures/build-detour.mjs) uses
+[Figure 41](../../paper/figures/build-detour.mjs) uses
 [two views](views.csv) of that one trip. I took the ends of every
 piece and one position every half million jumps within each piece.
 The straight line between two samples can be hundreds of thousands

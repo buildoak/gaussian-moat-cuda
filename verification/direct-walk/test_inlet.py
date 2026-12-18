@@ -1,4 +1,4 @@
-"""Three jumps from Figure 35 turned into a crossing and a rounding test."""
+"""Three jumps from the four-jump example in §6.15 turned into a crossing and a rounding test."""
 import unittest
 from unittest.mock import patch
 

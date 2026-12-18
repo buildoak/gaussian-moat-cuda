@@ -80,4 +80,4 @@ for(const [x,h,unit] of [[51,125,100],[783,89,10]]){
 s+=mid(250,448,'1,022 primes',23,ink,650);
 s+=mid(750,448,'8 primes',23,ink,650);
 write('below.svg',1000,465,'Of 1,030 primes we want two',
-  'Two windows on the outside of Tinsman’s region, out to radius 66,294,379. The red prime on the left is the closest to zero. Open dots on the right are outside this radial cut. The green walk starts at P and continues through Q.',s);
+  'Two windows redrawn from John Tinsman’s K = 36 region, doi:10.5281/zenodo.24600452, CC BY 4.0. We keep outside sites out to radius 66,294,379. The red prime on the left is the closest to zero. Open dots on the right are outside this radial cut. The green walk starts at P and continues through Q.',s);

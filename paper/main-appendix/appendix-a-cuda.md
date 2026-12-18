@@ -80,7 +80,7 @@ Each kernel assigns one cooperating thread block to each tile. In the first kern
 
 The count needed at a neighbour is its rank in the bitmap. A thread checks the bit, then adds the row prefix to the number of earlier one-bits on that row. There are at most nine 32-bit words to count, including a masked last word. All tiles share the same jump-offset table in GPU constant memory.
 
-**Two jumps and a race.** Consider three actual entries of the compact array in Figure 47. We give their absolute coordinates so the example can be checked independently.
+**Two jumps and a race.** Consider three actual entries of the compact array in Figure 48. We give their absolute coordinates so the example can be checked independently.
 
 $$
 \begin{array}{c|r r|c}
@@ -203,7 +203,7 @@ $$
 
 These are the radial tests of §3.1 without computing square roots per prime, in the supported domain where $R_{\mathrm{in}}\ge\sqrt K$ and $p\in A$. Before squaring, a cheap conservative test rejects $|n-R^2-K|>2R\lceil\sqrt K\rceil+1$ for the relevant radius $R$. Rounding **up** here prevents false rejection when $K$ is not a square; the tile margin still uses $\lfloor\sqrt K\rfloor$. The surviving squared comparison uses two 64-bit limbs for the 128-bit product, rather than floating-point distances. The signed differences and norm calculations remain subject to §3.2.1's arithmetic domain.
 
-**Packing both outputs into one record.** Figure 46 shows the fixed 256-byte output. Connectivity occupies four count bytes and one 192-byte array shared by the ordered bottom, top, left and right lists. Each port uses one byte to store its report label, so the array holds at most 192 ports *in total*, not 192 per face. The implementation names the bottom and top faces `I` and `O`; these face identifiers must not be confused with radial collar membership.
+**Packing both outputs into one record.** Figure 47 shows the fixed 256-byte output. Connectivity occupies four count bytes and one 192-byte array shared by the ordered bottom, top, left and right lists. Each port uses one byte to store its report label, so the array holds at most 192 ports *in total*, not 192 per face. The implementation names the bottom and top faces `I` and `O`; these face identifiers must not be confused with radial collar membership.
 
 \needspace{9\baselineskip}
 
@@ -211,9 +211,9 @@ Collar membership occupies two separate 16-byte masks, one for $I$ and one for $
 
 $$4+192+16+16+1+27=256\text{ bytes}.$$
 
-The array's 192 bytes are allocated capacity, not the number of ports a tile must produce. In Figure 46, the four counts are $3,1,2,2$: eight label entries are used and the remaining 184 are zero. Unused mark bits are zero too. The report remains 256 bytes regardless of occupancy; its 27 reserved bytes stay zero and provide no overflow storage.
+The array's 192 bytes are allocated capacity, not the number of ports a tile must produce. In Figure 47, the four counts are $3,1,2,2$: eight label entries are used and the remaining 184 are zero. Unused mark bits are zero too. The report remains 256 bytes regardless of occupancy; its 27 reserved bytes stay zero and provide no overflow storage.
 
-The 128-group limit is separate: it counts retained halo groups, including marked groups without ports. Repeating a label uses another port entry without adding a group; Figure 46's eight entries refer to just two groups. These are checked implementation capacities, not universal bounds on the number of ports or groups a tile can contain. The candidate and prime buffers used earlier have their own capacity checks.
+The 128-group limit is separate: it counts retained halo groups, including marked groups without ports. Repeating a label uses another port entry without adding a group; Figure 47's eight entries refer to just two groups. These are checked implementation capacities, not universal bounds on the number of ports or groups a tile can contain. The candidate and prime buffers used earlier have their own capacity checks.
 
 Exceeding a checked capacity invalidates the tile's report. The packing path clears its payload and sets the `OVERFLOW` status bit; it neither extends the record nor retries automatically. Some earlier kernels may still have performed bounded partial work. To prevent the missing connectivity from yielding a false moat, the host compositor latches an internal `SPANNING` status on receiving an overflow report. **This status is not evidence of a crossing.** Independent acceptance checks reject the run unless all overflow counters and emitted overflow flags are zero (Section 5). This is how detected capacity failures poison the result rather than silently truncating a valid report.
 
@@ -269,30 +269,149 @@ An empty-prime tile carries the empty status bit. A nonempty tile whose groups a
 
 ## A.5. From a full-size tile to its report
 
-A TileOp replaces a local prime graph with the information needed to join it to other local graphs. Its job starts from a grid square and surveys the larger halo, using only primes inside the tested annular octant. Prime generation produces a bitmap; compact indexing and union–find then identify which surveyed primes connect by permitted jumps. At this stage the job knows connectivity throughout its own halo, but not which additional connections other tiles may supply.
+I wanted to put a whole farm in the paper. What do we have to do to check the drawing? And once we have checked it, can we put the drawing away and work out what the farmer next door will learn from the letter?
 
-The face strips turn that local answer into a shared interface. Each strip receives a separate connectivity calculation, using only its own primes. Its components become ports, ordered by their canonical representatives. Neighbours independently obtain the same ordered contacts. Each tile then associates those contacts with its own halo groups: matching port positions identify the same contact across reports, while repeated group labels identify connections within one report. Neither the whole-halo roots nor the report labels need agree between neighbours.
+Take $T$ in Figure 17. Its lower left corner is $(19\,999\,744,70\,206\,976)$. Put $S=256$, $K=36$, $C=6$ and take the two circles of radii $73\,000\,000$ and $73\,008\,192$. Even the two extreme corners of the halo have radii strictly between $73\,000\,006$ and $73\,008\,186$. This saves us some work. Every one of the $269^2=72\,361$ positions is in the annular octant and neither mask can have a single bit set.
 
-Finally, the job records which halo groups contain primes from the annulus's inner or outer collar. It retains groups with ports or collar marks, assigns compact labels, and stores the ordered port labels and group marks in a 256-byte record. The detailed prime records and union–find arrays are working data, not part of this output. Capacity checks are part of the contract: an overflowing job does not return a usable connectivity answer. The result is a local summary for composition, not a verdict on the whole annulus.
+**A dot and a blank.** Start six units below and six to the left of the corner of $T$. Count positions from zero, running along the bottom row first. The first dot is at position 19. It is the prime $(19\,999\,757,70\,206\,970)$, of norm $5\,329\,008\,916\,639\,949$. We give it index 0.
 
-**A worked tile.** Figure 47 shows this construction at the production size $S=256$, with $K=36$ and $C=6$. The tile's lower-left corner is $(19\,999\,744,70\,206\,976)$, in the annulus $73\,000\,000\le|p|\le73\,008\,192$. Its closed halo has $269^2=72\,361$ integer positions. For this interior tile, the entire halo lies inside the tested region. The calculation gives:
+Move to position $15\,751=58\cdot269+149$. Here is a calculation which explains a little white space in Figure 48.
+$$
+  19\,999\,887^2+70\,207\,028^2
+  = 72\,551\,933\cdot73\,451\,141.
+$$
+Neither factor was in our sieve. This site survived it. If the rest of the program works, the list of primes should go straight past it. In fact entries 512 and 513 are at positions $15\,717$ and $15\,761$.
 
-| Stage | Result | Meaning |
-|:---|:---|:---|
-| Prime generation | 2,506 primes | Occupied positions in the bitmap. |
-| Halo connectivity | 120 groups; 4,850 edges | Groups use the full surveyed halo. |
-| Strip connectivity | 22 / 21 / 16 / 16 ports | Bottom / top / left / right contacts. |
-| Group retention | 53 retained; 67 omitted | Omitted groups have neither ports nor collar primes. |
-| Packed report | 75 entries; zero masks | Entries name groups; no group meets $I$ or $O$. |
+\begin{center}
+\begin{tabular}{@{}lrl@{}}
+\hline
+In $T$ & Count & What we counted\\
+\hline
+After the sieve & $5\,563$ & Possible landings\\
+After primality testing & $2\,506$ & Dots in the bitmap\\
+After $4\,850$ undirected edges & $120$ & Groups in the halo\\
+On the four strips & $118/128/126/112$ & Primes, in report order\\
+Within those strips & $22/21/16/16$ & Ports, in the same order\\
+In the letter & $75/53$ & Entries and distinct labels\\
+\hline
+\end{tabular}
+\end{center}
 
-The graph and lists in Figure 47 show what these counts mean. One halo group may contain several ports, so the 75 entries do not describe 75 independent halo groups. For example, positions 5 and 6 of the right-face list both contain label 5; position 7 contains label 23. Thus this tile connects the first pair of contacts but not the third. These are the same contacts used in Figure 17, where the neighbouring tile supplies the missing connection. Within the 256-byte record, 75 of the 192 port slots are used and the remaining 117 are zero; 53 group labels fit within the 128-group capacity.
+If you add the four prime counts you get 484. There are 461 primes on the strips. Where are the other 23? Take number 34. It is two units to the left of the farm and three units below it. On the left face it represents the first port. On the bottom face it is in the first port too, but number 58 represents that port. You can get from 34 to 58 in one jump, $(-3,3)$. You can make that jump on *either* strip. Each of the 23 corner primes gets counted twice.
 
-Both collar masks are zero because this halo contains no collar primes, not because it has no useful connections. Its report can still join routes between neighbouring tiles. Figure 18 supplies the complementary case: a group carries a collar mark even at ports whose own primes lie away from that collar. Together the examples separate the two pieces of information that composition needs: which contacts connect locally, and which local groups meet the annulus's boundary sets.
+![A complete production-size TileOp near radius 73 million. All 2,506 halo primes and 4,850 permitted edges are plotted. Four groups are coloured and the others are grey. The 75 port entries refer to 53 retained groups. The other 67 groups have neither ports nor collar primes and are omitted from the report. A repeated label connects distinct ports through the halo. Both radial mark masks are zero. The square and halo use equal axis scales. The figure generator reconstructs all coordinates, edges, ports and report bytes.](../figures/module32-real-tile.svg){width=100%}
 
-![A complete production-size TileOp near radius 73 million. All 2,506 halo primes and 4,850 permitted edges are plotted; four groups are coloured and the others are grey. The 75 port entries refer to 53 retained groups; 67 groups have neither ports nor collar primes and are omitted from the report. Repeated labels mean connectivity within this halo, not identical ports. Both radial mark masks are zero. The square and halo use equal axis scales. The figure generator reconstructs all coordinates, edges, ports and report bytes.](../figures/module32-real-tile.svg){width=100%}
+**Come to think of it, did the GPU send this letter?** The first version of Figure 48 had been reconstructed on the CPU. I was writing a paper about a GPU implementation and did not have the 256 bytes from the GPU for the one farm I was showing in full.
 
-**Did the GPU actually send this report?** The first illustration was reconstructed on the CPU. That left a particularly unsatisfactory gap in a paper about a GPU implementation. In the release run we therefore sent the tile above, its four neighbours and two tiles clipped at the axis and diagonal through the CUDA code on an RTX 4090 and an A100. We kept the production bytes and captured the intermediate data in a separate diagnostic pass. The sieve of the central tile left 5,563 candidates. The bitmap contained 2,506 primes. Reconstructing the edges from their positions gave the 4,850 jumps drawn here.[^gpu-tile-release]
+In December we sent $T$, its four neighbours and two tiles clipped at the axis and diagonal through the CUDA code on an RTX 4090 and an A100. We saved the production bytes. In a separate pass we also saved the intermediate data.[^gpu-tile-release] For all seven inputs the CPU reconstruction, the diagnostic pass and the production output agreed on all 256 bytes, including the 27 reserved bytes omitted from the campaign samples.
 
-For all seven tiles the independent CPU reconstruction, the diagnostic pass and the production output agreed on all 256 bytes. This includes the 27 reserved bytes, which are omitted from the field-by-field campaign sample files. The comparison tests this particular implementation on these seven inputs. The proof of the report contract has to work for *any* valid input.
+**In which order?** In reconstructing the letter for the formal proof we made a mistake. We took the representatives in the order in which they appear in the diagnostic file. It is a perfectly good list of representatives. It is also the list *before* the sort.
 
-[^gpu-tile-release]: The matched December captures used revision `9380e08`, CUDA 12.4 and targets `sm_89` and `sm_80`, respectively. The earlier 4090 capture at `3d9342a` gives the same seven reports. The companion material includes the capture, the comparison program and the SHA-256 digest of each report. In the capture, `T` and `right` are the adjacent pair used in the detour of Figure 17, with `T` shown in full in Figure 47.
+Go $133$ units along the bottom fence of $T$. You have a representative four units below you and another four above. The two keys are $(133,-4)$ and $(133,4)$. They belong to different ports. The one below goes first. Thus ports 13 and 14 are represented by primes 28 and 97 in that order. The labels are 11 and 15. Look at offsets 16 and 17 in the letter, counting the first byte as zero.
+
+**One dot with two addresses.** The neighbouring farm $U$ has $2\,540$ primes, $4\,987$ edges and 87 groups. Its left strip has exactly the 112 primes on the right strip of $T$. Now take the representative of the sixth port, $(20\,000\,001,70\,207\,030)$.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\hline
+Farm & Site index & Root & Label & Port & Byte offset\\
+\hline
+$T$ & 542 & 5 & 5 & 6 & 68\\
+$U$ & 540 & 174 & 19 & 6 & 49\\
+\hline
+\end{tabular}
+\end{center}
+
+The 5 in the first letter also occurs one place earlier. The 19 in the second occurs one place later. That is the entire argument for getting from $P_5$ to $P_7$. For the proof we can agree to meet at the circled representative. The walk in Figure 17 takes a different route. Neither farmer has to send the coordinates.
+
+For these two letters we can check every prime, every omission, the components of the two halos and of all eight strips, the order of the representatives and all 512 bytes in Lean. Read `combined` in `formal/farm/Farm.lean`. Neither farmer can take the impala all the way. The proof uses the two equalities of bytes to put the walks together. We still depend on the capture to tell us what the two machines sent.
+
+[^gpu-tile-release]: The matched December captures used revision `9380e08`, CUDA 12.4 and targets `sm_89` and `sm_80`, respectively. The earlier 4090 capture at `3d9342a` gives the same seven reports. The companion material includes the capture, the comparison program and the SHA-256 digest of each report. In the capture, `T` and `right` are the adjacent pair used in the detour of Figure 17, with `T` shown in full in Figure 48.
+
+## A.6. Thirty dots on a fence
+
+I have a perfectly good letter from each farmer. Now I go out with an eraser.
+
+Leave the impala at the first prime of $P_5$. It wants to reach the only prime of $P_7$. Of the thirty primes of $P_6$ I shall let you keep any two. Can it get there? This time I shall even let it use the whole plane.
+
+Let us agree on the rules. Use the original list of thirty. An erased prime is unavailable everywhere. All other Gaussian primes remain where they were. The jump limit is six. And we shall keep the two ends of the walk fixed throughout.
+
+Subtract $(20\,000\,000,70\,206\,976)$ from all the coordinates. The impala starts at $(-1,38)$ and has to get to $(3,74)$. Here are nine of the thirty primes.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\hline
+ & $A$ & $B$ & $C$ & $D$ & $E$ & $F$ & $G$ & $H$ & $I$\\
+\hline
+$x$ & $-3$ & $-4$ & $1$ & $2$ & $3$ & $3$ & $4$ & $6$ & $-5$\\
+$y$ & $66$ & $63$ & $60$ & $67$ & $66$ & $62$ & $63$ & $59$ & $70$\\
+\hline
+\end{tabular}
+\end{center}
+
+**Keep $A$ and $D$.** That will do. In fact the impala has 24 shortest walks to choose from. Give it back $I$ and it has 32. Now take $A$ and $B$ away but give it *everything else*. It cannot get there at all.
+
+There are $2^{30}$ possible experiments here. We can do the lot with one drawing and six small checks. Let a letter stand for the statement that the corresponding prime is still there. I claim that there is a walk if and only if
+$$
+ \bigl(A\land(D\lor E)\bigr)
+ \quad\lor\quad
+ \bigl(B\land C\land(F\lor G\lor H)\bigr).
+$$
+Whenever there is a walk, a shortest one takes exactly nineteen jumps.
+
+**Where did the nineteen come from?** Start at the finish. Put it alone on list zero. At each step take all the neighbours of the primes on the last list and remove every prime we have already seen. Here are the lengths of lists zero through eighteen, in order.
+$$
+ 1,\ 1,\ 3,\ 6,\ 3,\ 6,\ 13,\ 3,\ 4,\ 5,\ 5,\ 4,\ 8,\ 10,\ 11,\ 14,\ 8,\ 14,\ 15 .
+$$
+Our starting prime has yet to appear. In one jump from it we can get to $(-5,40)$ on list eighteen. With eighteen jumps left, we have to go down one list at every jump. Follow all the choices which do this.
+
+![Two views to scale above, with the shared strip shaded. At left the grey edges and the green walk together give all shortest walks. At right we have removed $A$ and $B$. All possible jumps out of the set of 36 primes would have to land on one of the two crosses. Below, the part of the first drawing from $X$ to $Y$ with one column per jump. The vertical positions in this last drawing are chosen for legibility. Each line is a possible jump on a shortest walk.](../figures/thirty.svg){width=100%}
+
+Can you do it on Figure 17? From $(-8,61)$ the dark path goes to $(-6,59)$, then the first green jump takes us to $(-4,63)$. Go straight there. The squared distance is $4^2+2^2=20$. We have saved the one jump we needed.
+
+Everybody is at $X=(-13,62)$ after jump nine and at $Y=(12,67)$ after jump fifteen. There are two beginnings, fifteen ways through the middle of the drawing and four endings. We can put them together any way we like. This gives $2\cdot15\cdot4=120$ shortest walks before we start erasing primes.
+
+The bottom of Figure 49 is enough to do the counting. Read from left to right. There are three ways of getting to $A$ through the unlettered dot just before it, one through $B$ and one through $I$. From $A$ we can go to $D$ or $E$. To get to $C$ we have to come through $B$. From $C$ there is one way to $Y$ through $F$, two through $G$ and two through $H$.
+
+Now use $a,b,\ldots,i$ for the numbers 0 or 1 according as the prime has been erased or kept. There remain
+$$
+ 8\bigl[a(d+e)(3+b+i)+bc(f+2g+2h)\bigr]
+$$
+walks of length nineteen. Look at the $i$. With all the other primes in place it buys the impala sixteen walks. Under what circumstances could it buy the impala its *only* way through?
+
+**What about the long way round?** So far we have proved the assertion about existence in just one direction. If the expression is positive, choose a walk. If it is zero we have lost all *shortest* walks. Perhaps twenty jumps will do. Or twenty million.
+
+To stop all the walks in the drawing we have to remove $A$ or both $D,E$. Independently we must remove $B$, remove $C$, or remove all three of $F,G,H$. This gives the six columns below. A string means that we remove every prime named in it.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\hline
+Removed & $AB$ & $AC$ & $BDE$ & $CDE$ & $AFGH$ & $DEFGH$\\
+Primes on the finish side & 36 & 35 & 34 & 33 & 30 & 28\\
+\hline
+\end{tabular}
+\end{center}
+
+Try the first column. Starting at $(3,74)$, colour everything you can reach. At 36 primes you run out of work. Put the two primes back for a moment and count the jumps out of the coloured set. There are three. From $D$ and $E$ we can jump to $A$, and from $C$ we can jump to $B$. Those are all the exits.
+
+The other five checks are smaller. In each case the coloured set misses $(-1,38)$ and the only jumps out land on the erased primes. You can check all six without going outside $-5\le x\le31$, $48\le y\le88$ for a *possible landing*. All the coloured primes have $1\le x\le25$ and $54\le y\le82$. This is why we can give the impala the rest of the plane. Further erasures can only make the job harder. This proves the converse.
+
+So $I$ can never be indispensable. Eight of the thirty primes decide existence. How many choices fail? In the first branch we can remove $A$ and do what we please with $D,E$ (four ways), or keep $A$ and remove both (one way). In the second, if either of $B,C$ is missing, we have three choices for the pair and eight for $F,G,H$. If both are present we must remove $F,G,H$. So $5\cdot25=125$ of the $2^8$ choices fail. The other 22 primes are free. In all, $131\cdot2^{22}=549\,453\,824$ choices work.
+
+\needspace{30\baselineskip}
+
+**Where did we meet?** One last question. Turn back to the little table at the end of Appendix A.5. Which of the letters $A$ through $I$ did we use to put the walks together?
+
+None of them. We used the representative $R=(1,54)$. In fact no shortest walk between *any* two other Gaussian primes can ever visit $R$. It has just two neighbours in the whole plane, $C$ and $J=(4,55)$. The squared distance between them is $3^2+5^2=34$. You can go straight from one to the other. And if you came in from $C$ and went back to $C$, you might as well have stayed there. The same argument works after any other erasures.
+
+Now put all thirty primes back and insist on meeting at $R$. How much does it cost? From $R$ we need eight jumps to finish. To arrive at $R$ we must come from $C$ or $J$. Both are on list seven. Getting to either in fewer than twelve jumps would give a walk of fewer than nineteen to the finish. We can get to $C$ in twelve. Thus the price of the appointment is two jumps, $13+8-19$.
+
+There are two ways of getting to $R$ in thirteen jumps. Indeed we would have to arrive at $C$ or $J$ on jump twelve of a shortest walk in Figure 49. Only $C$ occurs there. From $R$, go back to $C$ and we have five ways to $Y$. Go to $J$ and we must continue to $H$, from which there are two. In both cases we have the usual four endings. In all there are $2(5+2)4=56$ shortest walks subject to the appointment.
+
+Write out all 56 walks, one per sheet of paper, numbering the landings from 1. Can you cross out the *same two line numbers* on every sheet and get a shortest walk without the appointment?
+
+![The cost of meeting at the representative of port 6. At left, every lattice position within one jump of $R$, excluding $R$ itself. Of these only $C$ and $J$ are primes. The other drawings show the two kinds of detour through $R$ in red. The green arrow saves two jumps even though the impala has visited no prime twice.](../figures/meeting.svg){width=100%}
+
+Cross out lines 13 and 14. On forty sheets this removes a trip from $C$ to $R$ and back. On the other sixteen it replaces $C,R,J,H$ by $C,H$. Check the squared length, $5^2+1^2=26$. On each of those sixteen sheets you had no choice. Neither $R$ nor $J$ appears on *any* of the 120 walks in Figure 49.
+
+Try `paper/evidence/release/thirty/`. There is a drawing you can erase and a short program which does the searches independently of the reports. In `formal/farm/` the proof uses the very same two censuses that checked the letters. The extra question required us to look inside a port again. You will look in vain for the sixteen walks through $I$ in a 256-byte letter.

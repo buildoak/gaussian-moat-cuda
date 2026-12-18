@@ -138,6 +138,14 @@ const seam=T.t.a+S,base=T.t.b;
 const portColors=[blue,teal,red];
 const byKey=new Map();
 selected.forEach((i,k)=>T.ports.right[i].members.forEach(j=>byKey.set(key(T.ps[j]),k)));
+const local=p=>[p.a-seam,p.b-base];
+const onFive=[[-1,38],[-5,40]];
+const onSix=[[-6,59],[-4,63],[1,60],[6,59]];
+assert.deepEqual([routeT.length,routeU.length],[11,7]);
+assert.deepEqual(local(T.ps[routeT[0]]),onFive[1]);
+assert.deepEqual(local(T.ps[routeT.at(-1)]),onSix[0]);
+assert.deepEqual(local(U.ps[routeU[0]]),onSix.at(-1));
+assert.deepEqual(local(U.ps[routeU.at(-1)]),[3,74]);
 const zoom=5.5,y0=65,w=54*zoom,height=84*zoom;
 function panel(t,f,x0,title,routeIds){
   const isT=t===T;
@@ -156,6 +164,19 @@ function panel(t,f,x0,title,routeIds){
   for(const p of t.ps)if(inCrop(p)&&!byKey.has(key(p)))art+=dot(...pos(p),2.5,'#93A7B4');
   for(const [j,i] of routeIds.entries()){
     if(j)art+=line(...pos(t.ps[routeIds[j-1]]),...pos(t.ps[i]),ink,3);
+  }
+  // The two dark walks end at different members of P6. Give the reader
+  // the same three missing jumps in both panels, plus the first jump of P5.
+  for(const [k,links] of [onFive,onSix].entries()) {
+    const path=links.map(([a,b])=>t.ps.find(p=>p.a===seam+a&&p.b===base+b));
+    for(const [i,p] of path.entries()) {
+      assert(t.ports[f][selected[k]].members.includes(t.ps.indexOf(p)));
+      if(i) {
+        assert(dist(path[i-1],p)>0&&dist(path[i-1],p)<=K);
+        art+=line(...pos(path[i-1]),...pos(p),'#fff',6.5);
+        art+=line(...pos(path[i-1]),...pos(p),portColors[k],3.8);
+      }
+    }
   }
   for(const i of routeIds)art+=dot(...pos(t.ps[i]),3.6,'white',ink,2);
   selected.forEach((i,k)=>{
@@ -201,7 +222,7 @@ mapping+=text(48,617,'h = b − 70 206 976     ·     d = a − 20 000 0
 mapping+=rect(485,600,22,18,'#DFEAF3',grey)+text(518,617,'Shared strip',19);
 mapping+=rect(667,600,22,18,'url(#hatch)',grey)+text(700,617,'Outside this halo',19);
 save('module323-real-mapping','Matching three ports across two halos',
-  'Rings mark port representatives. The two checked paths leave the shared strip on opposite sides. T joins ports 5 and 6 at root 5. U joins ports 6 and 7 at root 174. Together they connect all three.',634,mapping);
+  'Rings mark port representatives. Start with the blue jump. Follow the dark path on T to P6. Three green jumps inside the shared strip lead to the dark path on U. T joins ports 5 and 6 at root 5. U joins ports 6 and 7 at root 174.',634,mapping);
 
 // Complete graph and the corresponding 75 port labels.
 const px=47,py=65,z=2,extent=(S+2*C)*z;

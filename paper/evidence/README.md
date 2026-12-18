@@ -12,6 +12,10 @@ If you have two minutes, try [inventing a road between two isolated primes](witn
 
 Here is a smaller example. [Cross out the multiples of 409](sieve/). This catches a real mistake on a proposed [walk from one and one](../../verification/origin-walk/). We kept the starting point fixed when we repeated the search with full primality tests.
 
+Or [lift the left farm by one unit](slide/). Have we done anything to the primes? How on earth have we managed to get across?
+
+Give the two farmers in Figure 17 a meeting place. How much does the appointment cost? [Cross out two lines](release/thirty/#where-shall-we-meet) on each of 56 itineraries. Then find out how I can spare 28 of the 30 primes in the port.
+
 How short could a walk be? [Try just four jumps](five/). I pay you one for going right and three for going up. Can you make 70?
 
 The next time we jumped on a composite, I tried keeping the primes on either side of it. [Choose one of the 4,245,696,000 shortest ways round](bypass/). It takes 123 jumps.

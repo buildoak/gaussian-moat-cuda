@@ -58,12 +58,12 @@ def source_lines(text: str):
     require(depth == 0, "unclosed comment")
 
 
-def index(text: str) -> tuple[list[str], list[tuple[str, bool]]]:
+def index(text: str, *, modules=MODULE) -> tuple[list[str], list[tuple[str, bool]]]:
     deps, names, stack = [], [], []
     for line in source_lines(text):
         if line.startswith("import "):
             dep = line[7:]
-            require(MODULE.fullmatch(dep) is not None, "unexpected import " + dep)
+            require(modules.fullmatch(dep) is not None, "unexpected import " + dep)
             deps.append(dep)
         elif line.startswith("namespace "):
             stack.append(line[10:])

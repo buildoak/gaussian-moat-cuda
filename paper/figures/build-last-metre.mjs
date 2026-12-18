@@ -1,4 +1,4 @@
-// Figure 29. A real fork in one annulus, then a magnified ruler for the outer circle.
+// Figure 30. A real fork in one annulus, then a magnified ruler for the outer circle.
 import {ink,green,blue,red,gray,text,mid,path,dot,line,write} from './build.mjs';
 import {recover} from './metre.mjs';
 const {T,common,U,V,ends}=recover();

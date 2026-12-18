@@ -151,7 +151,10 @@ For a static annulus, the minimal flags are `INNER_REACHED` and
 `OUTER_REACHED`. If any component has both, the stitched campaign has observed
 an `ANY-SPAN`. If the final band completes without such a component, the row is
 static-annulus `ANY-SHELL-MOAT` evidence subject to the ordinary campaign gates.
-These flags are global-annulus flags. Only the first band may create
+These flags refer to the global annulus. The detector convention below requires
+the first and last bands to contain their entire respective global collars,
+including any endpoints assigned by the seam ownership rule. With this
+schedule only the first band may create
 `INNER_REACHED` from the global `geo_I`, and only the final band may create
 `OUTER_REACHED` from the global `geo_O`. Interior band cuts are seam geometry,
 not detector reach events. Incoming reach in an interior band comes from
@@ -334,10 +337,19 @@ uninterrupted detector handoff and verdict
 under the same band schedule and oracle identities.
 
 Equivalence fixtures must also control boundary seeding. A one-band comparison
-sees the global inner and outer boundaries at once. A stitched comparison must
-seed global inner only in the first band, global outer only in the last band,
-and no global reach flags at interior cuts. Otherwise a component spanning one
-interior sub-annulus can be mistaken for a global `ANY-SPAN`.
+sees the global inner and outer boundaries at once. The detector schedule
+above seeds global inner only in the first band and global outer only in the
+last band. An interior cut never confers a global flag by itself. Otherwise
+a component spanning one interior sub-annulus can be mistaken for a global
+`ANY-SPAN`.
+
+For arbitrary cuts in the mathematical coordinate model, assign each prime
+its global collar marks when it first enters the calculation. For example,
+at $K=2$ the annulus from radius 11 to 19 admits a crossing beginning at
+$(7,10)$. Its radius is greater than 12. Cutting at 12 and admitting only
+first-band starts misses every crossing (paper §7.3). Such a cut is outside
+the detector schedule above. This rule for geometric marks never reseeds
+the origin flag.
 
 ## Lemma 5: Terminal Guard And Death Logic
 

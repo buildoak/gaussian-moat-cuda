@@ -109,6 +109,12 @@ python3 -B paper/evidence/release/overlap.py
 
 The last five lines in [runs.csv](measurements/runs.csv) are four [K32 repetitions](../source32/) and this K40 run. That brings this file to 29 runs on 14 annuli. Of the 14,848 sampled reports, 10,041 refer to distinct combinations of annulus and tile address. We have 13 positive rows with eight different coordinate files, and 16 negative scans with samples. The [weighted counts](../source32/) have their own records.
 
+## Can you read two letters backwards?
+
+In Figure 17 the two farmers tell me I can get from port 5 to port 7 via port 6. Fine. Give me the coordinates.
+
+The letters don't have them. I can go back to the original problem, regenerate all the dots and check [why the two letters say what they say](../../../formal/farm/). Now I have coordinates. I can use them to ask [which two dots I would keep](thirty/) if you made me erase 28 of the 30 primes in port 6. Or you can [cancel an appointment](thirty/#where-shall-we-meet) with a pencil.
+
 ## Can we save six entries?
 
 Take the worked tile from Appendix A.5 and the one below it. The 22 ports on the common face have only 16 distinct labels on either side. What if I drop all but the first occurrence of each number?

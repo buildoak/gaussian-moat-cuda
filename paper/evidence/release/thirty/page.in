@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Thirty dots on a fence · Nick Oak</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163441;--sea:#006857;--blue:#224d96;--red:#a83418;--muted:#466369;--line:#c6d6d7;--cream:#faf9f2;--honey:#8a5000}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.43 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:54rem;margin:auto;padding:clamp(10px,2.6vw,26px);border:1px solid var(--line);border-top:4px solid var(--sea)}
+h1{font:600 clamp(24px,4vw,32px)/1.15 Georgia,serif;margin:0}
+p{margin:.4rem 0}
+header{margin-bottom:1em}
+button,summary,input{font:inherit;cursor:pointer}
+button{border:1px solid #8da6ac;background:white;color:var(--ink);border-radius:6px;padding:.44em .75em;line-height:1.25;font-size:14px;font-weight:550;min-height:40px}
+button:hover{background:#edf6f5}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ba4826;outline-offset:3px}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:.5em 0}
+.presets button{font-size:14px;flex:1;white-space:nowrap}
+button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+#letters{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+#letters button{padding:0;font-size:18px;border:1.5px solid currentColor;min-height:44px}
+#letters button[aria-pressed="false"],#extra button[aria-pressed="false"]{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--muted)}
+#letters button[aria-pressed="true"]{border-color:transparent;background:var(--hue)}
+#kept{font-size:14px;font-weight:600;color:var(--muted)}
+#extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px;margin:.7em 0}
+#extra button{font-size:13px;padding:3px}
+#headline{border-block:1px solid var(--line);margin:.7rem 0 .8rem;padding:.65rem .2rem;color:var(--sea)}
+#headline.closed{color:var(--red)}
+#count{font:600 clamp(22px,4vw,30px)/1.2 Georgia,serif}
+#equation{font-size:15px;color:var(--muted);font-weight:600}
+#scheme{width:100%;height:auto;display:block}
+#scheme [data-letter]{cursor:pointer}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:center;border-top:1px solid var(--line);padding-top:1em}
+#plot{display:block;width:100%;height:auto;max-width:405px;margin:auto}
+#where{margin:0 0 .35em;font-size:18px}
+#note{min-height:4.6em}
+.kicker{color:var(--muted);font-size:14px}
+#slide{width:100%;accent-color:var(--sea);margin:8px 0;height:24px}
+#walkId{font-weight:600;font-size:15px}
+#coords{font:13px/1.7 ui-monospace,monospace;overflow-wrap:break-word}
+#coords b{color:var(--sea)}
+details{padding-top:9px;margin-top:9px;border-top:1px solid var(--line)}
+details summary{font-weight:600;color:var(--blue);font-size:15px;padding:4px 0}
+#walk[hidden],#coordsBox[hidden]{display:none}
+#legend{font-size:14px;color:var(--muted);padding-bottom:.8em;margin:0}
+#legend b{color:var(--sea)}
+small{font-size:13px;line-height:1.45;display:block;color:var(--muted);margin-top:1em}
+@media(max-width:580px){
+ .split{grid-template-columns:1fr;gap:.65em}
+ #note{min-height:0}
+ .copy{order:-1}
+ #plot{max-width:340px}
+ .presets button{flex:1 1 40%}
+}
+@media(max-width:390px){#letters{gap:2px}#left,#right{padding:.33em .4em}body{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="flex"><h1>Which two would you keep?</h1><span id="kept"></span></div>
+<p>Get the impala from port 5 to port 7 in jumps of at most six. I’ve erased 28 of the 30 primes of port 6. Give it back <b>I</b>. What changes?</p>
+</header>
+<div id="letters" role="group" aria-label="Keep or erase each of the nine lettered primes"></div>
+<div class="presets" role="group" aria-label="Try a different set">
+<button id="ad">Keep A and D</button>
+<button id="ab">Erase A and B</button>
+<button id="reset">Keep all 30</button>
+<button id="empty">Erase all 30</button>
+</div>
+<div class="flex" id="headline" role="status" aria-live="polite" aria-atomic="true"><strong id="count"></strong><span id="equation"></span></div>
+<svg id="scheme" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 306" role="img" aria-label="Every possible middle section of a shortest walk, from X at jump 9 to Y at jump 15"></svg>
+<p id="legend">Read left to right. Every line is a jump. <b>Green</b> traces the selected walk. Crossed dots are gone. Faint lines belong to walks you’ve lost.</p>
+<div class="split">
+<svg id="plot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 398 394" role="img"></svg>
+<div class="copy">
+<h2 id="where"></h2>
+<p id="note"></p>
+<div id="walk">
+<div class="flex">
+<button id="left" aria-label="Previous surviving walk">← Prev</button>
+<output id="walkId" for="slide"></output>
+<button id="right" aria-label="Next surviving walk">Next →</button>
+</div>
+<input id="slide" aria-label="Choose a surviving shortest walk" type="range" min="1" max="24" value="1">
+</div>
+<p class="kicker" id="detail"></p>
+</div></div>
+<details id="coordsBox"><summary>Check the jumps</summary><div id="coords"></div></details>
+<details id="remainder"><summary>The other 21 primes of port 6</summary>
+<p>Click any of them. They’re real landing sites. Try to make a difference to the answer, or to the number of shortest walks.</p>
+<div id="extra"></div>
+<button id="others">Keep the other 21</button>
+</details>
+<details><summary>Why can’t I go the long way round?</summary>
+<p>You can use the whole plane. We’ve only taken away the primes you crossed out, everywhere they appear. Leave any one of AD, AE, BCF, BCG or BCH intact and there’s a walk of nineteen jumps.</p>
+<p>Break all five and you’ve removed at least one of these sets in full. Try any of them.</p>
+<div id="cuts" class="presets"></div>
+<p>Start at the finish and colour every prime you can reach. For each of those six experiments the map shows all the coloured primes and every exit. Each way out lands on a prime you erased. Taking more away can only shrink the coloured set.</p>
+</details>
+<small>Nick Oak · Gaussian moat, Figure 17 and Appendix A.6. Add (20,000,000, 70,206,976) to the coordinates. X is (−13, 62) and Y is (12, 67). The blue strip is the part of the two farms they have in common.</small>
+</main>
+<script>
+'use strict';
+const data=@@DATA@@;
+@@SCRIPT@@
+</script>
+</body></html>

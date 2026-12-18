@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Cross out two lines · Nick Oak</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163441;--green:#006857;--red:#a3341a;--blue:#224d96;--gold:#895000;--line:#c5d6d9;--sub:#415c66}
+body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+main{width:min(100%,54rem);padding:clamp(10px,2vw,20px);margin:auto;border:1px solid var(--line);border-top:4px solid var(--gold)}
+h1,h2{font:600 clamp(24px,4vw,30px)/1.2 Georgia,serif;margin:0}
+h2{font-size:21px}
+p{margin:.45rem 0}
+button,summary,input{font:inherit;cursor:pointer}
+button{color:var(--ink);padding:.42em .72em;font-size:14px;min-height:40px;border-radius:6px;border:1px solid #86a5ab;background:white;font-weight:600}
+button:not(:disabled):hover{background:#f2f6f6;border-color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #994400;outline-offset:2px}
+.line{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#range{flex:1 1 135px;accent-color:var(--green);height:26px;margin:0 3px}
+#number{font-weight:650;min-width:7.1rem}
+#choose{border-block:1px solid var(--line);padding:9px 0}
+#instructions,.foot{font-size:14px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(330px,1.05fr);gap:14px;align-items:center;margin:.7em 0}
+#plot{display:block;width:100%;height:auto}
+#list{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(11,minmax(36px,1fr));gap:4px 7px}
+.row{font:15px/1.2 ui-monospace,Menlo,monospace;display:grid;align-items:center;grid-template-columns:1.65em auto 1.1em;text-align:center;min-height:36px;padding:0 .32em;border-radius:5px;border:1px solid var(--line);user-select:none}
+.row b{font:600 14px sans-serif;color:var(--sub);text-align:right}
+.row em{color:var(--gold);font:700 15px sans-serif}
+.row.fixed{background:#f1f4f5;color:var(--sub);border-color:transparent}
+button.row[aria-pressed=true]{text-decoration:line-through;text-decoration-thickness:2px;background:#fbe9e4;color:var(--red);border-color:var(--red)}
+button.row[aria-pressed=true] b,button.row[aria-pressed=true] em{color:var(--red)}
+#answer{padding:10px 0;border-block:1px solid var(--line);margin-bottom:10px}
+#note{font-size:15px;min-height:3em}
+#answer[data-ok=true] h2{color:var(--green)}
+#answer[data-ok=false] h2{color:var(--red)}
+#total{font-size:15px;font-weight:700}
+#other{background:#eff4fa;color:var(--blue);border-color:#a7bddb}
+#hint{font-size:15px;margin-top:8px}
+#hint summary{color:var(--blue);font-weight:600}
+#actions button{min-height:37px}
+#all{font-size:14px}
+.foot{margin-top:.8rem}
+@media(max-width:690px){
+  .grid{grid-template-columns:1fr;gap:12px}
+  #map{max-width:365px;margin:auto}
+  #list{grid-template-rows:repeat(11,40px)}
+  #number{flex:1 1 7rem}
+  #range{order:4;flex-basis:100%}
+  .row{font-size:14px}
+  #other{flex-grow:1}
+}
+@media(max-width:360px){
+  .row{font-size:13px;padding:0 2px}
+  #list{column-gap:4px}
+  button{padding:.32em .55em}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Cross out two lines</h1>
+<p>I asked the impala to meet me at <b>R</b>. It took 21 jumps. I’ve changed my mind. Get it to the same finish in 19. Each jump must be at most six.</p>
+<div class="line" id="choose">
+<output id="number" for="range">Sheet 1 of 56</output>
+<button id="prev" aria-label="Previous sheet">← Prev</button>
+<input type="range" min="1" max="56" value="1" id="range" aria-label="Sheet number">
+<button id="next" aria-label="Next sheet">Next →</button>
+</div>
+<p id="instructions">Click two of the numbered landings. Leave the others in order. Can you use the same two line numbers on every sheet?</p>
+<div class="grid">
+  <div id="list" role="group" aria-label="Landings. Lines 1 to 20 can be crossed out."></div>
+  <div id="map">
+  <svg id="plot" viewBox="0 0 388 402" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Walk from P5 to P7"></svg>
+  <div class="line" id="actions"><button id="clear">Put them back</button><button id="other">Try a different walk</button></div>
+  </div>
+</div>
+<div role="status" aria-live="polite" aria-atomic="true" id="answer">
+<div class="line"><h2 id="result">21 jumps</h2><span id="total"></span></div>
+<p id="note"></p>
+</div>
+<details id="hint"><summary>A hint</summary>
+<p>Sheet 1 visits one place twice. You can choose which copy to keep. Try your choice on sheet 21. Which of the two lines did you have to change?</p>
+</details>
+<p class="foot">Nick Oak · Gaussian moat, Appendix A.6. Each row gives the landing after that jump. Add (20,000,000, 70,206,976) to get the actual coordinates. Row 0 is the start.</p>
+</main>
+<script>
+'use strict';
+const data={"meeting":{"r":[1,54],"j":[4,55],"neighbours":[[1,60],[4,55]],"trips":[[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[3,62],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[4,63],[9,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[1,60],[6,59],[9,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[7,64],[12,67],[13,72],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[12,71],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[12,71],[11,74],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[13,72],[10,73],[7,76],[3,74]],[[-1,38],[-5,40],[-10,43],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],[-8,61],[-4,63],[1,60],[1,54],[4,55],[6,59],[9,64],[12,67],[13,72],[11,74],[7,76],[3,74]]],"reduced":[40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,52,53,54,55,56,57,58,59,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,112,113,114,115,116,117,118,119]},"letters":{"A":[-3,66],"B":[-4,63],"C":[1,60],"D":[2,67],"E":[3,66],"F":[3,62],"G":[4,63],"H":[6,59],"I":[-5,70]}};
+const el=id=>document.getElementById(id);
+const {trips,r,j}=data.meeting;
+const names=new Map([[r.join(','),'R'],[j.join(','),'J'],[data.letters.C.join(','),'C'],[data.letters.H.join(','),'H']]);
+const name=p=>names.get(p.join(','))||'';
+const label=p=>'('+p.join(', ').replaceAll('-','−')+')';
+const ink='#163441',sea='#006857',grey='#90a5ab',red='#ac3419',gold='#895000',white='white';
+const d=([x,y],[a,b])=>(x-a)**2+(y-b)**2;
+const firstPlain=trips.findIndex(w=>w[14][0]===j[0]&&w[14][1]===j[1]);
+let index=0,chosen=[];
+const rows=[];
+function showSheet(i) {
+  index=(i+trips.length)%trips.length;
+  el('range').value=String(index+1);
+  draw();
+}
+el('prev').onclick=()=>showSheet(index-1);
+el('next').onclick=()=>showSheet(index+1);
+el('range').oninput=e=>showSheet(Number(e.target.value)-1);
+el('clear').onclick=()=>{chosen=[];draw()};
+function toggle(i) {
+  if(chosen.includes(i))chosen=chosen.filter(j=>i!==j);
+  else {if(chosen.length===2)chosen.shift();chosen.push(i)}
+  draw();
+}
+for(let i=0;i<=21;i++) {
+  const fixed=i===0||i===21, b=document.createElement(fixed?'div':'button');
+  b.className='row'+(fixed?' fixed':'');
+  if(!fixed){
+    b.dataset.line=String(i);
+    b.onclick=()=>toggle(i);
+  }
+  el('list').appendChild(b);
+  rows.push(b);
+}
+const coord=([x,y])=>[224+9*x,371-9*(y-38)];
+const text=([x,y],s,c=ink,z=16,a='middle')=>'<text x="'+x+'" y="'+y+
+  '" text-anchor="'+a+'" font-size="'+z+'" font-weight="650" font-family="Arial,Helvetica,sans-serif" fill="'+c+'">'+s+'</text>';
+const line=([x,y],[a,b],c,w,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+
+  '" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+const dot=([x,y],r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="white" stroke-width="1.6"/>';
+function examine(w) {
+  const path=w.map((p,i)=>[p,i]).filter(([,i])=>!chosen.includes(i));
+  const errors=[],changes=[];
+  for(let i=1;i<path.length;i++){
+    const [a,u]=path[i-1],[b,v]=path[i],n=d(a,b);
+    if(v!==u+1)changes.push([u,v,n]);
+    if(n===0||n>36)errors.push([u,v,n]);
+  }
+  return {path,errors,changes};
+}
+function outAndBack(p,q) {
+  const [x,y]=coord(p),[a,b]=coord(q),n=Math.hypot(a-x,b-y);
+  const u=(a-x)/n,v=(b-y)/n,at=(f,s=0)=>[x+u*f-(4+s)*v,y+v*f+(4+s)*u];
+  return line(at(9),at(n-12),ink,2.9)+'<polygon fill="'+ink+'" points="'+
+    [at(n-11),at(n-20,4),at(n-20,-4)].map(p=>p.join(',')).join(' ')+'"/>';
+}
+function plot(w,{path,errors}) {
+  let svg='<rect width="388" height="402" rx="8" fill="#f3f6f6"/>';
+  svg+=line([26,33],[80,33],ink,2)+line([26,28],[26,38],ink,2)+line([80,28],[80,38],ink,2)+text([95,39],'6');
+  for(let i=1;i<w.length;i++)svg+=line(coord(w[i-1]),coord(w[i]),grey,2,'3 4');
+  for(let i=1;i<path.length;i++){
+    const [a,u]=path[i-1],[b,v]=path[i],n=d(a,b),bad=n>36||n===0;
+    if(!bad&&v===u+1&&((u===12&&!chosen.includes(14))||(u===13&&!chosen.includes(12)))&&
+        d(w[12],w[14])===0) {
+      svg+=outAndBack(a,b);
+      continue;
+    }
+    const [x,y]=coord(a);
+    if(n===0)svg+='<circle cx="'+x+'" cy="'+y+'" r="16" stroke="'+red+'" fill="none" stroke-width="3"/>';
+    else svg+=line([x,y],coord(b),bad?red:v>u+1?sea:ink,v>u+1?5:3.4,bad?'6 5':'');
+  }
+  for(const [p,i] of path) {
+    const [x,y]=coord(p), tag=name(p);
+    const c=tag==='R'?gold:ink;
+    svg+='<g><title>'+i+' · '+label(p)+'</title>'+dot([x,y],tag?10:i===0||i===21?8:5.8,c)+
+      (tag?text([x,y+5],tag,white,14):'')+'</g>';
+  }
+  for(const i of chosen) {
+    const [x,y]=coord(w[i]);
+    // When a dot is visited twice it can survive a crossed-out line.
+    if(path.some(([v])=>d(v,w[i])===0))continue;
+    svg+=dot([x,y],8.3,'#b4452c')+line([x-3.2,y+3.2],[x+3.2,y-3.2],white,2.4)+
+      line([x-3.2,y-3.2],[x+3.2,y+3.2],white,2.4);
+  }
+  svg+=text([232,377],'P5',ink,17,'start')+text([228,35],'P7',ink,17,'end');
+  el('plot').innerHTML=svg;
+  el('plot').setAttribute('aria-label',errors.length?'The proposed walk has an impossible jump.':
+    'The '+(path.length-1)+' jumps from P5 to P7 go through '+path.map(([p])=>name(p)).filter(Boolean).join(', ')+'.');
+}
+function draw() {
+  const w=trips[index], info=examine(w);
+  const errors=info.errors;
+  const numbers=[...chosen].sort((a,b)=>a-b);
+  el('number').textContent='Sheet '+(index+1)+' of '+trips.length;
+  el('clear').disabled=!chosen.length;
+  for(const [i,b] of rows.entries()) {
+    b.innerHTML='<b>'+i+'</b><span>'+label(w[i])+'</span><em>'+name(w[i])+'</em>';
+    if(b.tagName==='BUTTON') {
+      b.setAttribute('aria-pressed',String(chosen.includes(i)));
+      b.setAttribute('aria-label','Cross out landing '+i+', '+name(w[i])+' '+label(w[i]));
+    }
+  }
+  plot(w,info);
+  const other=el('other');
+  const loop=d(w[12],w[14])===0;
+  let go=loop?firstPlain:0;
+  other.textContent=loop?'Try a walk with no repeats':'Try a walk with a repeat';
+  const more=2-chosen.length;
+  const result=el('result'),note=el('note'),answer=el('answer');
+  const wins=more?[]:trips.map(x=>examine(x).errors.length===0);
+  const count=wins.filter(Boolean).length;
+  result.textContent=(21-chosen.length)+' jumps';
+  el('total').textContent=more?'':'Works on '+count+' of '+trips.length+' sheets';
+  answer.dataset.ok=chosen.length?String(!errors.length):'';
+  if(errors.length) {
+    const [a,b,n]=errors[0];
+    result.textContent='Check '+a+' → '+b;
+    note.textContent=n===0?'Lines '+a+' and '+b+' land on the same prime. Every jump must go to a different prime.':
+      'From '+label(w[a])+' to '+label(w[b])+' the squared distance is '+n+'. Our limit is 6 × 6 = 36.';
+    note.textContent+=more?' You have one more line to cross out.':' Click either crossed line to put it back.';
+  } else if(!chosen.length) {
+    note.textContent=loop?'Which prime did I visit twice?':'No prime occurs twice. Can you still save two jumps?';
+  } else if(more) {
+    note.textContent='Still a legal walk. Which other line can you do without?';
+  } else {
+    result.textContent='19 jumps without lines '+numbers.join(' and ');
+    const [a,b,n]=info.changes[0];
+    note.textContent='Jump straight from line '+a+' to line '+b+'. The squared distance is '+n+'. ';
+    if(count<trips.length){
+      note.textContent+='It works here. Now try a sheet where it fails.';
+      go=wins.indexOf(false);
+      other.textContent='Show me a failure';
+    }else{
+      note.textContent+=loop?'You’ve saved a trip from C to R and back. Try the same trick on a walk with no repeats.':
+        'C can get to H in one jump. You’ve saved two jumps on every sheet.';
+    }
+  }
+  if(wins.length&&count&&errors.length){
+    go=wins.indexOf(true);
+    other.textContent='Show me where it works';
+  }
+  other.onclick=()=>showSheet(go);
+}
+showSheet(0);
+if(parent!==window)new ResizeObserver(()=>parent.postMessage({
+  type:'moat-pencil-height',height:Math.ceil(document.body.getBoundingClientRect().height)
+},'*')).observe(document.body);
+
+</script>
+</body>
+</html>

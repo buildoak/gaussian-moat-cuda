@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="465" viewBox="0 0 1000 465" role="img" aria-labelledby="title desc">
-<title id="title">Of 1,030 primes we want two</title><desc id="desc">Two windows on the outside of Tinsman’s region, out to radius 66,294,379. The red prime on the left is the closest to zero. Open dots on the right are outside this radial cut. The green walk starts at P and continues through Q.</desc>
+<title id="title">Of 1,030 primes we want two</title><desc id="desc">Two windows redrawn from John Tinsman’s K = 36 region, doi:10.5281/zenodo.24600452, CC BY 4.0. We keep outside sites out to radius 66,294,379. The red prime on the left is the closest to zero. Open dots on the right are outside this radial cut. The green walk starts at P and continues through Q.</desc>
 <rect x="0" y="0" width="1000" height="465" fill="white"/>
 <g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
 <text x="249" y="31" fill="#172F40" font-size="25" font-weight="700" text-anchor="middle">31,596 squares</text>

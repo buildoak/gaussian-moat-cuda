@@ -21,6 +21,7 @@ import TileOp.DetourData
 import TileOp.Disk34
 import TileOp.Distance
 import TileOp.Eleven
+import TileOp.EvenStencil
 import TileOp.Examples
 import TileOp.ExitCheck
 import TileOp.FalseBridge
@@ -71,6 +72,7 @@ import TileOp.PeakCollar
 import TileOp.PeakPair
 import TileOp.Ports
 import TileOp.PrimeCertificate
+import TileOp.PrimeOnly
 import TileOp.Puncture
 import TileOp.Radial
 import TileOp.Radii
@@ -86,6 +88,7 @@ import TileOp.SieveEdge
 import TileOp.Slice63
 import TileOp.SliceCollar
 import TileOp.SliceReturn
+import TileOp.Slide
 import TileOp.SmallCounts
 import TileOp.Source32
 import TileOp.Source32Data
@@ -94,6 +97,7 @@ import TileOp.Stopping34
 import TileOp.Streaming
 import TileOp.Theorem
 import TileOp.Thickness
+import TileOp.ThinBand
 import TileOp.ThreeColumns
 import TileOp.Threshold
 import TileOp.Tips

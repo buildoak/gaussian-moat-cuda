@@ -14,25 +14,43 @@ The question I would go back to is what we lose when we throw out the coordinate
 
 For the full Gaussian-prime graph the next interesting squared jump after 40 is 50 (§4.6). There is an amusing computational consequence. We can carry an origin bound over to nine more jump limits for free. We could waste a great deal of time rediscovering that fact by moving the collars.
 
-Increasing $K$ also changes the local problem. The tile collar $C=\lfloor\sqrt K\rfloor$ grows in steps, enlarging the $(S+1+2C)^2$ lattice positions in a halo. The jump-offset table also gains possible neighbours, increasing the connectivity work per occupied position. More edges can merge formerly separate groups, however, so group and port counts need not increase monotonically with $K$.
+How much more work would it take to do the connectivity calculation at 50? At $K=40$ I have 64 entries in the jump table. At 50 I need 80. Or do I?
 
-A larger-$K$ configuration therefore needs a fresh assessment of temporary storage, interface occupancy, arithmetic bounds and kernel indexing. Smaller tiles reduce each job's working set but increase the number of jobs and repeated halo work. Larger buffers or reports relax capacities at a cost in memory and data movement. These choices should follow bounded capacity measurements and complete comparisons against an independent reference before a large campaign. Section 6 includes a local example at $K=50$. The large scans stop at 40. Their rates and capacity records give no assurance that the larger computation would fit.
+Colour the lattice like a chessboard. On all the large farms the primes have the same colour (§4.6). How many of the 80 jumps leave us on it? **Forty.** At $K=40$ there are 34. We go up to 74 entries in the original table at 49, acquiring two whole rows and columns in the halo in the process. Yet the short list, in order, is still exactly the one we had at 40.
+
+I would try this first on the tile of Figure 48. At $K=36$ we can cut the 56 entries down to 30. On this tile alone we save $2\,506\times26=65\,156$ attempts, keeping all $4\,850$ edges. We save no successful union. I should like to know what that buys in seconds. Try the same shortcut near zero and you cannot get from $(1,1)$ to $(1,2)$ in any number of jumps (§F.6).
+
+At 50 we must check the storage and arithmetic bounds afresh. The halo now has $271^2$ sites. Adding edges may merge groups. The old capacities for prime records, groups and ports answer three different questions. I would measure all three before choosing between smaller farms and longer reports. Our large scans stop at 40.
 
 ## 7.2. Multi-GPU and distributed execution
 
-Tile production is a natural unit of distribution: each job uses its own coordinates and common fixed inputs, without another tile's result. A first implementation could assign batches to several GPUs or hosts and return their reports to one collector. That collector would restore tile identities and the complete-column, increasing-row order required by §3.5. Unequal device speeds and job costs require load balancing and bounded buffering; a late batch must not cause the collector to skip a column.
+Suppose I have two GPUs and one copy of the compositor. The first card has finished columns 1 to 99. The other is still working on column zero. How much of this work can I use?
 
-The remaining limit is composition. Its cost is already visible in Appendix D.1, so increasing production capacity can move the bottleneck to collection and host unions. Parallel composition would require a further boundary-partition construction and its own correctness argument. The useful first measurement is end-to-end scaling on a fixed workload, including transfer, reordering and composition. Complete scans and early-positive searches should remain separate comparisons, with reports produced beyond the stopping point accounted for. Independent jobs provide an opportunity for parallelism, not a measured scaling factor.
+With the present compositor, none of it yet. I need the missing column, the tile identities and the agreed order within each column (§3.5). I would start with a small queue of batches shared between the cards, keeping a limit on how far ahead I let either get. On the September 4090 run it took over 69 seconds just to read and join the reports (Appendix D.1). Buying another card does nothing to this part of the job.
+
+I would time a complete scan on one card and on two, from the same starting point to the last union, including the cost of putting things back in order. For early positives I would also count the reports we produced and never used. Letting the second machine join columns independently would take us back to the original problem. What must it tell the first one about its left edge?
 
 ## 7.3. Continuing across bands—and tracking the origin
 
-A prolonged search could process successive radial bands while retaining the connections needed to continue into the next one. The principle is the same as the column frontier in §4.5: replace the processed interior by its effect on the boundary. An operational checkpoint records where execution stopped and which inputs were used. A mathematical **handoff** records the boundary connectivity established so far. Restarting at the next radius without that handoff starts a different computation.
+Say I have run out of money at radius sixty million. Next month I shall be able to afford another million units. Where do I start?
 
-The handoff needs three things: the contacts through which future work can attach, their partition into components connected through the processed prefix, and the accumulated reach flags of those components. It must retain unmarked components too. A later band may connect one of their contacts to the source and use another to continue; deleting the old connection would lose that route. For a stitched annular test, the flags refer to the global $\mathrm{geo}_I$ and $\mathrm{geo}_O$. Only the first band introduces inner reach, and only the final band introduces outer reach. An interior seam creates neither flag merely by being a local band boundary.
+My checkpoint tells me where I stopped and with what inputs. The **handoff** I need in order to continue is the answer to three other questions. Where can I attach another jump? Which of these contacts are connected through the part we have finished? Which marks have their components acquired? I must even keep connections between contacts I have never reached.
 
-Successive bands must identify the same shared seam, use compatible grid and local-graph definitions, and account for every cross-cut connection. With coordinate contacts, a radial guard of width $\lceil\sqrt K\rceil$ is sufficient to retain possible future neighbours. A TileOp port represents a set of primes, so its carry rule must instead account for that port's geometric support, including valid overhang beyond the cut. Stable contact identities and exact boundary ownership are essential; a tile number or a transient union–find root does not identify an individual connection.
+For the annulus question the marks refer to the global $\mathrm{geo}_I$ and $\mathrm{geo}_O$. Give a prime its marks when we first admit it. If the first and last bands own their respective collars in full, including any points on a cut, only those bands introduce the marks. A seam by itself earns the impala nothing.
+
+**How thin was the first band?** Take $K=2$ and radii 11 and 19. Stop at radius 12. We have admitted just two primes in the octant, $(0,11)$ and $(4,11)$. Try the eight jumps from each. Neither has a neighbour in the annulus. Can we go home?
+
+$$
+(7,10),\ (6,11),\ (7,12),\ (8,13),\ (9,14),\ (10,13),\ (11,14).
+$$
+
+These seven primes give a crossing. The first has norm 149. It lies beyond our cut but still within $\sqrt2$ of the inner circle. In fact it is the only other prime in that collar. Had we finished handing out inner marks at 12 we should have missed every crossing.
+
+With individual coordinates a radial guard of width $\lceil\sqrt K\rceil$ suffices. A TileOp port can straddle a cut. We must allow for this overhang, use the same grid and local graphs, agree on who owns the boundary and account for every connection across it. We need to identify the individual port. Neither the name of the tile nor a transient union–find root will do.
 
 **For individual prime contacts we can give the whole rule.** Let $c\ge\sqrt K$ and take a first cut at $r>\sqrt K$. Give the old disk the circle of radius $r$ itself. Keep the primes with $r-c\le |p|\le r$, their partition by connectivity in the disk and the mark of each class. Add the new band $r<|p|\le R$ with every permitted edge having at least one new endpoint. Join the old classes, propagate the marks and keep the result on $R-c\le |p|\le R$.
+
+If $c\ge r$ the guard covers the old disk. In the formal version of the calculation from zero this includes the origin itself. We can omit that one contact after recording the marks on the primes. The origin cannot jump directly into the new band since $r>\sqrt K$.
 
 Why does this suffice? A jump from an old prime $p$ to a new prime $q$ gives $|p|\ge |q|-\sqrt K>r-c$. Every time a walk goes back into the old disk and comes out again, the first and last old vertices are among the ones we kept. Replace this visit by their saved connection. An initial piece from the origin can be replaced by the mark at its last old vertex. Conversely, every saved connection and mark expands to an actual walk in the disk. We obtain precisely the partition and marks we should have found by doing the whole disk again. This works at every subsequent cut, even when the guards overlap. If no contact has the origin mark, a first exit from the disk is impossible.
 
@@ -50,9 +68,9 @@ Try the twelve possible jumps from each. The only ways out of the list are from 
 
 If we give the impala all four contacts for free, we get to $Q$ from $(1,14)$ the moment $Q$ appears. If we throw out the three unmarked contacts, we never get there. Even keeping them and adding just the new edges, having forgotten their old connections, fails. To get out of the little set $Q,(2,17),(1,14),(2,15)$ we need an edge with **both** ends in the old disk. We have to let the impala go out to $\sqrt{373}$ to get to $\sqrt{257}$.[^seam]
 
-In §6.9 we could seed just one annulus and count all the way to the end. To continue across several annuli, tracking $C_K(0)$ adds a further meaning to the flags: each retained component must record whether it is connected to a **certified origin prefix**. A separate exact near-origin computation can supply this prefix and its links to the TileOp interfaces; the optimized sieve cannot simply be assumed valid at the origin. Subsequent bands inherit source reach through the incoming partition and propagate it through actual local connections. They must never reseed every prime in their own inner collar. Such reseeding would turn an origin question back into the more permissive annular crossing question.
+In §6.9 we could count all the way to the end after seeding one annulus. To continue from the origin, start with an exact computation near zero. Pass on the origin mark through the saved connections and actual jumps. Starting afresh on every prime in each new inner collar would give us back the annulus question.
 
-A checked origin-connected path would establish a lower bound on reach. Establishing that the source has no continuation requires complete guarded processing, including all possible attachments across the cut. Locating the exact farthest source prime additionally requires coordinate evidence for retired components; port positions alone cannot supply it. A practical approach is to sweep with compact handoffs, retain the last live handoff, then refine the first band with no surviving source by targeted replay and richer local summaries. Detailed witness history need not be carried through every coarse step, although a radial cut can meet more and more sites as the radius grows. For the vertical cut across a fixed-width octant annulus we have just proved the opposite (§4.7).
+When the last origin mark disappears, how far did we get? A port tells me too little. I would save the last live handoff and replay the final band with the extra records of §6.9, keeping the maximum even for components about to disappear. Proving that no connection survives still requires a complete calculation across the cut. And a radial cut can grow with the circumference. Contrast the vertical cut in §4.7.
 
 We tried a small experiment on 9 June. Take a band beginning at $60\,000\,000$ with $K=36$. Compute it in one go with width $8\,192$. Now cut it in half, stop after $4\,096$ units, and pass what survived the cut to the second calculation. Both gave a crossing. What interested me more was that the two final handoffs had the same canonical digest. A single yes or no could have concealed a lost connection.
 
@@ -62,11 +80,11 @@ Tinsman's construction (§6) takes another route. Its adaptive corridors seek pa
 
 ## 7.4. Other finite-range connectivity problems
 
-The reusable object is a local connectivity relation between shared contacts. A first transfer could replace Gaussian primality with reproducibly generated occupied lattice sites, retaining the same finite-range jump rule and asking whether two terminal sets connect. This gives a controlled percolation testbed without first materializing a global graph. Raster connectivity is another candidate: foreground pixels become vertices, with explicitly chosen four- or eight-neighbour adjacency. A bounded engineering use could ask whether two designated regions of a binary geometry connect before a more expensive analysis.
+Give me a very large black and white photograph. Pick two black pixels. Can I walk from one to the other on black pixels, moving one square up, down, left or right?
 
-These adaptations require new occupancy and adjacency rules, matching interfaces, terminal marks and checked storage capacities. Arbitrary terminals can also connect inside a portless component, so the annular argument for omitting such a component does not transfer automatically. Dense or fragmented inputs may violate the present allocations. Three-dimensional use would require new interface geometry and coverage arguments, not merely another coordinate in the current record.
+Most of the machinery is ready. Replace the prime generator by a reader of the photograph. Take $K=1$, or $K=2$ if you allow me to take diagonals. The two pixels get the two marks. I am already in trouble with §3.2.4. Both pixels could belong to one little patch of black in the middle of a farm, with no connection to any of its fences. The farmer must be allowed to tell me that we are through.
 
-I would compare the total time with an efficient streaming union–find or flood fill on the same input, including the cost of generating or decoding the sites. For an application to materials, a connected passage is about all one could hope to infer from this calculation alone. One would still have to do the physics.
+I would check how many ports an alternating pattern of black and white can demand, and time the whole calculation against a streaming union–find on the same image. I would include reading the photograph.
 
 ## 7.5. One more square
 

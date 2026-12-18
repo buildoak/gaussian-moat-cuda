@@ -36,6 +36,10 @@ Give the two neighbours a strip of land in common. Ask them to count the groups 
 
 Now let them use the rest of their respective squares. The left neighbour can take us from group five to group six. The right one can take us from six to seven. So we can get from five to seven. Neither neighbour had to know that.
 
+Where shall we meet? The two of us can pick out the [same first prime of group six](formal/farm/). So let's meet there.
+
+I've just added two jumps to your walk. Can you [get rid of them with a pencil](paper/evidence/release/thirty/#where-shall-we-meet)?
+
 This little job is called **TileOp**. The report for one tile, including all four sides, fits in 256 bytes in the CUDA implementation. There are some rather entertaining ways of getting the answer wrong while trying to fit it into those 256 bytes. [Try throwing away a few repeated entries](paper/evidence/release/ports/), or [erase just one jump](paper/evidence/errors/).
 
 [Independent Tile Operators for Gaussian Moat Computation](paper/) is the long explanation of how I got here, what has to be true for this trick to work, how to put the squares back together, how much you can forget after doing so and how I tried to find out whether I had actually written the program described in the paper.
@@ -49,6 +53,7 @@ I use **K** for the square of the longest jump. A crossing means that *some* pri
 | 32 | Can we reproduce Tsuchimura's farthest prime **and** the size of its component in one octant? | In 0 ≤ x ≤ y the [GPU](paper/evidence/source32/) and a [separate CPU program](verification/whole32/) both give (1,879,505, 2,106,442) and 103,711,268,594 reachable primes. |
 | 34 | And the next line of the table? | (3,587,889, 24,023,000) and [6,712,781,530,440 primes](paper/evidence/source34/). We checked the last prime separately. I have only one GPU measurement for the count. |
 | 34 | Both primes are on my farm. Can I get from one to the other without leaving it? | [Try giving the farmer more land.](paper/evidence/turn/) Even with 16 units of his neighbour's farm he cannot do it. At 17 he has 480 shortest walks to choose from. |
+| 36 | Which two of the 30 primes on the fence would you keep? | [Keep A and D.](paper/evidence/release/thirty/) We still have 24 shortest walks. Give me a third prime and I can make it 32. |
 | 36 | How far apart can two consecutive primes in order of distance from zero be? | [More than 34 million units.](verification/island/#how-far-apart-can-two-consecutive-primes-be) Their distances from zero differ by less than 0.00000003. Only one can be reached. |
 | 36 | Start the ring at 80,000,000. What's the largest whole number of units I can get across? | [15,787 units.](paper/evidence/release/) At 15,788 none of the reachable primes gets close enough to the outer circle. |
 | 36 | What if I start at 72,739,560? | [32,752 units.](verification/direct-annulus/) The May run tested 32,768. |

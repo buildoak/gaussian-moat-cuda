@@ -15,6 +15,9 @@ assert(args.length === 0 || args.length === 1 && args[0] === '--write',
        'Usage: node replay.mjs [--write]');
 const write = args.length !== 0;
 const ids = JSON.parse(fs.readFileSync(src('../main-appendix/figure-ids.json')));
+for (const [,n,name] of fs.readFileSync(src('README.md'),'utf8').matchAll(/\[(\d+)\]\(([\w-]+\.svg)\)/g)) {
+  assert.equal(+n,ids[name],'Number in the drawing guide for '+name);
+}
 const wanted = [...Object.keys(ids),'detached-example.svg'].sort();
 const scripts = fs.readdirSync(here).filter(f => /^build(?:-.*)?\.mjs$/.test(f)).sort();
 const names = dir => fs.readdirSync(dir).filter(f => f.endsWith('.svg')).sort();

@@ -181,7 +181,7 @@ After clipping, an off-axis survivor is accepted when its norm $a^2+b^2$ is an o
 
 The primality routine follows Forišek and Jančina's **FJ64\_262k** construction. After small-factor screening, it applies a base-2 strong probable-prime test. A fixed hash of the surviving integer then selects the base for a second test. The published construction chooses these bases to reject the remaining composites in its bounded 64-bit domain. This exchanges a reusable lookup table for at most two modular-exponentiation tests per survivor.[^fj64]
 
-Do we actually need the second test? In the selected $K=40$ annulus of §6.3 we can point to $2\,644$ places in one octant where stopping at base two would give us a landing on a composite norm. Figure 50 shows one of the connections we would invent.
+Do we actually need the second test? In the selected $K=40$ annulus of §6.3 we can point to $2\,644$ places in one octant where stopping at base two would give us a landing on a composite norm. Figure 53 shows one of the connections we would invent.
 
 Each accepted point sets its corresponding bit in the tile's **prime bitmap**. The bitmap uses rows along $b$ and columns along $a$, transposing the sieve's temporary line arrangement. It records the vertices needed for local connectivity in §3.2.2, without storing a coordinate pair for every lattice site.
 
@@ -341,11 +341,13 @@ $$
 R_{T,f}[k]=g_T\bigl(\rho_f(P_{f,k})\bigr),\qquad 1\le k\le N_f.
 $$
 
-The position identifies a shared port; the value identifies its group within this halo. Several positions may carry the same value. Figure 17 uses a full-size tile near radius 73 million and its right neighbour. Three consecutive shared ports, $P_5,P_6,P_7$, have roots $[5,5,746]$ in $T$ and $[301,174,174]$ in $U$. Thus $T$ joins $P_5$ to $P_6$, while $U$ joins $P_6$ to $P_7$. Neither halo alone connects $P_5$ to $P_7$, but combining both reports recovers that connection. These numbers address different local arrays; matching uses port positions, not equal root numbers.
+The position identifies a shared port. The value identifies its group within this halo. Several positions may carry the same value. Figure 17 uses a full-size tile near radius 73 million and its right neighbour. Three consecutive shared ports, $P_5,P_6,P_7$, have roots $[5,5,746]$ in $T$ and $[301,174,174]$ in $U$. Thus $T$ joins $P_5$ to $P_6$, while $U$ joins $P_6$ to $P_7$. Neither halo alone connects $P_5$ to $P_7$, but combining both reports recovers that connection. The numbers address different local arrays. After packing, entries 5 to 7 read $[5,5,23]$ and $[22,19,19]$. We match position 6 to position 6.
 
-![Shared ports, different halo connections, using actual Gaussian primes near radius 73 million. The highlighted $P_5,P_6,P_7$ are three of 16 ports on the common right/left face of two $S=256$ tiles. Their sizes are 5, 30 and 1 primes. A checked route in $T$ joins the first pair; a checked route in $U$ joins the second. Both leave the shared strip. Root numbers describe each halo's own partition, not shared identifiers. The full tile and its compact report appear in Appendix A.5 (Figure 47). The routes were reconstructed from the primes. Both reports were also captured directly on the GPU (§A.5).](../figures/module323-real-mapping.svg){width=100%}
+![Two actual neighbours near radius 73 million. The circles mark the representatives of three of the sixteen shared ports. From the blue circle make the blue jump. Follow the dark path in $T$. Its last dot and the first dot of the dark path in $U$ are different primes of $P_6$. Make the three green jumps in either picture, then follow the dark path in $U$ to the red circle. Both dark paths leave the strip. We reconstructed the routes from the primes. We check both GPU letters in Appendix A.5.](../figures/module323-real-mapping.svg){width=100%}
 
-An empty strip gives an empty list. A prime near a halo corner can contribute to lists on two faces, with both entries referring to its same halo group. The coordinates used to order ports are temporary; the report keeps the ordered group entries, not those coordinates.
+We have taken $1+10+3+6=20$ jumps. Did we visit the representative of $P_6$? There are thirty primes in that port. Let us keep just two of them and erase the other twenty-eight. Can you choose the two so that the impala can still get from the blue circle to the red one? We shall return to these farms in Appendix A.6.
+
+An empty strip gives an empty list. A prime near a corner may occur on two faces. Both entries then refer to the same halo group. Once the list is in order we can discard the coordinates.
 
 Appendix A.3 gives the shared-port pseudocode and its CUDA realization.
 
@@ -404,7 +406,11 @@ A valid report with no ports contributes no host nodes. An empty-prime report an
 
 I should like to open two of these reports before turning to the problem of reading several billion of them.
 
-Go back to the very small example of §1.5. The radii are 35 and 47. Allow jumps of length two. Make the squares five by five and let each farmer use two extra units on each side. The squares in the picture have lower left corners $(10,35)$ and $(15,35)$. Between the two farmers they have found 23 different primes. Ten belong to the common strip.
+Go back to the very small example of §1.5. The radii are 35 and 47. Allow jumps of length two.
+
+How big shall we make the farms? Take four units off our twelve for the two collars. I want the diagonal of a farm to be shorter than the eight units left over (§3.2.4). So six is too big. Give each farmer two extra units on each side. I also want the margins of two farmers with a whole farm between them to miss one another (§3.3). Four is too small.
+
+That leaves five. At these radii I shall give the farmers the exact primes (§1.1) and have them fill in the usual reports. The squares in the picture have lower left corners $(10,35)$ and $(15,35)$. Between the two farmers they have found 23 different primes. Ten belong to the common strip.
 
 ![The vertical fence is at 15. The numbered dots are the first primes of the three ports. The right farmer can use two primes at 18, one unit beyond the end of the left farmer's margin. The table gives the facing lists. The labels ‘Left’ and ‘Right’ refer to the two farmers.](../figures/letters.svg){width=100%}
 
@@ -414,7 +420,7 @@ One jump in red is quite dispensable. From $(18,35)$ go by way of $(19,36)$ to $
 
 What if we moved the outer circle out by one unit? I can put all four letters on the table. Where do they differ?
 
-**In byte 212.** I am numbering from zero. This is the first byte of the outer marks (Appendix A.4). At radius 47 the left farmer has $(17,42)$ in his third group. He has sent me $2^2=4$. The right farmer has the same prime in his second group and the prime $(20,41)$ in his fourth. He has sent me $2+8=10$.
+**In byte 212.** I am numbering from zero. There are four counts, 192 places for labels and 16 bytes for the inner marks. So $4+192+16=212$ is where the outer marks begin (Appendix A.4). Group one gets the low bit, group two the next, and so on. At radius 47 the left farmer has $(17,42)$ in his third group. He has sent me $2^2=4$. The right farmer has the same prime in his second group and the prime $(20,41)$ in his fourth. He has sent me $2+8=10$.
 
 The two primes have norms $2\,053$ and $2\,081$. Both are between $45^2$ and $46^2$. The outer band used to start at 45. It now starts at 46. Both farmers send me a zero. Compare the remaining 255 bytes of each letter with the ones we had before. Every one agrees.
 
@@ -490,9 +496,21 @@ The pair $(i,j)$ identifies the square; this number identifies its position in t
 
 In indices, right/left matching joins $(i,j)$ to $(i+1,j)$, and top/bottom matching joins $(i,j)$ to $(i,j+1)$, whenever both jobs exist. A face whose neighbour is absent is **exposed**: it supplies no cross-tile match. Exposure does not set an $I$ or $O$ mark; only collar-prime membership does. The computation adds no reflected jobs or artificial links across $a=0$ or $a=b$. The symmetry argument relating this clipped-octant computation to the full-annulus question is a separate obligation in Section 4.
 
-We also explored independently shifted towers in an earlier prototype. Its left/right ports stored along-face coordinates as well as group labels, and composition translated those coordinates to match overlapping faces. This added per-port storage and matching work. The snapped grid removes that coordinate payload and permits direct matching by port order.
+**What if one of us moves?** In April I was quite keen on letting each tower slide up and down to fit the circle. Let us try it on the ring we just failed to cross in §3.2.5. Leave the circles at 35 and 48. Take two squares of side five with lower left corners at $(20,30)$ and $(25,30)$. Give each farmer two extra units all round.
 
-The issue is not that offsets are inherently incorrect. If one tower is shifted by an amount not divisible by $S$, the faces overlap only partly and the two jobs inspect different strips. Their port lists can then differ, so matching entries by position is unjustified. Such placement needs a different interface contract and more bookkeeping. Translating the *whole* grid preserves alignment and the matching rule used here.
+The common fence is at $a=25$. Have a look at columns 23 to 27 inclusive, from row 28 to row 37. There are seven primes in four ports. Call the ports $A,B,C,D$ from the bottom up. The farmer on the left can take us from $(20,31)$ in $I$ to $D$. The farmer on the right can take us from $C$ to $(29,36)$ in $O$. We are one port short of a crossing.
+
+Now let the farmer on the left move up one unit. He loses $A$, the single prime $(25,28)$, and acquires $E$, the pair $(23,38),(25,38)$. Both farmers can still make exactly the journeys I asked them to make.
+
+![Columns 23 to 27 after the move. Blue-grey shading shows the common part of the strips. The green and orange rows belong to just one strip each. Read the two lists upwards. A filled entry has a route to a collar. Each cross joins two different ports. The heavy lines on the map are the two walks.](../figures/slide.svg){width=100%}
+
+Ask them to send their reports. I get $[1,3,2,5]$ and $[1,2,4,6]$. Both lists have four entries. In the first, group 2 has the inner mark. In the second, group 4 has the outer mark. Both are in position three. We have got across!
+
+What jump have I just given the impala? Even the closest pair, $(26,35)$ in $D$ and $(27,32)$ in $C$, have squared distance ten. We allow four. Both farmers can see **all four primes**. They agree on every jump among them. They even agree that their respective third ports contain two primes apiece.
+
+Lift the other square one unit as well. The two third ports are now both $D$. The crossing disappears.
+
+An early version of our program sent coordinates along the fence as well as labels and translated them when matching overlapping faces. The mistake above would be to keep the freedom of moving the towers separately after taking the coordinates out of the report. In the end I kept the freedom of moving the whole grid. For the experiment and its proof see `paper/evidence/slide/` and `Slide.lean`.
 
 **Corner connections.** Diagonally adjacent tiles share a corner, and their halos overlap in a square around it. This corner region lies in the face strips because those strips extend through the halo corners. If an active tile shares a face with each diagonal tile, its halo also contains the overlap. A prime in that overlap then appears on both of the intermediate tile's relevant faces; its common halo-group label joins the two contacts. Two ordinary face matches can therefore carry the connection without a separate diagonal link. Section 4 must establish the required active intermediate tile and the resulting coverage under the supported geometry. Alignment alone does not establish either this corner property or the octant reduction. With those dependencies made explicit, the grid supplies the finite jobs and matching interfaces needed for composition.
 
@@ -554,7 +572,7 @@ $$
 
 A component can acquire $I$ from one tile and $O$ from another. The host combines existing marks; it does not perform new radial membership tests.
 
-Let us put three reports, $A,B,C$, in one row. Figure 21 below shows what we keep after each join. For the individual report entries see Figure 48 in Appendix B. The lists facing each other between $A$ and $B$ are $[1,2,1,3]$ and $[2,2,3,1]$. The first two matches connect $A$'s distinct groups 1 and 2 through $B$'s group 2. The third connects $B$'s groups 2 and 3 through $A$'s group 1. The fourth joins $A$'s group 3 to $B$'s group 1 in a separate component. Equal label numbers across tiles have no special meaning.
+Let us put three reports, $A,B,C$, in one row. Figure 22 below shows what we keep after each join. For the individual report entries see Figure 51 in Appendix B. The lists facing each other between $A$ and $B$ are $[1,2,1,3]$ and $[2,2,3,1]$. The first two matches connect $A$'s distinct groups 1 and 2 through $B$'s group 2. The third connects $B$'s groups 2 and 3 through $A$'s group 1. The fourth joins $A$'s group 3 to $B$'s group 1 in a separate component. Equal label numbers across tiles have no special meaning.
 
 Group 1 of $A$ carries $I$. Although $B$ has no collar marks, both entries of its right-face list $[2,3]$ now belong to that same $I$-marked component. The next tile, $C$, presents left-face labels $[1,2]$, with $O$ on group 1. Matching the two positions connects the collars. This example also shows why routes need not move rightward or radially outward: each tile can supply a connection between groups in an earlier tile. Appendix B.1.1 gives the complete report table and joins.
 
@@ -592,7 +610,7 @@ Either. At radius 47 I got a crossing in column three. By the time I wrote down 
 
 **How few letters could we have got away with?** At 47 there are 28 letters. Give me the letter from the right-hand farmer in §3.2.5 and the one immediately below it. I can give you the answer. Take the first of these two letters away from me and give me all the remaining 27. I can no longer give you the answer.
 
-Call these farmers $A$ and $B$. Call their respective neighbours on the left $C$ and $D$. Look at Figure 57 if you would like to try it. All four see the prime $(15,34)$. Farmer $A$ can go from there to the outer collar. Both $B$ and $D$ can take me there from the inner collar, in one jump from $(15,32)$. So why would the letters from $A$ and $D$ alone be insufficient?
+Call these farmers $A$ and $B$. Call their respective neighbours on the left $C$ and $D$. Look at Figure 60 if you would like to try it. All four see the prime $(15,34)$. Farmer $A$ can go from there to the outer collar. Both $B$ and $D$ can take me there from the inner collar, in one jump from $(15,32)$. So why would the letters from $A$ and $D$ alone be insufficient?
 
 I have just told you something I did not put in the letters. The two farmers see the *same prime*. With neither a coordinate nor a common side to go by, the reader of the letters has no way of knowing this. Put $C$ back. Match port two on $D$'s top edge to port two on $C$'s bottom edge. Now match port one on $C$'s right edge to port one on $A$'s left edge. The reader can get across. Appendix F.2 determines all the ways of doing this with a subset of the letters.
 
