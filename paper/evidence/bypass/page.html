@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Give me four bytes · Gaussian moat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142f42;background:white;font:16px/1.42 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:990px;margin:auto;padding:clamp(10px,2vw,24px)}
+h1{font:600 clamp(24px,4.5vw,34px)/1.14 Georgia,serif;margin:.1em 0 .37em}
+p{margin:.5em 0}
+.controls,.digits,.small{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.controls{margin:1.1em 0 .7em;justify-content:space-between}
+input,button,select{font:inherit;background:white;border:1px solid #879da3;border-radius:7px;color:inherit;padding:.45em .64em;min-height:42px}
+button,select{cursor:pointer}
+button:not(:disabled):hover,select:hover{background:#e7f4f1}
+input{width:10.55em;text-align:center;font-weight:600}
+label{font-weight:600}
+.small button{min-width:42px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #146dae;outline-offset:2px}
+#go{background:#006858;color:white;border-color:#006858}
+#go:hover{background:#005043}
+#error{color:#9b3010;font-weight:600}
+.plots{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;align-items:center;border-block:1px solid #cedbde;padding:12px 0}
+svg{display:block;width:100%;height:auto;max-height:370px;margin:auto}
+figure{margin:0;min-width:0}
+figcaption{font-size:.925rem}
+#current{font-weight:650}
+#focus{max-height:214px;margin:10px auto}
+#detail{border-left:1px solid #d4dfe1;padding-left:16px}
+#choose{grid-template-columns:auto 1fr;display:grid;gap:9px;align-items:center}
+#choose select{min-width:0}
+#place{color:#a1360f}
+.digits{margin:.6em 0;gap:4px}
+.digits button{flex:1;min-width:33px;padding:.2em .28em}
+.digits button[aria-pressed=true]{background:#a1360f;color:white;border-color:#a1360f;font-weight:650}
+#explain{min-height:2.85em}
+summary{cursor:pointer;font-weight:600}
+details{margin-top:1em}
+pre{overflow:auto;max-height:210px;background:#f1f6f6;padding:12px;line-height:1.45;font-size:14px;tab-size:4}
+@media(max-width:710px){
+.plots{display:block}
+#detail{border:none;border-top:1px solid #d4dfe1;margin-top:14px;padding:13px 0 2px}
+#focus{max-height:177px}
+#all{max-height:270px}
+#choose{display:flex;gap:15px}
+.controls{gap:12px}
+}
+@media(max-width:370px){.small{gap:4px}input{width:9.1em;padding:.4em .1em}button{padding:.36em .45em}}
+</style>
+</head>
+<body>
+<main>
+<h1>Give me four bytes.</h1>
+<p>You are at S. Your impala can jump six. The dot you wanted to use is composite. Give me a number from 1 to 4,245,696,000 and I’ll take you round in 123 jumps.</p>
+<div class="controls">
+<div class="small"><button id="prev" aria-label="Previous walk">−</button><input id="rank" aria-label="Walk number" inputmode="numeric" autocomplete="off" maxlength="19" value="4,245,696,000" aria-describedby="error"><button id="next" aria-label="Next walk">+</button><button id="go">Go</button></div>
+<div class="small"><label for="end">Finish at</label> <select id="end"><option>A</option><option>B</option></select> <button id="random">Surprise me</button></div>
+</div>
+<p role="alert" id="error"></p>
+<div class="plots">
+<figure>
+<figcaption id="current" aria-live="polite"></figcaption>
+<svg role="img" aria-label="All the shortest walks in grey. The chosen one from S through M to the finish in colour." viewBox="0 0 492 354" id="all"></svg>
+<figcaption>At M everybody meets. You have 109,200 ways to get there. Choose any one of them and you still have 38,880 ways to get to your finish.</figcaption>
+</figure>
+<figure id="detail">
+<div id="choose"><label for="slot" id="place">In orange</label><select id="slot" aria-label="Stretch to change"></select></div>
+<svg role="img" aria-label="The chosen stretch enlarged. The numbers count the jumps already made." id="focus" viewBox="0 0 302 224"></svg>
+<div class="small"><button id="back" aria-label="Previous alternative">←</button><strong id="count"></strong><button id="forward" aria-label="Next alternative">→</button></div>
+<figcaption><p id="zoom"></p>Try the arrows. The dots at both ends stay put. So does the whole of the rest of the walk.</figcaption>
+</figure>
+</div>
+<p><b>Sixteen choices.</b> Here’s how many ways you can do each stretch. Multiply the numbers.</p>
+<div class="digits" aria-label="Choose a stretch"></div>
+<p id="explain" aria-live="polite"></p>
+<details><summary>Where are these primes?</summary>
+<p>Start at (10,618,164, 18,503,179). The false landing was one to the right and three up. You can’t land there. Your host will insist on going four to the right and four down first.</p>
+<pre id="points" tabindex="0"></pre>
+<p>These are ordinary whole number coordinates. Square them both and add. You should get a prime every time. And if you subtract one pair of coordinates from the next and do the same thing with the differences, you should never get more than 36.</p>
+</details>
+</main>
+<script>
+'use strict';
+/* model */
+const data = /* data */;
+const el = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const both = [book(data,0),book(data,1)];
+const parts = data.choices;
+let n=both[0].total, slot=0, goal=0;
+const controls=parts.map(([a,b,k],i)=>{
+  const option=document.createElement('option');
+  option.value=String(i);
+  option.textContent='Stretch '+(i+1)+' of '+parts.length;
+  el('slot').append(option);
+  const button=document.createElement('button');
+  button.textContent=k;
+  button.setAttribute('aria-label','Stretch '+(i+1)+', '+k+' ways');
+  button.onclick=()=>{slot=i;draw()};
+  document.querySelector('.digits').append(button);
+  return button;
+});
+function draw(){
+  const part=both[goal].stretch(n,slot);
+  const {a,b,walk,count,option,step}=part;
+  const name=goal?'B':'A';
+  el('rank').value=fmt(n);
+  el('rank').setAttribute('aria-invalid','false');
+  el('slot').value=slot;
+  el('end').selectedIndex=goal;
+  el('error').textContent='';
+  el('prev').disabled=n===1;
+  el('next').disabled=n===both[goal].total;
+  controls.forEach((v,i)=>v.setAttribute('aria-pressed',i===slot?'true':'false'));
+  el('all').innerHTML=picture(data,part,false);
+  el('focus').innerHTML=picture(data,part,true);
+  el('current').textContent='Walk '+fmt(n)+' to '+name;
+  el('count').textContent='Way '+(option+1)+' of '+count;
+  el('zoom').textContent='Start after '+a+' jumps. Take another '+(b-a)+'.';
+  el('explain').textContent=step===1?'This is the last choice. The '+count+' walks have consecutive numbers.':
+    'Change this choice by one and the number of your walk changes by '+fmt(step)+'. That’s how many ways you have left after jump '+b+'.';
+  const rows=walk.map((v,i)=>{
+    const [x,y]=data.xy[v];
+    return [i,x+data.start[0],y+data.start[1]].map((m,j)=>String(m).padStart(j?10:4)).join(' ')+
+      (i===data.split?'  M':i===0?'  S':i===data.limit?'  '+name:'');
+  });
+  el('points').textContent='Jump          x          y\n'+rows.join('\n');
+}
+function pick(){
+  const t=readNumber(el('rank').value);
+  if(t===null||t>both[goal].total){
+    el('rank').setAttribute('aria-invalid','true');
+    el('error').textContent='Use a whole number from 1 to '+fmt(both[goal].total)+'.';
+    el('rank').focus();
+    return;
+  }
+  n=t;
+  draw();
+}
+el('rank').onkeydown=e=>{if(e.key==='Enter')pick()};
+el('go').onclick=pick;
+el('prev').onclick=()=>{--n;draw()};
+el('next').onclick=()=>{++n;draw()};
+el('end').onchange=()=>{goal=el('end').selectedIndex;draw()};
+el('random').onclick=()=>{n=1+Math.floor(Math.random()*both[goal].total);draw()};
+el('slot').onchange=()=>{slot=Number(el('slot').value);draw()};
+function turn(d){
+  const {option,count,select}=both[goal].stretch(n,slot);
+  n=select((option+count+d)%count);
+  draw();
+}
+el('back').onclick=()=>turn(-1);
+el('forward').onclick=()=>turn(1);
+draw();
+if(parent!==window){
+  const resize=()=>parent.postMessage({type:'moat-bypass-height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+  new ResizeObserver(resize).observe(document.body);
+  resize();
+}
+</script>
+</body>
+</html>
