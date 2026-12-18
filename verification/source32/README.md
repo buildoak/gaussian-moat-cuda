@@ -108,6 +108,8 @@ done
 
 ## The large disk at 34
 
+See [the results](../../paper/evidence/source34/) and [the CPU checks](../../paper/evidence/source34/REPLAY.md) before submitting this job. The December run took just over nine hours on an RTX 4090.
+
 This time it takes **3,535,361,206** tiles to get to the outside, about 74 times as many as at 32. It can take many hours. The harness requires an absolute stopping time in seconds since the Unix epoch. Set `stop_unix` to your deadline for the entire measurement, including the CPU checks. As before, arrange shutdown separately if you are paying for a machine.
 
 ~~~bash
