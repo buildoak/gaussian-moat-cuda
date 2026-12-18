@@ -90,7 +90,8 @@ def pictures() -> None:
     run("node", EVIDENCE / "errors/test.mjs")
     for name in ("letters", "seam"):
         run("node", EVIDENCE / name / "replay.mjs")
-    for name in ("four", "errors", "letters", "seam", "turn", "exit", "finish", "sieve", "five", "bet", "bypass"):
+    for name in ("four", "errors", "letters", "seam", "turn", "exit", "finish",
+                 "sieve", "five", "bet", "bypass", "twelve"):
         run("node", EVIDENCE / name / "build.mjs", "--check")
     run("node", "paper/experiments/build.mjs", "--check")
 

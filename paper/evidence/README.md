@@ -10,6 +10,20 @@ For the December experiments you can [check longer walks](../../verification/dir
 
 If you have two minutes, try [inventing a road between two isolated primes](witness-table/). The entire example fits in 256 lattice sites. You can also replay the test on all 31,894,014 entries in a published list of composites.
 
+Here is a smaller example. [Cross out the multiples of 409](sieve/). This catches a real mistake on a proposed [walk from one and one](../../verification/origin-walk/). We kept the starting point fixed when we repeated the search with full primality tests.
+
+How short could a walk be? [Try just four jumps](five/). I pay you one for going right and three for going up. Can you make 70?
+
+The next time we jumped on a composite, I tried keeping the primes on either side of it. [Choose one of the 4,245,696,000 shortest ways round](bypass/). It takes 123 jumps.
+
+A little later a proof failed on a prime which was perfectly all right. I had asked for the wrong column in [this table](twelve/). How many factors can you find by looking one or two columns to the left?
+
+Give me two circles. [Can I predict your starting prime?](bet/) At a width of 575,162 I can. Try changing it by one unit in either direction.
+
+How many primes can we get to? At [32](source32/) we have two computations of the entire component. At [34](source34/) we have a measurement and a check on 512 tiles.
+
+For §6.17 I used [John Tinsman's certificates](https://doi.org/10.5281/zenodo.24600452). Run `python3 -B paper/evidence/endpoints.py` from the root to match the two endpoints for each jump limit, reassemble the counts and compare them with the table in the manuscript. This reads the saved results. To repeat the calculations on the files themselves see [the walks](../../verification/compare-paths/) and [the curves](../../verification/compare-curves/).
+
 There is also [one small file with nine experiments](../experiments/). You can print the lot. If you have a pencil, try these in order.
 
 1. [Move both circles, keeping their separation at twelve.](four/) We can get across at 35 and at 46. Can we throw away all the cases in between?
