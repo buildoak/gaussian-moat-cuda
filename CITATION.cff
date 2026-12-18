@@ -11,9 +11,9 @@ authors:
     given-names: Nick
     website: "https://www.nickoak.com/"
 version: "2026.12.18"
-commit: "2e8c5cc4d1b1007fbeb0152319a65626355eff30"
+commit: "9777bb04cca4a82aa21200af8f66da4914764012"
 repository-code: "https://github.com/buildoak/gaussian-moat-cuda"
-url: "https://github.com/buildoak/gaussian-moat-cuda/tree/2e8c5cc4d1b1007fbeb0152319a65626355eff30"
+url: "https://github.com/buildoak/gaussian-moat-cuda/tree/9777bb04cca4a82aa21200af8f66da4914764012"
 license: MIT
 abstract: >-
   CUDA and C++ implementation of a Gaussian-prime annulus crossing test.
@@ -34,4 +34,4 @@ references:
         given-names: Nick
     year: 2026
     month: 12
-    url: "https://github.com/buildoak/gaussian-moat-cuda/blob/2e8c5cc4d1b1007fbeb0152319a65626355eff30/paper/main-appendix/paper.pdf"
+    url: "https://github.com/buildoak/gaussian-moat-cuda/blob/9777bb04cca4a82aa21200af8f66da4914764012/paper/main-appendix/paper.pdf"
