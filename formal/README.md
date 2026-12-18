@@ -78,9 +78,17 @@ The [paper](../paper/main-appendix/paper.pdf) gives the argument in §4 and a gu
 
 ## Moving from 32 to 34
 
+How many primes can we miss **inside** the distance of the last one we reach? [Disk34.missed](TileOp/Disk34.lean) separates the ordinary prime counts, the correctness of the local reports and the two numbers from the [measurement](../paper/evidence/source34/). They are all inputs. The last seven integer radii through 24,289,458 add no axial prime. Lean checks that part without the large counts.
+
 The radius of the innermost circle stays at 101. [Source34](TileOp/Source34.lean) proves the sixty interior marks lie in a single local group before the first merge. [Stopping34](TileOp/Stopping34.lean) shows how we already have the sixtieth mark at 33 even though no new jump is possible. It also finds the first prime beyond the cut one jump past the reported endpoint at 34. The position of this prime in the whole list uses two ordinary prime counts, which remain inputs.
 
 Try [the two primes on the same farm](../paper/evidence/turn/). [OuterPair](TileOp/OuterPair.lean) settles one question in the whole plane. [Detour](TileOp/Detour.lean) answers the other, including how far beyond the fence we have to go, however long a walk we are willing to take.
+
+Now pay a dollar every time you jump towards zero. [Retreat](TileOp/Retreat.lean) proves that eleven dollars is the best we can do from Z to E. If the impala is allowed to visit a prime more than once, what changes? Look at `simple_run` and `with_repeats`. The proof of `eleven` still works.
+
+Start at $1+i$. Can I check a walk from the bytes alone? [FromOne](TileOp/FromOne.lean) spells out the two inputs you still owe me, a check on the decoded jumps and primality of the landings. It proves the resulting walk reaches the specified prime, including in the full plane. The jump lower bounds in `lower34` and `lower36` are independent of the files. The answer to the exercise with all four minima is at the end, in `ninety`.
+
+How many more jumps can I buy for five? [Five.lean](TileOp/Five.lean) gets another **329,186** for the walk to $(33\,129\,139,58\,086\,090)$ with a jump of six. For the trick try adding 18 four times to a height above seven and see which of the five heights you can divide by five. For the bound on all walks read `projected` and `lower`.
 
 Can we keep using 64 bits to store the maximum? [PackedPeak](TileOp/PackedPeak.lean) proves how to leave out two fixed bits for all the primes in this ring. [CarryPair](TileOp/CarryPair.lean) gives the two different answers on an actual pair. [See the two words.](../verification/source32/wrap/)
 
@@ -100,9 +108,85 @@ What would I need to prove the last prime from these counts? Read the hypotheses
 
 [Bands](TileOp/Bands.lean) gives the general rule for passing individual coordinates between bands. `stitch` proves we get exactly the same contacts, partition and marks at the next cut as if we'd searched the whole disk again. `continuation` lets us keep doing this. `terminal` proves what follows when there are no marked contacts left. A port can have members on both sides of a cut. These proofs do not check that more complicated implementation.
 
+## Why did the best answer change?
+
+At $K=40$ there are two versions of “how far did we get?” In one we have to finish in the last of the 64 pieces of the octant. In the other we can finish anywhere. [Try the last three jumps](../verification/direct-walk/three_jumps.py).
+
+* In [Slice63](TileOp/Slice63.lean) both the positive route and the bound stay in the last piece. [SliceCollar](TileOp/SliceCollar.lean) moves the two circles. [SliceReturn](TileOp/SliceReturn.lean) allows the walk out of the piece, retaining the restriction on its **last** prime. For this we need a bound on whole components reaching the cut. Beware of applying an unrestricted result from `LastThree` or `MovingCollar` with only a local bound. The unrestricted premise at T is false.
+* In [Cuts40](TileOp/Cuts40.lean), start with `of_representatives`. If no group occurs on both faces of a piece, a walk can use only one cut. `from_tables` then joins the bounds for 64 pieces and 63 cuts. `masked_tables` handles the repeat in piece 10. The proofs take the facts about the components in the reports as hypotheses. The [program that reads the reports](../verification/direct-annulus/cuts.py) is separate.
+* [Farms](TileOp/Farms.lean) keeps a second distance. Give a jump across the [fence at column 453,571,247](../verification/direct-annulus/CUTS.md) a cost of one. You can make as many jumps on either side as you like for free. Given just the two neighbouring farmers' reports and a walk, `minimum` tells us that two is the lowest price we can pay.
+* [PeakPair](TileOp/PeakPair.lean) proves the endpoint rule for J and L, including the real equality cases. The key inputs are a bound apart from those two points and a way to reach J. [CollarTransfer](TileOp/CollarTransfer.lean) proves why one upper bound still works when we move the inner circle. [PeakCollar](TileOp/PeakCollar.lean) takes us from no crossing at 47 to a crossing at 48 without changing any edge.
+* [Neighbor](TileOp/Neighbor.lean) checks the entire component of a perfectly good prime W which lies farther out than H. We can prove it unreachable from our original collar without a single report. [Find all four shortest walks](neighbor/) and see which jump we have to make even if we take the long way round.
+
+What if I tell you where to finish and insist that you start at zero? In [Tips](TileOp/Tips.lean), `example34` and `example36` combine two different checks. A walk gets us to the proposed prime. An upper bound from every possible entrance to the last annulus rules out anything farther away. The proofs require the checks on the landing sites and the bounds in the enlarged graphs. `bracket34` and `bracket36` tell us what remains if the bounds don't meet.
+
+The two searches in `example36` and `too_short` have the **same outer radius**.
+An actual [walk on primes](../verification/direct-walk/guest36.json.gz)
+rules out the required upper bound in the narrower annulus. [Guest](TileOp/Guest.lean)
+shows you the last three jumps. [Radii](TileOp/Radii.lean) asks how much
+the distance from zero tells you about who got a lift. With the arrival,
+upper bound and second walk supplied, all 262,138 integer bands in §6.16
+contain a prime of each kind.
+
+In [FromRim](TileOp/FromRim.lean) I keep the outer circle and go looking
+for the **nearest** prime from which I can still reach its collar.
+`lower` works with bounds on the extrema in the pieces. `global` lets the
+walk leave the annulus. `threshold` also asks for a path achieving the
+minimum. In return we get the answer for every admissible inner radius.
+
+[RimRadius](TileOp/RimRadius.lean) asks whether a quarter of a millionth
+is enough room to put a single prime in the annulus. Try a third of a
+millionth. `millionth` proves both answers without reading any reports.
+At the other end of the interval a thousandth is enough to lose a
+crossing. `Wide.both_ends` needs the [large sweep](../verification/direct-annulus/#inwards)
+and [one walk](../verification/direct-walk/inlet.py). The walk alone
+suffices to include the upper endpoint. [Try it on two jumps](inlet/).
+Then keep going for another 860,101. In [Inlet.lean](inlet/Inlet.lean),
+compare `on_the_dot` with `given_sweep`. Only the second asks for a
+bound on other walks.
+
+Can we dispense with that sweep? [Below](TileOp/Below.lean) uses
+[a line and 55 components](../verification/compare-curves/#outside)
+to prove the same bounds. Look for `widths`. This time we can also
+predict which prime **every** successful impala has to start on at width
+575,162. Read `forced` and `one_more` together. One tells us about a
+walk we have never seen. The other gives two possible starts when the
+width decreases by one. `three` says these are the only choices. You can try `isolated` without any computation
+on the data. We supply the factors of the norms of all 112 possible
+landing sites around one prime.
+
+## What would it take to jump out of the drawing?
+
+Pick a row outside the starting cell. In [Curve](TileOp/Curve.lean), `rectangle_iff` gives the range of columns in that row which the impala can reach. `dilation` turns the question round. If one particular interval of columns is outside, which starting cells in the first row do I have to examine? `must_test` shows we miss no possible departure. `together` joins the resulting exclusion to a proof of arrival. Both the check on the region and the walk itself are inputs.
+
+Now try it on [eleven rows](../paper/figures/escape.svg) of John Tinsman's [deposited example](https://doi.org/10.5281/zenodo.24600452). [ApparentExit](TileOp/ApparentExit.lean) checks the two row lists, the jump length, the first strong test, the second witness and the primality of the landing site. It also exhibits the two factors that make the takeoff impossible. Go to `Six` in the same file for a second pair, this time in one row. The lists of sides come from the data.
+
+At √40 there were [six more jumps](../verification/compare-curves/pairs.json) to check. Here we could take off every time. [TrySix](TileOp/TrySix.lean) proves that all six starting points are prime. You will find two landing sites, two factorisations and two more occasions on which we needed the second test. The [table check](verify_positivity.py) reads the four entries used in these examples from both implementations. It took a [separate calculation](../verification/compare-curves/) to establish that these were all the possibilities left by the first tests.
+
+## Which prime comes next?
+
+Put [four primes](../paper/figures/adjacent.svg) in order of their
+distance from zero. In [Adjacent](TileOp/Adjacent.lean), `next_orbits`
+rules out anything between A and B, and between C and D, even allowing
+signs and exchange of coordinates. `six` takes you from A to D.
+The [other walks](adjacent/) can be checked separately. To establish
+that the two middle primes belong to a different component you need
+a valid cut, with A outside. To say which component we can reach
+from one and one we need a way of getting to the chosen endpoint as well.
+
+## Two jumps, or 123?
+
+Give me the two primes on either side of a bad landing. I can get from one to the other in [4,245,696,000 ways](../paper/evidence/bypass/) in 123 jumps. I cannot do it in 122. How can removing the composite have cost us only **one** more jump on the long walk? [Move the ends](bypass/). In `Conclusion.lean` compare `bypass` with `actual` and `added`. In the last of these we have to be careful to **keep** a point whose norm has a known proper divisor.
+
 ## The long lists of primes
 
+How did two searches come to suggest the same composite at jumps 185 and 178? Look at [Eleven](TileOp/Eleven.lean). The point (410, 819) has norm $(4^{11}+1)/5$. Replace eleven by any prime greater than five. The proof of `family` shows why the integer is always composite and always passes the first strong test. For the result see [Crandall and Pomerance](https://doi.org/10.1007/0-387-28979-8), Theorem 3.5.10. At jump 6,147,977 of the second proposal we needed another entry in the table. `later` uses 75.
+
+Jump 3,210 of [the walk to J](../verification/direct-walk/far40.json) is worth a detour. To certify one of the factors three levels down we tried twelve Fermat tests. All twelve accepted 410,041. [Go back one column.](../paper/evidence/twelve/) Then one more. [TwelveBases](TileOp/TwelveBases.lean) checks the table of remainders and recovers the three factors. [Twelve](TileOp/Twelve.lean) rules out any successful Lucas certificate for this composite and finishes the proof for the actual landing.
+
 For the experiment with fixed endpoints in Appendix D.4, [exchange a section of one walk for a section of another](splice/). Lean checks the original coordinates, proves that the exchange saves 576 jumps and checks which landings require another tile. The [proof of the exchange](TileOp/WalkSplice.lean) makes no claim of optimality.
+
+Could we have saved 577? [Two drawings suffice to check the four minima](distance/). The shortest crossing takes 10,332 jumps on 157 halos and 9,756 on 158. Between two specified primes the corresponding minima are 753 and 177. [Distance](TileOp/Distance.lean) checks the reasoning with the kernel. The lower bounds also depend on two successful executions of the compiled Lean checker.
 
 Those are separate, optional builds. [Try three dots first](paths/). The generator is free to suggest coordinates, factorizations and witnesses. Lean checks the certificates, the distances, the sequence of pieces and the collars. The [ledger](paths/checked.csv) identifies the individual proof inputs. Rechecking all the long walks takes substantial time.
 
