@@ -317,7 +317,7 @@ Try the first jump.
 With the inner circle at 66,294,372 I can start on the left. With the inner circle at 66,294,373 I can start on either. Put it at 66,294,371 and neither will do. How do we know somebody else cannot get there from a better starting point? There are [two rather different checks](../compare-curves/#outside).
 
 ~~~sh
-python3 -B inlet.py
+python3 -B inlet.py --match
 python3 -B test_inlet.py
 ~~~
 

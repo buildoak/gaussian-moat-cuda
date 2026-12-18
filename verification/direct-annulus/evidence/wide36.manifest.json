@@ -1,0 +1,1421 @@
+{
+  "schema": "direct-annulus-execution-v1",
+  "case": "wide36",
+  "mode": "chunks",
+  "record_sha256": "e89c82179362fcc936e0f0c338afa4d5848bb352652d03c98788239643402f51",
+  "pieces": [
+    {
+      "index": 0,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 0,
+        "x_end": 1970162,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1182269837328,
+        "odd_offaxis_sites": 591134618678,
+        "fermat_tests": 101275022982,
+        "axis_primes": 16722,
+        "diagonal_primes": 0,
+        "vertices": 41782308861,
+        "edges": 83847036874,
+        "components": 1263290624,
+        "inner_sites": 418622,
+        "outer_sites": 417880,
+        "sum_x": 41161949517581866,
+        "sum_y": 2781021616618114303,
+        "mixed_moment_mod2_64": 8615236865002590906,
+        "max_inner_connected_norm_sq": 4470204363245461,
+        "farthest": [
+          287450,
+          66858969
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "33b26e36f1eb57393b10d96b86eed1be56b183f2b6015641bbb917f71d9c91b2",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "ddb9a4f7a540df170eea66b5c5e4dc030e9f84dc2e451313be07ca3803b548f7",
+        "log_sha256": "61c1eca7eb315ece544971cba305cdf702d8765e512eb7c0d8afd6c5e5f3eca6",
+        "host": {
+          "machine": "host-b",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7B12 64-Core Processor",
+          "jobs": 81,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T20:18:47Z",
+          "finished_utc": "2026-12-17T20:28:43Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 596.658,
+          "cpu_s": 17041.315,
+          "peak_mib": 3871.922
+        }
+      }
+    },
+    {
+      "index": 1,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 1970162,
+        "x_end": 3940325,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1183307899167,
+        "odd_offaxis_sites": 591653949732,
+        "fermat_tests": 101364007528,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 41819015479,
+        "edges": 83920790300,
+        "components": 1264337778,
+        "inner_sites": 418470,
+        "outer_sites": 418040,
+        "sum_x": 123594381690003714,
+        "sum_y": 2781024412416539663,
+        "mixed_moment_mod2_64": 8200597269196643270,
+        "max_inner_connected_norm_sq": 4451575645811477,
+        "farthest": [
+          3305321,
+          66638206
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "61ecbef063f9e395703a650e7ef5c3d5086ac79c3b2a3b5c6ae3cd9f66f18691",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "6b6e9b78704be947920b7f74a1630ee51768e51b18cf1a1ae44fa6796c58b602",
+        "log_sha256": "d00a2c4f91176c4b18361c7dceb592f8f5fe6632c4a52686434c96e469cf6ae8",
+        "host": {
+          "machine": "host-b",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7B12 64-Core Processor",
+          "jobs": 81,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T20:28:43Z",
+          "finished_utc": "2026-12-17T20:39:00Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 616.28,
+          "cpu_s": 16304.04,
+          "peak_mib": 3482.027
+        }
+      }
+    },
+    {
+      "index": 2,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 3940325,
+        "x_end": 5910487,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1185390444121,
+        "odd_offaxis_sites": 592695222180,
+        "fermat_tests": 101542393223,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 41892605603,
+        "edges": 84068353038,
+        "components": 1266693347,
+        "inner_sites": 419573,
+        "outer_sites": 418761,
+        "sum_x": 206353170020597429,
+        "sum_y": 2781022456131547268,
+        "mixed_moment_mod2_64": 16602997402949818590,
+        "max_inner_connected_norm_sq": 4432943982685769,
+        "farthest": [
+          5354987,
+          66364660
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "928dd62f793d646458d24c7bf066c742c64f4987391b19f9f242922cf9cf642d",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "4767485fbb91e323b3fc744f7d836a5aa26f3fc8aaea0f3eb720df429e316041",
+        "log_sha256": "16f4aadc160d44c05a2ed349ec2dc25989f6773ab34dfd75dcdd0f9b324d4d62",
+        "host": {
+          "machine": "host-b",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7B12 64-Core Processor",
+          "jobs": 81,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T20:39:00Z",
+          "finished_utc": "2026-12-17T20:48:41Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 580.886,
+          "cpu_s": 17539.932,
+          "peak_mib": 3488.742
+        }
+      }
+    },
+    {
+      "index": 3,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 5910487,
+        "x_end": 7880650,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1188536504055,
+        "odd_offaxis_sites": 594268251884,
+        "fermat_tests": 101811858008,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 42003757307,
+        "edges": 84291515302,
+        "components": 1269919634,
+        "inner_sites": 420293,
+        "outer_sites": 419699,
+        "sum_x": 289661030418121531,
+        "sum_y": 2781021687330165010,
+        "mixed_moment_mod2_64": 9953133784196612294,
+        "max_inner_connected_norm_sq": 4435329033931361,
+        "farthest": [
+          7782080,
+          66142031
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "12bd794b59be9df062958d5d8ae94c76a5962a97bed78e5442a64137b8e501c2",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "745cdc338300e43d9320d261e3aa204fc6f2f967ba847581b5e1b221c7c8986f",
+        "log_sha256": "c0680a2eaef6a797e02097747e40a6815097cd9169e9d54fb6102e20620c50cf",
+        "host": {
+          "machine": "host-b",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7B12 64-Core Processor",
+          "jobs": 81,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T20:48:41Z",
+          "finished_utc": "2026-12-17T20:58:54Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 612.731,
+          "cpu_s": 16628.559,
+          "peak_mib": 3592.855
+        }
+      }
+    },
+    {
+      "index": 4,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 7880650,
+        "x_end": 9850812,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1192769073155,
+        "odd_offaxis_sites": 596384536990,
+        "fermat_tests": 102174486905,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 42153482212,
+        "edges": 84591926019,
+        "components": 1274455618,
+        "inner_sites": 421894,
+        "outer_sites": 421318,
+        "sum_x": 373749245568819212,
+        "sum_y": 2781029681151333156,
+        "mixed_moment_mod2_64": 17005698418682338296,
+        "max_inner_connected_norm_sq": 4445805127624633,
+        "farthest": [
+          9193323,
+          66040048
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "c54d2e682f9c4e0d6d12df0db332c81211b0b6b8aeb613ea1b7e9d9c3aa30b9e",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "43301214a9dfd632ccd0592f6597c171795635da5d7f5e73c95cdcfdf6482565",
+        "log_sha256": "212dc5fb6ffd9b356cda73677ff362fb50910c6cec6bddd7b47dcb2675cc7756",
+        "host": {
+          "machine": "host-b",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7B12 64-Core Processor",
+          "jobs": 81,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T20:58:54Z",
+          "finished_utc": "2026-12-17T21:09:13Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 618.897,
+          "cpu_s": 16604.208,
+          "peak_mib": 3489.445
+        }
+      }
+    },
+    {
+      "index": 5,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 9850812,
+        "x_end": 11820975,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1198125326743,
+        "odd_offaxis_sites": 599062663237,
+        "fermat_tests": 102633228230,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 42342611421,
+        "edges": 84971192792,
+        "components": 1280241206,
+        "inner_sites": 423905,
+        "outer_sites": 423983,
+        "sum_x": 458854450156550485,
+        "sum_y": 2781020230209217804,
+        "mixed_moment_mod2_64": 8448632791887643002,
+        "max_inner_connected_norm_sq": 4438335364845341,
+        "farthest": [
+          9917285,
+          65878546
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "8a7931aff39a01abc34b592779a2f539ecfb1a3eb29c85869a99b69ddb777dd0",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "ae908cc66338e22337ce3a994151b52675a6c5b1f2b2ee925e399963adf22a68",
+        "log_sha256": "91d29e9e291caa37853963b313a8e5f131c198c131e72da114210acb57ed632b",
+        "host": {
+          "machine": "host-e",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7K62 48-Core Processor",
+          "jobs": 4,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T20:05:59Z",
+          "finished_utc": "2026-12-17T21:06:20Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 3621.689,
+          "cpu_s": 14415.741,
+          "peak_mib": 193.352
+        }
+      }
+    },
+    {
+      "index": 6,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 11820975,
+        "x_end": 13791137,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1204647763522,
+        "odd_offaxis_sites": 602323881787,
+        "fermat_tests": 103192003805,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 42573168372,
+        "edges": 85434267076,
+        "components": 1287146318,
+        "inner_sites": 424562,
+        "outer_sites": 424409,
+        "sum_x": 545235679786021310,
+        "sum_y": 2781022065549228760,
+        "mixed_moment_mod2_64": 10586903645700537928,
+        "max_inner_connected_norm_sq": 4450965067961569,
+        "farthest": [
+          12141937,
+          65601360
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "15afe03ce78774d92fb89125c38a5dbca215e65248b8cae5dc67f57d6058968a",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "b7803863b266ec9eed931d020a594dd75d29cd90dc21c1b6134bbb7c572674a9",
+        "log_sha256": "fca938eba2d432a9d966f7710be5eb1e95b4106c0bacc27cc80b8c62849f79d1",
+        "host": {
+          "machine": "arm64",
+          "jobs": 9,
+          "slab": 64,
+          "binary_sha256": "22c50972a5d991ae655818700811d4fb1670e367f8e9711e29af83dc3d83cf05",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-17T22:11:43Z",
+          "finished_utc": "2026-12-17T23:05:47Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 3243.751,
+          "cpu_s": 14694.474,
+          "peak_mib": 860.094
+        }
+      }
+    },
+    {
+      "index": 7,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 13791137,
+        "x_end": 15761300,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1212394994375,
+        "odd_offaxis_sites": 606197497006,
+        "fermat_tests": 103855605633,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 42847043060,
+        "edges": 85983898797,
+        "components": 1295502598,
+        "inner_sites": 429560,
+        "outer_sites": 427751,
+        "sum_x": 633165869261476460,
+        "sum_y": 2781028724339646352,
+        "mixed_moment_mod2_64": 15232590866029076736,
+        "max_inner_connected_norm_sq": 4429446877261169,
+        "farthest": [
+          14710663,
+          64907960
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "c89eb79d4f87182ee5409e8dcc36fb83ffaab6d555f4c72dae3b0b60326c6e20",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "97b95d70b968ddbc87fb244b6b501da3879f0e2390617869c20b52f9f384b391",
+        "log_sha256": "861698ded6d0a368eb31ed52554e2cc1874114c829c7c4857278cc1a48c01b71",
+        "host": {
+          "machine": "host-e",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7K62 48-Core Processor",
+          "jobs": 4,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T21:06:20Z",
+          "finished_utc": "2026-12-17T22:07:34Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 3673.883,
+          "cpu_s": 14628.427,
+          "peak_mib": 196.609
+        }
+      }
+    },
+    {
+      "index": 8,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 15761300,
+        "x_end": 17731462,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1221433389421,
+        "odd_offaxis_sites": 610716694748,
+        "fermat_tests": 104629898860,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 43166493491,
+        "edges": 86624975392,
+        "components": 1305127283,
+        "inner_sites": 431680,
+        "outer_sites": 430689,
+        "sum_x": 722938861552305188,
+        "sum_y": 2781028969612793391,
+        "mixed_moment_mod2_64": 7856272339206744150,
+        "max_inner_connected_norm_sq": 4445587732222493,
+        "farthest": [
+          16805422,
+          64522597
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b5db34f5ee0c19b2b39fc900515584628dd7881f52348e112c383ba89d042b2d",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "977b781fb74fb703c951e1a2be25afcaa44e7214b5d411fa831c6f8dadd42c3c",
+        "log_sha256": "5e84d841283e0a7ae257a025e19f7ce8b88d64ca973f255fabfdbc705a747dd5",
+        "host": {
+          "machine": "host-e",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7K62 48-Core Processor",
+          "jobs": 4,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T22:07:34Z",
+          "finished_utc": "2026-12-17T23:09:01Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 3686.649,
+          "cpu_s": 14693.005,
+          "peak_mib": 197.555
+        }
+      }
+    },
+    {
+      "index": 9,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 17731462,
+        "x_end": 19701625,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1231848700721,
+        "odd_offaxis_sites": 615924350317,
+        "fermat_tests": 105522073323,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 43534685218,
+        "edges": 87363938460,
+        "components": 1316149228,
+        "inner_sites": 434963,
+        "outer_sites": 435428,
+        "sum_x": 814883483929783918,
+        "sum_y": 2781037076059517294,
+        "mixed_moment_mod2_64": 9096220285439751436,
+        "max_inner_connected_norm_sq": 4434983218051973,
+        "farthest": [
+          18461642,
+          63985553
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "93ef7df5c387fc0f16889ba7ea973cbf01849aef4dfd4383886a9d0061b89423",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "7ff581a7fc75606a0fa6a3d9d3a9b913f0df7d7abbefdaaf1d931306db0003da",
+        "log_sha256": "ff494a29a3b5a4136e061d73ab1c3dcf1426c445fee8b513974502d0687a8836",
+        "host": {
+          "machine": "host-e",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7K62 48-Core Processor",
+          "jobs": 4,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T23:09:01Z",
+          "finished_utc": "2026-12-18T00:11:22Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 3740.925,
+          "cpu_s": 14879.491,
+          "peak_mib": 204.012
+        }
+      }
+    },
+    {
+      "index": 10,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 19701625,
+        "x_end": 21671787,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1243738461247,
+        "odd_offaxis_sites": 621869231804,
+        "fermat_tests": 106540553064,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 43954746345,
+        "edges": 88206429589,
+        "components": 1328931223,
+        "inner_sites": 440293,
+        "outer_sites": 439489,
+        "sum_x": 909352348847771820,
+        "sum_y": 2781027201200032173,
+        "mixed_moment_mod2_64": 10614359267040764282,
+        "max_inner_connected_norm_sq": 4439254743304081,
+        "farthest": [
+          20572041,
+          63372280
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b2bde10ccaee2d50f9dfd7e9acbfef426115e6685cb6808c2b51fc86bf238f1d",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "1393b9d402b2e8a8b1d8b2a07a3f5986c0c4cbeefe522f7017e1709e95b4a9e6",
+        "log_sha256": "160997363e674f55a11efe6e7d13f62d43efcefc512081407716e2c03d355cb7",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T22:14:39Z",
+          "finished_utc": "2026-12-17T22:25:44Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 664.189,
+          "cpu_s": 29468.924,
+          "peak_mib": 2221.141
+        }
+      }
+    },
+    {
+      "index": 11,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 21671787,
+        "x_end": 23641950,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1257224872693,
+        "odd_offaxis_sites": 628612436255,
+        "fermat_tests": 107695794727,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 44431319677,
+        "edges": 89162617026,
+        "components": 1343326677,
+        "inner_sites": 445055,
+        "outer_sites": 442437,
+        "sum_x": 1006757668142522425,
+        "sum_y": 2781025601226941956,
+        "mixed_moment_mod2_64": 2120652119229317570,
+        "max_inner_connected_norm_sq": 4437607864754821,
+        "farthest": [
+          22792161,
+          62594930
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b0663c40ef2ea8f9377eeacbe79bce47b079553e6953f8d74f905f5e5cc19f0c",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "52f35fce21bd6e76343ac0b31ad251ca1cba99373c5a5e541bac92f4500195b1",
+        "log_sha256": "58f4795d4cc2d05642e771bd73d6806f31ca715661dda7f9b0fc98b63d614ed6",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T22:25:44Z",
+          "finished_utc": "2026-12-17T22:36:55Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 671.304,
+          "cpu_s": 29811.452,
+          "peak_mib": 2236.988
+        }
+      }
+    },
+    {
+      "index": 12,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 23641950,
+        "x_end": 25612113,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1272449127369,
+        "odd_offaxis_sites": 636224563746,
+        "fermat_tests": 108999969467,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 44969161037,
+        "edges": 90242421168,
+        "components": 1359694848,
+        "inner_sites": 449137,
+        "outer_sites": 449619,
+        "sum_x": 1107550639434563571,
+        "sum_y": 2781013446661415978,
+        "mixed_moment_mod2_64": 1492525827583205514,
+        "max_inner_connected_norm_sq": 4456747026258277,
+        "farthest": [
+          25311546,
+          61774369
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "34db83657e913466d12ec674f258a8703f9d618b2b748a3f109348f5e9ccc815",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "618673815c26678a021f364098d62c9418bd0172e1d7dad9ea84193b06762519",
+        "log_sha256": "2451e623080031ebcef968195ba88ebc5ebc4263ba87751d64b6f68b942627d2",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T22:36:55Z",
+          "finished_utc": "2026-12-17T22:48:23Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 687.703,
+          "cpu_s": 30311.265,
+          "peak_mib": 2257.379
+        }
+      }
+    },
+    {
+      "index": 13,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 25612113,
+        "x_end": 27582275,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1289582436231,
+        "odd_offaxis_sites": 644791217945,
+        "fermat_tests": 110467604144,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 45574821157,
+        "edges": 91457467961,
+        "components": 1377814672,
+        "inner_sites": 456055,
+        "outer_sites": 454533,
+        "sum_x": 1212267640199246960,
+        "sum_y": 2781021669334409601,
+        "mixed_moment_mod2_64": 3695319324080771386,
+        "max_inner_connected_norm_sq": 4435065499580357,
+        "farthest": [
+          26340446,
+          61165729
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "9e127ec79936821593e9ba6992b8cc02e2a28a07ede61c66d63dc7c2000ba693",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "3d4c15107f7822079f386f03da4816e745572d93c9c7da17b4cecec15b3245b6",
+        "log_sha256": "7a60c25fc1912f7008aa84be2c30a851fa61b18fd131876eb1a3ed5277f0eb72",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T22:48:23Z",
+          "finished_utc": "2026-12-17T22:59:52Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 689.519,
+          "cpu_s": 30714.316,
+          "peak_mib": 2265.82
+        }
+      }
+    },
+    {
+      "index": 14,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 27582275,
+        "x_end": 29552438,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1308832349798,
+        "odd_offaxis_sites": 654416175061,
+        "fermat_tests": 112116579369,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 46255005282,
+        "edges": 92822246520,
+        "components": 1398562489,
+        "inner_sites": 462114,
+        "outer_sites": 461982,
+        "sum_x": 1321501526939597918,
+        "sum_y": 2781015698846965254,
+        "mixed_moment_mod2_64": 8673128464765700604,
+        "max_inner_connected_norm_sq": 4446501093352781,
+        "farthest": [
+          29368141,
+          59866630
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "247d05ed9406eac468ab7f88fbd96a20f20065986a49d919e38c744bc835c6ac",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "ee534e7064949d07009124119e19b5168dcd3fd67291e930b80e70f955fc5899",
+        "log_sha256": "90e244cd29c48ab41aa153ce5621b05fa22bca60640090bf3209061c7b5de76f",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T22:59:52Z",
+          "finished_utc": "2026-12-17T23:11:38Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 705.307,
+          "cpu_s": 31311.722,
+          "peak_mib": 2304.715
+        }
+      }
+    },
+    {
+      "index": 15,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 29552438,
+        "x_end": 31522600,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1330444209376,
+        "odd_offaxis_sites": 665222104775,
+        "fermat_tests": 113967878855,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 47018882115,
+        "edges": 94355540386,
+        "components": 1421644632,
+        "inner_sites": 470416,
+        "outer_sites": 468897,
+        "sum_x": 1435972778753147565,
+        "sum_y": 2781020134241848606,
+        "mixed_moment_mod2_64": 7772905078215044870,
+        "max_inner_connected_norm_sq": 4436576696012189,
+        "farthest": [
+          29743142,
+          59598005
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "a54190350c053035fc8f977f2386b94f60061ca86b96851ed7e562c83f285b8c",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "b3afd1a6e3d3a9575d8136f74e8bf905936b8bb849f2c6ab66c799a46cfa1d9c",
+        "log_sha256": "2cafa4ee2d3762a38a42c441939dec5d50234c6ef96ae3f6d52c33513424e810",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T23:11:38Z",
+          "finished_utc": "2026-12-17T23:23:26Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 708.14,
+          "cpu_s": 30929.496,
+          "peak_mib": 2331.945
+        }
+      }
+    },
+    {
+      "index": 16,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 31522600,
+        "x_end": 33492763,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1354721707363,
+        "odd_offaxis_sites": 677360853716,
+        "fermat_tests": 116047546281,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 47876786077,
+        "edges": 96076648443,
+        "components": 1447517537,
+        "inner_sites": 478940,
+        "outer_sites": 477069,
+        "sum_x": 1556512459521277633,
+        "sum_y": 2781016818267217314,
+        "mixed_moment_mod2_64": 1570658109706200962,
+        "max_inner_connected_norm_sq": 4471533702369421,
+        "farthest": [
+          33129139,
+          58086090
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "f1e5a2bdef35f812530eb25b017a772c8a0d4193b06c40c5d7404a326e4b6a06",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "72844a394e16afacbfa8aa05f9283f95ba0e204ab8d6d699b2de9adafdb80794",
+        "log_sha256": "3e13e84dc43ca64f3d054a796cb1b4622c3c735c0efaf92e2d3d6722716a72a0",
+        "host": {
+          "machine": "arm64",
+          "jobs": 9,
+          "slab": 64,
+          "binary_sha256": "22c50972a5d991ae655818700811d4fb1670e367f8e9711e29af83dc3d83cf05",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-17T23:05:47Z",
+          "finished_utc": "2026-12-18T00:07:56Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 3729.512,
+          "cpu_s": 16895.887,
+          "peak_mib": 890.266
+        }
+      }
+    },
+    {
+      "index": 17,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 33492763,
+        "x_end": 35462925,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1382030393763,
+        "odd_offaxis_sites": 691015197403,
+        "fermat_tests": 118386895622,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 48841892317,
+        "edges": 98013984519,
+        "components": 1476688880,
+        "inner_sites": 490859,
+        "outer_sites": 487712,
+        "sum_x": 1684131188015968898,
+        "sum_y": 2781015223448672333,
+        "mixed_moment_mod2_64": 11329191125071983482,
+        "max_inner_connected_norm_sq": 4436061860499953,
+        "farthest": [
+          33687092,
+          57456433
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "d803e299aa8467b83623270541f96fadd4f91ec2853842fdecb0cf35dc5f5c76",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "ed9ee6a8396deee70d28ecd966f3ae38b720eae9bd33a9cdc5fe50d3de7dce67",
+        "log_sha256": "27fe8cf8f437119976c3003d3d0b82e1ea8dc20db3293b34753a924f621357f4",
+        "host": {
+          "machine": "arm64",
+          "jobs": 9,
+          "slab": 64,
+          "binary_sha256": "22c50972a5d991ae655818700811d4fb1670e367f8e9711e29af83dc3d83cf05",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-18T00:07:56Z",
+          "finished_utc": "2026-12-18T01:15:37Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 4060.477,
+          "cpu_s": 17460.603,
+          "peak_mib": 905.266
+        }
+      }
+    },
+    {
+      "index": 18,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 35462925,
+        "x_end": 37433088,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1412827921381,
+        "odd_offaxis_sites": 706413960829,
+        "fermat_tests": 121025031526,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 49930628289,
+        "edges": 100199187454,
+        "components": 1509553836,
+        "inner_sites": 499838,
+        "outer_sites": 497837,
+        "sum_x": 1820061687276291702,
+        "sum_y": 2781034936699209565,
+        "mixed_moment_mod2_64": 7557842848380569482,
+        "max_inner_connected_norm_sq": 4439212986671761,
+        "farthest": [
+          36898540,
+          55477119
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b747dfa7bf505925fe56e9d7d7848c0e4cf751a3ffaa0baf6ccdc782294bdee7",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "fc7327cc179649d92d9e59fa8e50e5aa355dbb55d1d56f811755ac3e70733f82",
+        "log_sha256": "4655657103b09510265ac32ee333c03ab8547d3f91a00d83127dd9de8ed4effd",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-18T00:05:05Z",
+          "finished_utc": "2026-12-18T00:17:51Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 765.083,
+          "cpu_s": 33863.245,
+          "peak_mib": 2480.195
+        }
+      }
+    },
+    {
+      "index": 19,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 37433088,
+        "x_end": 39403250,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1447679628342,
+        "odd_offaxis_sites": 723839814437,
+        "fermat_tests": 124010433882,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 51162101376,
+        "edges": 102669895734,
+        "components": 1546887503,
+        "inner_sites": 513108,
+        "outer_sites": 510589,
+        "sum_x": 1965769360535004462,
+        "sum_y": 2781021766551758168,
+        "mixed_moment_mod2_64": 5811422776060895184,
+        "max_inner_connected_norm_sq": 4432790384286713,
+        "farthest": [
+          38351192,
+          54424043
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b233d9692c76af0306ffabfbb296180a6e9e03b85bb9c89da92b34ced2b12e31",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "ea312df246d93fd1ecf19b1c3417be3512f91c76f947fe5c34309b354199b4cd",
+        "log_sha256": "ede2e07572e49fb3d9599f83861b8dd553e614ae45637b7483a1f9dce97d71b7",
+        "host": {
+          "machine": "arm64",
+          "jobs": 9,
+          "slab": 64,
+          "binary_sha256": "22c50972a5d991ae655818700811d4fb1670e367f8e9711e29af83dc3d83cf05",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-17T19:35:19Z",
+          "finished_utc": "2026-12-17T20:54:45Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 4765.484,
+          "cpu_s": 17925.666,
+          "peak_mib": 926.844
+        }
+      }
+    },
+    {
+      "index": 20,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 39403250,
+        "x_end": 41373413,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1487307588136,
+        "odd_offaxis_sites": 743653794326,
+        "fermat_tests": 127405032801,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 52562573293,
+        "edges": 105480409388,
+        "components": 1589189519,
+        "inner_sites": 525932,
+        "outer_sites": 524376,
+        "sum_x": 2123159919743050912,
+        "sum_y": 2781022463146176173,
+        "mixed_moment_mod2_64": 6057064889560251450,
+        "max_inner_connected_norm_sq": 4453136512047253,
+        "farthest": [
+          40789998,
+          52813943
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "1787f9803e7544f8f7192776db4926f5a666223c9630759b2b83e4afda1956cd",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "798c5a1b1729a0a52cc99a45511748e3b9575a793681bf675cad5e8990f9a6a8",
+        "log_sha256": "6dec6db5ba998689784eff27a537270f03b10067c1bd6faf9d5d6226dbfa0e0f",
+        "host": {
+          "machine": "arm64",
+          "jobs": 9,
+          "slab": 64,
+          "binary_sha256": "22c50972a5d991ae655818700811d4fb1670e367f8e9711e29af83dc3d83cf05",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-17T20:54:45Z",
+          "finished_utc": "2026-12-17T22:11:43Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 4617.421,
+          "cpu_s": 18379.16,
+          "peak_mib": 930.953
+        }
+      }
+    },
+    {
+      "index": 21,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 41373413,
+        "x_end": 43343575,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1532633305119,
+        "odd_offaxis_sites": 766316652501,
+        "fermat_tests": 131287718382,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 54164417692,
+        "edges": 108695099847,
+        "components": 1637633596,
+        "inner_sites": 544057,
+        "outer_sites": 539866,
+        "sum_x": 2294604838969770460,
+        "sum_y": 2781020759332158072,
+        "mixed_moment_mod2_64": 240839955730760096,
+        "max_inner_connected_norm_sq": 4434679128552973,
+        "farthest": [
+          42203667,
+          51512422
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "1b8da0d2937571d6f3966bece55ccb2a117a58ba351034134aa7088369ec3f58",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "f22fc16529270476d58203106fab39ffc4b781d07cd7a302afab98cb32e33309",
+        "log_sha256": "ea7e22aa75acf716d808e5a5adc715bc88b3c01dc05854ca463510d7b2c335dd",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T23:51:04Z",
+          "finished_utc": "2026-12-18T00:05:05Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 841.823,
+          "cpu_s": 36997.288,
+          "peak_mib": 2676.762
+        }
+      }
+    },
+    {
+      "index": 22,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 43343575,
+        "x_end": 45313738,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1584870131008,
+        "odd_offaxis_sites": 792435065603,
+        "fermat_tests": 135762401718,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 56010585999,
+        "edges": 112399652161,
+        "components": 1693425225,
+        "inner_sites": 562832,
+        "outer_sites": 558108,
+        "sum_x": 2483199728823598298,
+        "sum_y": 2781026206128179277,
+        "mixed_moment_mod2_64": 8957292437070183550,
+        "max_inner_connected_norm_sq": 4457109223477049,
+        "farthest": [
+          44761132,
+          49533325
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "f160064f5a49f2b6b55942a0731afd6bed6dc9712157d031019798c104d12429",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "8e71032a291f00d97b3213c21f0ec4dfe3780c2f0370c6ce3c9bf73fb3a12645",
+        "log_sha256": "921bce7d1513961ab3ca42240b0acc0941caec22ffe4c1da14bd55234b2201e4",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T23:36:30Z",
+          "finished_utc": "2026-12-17T23:51:03Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 873.602,
+          "cpu_s": 38477.477,
+          "peak_mib": 2768.262
+        }
+      }
+    },
+    {
+      "index": 23,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 66269534,
+        "outer": 66869534,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 45313738,
+        "x_end": 47283901,
+        "full_x_end": 47283901,
+        "scope": "SLICE",
+        "lattice_sites": 1465088294253,
+        "odd_offaxis_sites": 732544041240,
+        "fermat_tests": 125501723539,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 51777002470,
+        "edges": 103903241852,
+        "components": 1565503527,
+        "inner_sites": 457639,
+        "outer_sites": 579179,
+        "sum_x": 2392210807589354587,
+        "sum_y": 2482018710087230493,
+        "mixed_moment_mod2_64": 133982446961492428,
+        "max_inner_connected_norm_sq": 4458530068618273,
+        "farthest": [
+          47017248,
+          47412113
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "dff46cd3e3bb01c4feb35ce87b3c54907731a6449455d6a968e38919bba518a0",
+      "run": {
+        "source_sha256": "bd5ebd1cf00e3798345adc0dc9ddc582d532ebb6abfa09b6ad62d47be3e99d5a",
+        "record_sha256": "24e34d8863738b93482aee546ba3541e5d763f259bd799612178aa56c68fd360",
+        "log_sha256": "be28572b3720f7c1b030cfacd4128cee2ce5fcc356a402cbe73f7653efaaade8",
+        "host": {
+          "machine": "host-f",
+          "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0",
+          "cpu": "AMD EPYC 7713 64-Core Processor",
+          "jobs": 48,
+          "slab": 64,
+          "binary_sha256": "be3770c68de4d9a384417ef94b74140da042aba1d8d63317910ba361cadf893c",
+          "started_utc": "2026-12-17T23:23:26Z",
+          "finished_utc": "2026-12-17T23:36:30Z"
+        },
+        "resources": {
+          "slabs": 30784,
+          "elapsed_s": 783.533,
+          "cpu_s": 33469.276,
+          "peak_mib": 2847.098
+        }
+      }
+    }
+  ],
+  "seam_edges": 2909834,
+  "seam_unions": 712710
+}

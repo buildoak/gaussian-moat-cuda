@@ -153,6 +153,21 @@ it would first have to come within six units of the circle. What
 about leaving on the outside and coming back somewhere else? We
 already coloured the point where it comes back blue.
 
+Here are both answers from the [same calculation](evidence/wide36.ends.json).
+I had read Tinsman's result when I chose how far in to put the inner
+circle. The search starts with the two radii and the jump limit.
+
+| Free start | Which way? | Last point in the enlarged graph | Can I actually get there? |
+|---|---|---|---|
+| Inner collar | Out | (33,129,139, 58,086,090) | [29,341,098 jumps from one and one](../origin-walk/) |
+| Outer collar | In | (39,436,262, 53,289,077) | [860,103 jumps, read in reverse](../direct-walk/#inwards) |
+
+The first point agrees with the proposed last prime at six. The
+second is P in §6.19. On the inside the radius is 66,269,534. The
+[whole ring](evidence/wide36.json) contains 31,370,154,358,687 lattice
+sites. We kept 1,108,645,094,150 of them. Of the 2,909,834 edges across
+the 23 cuts, 712,710 joined groups which were still separate.
+
 ~~~sh
 python3 -B wide36.py --python
 python3 -B ../direct-walk/inlet.py --match

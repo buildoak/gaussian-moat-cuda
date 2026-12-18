@@ -48,7 +48,7 @@ def controls(temp: Path, geo: Path) -> None:
         print(f"PASS {name} {bounds or 'full'} {digest(result)}")
 
 
-def check_directory(folder: Path, geo: Path, target: str | None) -> None:
+def check_directory(folder: Path, geo: Path, target: str | None, python_wide: bool = False) -> None:
     if folder.resolve() == EVIDENCE.resolve():
         entries = checksums(folder/"SHA256SUMS")
         public = {f.name for f in folder.iterdir() if f.name != "SHA256SUMS"}
@@ -59,6 +59,14 @@ def check_directory(folder: Path, geo: Path, target: str | None) -> None:
                                            for p in folder.glob("*.manifest.json"))
     require(bool(names), "no evidence manifests")
     for name in names:
+        if name == "wide36":
+            # This case uses a different source digest and carries the nearest
+            # point of each component across a cut as well as its farthest.
+            cmd = [sys.executable, "-B", HERE/"wide36.py", "--evidence", folder]
+            if python_wide:
+                cmd.append("--python")
+            subprocess.run(cmd, check=True)
+            continue
         record = (folder/f"{name}.json").read_bytes()
         manifest = parse((folder/f"{name}.manifest.json").read_bytes())
         verify_execution(name, CASES[name], record, manifest, geo)
@@ -68,7 +76,9 @@ def check_directory(folder: Path, geo: Path, target: str | None) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dir", type=Path, default=EVIDENCE, help="output directory from reproduce.py")
-    p.add_argument("--case", choices=sorted(CASES))
+    p.add_argument("--case", choices=sorted([*CASES, "wide36"]))
+    p.add_argument("--python-wide", action="store_true",
+                   help="also join the 24 pieces of wide36 independently in Python")
     p.add_argument("--controls", action="store_true", help="build and compare the bounded controls")
     opt = p.parse_args()
     with tempfile.TemporaryDirectory() as work:
@@ -77,7 +87,7 @@ def main() -> None:
         original_source(temp)
         print(f"PASS sources {ORIGINAL} {SHARED}")
         geo = compile_one(HERE/"geometry.cpp", temp/"geometry")
-        check_directory(opt.dir, geo, opt.case)
+        check_directory(opt.dir, geo, opt.case, opt.python_wide)
         if opt.controls:
             controls(temp, geo)
     print("Record checks complete. A full connectivity replay requires reproduce.py.")
