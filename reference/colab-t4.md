@@ -35,9 +35,8 @@ The main job took 95.65 s inside the runtime. Build completion came at
 for CUDA K1–K5 and 0.033 s for composition. Snapshots were disabled.
 That is about 8,416 tiles/s end to end on one short audit. GPU exclusivity
 was not established. This single timing is unsuitable for hardware rankings.
-Batch several tests per build before tuning. For a future Blackwell comparison,
-first identify the actual GPU, compile for that device, repeat these checks
-and compare warm runs on the same input. This branch deliberately gates on T4.
+See [the follow-up benchmark](colab-pair.md) for the larger T4 run and the
+Blackwell test protocol. The default job still requires a T4.
 
 ## Repeat the check
 
