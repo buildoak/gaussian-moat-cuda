@@ -1,10 +1,11 @@
-"""Quick Colab T4 hardware and compiler check. Run with colab run --gpu T4."""
+"""Quick Colab hardware and compiler check. Pass G4 for Blackwell, default T4."""
 
 import importlib.util
 import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -23,7 +24,9 @@ info = run(
     "--query-gpu=name,compute_cap,memory.total,driver_version",
     "--format=csv,noheader",
 )
-if "T4" not in info or "7.5" not in info or "\n" in info:
+gpu = sys.argv[1] if len(sys.argv) > 1 else "T4"
+model, capability = {"T4": ("T4", "7.5"), "G4": ("Blackwell", "12.0")}[gpu]
+if model not in info or f", {capability}," not in info or "\n" in info:
     raise RuntimeError("Unexpected GPU")
 run("nvcc", "--version")
 run("cmake", "--version")
@@ -54,7 +57,7 @@ int main(){
 }""")
     run(
         "nvcc",
-        "-arch=sm_75",
+        "-arch=sm_" + capability.replace(".", ""),
         "-O2",
         str(path / "probe.cu"),
         "-o",

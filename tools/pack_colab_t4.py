@@ -78,7 +78,8 @@ def main():
     bundle = payload(commit, args.json_header)
     digest = sha256(bundle).hexdigest()
     script = (ROOT / 'tools/colab_t4_job.py').read_text(encoding='utf-8')
-    for key, value in [('__SOURCE_SHA__', commit), ('__PAYLOAD_SHA__', digest),
+    probe = (ROOT / 'tools/colab_t4_smoke.py').read_text(encoding='utf-8')
+    for key, value in [("'__PROBE__'", repr(probe)), ('__SOURCE_SHA__', commit), ('__PAYLOAD_SHA__', digest),
                        ('__PACKED_ARCHIVE__', base64.b64encode(bundle).decode('ascii'))]:
         if script.count(key) != 1:
             parser.error(f'Expected exactly one {key} in job template')

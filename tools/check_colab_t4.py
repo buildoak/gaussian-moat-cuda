@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract a single T4 smoke run and verify its static-annulus evidence locally."""
+"""Extract a single Colab smoke run and verify its static-annulus evidence locally."""
 
 import argparse
 import base64
@@ -59,17 +59,19 @@ def extract(log, out, commit):
     require(finished, "missing GM_REMOTE_PASS")
 
 
-def verify(out, build, commit):
+def verify(out, build, commit, gpu="T4"):
+    arch = {"T4": "75", "G4": "120"}[gpu]
     capture = subprocess.check_output(
         [sys.executable, CAPTURE_CHECK, out / "capture.json", "--commit", commit])
     (out / "capture-check.json").write_bytes(capture)
     result = json.loads(capture)
+    device_ok = (result["device"] in {"Tesla T4", "NVIDIA T4"} if gpu == "T4"
+                 else "Blackwell" in result["device"])
     require(result["status"] == "DIAGNOSTIC_TILE_COMPARISON_PASS" and
-            len(result["tiles"]) == 7 and result["cuda_arch"] == "75" and
-            result["device"] in {"Tesla T4", "NVIDIA T4"}, "unexpected capture")
+            len(result["tiles"]) == 7 and result["cuda_arch"] == arch and device_ok, "unexpected capture")
 
     profile = json.loads((out / "profile.json").read_bytes())
-    require(profile["build"]["commit"] == commit and profile["build"]["cuda_arch"] == "sm_75"
+    require(profile["build"]["commit"] == commit and profile["build"]["cuda_arch"] == "sm_" + arch
             and profile["device"]["name"] == result["device"], "wrong profile build/device")
     require(profile["radii"] == RADII and profile["region"] == "full-octant"
             and profile["telemetry_level"] == "audit" and profile["verdict"] == "SPANNING"
@@ -112,13 +114,14 @@ def verify(out, build, commit):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
+    parser.add_argument("--gpu", choices=["T4", "G4"], default="T4")
     parser.add_argument("--build", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path, help="new directory")
     parser.add_argument("--commit", required=True, help="expected source revision")
     args = parser.parse_args()
     require(re.fullmatch(r"[0-9a-f]{40}", args.commit), "expected a full commit hash")
     extract(args.log, args.out, args.commit)
-    verify(args.out, args.build.resolve(), args.commit)
+    verify(args.out, args.build.resolve(), args.commit, args.gpu)
 
 
 if __name__ == "__main__":
