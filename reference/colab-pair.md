@@ -7,6 +7,7 @@ The benchmark uses the same kernel source archive as the original T4 test.
 | Device | CU/h | Median wall | CUDA K1–K5 | Compositor | Tiles/s | Sustained tiles/CU |
 |---|---:|---:|---:|---:|---:|---:|
 | Tesla T4 | 1.32 | 7.011 s | 6.671 s | 0.186 s | 15,333 | 41.82 million |
+| NVIDIA L4 | Unavailable | — | — | — | — | — |
 | G4 Blackwell | Unavailable | — | — | — | — | — |
 
 The T4 warmed up in 7.037 s. Its timed passes took 6.882, 7.011 and 7.020 s,
@@ -15,6 +16,21 @@ MiB of GPU memory, driver 580.82.07, CUDA 13.0.88, g++ 13.3.0 and
 CMake 3.31.10. The T4 build targeted sm_75. The live meter read 1.32 CU/h.
 The interval from the T4 request through verified release took 142.81 s,
 equivalent to about 0.052 CU at that rate, including setup and testing.
+
+## L4 availability
+
+All five L4 allocation attempts between 16:30 and 16:39 UTC on 19 December
+returned HTTP 503. No L4 ran the probe or benchmark. The meter remained at
+799.96 CU and the final server check reported no active sessions. The L4
+job contains the same kernel archive, repeat driver and benchmark as the T4
+job. Replaying the T4 log through the updated checker reproduced the original
+summary byte for byte.
+
+In the local evidence directory, `L4.sha256` covers the L4 packet, request
+and usage logs, final account check and T4 replay summary. For a future run,
+measure the actual L4 rate and compare against the T4's 41.82 million tiles
+per CU. At an illustrative 2.73 CU/h the L4 needs 31,710 tiles/s or about
+3.39 seconds per pass to break even.
 
 ## Blackwell availability and break-even
 
@@ -87,13 +103,47 @@ Physical GPU exclusivity was unverified.
 
 ## Reusing the T4 result
 
-On this worktree, reuse `_archive/workbench/colab-pair-20261219/job.py` and
-`t4/kernel.log` from the same directory. Verify `RUN.sha256` there before
-reuse. Only the G4 job needs to run. Use the recorded source revision above
-as `sha`, 1.32 for `t4_rate`, and a fresh directory for the paired report.
-The checker rejects different source archives, repeat drivers, sample files,
-manifests or profile results. The local postflight executables are under
-`_archive/workbench/colab-t4-20261219/check/`.
+The L4 target uses sm_89. The original T4 packet predates L4 support.
+Use the newer packer with the original source revision to preserve the
+kernel archive and repeat driver. The original T4 log supplies the baseline.
+The checker compares the source archive, driver, command, sample files,
+manifest, grid and results across devices.
+
+From this worktree, set `PY`, `JSON_ROOT` and `colab_cli` as in the
+[local setup](colab-t4.md). Verify and pack locally first.
+
+```bash
+set -euo pipefail
+umask 077
+prior="$PWD/_archive/workbench/colab-pair-20261219"
+check="$PWD/_archive/workbench/colab-t4-20261219/check"
+(cd "$prior" && shasum -a 256 -c RUN.sha256)
+sha=$(cat "$prior/commit")
+out=$(mktemp -d "$PWD/_archive/workbench/l4.XXXXXXXX")
+"$PY" tools/pack_colab_t4.py --source-commit "$sha" \
+  --json-header "$JSON_ROOT/single_include/nlohmann/json.hpp" --output "$out/job.py"
+```
+
+Only the next command requests paid compute. Use a fresh name, monitor
+elapsed time and record the live L4 rate with `colab_cli usage`. Check
+the return code, `colab_cli sessions` and `colab_cli usage` even on failure.
+An idle timeout alone cannot enforce a CU budget.
+
+```bash
+colab_cli run -s "gm-l4-${out##*.}" --gpu L4 --timeout 175 \
+  "$out/job.py" --benchmark L4 >"$out/l4.log" 2>&1
+```
+
+After release, set `l4_rate` to the observed CU/hour and verify locally.
+
+```bash
+"$PY" tools/check_colab_t4.py "$out/l4.log" --gpu L4 --build "$check" \
+  --out "$out/l4-audit" --commit "$sha"
+"$check/span_cert_check" "$out/l4-audit/span.json"
+"$PY" tools/check_colab_pair.py --commit "$sha" --build "$check" \
+  --l4 "$out/l4.log" --l4-rate "$l4_rate" \
+  --t4 "$prior/t4/kernel.log" --t4-rate "$(cat "$prior/t4/rate")" --out "$out/paired"
+```
 
 ## Reproduction from a clean checkout
 
