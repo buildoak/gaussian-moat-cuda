@@ -72,9 +72,11 @@ def extract(log, out, commit):
 
 
 def check_profile(p, gpu, commit):
-    arch = {"G4": "sm_120", "T4": "sm_75"}[gpu]
+    arch = {"G4": "sm_120", "L4": "sm_89", "T4": "sm_75"}[gpu]
     name = p["device"]["name"]
-    require(("Blackwell" in name if gpu == "G4" else name in {"Tesla T4", "NVIDIA T4"})
+    device_ok = {"T4": name in {"Tesla T4", "NVIDIA T4"}, "L4": name == "NVIDIA L4",
+                 "G4": "Blackwell" in name}[gpu]
+    require(device_ok
             and p["build"]["commit"] == commit and p["build"]["cuda_arch"] == arch
             and p["build"]["identity"] == f"campaign_main_cuda:{commit}:{arch}",
             f"unexpected {gpu} build or device")
@@ -142,25 +144,31 @@ def main():
     parser.add_argument("--commit", required=True)
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new directory")
-    for card in ("t4", "g4"):
+    cards = ("g4", "l4", "t4")
+    for card in cards:
         parser.add_argument(f"--{card}", type=Path, help="log file")
         parser.add_argument(f"--{card}-rate", type=float, help="observed CU/hour")
     args = parser.parse_args()
     require(re.fullmatch("[0-9a-f]{40}", args.commit), "expected a full commit hash")
-    require(args.g4 or args.t4, "provide a G4 or T4 log and its CU/hour rate")
+    require(any(getattr(args, card) for card in cards), "provide a G4, L4 or T4 log and its CU/hour rate")
     args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
     results = {}
     reference = None
-    for gpu, log, rate in [("G4", args.g4, args.g4_rate), ("T4", args.t4, args.t4_rate)]:
+    for card in cards:
+        gpu = card.upper()
+        log, rate = getattr(args, card), getattr(args, f"{card}_rate")
         require((log is None) == (rate is None), f"provide both log and rate for {gpu}")
         if log is None:
             continue
         results[gpu], key = verify(log, args.out / gpu, args.build.resolve(), args.commit, gpu, rate)
         require(reference is None or reference == key, "GPU benchmark inputs or results differ")
         reference = key
-    if len(results) == 2:
-        results["G4_over_T4"] = {k: results["G4"][k] / results["T4"][k]
-                                 for k in ("tiles_per_s", "tiles_per_cu")}
+    if "T4" in results:
+        for gpu in ("G4", "L4"):
+            if gpu in results:
+                results[f"{gpu}_over_T4"] = {
+                    k: results[gpu][k] / results["T4"][k] for k in ("tiles_per_s", "tiles_per_cu")
+                }
     report = json.dumps(results, indent=2, allow_nan=False)
     (args.out / "summary.json").write_text(report + "\n")
     print(report)

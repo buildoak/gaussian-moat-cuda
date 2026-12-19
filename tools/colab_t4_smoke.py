@@ -1,4 +1,4 @@
-"""Quick Colab hardware and compiler check. Pass G4 for Blackwell, default T4."""
+"""Quick Colab hardware and compiler check. Pass L4 or G4, default T4."""
 
 import importlib.util
 import os
@@ -25,7 +25,7 @@ info = run(
     "--format=csv,noheader",
 )
 gpu = sys.argv[1] if len(sys.argv) > 1 else "T4"
-model, capability = {"T4": ("T4", "7.5"), "G4": ("Blackwell", "12.0")}[gpu]
+model, capability = {"T4": ("T4", "7.5"), "L4": ("NVIDIA L4", "8.9"), "G4": ("Blackwell", "12.0")}[gpu]
 if model not in info or f", {capability}," not in info or "\n" in info:
     raise RuntimeError("Unexpected GPU")
 run("nvcc", "--version")

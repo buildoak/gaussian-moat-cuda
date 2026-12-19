@@ -1,4 +1,4 @@
-"""Pack before use. Default is the T4 audit. Add --benchmark G4 or --benchmark T4."""
+"""Pack before use. Default is the T4 audit. For warm runs add --benchmark T4, L4 or G4."""
 
 import argparse
 
@@ -104,7 +104,7 @@ def benchmark(base):
 def check(target):
     gpu = run("nvidia-smi", "--query-gpu=name,compute_cap,memory.total,driver_version",
               "--format=csv,noheader").decode().splitlines()
-    model, cc = {"T4": ("T4", "7.5"), "G4": ("Blackwell", "12.0")}[target or "T4"]
+    model, cc = {"T4": ("T4", "7.5"), "L4": ("NVIDIA L4", "8.9"), "G4": ("Blackwell", "12.0")}[target or "T4"]
     if len(gpu) != 1 or model not in gpu[0] or f", {cc}," not in gpu[0]:
         raise RuntimeError(f"Expected one {model}")
     arch = cc.replace(".", "")
@@ -170,7 +170,7 @@ def check(target):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--benchmark", choices=["G4", "T4"])
+    parser.add_argument("--benchmark", choices=["G4", "L4", "T4"])
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work:
         original = Path.cwd()

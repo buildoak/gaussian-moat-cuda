@@ -60,13 +60,14 @@ def extract(log, out, commit):
 
 
 def verify(out, build, commit, gpu="T4"):
-    arch = {"T4": "75", "G4": "120"}[gpu]
+    arch = {"T4": "75", "L4": "89", "G4": "120"}[gpu]
     capture = subprocess.check_output(
         [sys.executable, CAPTURE_CHECK, out / "capture.json", "--commit", commit])
     (out / "capture-check.json").write_bytes(capture)
     result = json.loads(capture)
-    device_ok = (result["device"] in {"Tesla T4", "NVIDIA T4"} if gpu == "T4"
-                 else "Blackwell" in result["device"])
+    name = result["device"]
+    device_ok = {"T4": name in {"Tesla T4", "NVIDIA T4"}, "L4": name == "NVIDIA L4",
+                 "G4": "Blackwell" in name}[gpu]
     require(result["status"] == "DIAGNOSTIC_TILE_COMPARISON_PASS" and
             len(result["tiles"]) == 7 and result["cuda_arch"] == arch and device_ok, "unexpected capture")
 
@@ -114,7 +115,7 @@ def verify(out, build, commit, gpu="T4"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
-    parser.add_argument("--gpu", choices=["T4", "G4"], default="T4")
+    parser.add_argument("--gpu", choices=["T4", "L4", "G4"], default="T4")
     parser.add_argument("--build", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path, help="new directory")
     parser.add_argument("--commit", required=True, help="expected source revision")

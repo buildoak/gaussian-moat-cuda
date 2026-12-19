@@ -73,8 +73,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--json-header', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--source-commit', default='HEAD',
+                        help='Git revision for kernel sources when repeating a previous run')
     args = parser.parse_args()
-    commit = git('rev-parse', 'HEAD').decode().strip()
+    commit = git('rev-parse', '--verify', '--end-of-options',
+                 args.source_commit + '^{commit}').decode().strip()
     bundle = payload(commit, args.json_header)
     digest = sha256(bundle).hexdigest()
     script = (ROOT / 'tools/colab_t4_job.py').read_text(encoding='utf-8')
