@@ -1,0 +1,14 @@
+{
+  "detached-example.svg": {
+    "id": "tileexample",
+    "caption": "Worked example"
+  },
+  "handover.svg": {
+    "id": "tilepass",
+    "caption": "Two neighbouring tiles"
+  },
+  "certificates.svg": {
+    "id": "tilecertificates",
+    "caption": "Two certificates"
+  }
+}

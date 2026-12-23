@@ -1,0 +1,20 @@
+[
+  {
+    "date": "2026-04-14",
+    "speaker": "Author",
+    "selection": "full message",
+    "text": "SO my reading would be; (1) we have UF over all of the SELECTED lattice points; (2) we have tile operator; (3) applying tile operator over the graph has to yield same result for the UF verdict applied to the ports on the outer / inner edges of the graph;;;;  in the same collar logic we have in main campaign"
+  },
+  {
+    "date": "2026-04-14",
+    "speaker": "Author",
+    "selection": "full message",
+    "text": "I would not though focus on spanning / moat ONLY - I would rather maybe proove that UF over tiles is identical to UF over raw objects group wise - can we prove it?"
+  },
+  {
+    "date": "2026-04-14",
+    "speaker": "Assistant",
+    "selection": "excerpt",
+    "text": "Yes. It's provable and it's the right theorem — stronger, cleaner, and the spanning verdict falls out as a corollary.\n\n**Theorem:** For any two selected points p, q in S: p and q are in the same component under the tiled pipeline iff they are in the same component under direct UF."
+  }
+]

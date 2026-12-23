@@ -1,0 +1,14 @@
+[
+  {
+    "date": "2026-12-22",
+    "speaker": "Author",
+    "selection": "excerpt",
+    "text": "\"What exactly survives a tile calculation?\" - elaborate more here? what is proposed fix? why appendix?"
+  },
+  {
+    "date": "2026-12-22",
+    "speaker": "Assistant",
+    "selection": "excerpt",
+    "text": "### A much better teaching example\n\nI've just found and independently verified this little configuration.\n\nTake \\(K=4\\), tile side 16, inner radius 131 and outer radius 140.\n\nThere are 129 Gaussian primes in our octant, forming 46 connected components. Exactly one component crosses the annulus.\n\nHere is the entire component.\n\n```text\n             (5,138) ●   Outer collar\n                     │\n             (5,136) ●\n                     │\n             (5,134) ●\n                     │\n             (5,132) ●   Inner collar\n```\n\nAll four primes lie comfortably inside the same tile, whose lower-left corner is \\((0,128)\\).\n\n**None of them has a port.**\n\nThe ordinary compositor would miss the only crossing in the entire annulus if we simply removed our width requirement.\n\nNow move the outer circle to 160.\n\nThe same four primes still constitute an isolated component. They still meet the inner collar. They still have no ports. They no longer cross.\n\nWe may safely ignore them when looking for crossings. But if we want to count the primes reachable from the inner collar, we owe the reader four primes.\n\nI checked both annuli by direct enumeration using two different connectivity calculations."
+  }
+]

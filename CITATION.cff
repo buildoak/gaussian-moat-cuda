@@ -4,16 +4,15 @@ title: "Gaussian Moat CUDA"
 message: >-
   If you use this implementation, please cite the software revision you
   used. If you build on the TileOp construction, please also cite the
-  manuscript Independent Tile Operators for Gaussian Moat Computation.
+  manuscript Global Connectivity in Implicit Graphs via Independent Local Computations.
   CITING.md maps the original experiments to their source revisions.
 authors:
   - family-names: Oak
     given-names: Nick
     website: "https://www.nickoak.com/"
-version: "2026.12.18"
-commit: "9777bb04cca4a82aa21200af8f66da4914764012"
+version: "2026.12.23"
+commit: "e4846f7b063aa379533114bd3d34a8f3cddd5b75"
 repository-code: "https://github.com/buildoak/gaussian-moat-cuda"
-url: "https://github.com/buildoak/gaussian-moat-cuda/tree/9777bb04cca4a82aa21200af8f66da4914764012"
 license: MIT
 abstract: >-
   CUDA and C++ implementation of a Gaussian-prime annulus crossing test.
@@ -28,10 +27,9 @@ keywords:
   - CUDA
 references:
   - type: unpublished
-    title: "Independent Tile Operators for Gaussian Moat Computation"
+    title: "Global Connectivity in Implicit Graphs via Independent Local Computations — The Gaussian Moat Problem at Trillion-Prime Scale"
     authors:
       - family-names: Oak
         given-names: Nick
     year: 2026
     month: 12
-    url: "https://github.com/buildoak/gaussian-moat-cuda/blob/9777bb04cca4a82aa21200af8f66da4914764012/paper/main-appendix/paper.pdf"

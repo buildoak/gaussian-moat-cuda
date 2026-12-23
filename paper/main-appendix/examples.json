@@ -1,5 +1,0 @@
-{
-  "detached-example.svg": {"id":"tileexample", "caption":"Worked example", "after":5},
-  "handover.svg": {"id":"tilepass", "caption":"Two farms", "after":21},
-  "reunion.svg": {"id":"tileeight", "caption":"Eight jumps", "after":64}
-}
