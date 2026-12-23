@@ -1,8 +1,8 @@
-# Paper I · 23 December 2026
+# Paper I · 24 December 2026
 
 [Read the manuscript](paper/manuscript.pdf) · [Six experiments](notebooks/) · [Independent checkers](verification/) · [Cite this edition](CITING.md)
 
-The [software and evidence](paper/evidence/) are pinned at `e4846f7b063aa379533114bd3d34a8f3cddd5b75`. This is the integrated implementation for the edition. The historical experiments used several earlier builds. The [build table](paper/evidence/tested-source/builds.csv) identifies the one used for each group. Use the full checkout containing this file for the manuscript and supporting material.
+The [software and evidence](paper/evidence/) are pinned at `0dc75486329e3ecb0cf44fbe762d37d60c87cb06`. The release tag `paper-i-2026-12-24` pairs this implementation with the 23 December manuscript and its corrected evidence references. The historical experiments used several earlier builds. The [build table](paper/evidence/tested-source/builds.csv) identifies the one used for each group. Use the full checkout containing this file for the manuscript and supporting material.
 
 ## Start from a result
 
@@ -39,7 +39,7 @@ The [file manifest](SHA256SUMS) covers the tracked files except itself. It detec
 | Item | SHA-256 |
 |---|---|
 | `tileop-k32-cuts.tar.xz` | `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a` |
-| `paper/manuscript.pdf` | `09162bbcb49d6ea8c482df5b43dcf3a5e98a2cb2042482af4565aa8f79f9401b` |
-| Standalone `paper-source.zip` produced by the build | `d39493756a4860a58f512e9a444ccfa7c5bca0570440e427d4d6b3efde48c6eb` |
+| `paper/manuscript.pdf` | `0d9407bd766241b8c4f236b55537f331b210b9b71d0e12face6b35f26c9b418c` |
+| Standalone `paper-source.zip` produced by the build | `f598ee4fe9bfdb178a4c84c1bcc0633b88205ea1084a8615b31c8831596f8482` |
 
 The [software licence](LICENSE) covers our code. Keep the attributions and terms of third-party software and datasets. The upstream witness arrays and original Tinsman archives are separate inputs.

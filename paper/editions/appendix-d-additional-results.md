@@ -752,7 +752,7 @@ Each full component supplies one crossing fragment. Together they account for bo
 
 ## D.10. The component of the first prime
 
-**The crossing.** At $K=36$ the scan with inner radius $66\,869\,528$ and width $65\,536$ used $52\,806\,644$ tile reports. The walk in §6.6 starts at $P=(40\,589,66\,869\,520)$ and ends at $(4\,747,66\,935\,058)$. The first radius is $66\,869\,532.319$ and the last $66\,935\,058.168$, rounded to three decimals. Thus the walk begins and ends in the required collars. The scan and the $62\,636$ distinct primes on the walk are recorded under \texttt{paper/evidence/release/measurements}, row \texttt{edge36-w65536}. The walk locates a component. To count it we start again with just $P$.
+**The crossing.** At $K=36$ the scan with inner radius $66\,869\,528$ and width $65\,536$ used $52\,806\,644$ tile reports. The walk in §6.6 starts at $P=(40\,589,66\,869\,520)$ and ends at $(4\,747,66\,935\,058)$. The first radius is $66\,869\,532.319$ and the last $66\,935\,058.168$, rounded to three decimals. Thus the walk begins and ends in the required collars. In \texttt{paper/evidence/supplement}, the entry \texttt{edge36-w65536} links the scan to the $62\,636$ distinct primes on the walk. The walk locates a component. To count it we start again with just $P$.
 
 **The census.** The program \texttt{measure.cpp} in \texttt{verification/island} sweeps the integer rectangle
 $$
@@ -772,4 +772,4 @@ Of the primes in the right half, $(51\,793,66\,845\,892)$ and $(29\,895,66\,960\
 
 **Checking separation alone.** Tinsman’s enclosing curves (§2.6) suggested a much shorter check. In the folded plane we enclose $P$ by the line in \texttt{island.cut}. For each offset of length at most six, \texttt{check\_cut.cpp} tests possible jumps from inside to outside. A prime must survive the preliminary tests on both ends. Of $21\,176\,032$ candidate jumps from surviving sites, none has a surviving destination. The drawing can enclose other components. This check proves separation subject to its execution. The figure shows the line at reduced resolution.
 
-In \texttt{formal/TileOp/IslandCount.lean} the equality for the census assumes the correctness of the enumeration and the primality criterion. The separate proof of separation in \texttt{formal/island/shore} does not certify the census.
+In \texttt{formal/TileOp/IslandCount.lean} the equality for the census assumes the correctness of the enumeration and the primality criterion. The separate proof of separation in \texttt{formal/island/shore} does not certify the census. Both are in revision \texttt{267ab1f} (see the supplement).

@@ -1,6 +1,6 @@
 # Software and computational records {-}
 
-In the [Gaussian Moat CUDA repository](https://github.com/buildoak/gaussian-moat-cuda), start with \texttt{RELEASE.md}. It identifies this edition, the programs (revision \texttt{e4846f7b063a}) and the separate inputs. The two experiments below need only the editable paper sources and Python.
+In the [Paper I repository](https://github.com/buildoak/gaussian-moat-paper-i/tree/paper-i-2026-12-24), start with \texttt{RELEASE.md}. It identifies this edition, the programs (revision \texttt{0dc75486329e}) and the separate inputs. The two experiments below need only the editable paper sources and Python.
 
 **Two small experiments.** In the editable sources, run `python3 -B paper/diagrams/join.py` with no additional libraries. It generates the primes in Figure 19, constructs the two lists and joins them. Then it moves the outer circle from radius 47 to 48. The two lists stay the same. The outer marks in byte 212 change. To check the example after Lemma 8, run \texttt{python3 -B paper/diagrams/portless.py}.
 
