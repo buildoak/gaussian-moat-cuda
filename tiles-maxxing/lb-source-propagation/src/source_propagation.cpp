@@ -801,20 +801,8 @@ std::string validate_live_handoff(
   if (!valid_manifest_token(handoff.geometry_id)) {
     return "missing or invalid geometry_id";
   }
-  if (!valid_manifest_token(handoff.oracle_id)) {
-    return "missing or invalid oracle_id";
-  }
   if (!valid_manifest_token(handoff.build_id)) {
     return "missing or invalid build_id";
-  }
-  if (!valid_manifest_token(handoff.support_envelope_id)) {
-    return "missing or invalid support_envelope_id";
-  }
-  if (!valid_manifest_token(handoff.boundary_ownership_policy)) {
-    return "missing or invalid boundary_ownership_policy";
-  }
-  if (!valid_manifest_token(handoff.port_overhang_policy)) {
-    return "missing or invalid port_overhang_policy";
   }
   if (!valid_manifest_token(handoff.schedule_digest_algorithm)) {
     return "missing or invalid schedule_digest_algorithm";
@@ -847,9 +835,6 @@ std::string validate_live_handoff(
   if (expected.carry_width && handoff.carry_width != *expected.carry_width) {
     return "wrong carry width";
   }
-  if (expected.band_index && handoff.band_index != *expected.band_index) {
-    return "wrong band_index";
-  }
   if (expected.source_mode && handoff.source_mode != *expected.source_mode) {
     return "wrong source_mode";
   }
@@ -859,24 +844,8 @@ std::string validate_live_handoff(
   if (expected.geometry_id && handoff.geometry_id != *expected.geometry_id) {
     return "wrong geometry_id";
   }
-  if (expected.oracle_id && handoff.oracle_id != *expected.oracle_id) {
-    return "wrong oracle_id";
-  }
   if (expected.build_id && handoff.build_id != *expected.build_id) {
     return "wrong build_id";
-  }
-  if (expected.support_envelope_id &&
-      handoff.support_envelope_id != *expected.support_envelope_id) {
-    return "wrong support_envelope_id";
-  }
-  if (expected.boundary_ownership_policy &&
-      handoff.boundary_ownership_policy !=
-          *expected.boundary_ownership_policy) {
-    return "wrong boundary_ownership_policy";
-  }
-  if (expected.port_overhang_policy &&
-      handoff.port_overhang_policy != *expected.port_overhang_policy) {
-    return "wrong port_overhang_policy";
   }
   if (expected.schedule_digest_algorithm &&
       handoff.schedule_digest_algorithm !=
@@ -1125,16 +1094,10 @@ std::ostream& write_live_handoff(std::ostream& out,
   out << "k_sq " << canonical.k_sq << "\n";
   out << "cut_radius " << canonical.cut_radius << "\n";
   out << "carry_width " << canonical.carry_width << "\n";
-  out << "band_index " << canonical.band_index << "\n";
   out << "source_mode " << canonical.source_mode << "\n";
   out << "source_id " << canonical.source_id << "\n";
   out << "geometry_id " << canonical.geometry_id << "\n";
-  out << "oracle_id " << canonical.oracle_id << "\n";
   out << "build_id " << canonical.build_id << "\n";
-  out << "support_envelope_id " << canonical.support_envelope_id << "\n";
-  out << "boundary_ownership_policy "
-      << canonical.boundary_ownership_policy << "\n";
-  out << "port_overhang_policy " << canonical.port_overhang_policy << "\n";
   out << "schedule_digest_algorithm "
       << canonical.schedule_digest_algorithm << "\n";
   out << "schedule_digest_hex " << canonical.schedule_digest_hex << "\n";
@@ -1196,9 +1159,6 @@ LiveHandoffReadResult read_live_handoff(
   if (!expect("carry_width") || !read_uint64(result.handoff.carry_width)) {
     return fail("missing or invalid carry_width");
   }
-  if (!expect("band_index") || !read_uint64(result.handoff.band_index)) {
-    return fail("missing or invalid band_index");
-  }
   if (!expect("source_mode") || !read_string(result.handoff.source_mode)) {
     return fail("missing or invalid source_mode");
   }
@@ -1208,23 +1168,8 @@ LiveHandoffReadResult read_live_handoff(
   if (!expect("geometry_id") || !read_string(result.handoff.geometry_id)) {
     return fail("missing or invalid geometry_id");
   }
-  if (!expect("oracle_id") || !read_string(result.handoff.oracle_id)) {
-    return fail("missing or invalid oracle_id");
-  }
   if (!expect("build_id") || !read_string(result.handoff.build_id)) {
     return fail("missing or invalid build_id");
-  }
-  if (!expect("support_envelope_id") ||
-      !read_string(result.handoff.support_envelope_id)) {
-    return fail("missing or invalid support_envelope_id");
-  }
-  if (!expect("boundary_ownership_policy") ||
-      !read_string(result.handoff.boundary_ownership_policy)) {
-    return fail("missing or invalid boundary_ownership_policy");
-  }
-  if (!expect("port_overhang_policy") ||
-      !read_string(result.handoff.port_overhang_policy)) {
-    return fail("missing or invalid port_overhang_policy");
   }
   if (!expect("schedule_digest_algorithm") ||
       !read_string(result.handoff.schedule_digest_algorithm)) {

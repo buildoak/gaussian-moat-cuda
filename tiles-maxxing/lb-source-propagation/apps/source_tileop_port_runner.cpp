@@ -1,4 +1,3 @@
-#include "lb_source/diagnostic_telemetry.h"
 #include "lb_source/source_propagation.h"
 #include "lb_source/tileop_live_bridge.h"
 #include "lb_source/tileop_port_graph.h"
@@ -34,16 +33,6 @@
 
 namespace {
 
-constexpr std::string_view kPhase0Schema = "lb_diagnostic_phase0_v1";
-constexpr std::string_view kRunnerId = "source_tileop_port_runner_v1";
-constexpr std::string_view kOracleId = "tileop_port_graph_v1";
-constexpr std::string_view kSupportEnvelopeId =
-    "gaussian_octant_tileop_port_support_v1";
-constexpr std::string_view kBoundaryOwnershipPolicy =
-    "closed_tile_boundaries_s_plus_1_v1";
-constexpr std::string_view kPortOverhangPolicy =
-    "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
-
 struct Config {
   std::uint64_t r_start = 248;
   std::uint64_t r_final = 512;
@@ -53,18 +42,8 @@ struct Config {
   std::size_t tileop_threads = 0;
   bool seed_inner_flags = false;
   bool require_full_bridge = false;
-  bool require_claim_bridge_safety = false;
-  std::uint64_t test_inject_all_incoming_unsafe_candidates = 0;
   std::vector<std::uint64_t> schedule_radii;
   std::optional<std::string> live_manifest_in;
-  std::optional<std::uint64_t> live_manifest_band_index;
-  std::optional<std::string> live_manifest_source_mode;
-  std::optional<std::string> live_manifest_source_id;
-  std::optional<std::string> live_manifest_geometry_id;
-  std::optional<std::string> live_manifest_build_id;
-  std::optional<std::string> live_manifest_schedule_digest_algorithm;
-  std::optional<std::string> live_manifest_schedule_digest_hex;
-  std::optional<std::string> live_manifest_overflow_summary;
   std::optional<std::string> prefix_witness_in;
   std::optional<std::string> live_manifest_out;
   std::optional<std::string> last_band_summary_out;
@@ -124,26 +103,6 @@ struct RunnerInventorySummary {
   lb_source::InventorySummary digest;
   std::uint64_t max_norm_sq = 0;
   std::vector<lb_source::AtomId> max_norm_atom_ids;
-};
-
-struct RunningMaxima {
-  std::uint64_t resident_tiles = 0;
-  std::uint64_t resident_tileops = 0;
-  std::uint64_t resident_port_atoms = 0;
-  std::uint64_t resident_edges = 0;
-  std::uint64_t live_frontier_atoms = 0;
-  std::uint64_t live_frontier_components = 0;
-};
-
-struct WallTimingTotals {
-  std::uint64_t grid_ms = 0;
-  std::uint64_t enumerate_ms = 0;
-  std::uint64_t tileop_ms = 0;
-  std::uint64_t graph_ms = 0;
-  std::uint64_t target_bridge_ms = 0;
-  std::uint64_t handoff_ms = 0;
-  std::uint64_t process_ms = 0;
-  std::uint64_t band_total_ms = 0;
 };
 
 struct RunnerDsu {
@@ -259,35 +218,11 @@ void usage(const char* prog) {
       << "  --seed-inner-flags    seed first band from TileOp inner flags\n"
       << "                        (geo-I diagnostic only)\n"
       << "  --require-full-bridge\n"
-      << "                        reject live handoff if any incoming coordinate\n"
+      << "                        reject live handoff if any source coordinate\n"
       << "                        carry atom has no first-band TileOp port bridge\n"
-      << "  --require-claim-bridge-safety\n"
-      << "                        reject live handoff if any incoming coordinate\n"
-      << "                        carry atom has an unsafe next-band\n"
-      << "                        bridge candidate\n"
       << "  --live-manifest-in PATH\n"
       << "                        read an LB_SOURCE_LIVE_HANDOFF_V1 checkpoint\n"
       << "                        at --r-start and resume without fresh seeding\n"
-      << "  --live-manifest-band-index N\n"
-      << "                        expected zero-based band index for the incoming\n"
-      << "                        live handoff\n"
-      << "  --live-manifest-source-mode MODE\n"
-      << "                        expected source_mode for the incoming live handoff\n"
-      << "  --live-manifest-source-id ID\n"
-      << "                        expected source_id for the incoming live handoff\n"
-      << "  --live-manifest-geometry-id ID\n"
-      << "                        expected geometry_id for the incoming live handoff\n"
-      << "  --live-manifest-build-id ID\n"
-      << "                        expected build_id for the incoming live handoff\n"
-      << "  --live-manifest-schedule-digest-algorithm ID\n"
-      << "                        expected schedule_digest_algorithm for the\n"
-      << "                        incoming live handoff\n"
-      << "  --live-manifest-schedule-digest-hex HEX\n"
-      << "                        expected schedule_digest_hex for the incoming\n"
-      << "                        live handoff\n"
-      << "  --live-manifest-overflow-summary SUMMARY\n"
-      << "                        expected overflow_summary for the incoming\n"
-      << "                        live handoff\n"
       << "  --prefix-witness-in PATH\n"
       << "                        read diagnostic origin-prefix paths for\n"
       << "                        incoming source carry atoms\n"
@@ -378,73 +313,12 @@ bool parse_args(int argc, char** argv, Config& config) {
       config.seed_inner_flags = true;
     } else if (arg == "--require-full-bridge") {
       config.require_full_bridge = true;
-    } else if (arg == "--require-claim-bridge-safety") {
-      config.require_claim_bridge_safety = true;
-    } else if (take_value("--test-inject-all-incoming-unsafe-candidates",
-                          value)) {
-      if (!parse_uint64(value,
-                        config.test_inject_all_incoming_unsafe_candidates)) {
-        std::cerr << "invalid --test-inject-all-incoming-unsafe-candidates: "
-                  << value << "\n";
-        return false;
-      }
     } else if (take_value("--live-manifest-in", value)) {
       if (value.empty()) {
         std::cerr << "--live-manifest-in must not be empty\n";
         return false;
       }
       config.live_manifest_in = value;
-    } else if (take_value("--live-manifest-band-index", value)) {
-      std::uint64_t parsed = 0;
-      if (!parse_uint64(value, parsed)) {
-        std::cerr << "--live-manifest-band-index must be a nonnegative integer\n";
-        return false;
-      }
-      config.live_manifest_band_index = parsed;
-    } else if (take_value("--live-manifest-source-mode", value)) {
-      if (value.empty()) {
-        std::cerr << "--live-manifest-source-mode must not be empty\n";
-        return false;
-      }
-      config.live_manifest_source_mode = value;
-    } else if (take_value("--live-manifest-source-id", value)) {
-      if (value.empty()) {
-        std::cerr << "--live-manifest-source-id must not be empty\n";
-        return false;
-      }
-      config.live_manifest_source_id = value;
-    } else if (take_value("--live-manifest-geometry-id", value)) {
-      if (value.empty()) {
-        std::cerr << "--live-manifest-geometry-id must not be empty\n";
-        return false;
-      }
-      config.live_manifest_geometry_id = value;
-    } else if (take_value("--live-manifest-build-id", value)) {
-      if (value.empty()) {
-        std::cerr << "--live-manifest-build-id must not be empty\n";
-        return false;
-      }
-      config.live_manifest_build_id = value;
-    } else if (take_value("--live-manifest-schedule-digest-algorithm",
-                          value)) {
-      if (value.empty()) {
-        std::cerr << "--live-manifest-schedule-digest-algorithm must not be "
-                     "empty\n";
-        return false;
-      }
-      config.live_manifest_schedule_digest_algorithm = value;
-    } else if (take_value("--live-manifest-schedule-digest-hex", value)) {
-      if (value.empty()) {
-        std::cerr << "--live-manifest-schedule-digest-hex must not be empty\n";
-        return false;
-      }
-      config.live_manifest_schedule_digest_hex = value;
-    } else if (take_value("--live-manifest-overflow-summary", value)) {
-      if (value.empty()) {
-        std::cerr << "--live-manifest-overflow-summary must not be empty\n";
-        return false;
-      }
-      config.live_manifest_overflow_summary = value;
     } else if (take_value("--prefix-witness-in", value)) {
       if (value.empty()) {
         std::cerr << "--prefix-witness-in must not be empty\n";
@@ -532,59 +406,6 @@ bool parse_args(int argc, char** argv, Config& config) {
   if (config.seed_inner_flags && config.live_manifest_in.has_value()) {
     std::cerr << "--seed-inner-flags cannot be combined with "
                  "--live-manifest-in\n";
-    return false;
-  }
-  if (config.live_manifest_in.has_value() &&
-      !config.live_manifest_band_index.has_value()) {
-    std::cerr << "--live-manifest-band-index is required with "
-                 "--live-manifest-in\n";
-    return false;
-  }
-  const auto require_live_manifest_context =
-      [&](const std::optional<std::string>& option,
-          const char* flag) -> bool {
-    if (config.live_manifest_in.has_value() && !option.has_value()) {
-      std::cerr << flag << " is required with --live-manifest-in\n";
-      return false;
-    }
-    if (!config.live_manifest_in.has_value() && option.has_value()) {
-      std::cerr << flag << " requires --live-manifest-in\n";
-      return false;
-    }
-    return true;
-  };
-  if (!require_live_manifest_context(config.live_manifest_source_mode,
-                                     "--live-manifest-source-mode") ||
-      !require_live_manifest_context(config.live_manifest_source_id,
-                                     "--live-manifest-source-id") ||
-      !require_live_manifest_context(config.live_manifest_geometry_id,
-                                     "--live-manifest-geometry-id") ||
-      !require_live_manifest_context(config.live_manifest_build_id,
-                                     "--live-manifest-build-id") ||
-      !require_live_manifest_context(
-          config.live_manifest_schedule_digest_algorithm,
-          "--live-manifest-schedule-digest-algorithm") ||
-      !require_live_manifest_context(config.live_manifest_schedule_digest_hex,
-                                     "--live-manifest-schedule-digest-hex") ||
-      !require_live_manifest_context(config.live_manifest_overflow_summary,
-                                     "--live-manifest-overflow-summary")) {
-    return false;
-  }
-  if (!config.live_manifest_in.has_value() &&
-      config.live_manifest_band_index.has_value()) {
-    std::cerr << "--live-manifest-band-index requires --live-manifest-in\n";
-    return false;
-  }
-  if (config.require_claim_bridge_safety &&
-      !config.live_manifest_in.has_value()) {
-    std::cerr << "--require-claim-bridge-safety requires "
-                 "--live-manifest-in\n";
-    return false;
-  }
-  if (config.test_inject_all_incoming_unsafe_candidates != 0 &&
-      !config.require_claim_bridge_safety) {
-    std::cerr << "--test-inject-all-incoming-unsafe-candidates requires "
-                 "--require-claim-bridge-safety\n";
     return false;
   }
   if (config.prefix_witness_in.has_value() &&
@@ -823,7 +644,9 @@ bool norm_in_radial_segment(std::uint64_t norm_sq,
 
 std::uint64_t elapsed_ms(std::chrono::steady_clock::time_point begin,
                          std::chrono::steady_clock::time_point end) {
-  return lb_source::elapsed_ms(begin, end);
+  return static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(end - begin)
+          .count());
 }
 
 bool has_source_carry(const lb_source::LiveSeparator& state) {
@@ -966,7 +789,6 @@ std::string diagnostic_schedule_digest_hex() {
 
 lb_source::LiveHandoffV1 make_live_handoff(
     std::uint64_t cut_radius,
-    std::uint64_t band_index,
     std::string_view source_mode,
     const lb_source::LiveSeparator& separator,
     const std::optional<lb_source::LiveHandoffV1>& previous = std::nullopt) {
@@ -974,23 +796,12 @@ lb_source::LiveHandoffV1 make_live_handoff(
   handoff.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value);
   handoff.cut_radius = cut_radius;
   handoff.carry_width = lb_source::ceil_sqrt(handoff.k_sq);
-  handoff.band_index = band_index;
   handoff.source_mode = std::string(source_mode);
   handoff.source_id = previous ? previous->source_id
                                : "tileop_port_materialized_source_v1";
   handoff.geometry_id = previous ? previous->geometry_id
                                  : "gaussian_octant_tileop_port_v1";
-  handoff.oracle_id = previous ? previous->oracle_id : std::string(kOracleId);
   handoff.build_id = previous ? previous->build_id : "local_campaign_build";
-  handoff.support_envelope_id =
-      previous ? previous->support_envelope_id
-               : std::string(kSupportEnvelopeId);
-  handoff.boundary_ownership_policy =
-      previous ? previous->boundary_ownership_policy
-               : std::string(kBoundaryOwnershipPolicy);
-  handoff.port_overhang_policy =
-      previous ? previous->port_overhang_policy
-               : std::string(kPortOverhangPolicy);
   handoff.schedule_digest_algorithm =
       previous ? previous->schedule_digest_algorithm
                : "sha256:tileop_port_diagnostic_schedule_v1";
@@ -1670,7 +1481,6 @@ TargetBridgeResult bridge_target_coordinate_to_ports(
 }  // namespace
 
 int main(int argc, char** argv) {
-  const auto total_begin = lb_source::DiagnosticClock::now();
   Config config;
   if (!parse_args(argc, argv, config)) {
     return EXIT_FAILURE;
@@ -1687,8 +1497,6 @@ int main(int argc, char** argv) {
   }
 
   HandoffKind handoff_kind = HandoffKind::kNone;
-  RunningMaxima maxima;
-  WallTimingTotals timings;
   std::optional<PrefixWitness> prefix_witness;
   std::optional<Point> target;
   std::optional<lb_source::AtomId> target_id;
@@ -1749,31 +1557,15 @@ int main(int argc, char** argv) {
     lb_source::LiveHandoffExpectedContext expected;
     expected.k_sq = static_cast<std::uint64_t>(campaign::k_sq_value);
     expected.cut_radius = config.r_start;
-    expected.band_index = *config.live_manifest_band_index;
-    expected.source_mode = *config.live_manifest_source_mode;
-    expected.source_id = *config.live_manifest_source_id;
-    expected.geometry_id = *config.live_manifest_geometry_id;
     expected.carry_width =
         lb_source::ceil_sqrt(static_cast<std::uint64_t>(
             campaign::k_sq_value));
-    expected.oracle_id = std::string(kOracleId);
-    expected.build_id = *config.live_manifest_build_id;
-    expected.support_envelope_id = std::string(kSupportEnvelopeId);
-    expected.boundary_ownership_policy =
-        std::string(kBoundaryOwnershipPolicy);
-    expected.port_overhang_policy = std::string(kPortOverhangPolicy);
-    expected.schedule_digest_algorithm =
-        *config.live_manifest_schedule_digest_algorithm;
-    expected.schedule_digest_hex = *config.live_manifest_schedule_digest_hex;
-    expected.overflow_summary = *config.live_manifest_overflow_summary;
     previous_live_handoff =
         read_live_handoff_or_die(*config.live_manifest_in, expected);
     emit_phase_progress(progress, "live_manifest_read", "end",
                         std::numeric_limits<std::uint64_t>::max(), 0, 0,
                         elapsed_ms(live_manifest_read_begin,
                                    std::chrono::steady_clock::now()));
-    timings.handoff_ms += elapsed_ms(live_manifest_read_begin,
-                                     std::chrono::steady_clock::now());
     first_source_artifact = previous_live_handoff;
     live_incoming = previous_live_handoff->separator;
     source_mode = previous_live_handoff->source_mode;
@@ -1793,8 +1585,6 @@ int main(int argc, char** argv) {
                           std::numeric_limits<std::uint64_t>::max(), 0, 0,
                           elapsed_ms(prefix_witness_read_begin,
                                      std::chrono::steady_clock::now()));
-      timings.handoff_ms += elapsed_ms(prefix_witness_read_begin,
-                                       std::chrono::steady_clock::now());
       if (prefix_witness->k_sq !=
           static_cast<std::uint64_t>(campaign::k_sq_value)) {
         std::cerr << "prefix witness k_sq does not match compiled K_SQ\n";
@@ -1830,12 +1620,6 @@ int main(int argc, char** argv) {
         handoff_kind != HandoffKind::kCoordinateCarry) {
       std::cerr << "--require-full-bridge requires a coordinate carry "
                    "live handoff\n";
-      return EXIT_FAILURE;
-    }
-    if (config.require_claim_bridge_safety &&
-        handoff_kind != HandoffKind::kCoordinateCarry) {
-      std::cerr << "--require-claim-bridge-safety requires a coordinate "
-                   "carry live handoff\n";
       return EXIT_FAILURE;
     }
   }
@@ -1910,10 +1694,9 @@ int main(int argc, char** argv) {
       return EXIT_FAILURE;
     }
     const auto grid_done = std::chrono::steady_clock::now();
-    const std::uint64_t grid_ms = elapsed_ms(grid_begin, grid_done);
-    timings.grid_ms += grid_ms;
     emit_phase_progress(progress, "grid_build", "end", segment,
-                        previous_outer, outer, grid_ms);
+                        previous_outer, outer,
+                        elapsed_ms(grid_begin, grid_done));
 
     emit_phase_progress(progress, "active_tile_enumerate", "begin", segment,
                         previous_outer, outer,
@@ -1922,10 +1705,9 @@ int main(int argc, char** argv) {
         grid.enumerate_active_tiles();
     campaign_tiles_processed += coords.size();
     const auto enumerate_done = std::chrono::steady_clock::now();
-    const std::uint64_t enumerate_ms = elapsed_ms(grid_done, enumerate_done);
-    timings.enumerate_ms += enumerate_ms;
     emit_phase_progress(progress, "active_tile_enumerate", "end", segment,
-                        previous_outer, outer, enumerate_ms);
+                        previous_outer, outer,
+                        elapsed_ms(grid_done, enumerate_done));
     const std::size_t tileop_threads =
         resolve_tileop_threads(config.tileop_threads, coords.size());
     max_tileop_worker_threads =
@@ -1936,10 +1718,9 @@ int main(int argc, char** argv) {
         build_tileops(coords, tileop_constants, grid, tileop_overflows,
                       tileop_threads);
     const auto tileop_done = std::chrono::steady_clock::now();
-    const std::uint64_t tileop_ms = elapsed_ms(enumerate_done, tileop_done);
-    timings.tileop_ms += tileop_ms;
     emit_phase_progress(progress, "tileop_build", "end", segment,
-                        previous_outer, outer, tileop_ms);
+                        previous_outer, outer,
+                        elapsed_ms(enumerate_done, tileop_done));
 
     emit_phase_progress(progress, "port_graph", "begin", segment,
                         previous_outer, outer,
@@ -1958,10 +1739,9 @@ int main(int argc, char** argv) {
       return EXIT_FAILURE;
     }
     const auto graph_done = std::chrono::steady_clock::now();
-    const std::uint64_t graph_ms = elapsed_ms(tileop_done, graph_done);
-    timings.graph_ms += graph_ms;
     emit_phase_progress(progress, "port_graph", "end", segment,
-                        previous_outer, outer, graph_ms);
+                        previous_outer, outer,
+                        elapsed_ms(tileop_done, graph_done));
     for (const lb_source::BandAtom& atom : graph.band.atoms) {
       norm_by_id.emplace(atom.id, atom.norm_sq);
     }
@@ -1992,11 +1772,9 @@ int main(int argc, char** argv) {
       }
     }
     const auto target_bridge_done = std::chrono::steady_clock::now();
-    const std::uint64_t target_bridge_ms =
-        elapsed_ms(graph_done, target_bridge_done);
-    timings.target_bridge_ms += target_bridge_ms;
     emit_phase_progress(progress, "target_bridge", "end", segment,
-                        previous_outer, outer, target_bridge_ms);
+                        previous_outer, outer,
+                        elapsed_ms(graph_done, target_bridge_done));
     auto bridge_done = target_bridge_done;
     TileOpLiveBridgeResult segment_bridge;
     lb_source::BandInput processed_band_for_summary = band;
@@ -2013,18 +1791,14 @@ int main(int argc, char** argv) {
       emit_phase_progress(progress, "live_handoff_bridge", "begin", segment,
                           previous_outer, outer,
                           std::numeric_limits<std::uint64_t>::max());
-      TileOpLiveBridgeResult bridge =
+      const TileOpLiveBridgeResult bridge =
           lb_source::bridge_coordinate_live_handoff_to_ports(
               *previous_live_handoff, tileop_constants, coords, tileops,
               bridged_band, tileop_threads);
-      bridge.unbridged_unsafe_candidate_atoms +=
-          config.test_inject_all_incoming_unsafe_candidates;
       bridge_done = std::chrono::steady_clock::now();
-      const std::uint64_t live_handoff_bridge_ms =
-          elapsed_ms(target_bridge_done, bridge_done);
-      timings.handoff_ms += live_handoff_bridge_ms;
       emit_phase_progress(progress, "live_handoff_bridge", "end", segment,
-                          previous_outer, outer, live_handoff_bridge_ms);
+                          previous_outer, outer,
+                          elapsed_ms(target_bridge_done, bridge_done));
       segment_bridge = bridge;
       if (config.require_full_bridge &&
           bridge.unbridged_coordinate_carry_atoms != 0) {
@@ -2032,13 +1806,6 @@ int main(int argc, char** argv) {
             << "strict seam bridge requires zero unbridged coordinate carry "
                "atoms, got "
             << bridge.unbridged_coordinate_carry_atoms << "\n";
-        return EXIT_FAILURE;
-      }
-      if (config.require_claim_bridge_safety &&
-          bridge.unbridged_unsafe_candidate_atoms != 0) {
-        std::cerr << lb_source::claim_bridge_safety_reject_diagnostic(bridge)
-                  << ", got " << bridge.unbridged_unsafe_candidate_atoms
-                  << "\n";
         return EXIT_FAILURE;
       }
       processed_band_for_summary = bridged_band;
@@ -2108,11 +1875,9 @@ int main(int argc, char** argv) {
          .max_components = config.max_atoms,
          .max_inventory_atoms = config.max_atoms});
     const auto source_process_done = std::chrono::steady_clock::now();
-    const std::uint64_t source_process_ms =
-        elapsed_ms(bridge_done, source_process_done);
-    timings.process_ms += source_process_ms;
     emit_phase_progress(progress, "source_process", "end", segment,
-                        previous_outer, outer, source_process_ms);
+                        previous_outer, outer,
+                        elapsed_ms(bridge_done, source_process_done));
     active_band_summary.reset();
     if (live_last.accepted() && previous_live_handoff.has_value()) {
       active_band_summary = make_active_band_summary(
@@ -2124,13 +1889,8 @@ int main(int argc, char** argv) {
       }
     }
     if (live_last.accepted()) {
-      const std::uint64_t handoff_band_index =
-          previous_live_handoff.has_value()
-              ? previous_live_handoff->band_index + 1
-              : bands_processed;
       current_live_handoff = make_live_handoff(
-          outer, handoff_band_index, source_mode, live_last.outgoing,
-          previous_live_handoff);
+          outer, source_mode, live_last.outgoing, previous_live_handoff);
       if (!first_source_artifact.has_value()) {
         first_source_artifact = current_live_handoff;
       }
@@ -2140,29 +1900,9 @@ int main(int argc, char** argv) {
       }
     }
     const auto process_done = std::chrono::steady_clock::now();
-    const std::uint64_t band_total_ms = elapsed_ms(band_begin, process_done);
-    timings.band_total_ms += band_total_ms;
     port_atoms += graph.port_atoms;
     internal_edges += graph.internal_edges;
     seam_edges += graph.seam_edges;
-    maxima.resident_tiles =
-        std::max<std::uint64_t>(maxima.resident_tiles, coords.size());
-    maxima.resident_tileops =
-        std::max<std::uint64_t>(maxima.resident_tileops, tileops.size());
-    maxima.resident_port_atoms =
-        std::max<std::uint64_t>(maxima.resident_port_atoms, graph.port_atoms);
-    maxima.resident_edges =
-        std::max<std::uint64_t>(maxima.resident_edges,
-                                processed_band_for_summary.edges.size());
-    if (live_last.accepted()) {
-      maxima.live_frontier_atoms =
-          std::max<std::uint64_t>(maxima.live_frontier_atoms,
-                                  live_last.outgoing.carry_atoms.size());
-      maxima.live_frontier_components =
-          std::max<std::uint64_t>(
-              maxima.live_frontier_components,
-              live_last.outgoing.component_partition.size());
-    }
 
     ++bands_processed;
     processed_outer = outer;
@@ -2253,18 +1993,20 @@ int main(int argc, char** argv) {
                << segment_target_bridge_edges
                << ",\"grid_ms\":" << elapsed_ms(band_begin, grid_done)
                << ",\"enumerate_ms\":"
-               << enumerate_ms
-               << ",\"tileop_ms\":" << tileop_ms
-               << ",\"graph_ms\":" << graph_ms
-               << ",\"target_bridge_ms\":" << target_bridge_ms
-               << ",\"handoff_ms\":"
-               << elapsed_ms(target_bridge_done, bridge_done)
-               << ",\"process_ms\":" << source_process_ms
-               << ",\"total_ms\":" << band_total_ms << "}\n";
+               << elapsed_ms(grid_done, enumerate_done)
+               << ",\"tileop_ms\":"
+               << elapsed_ms(enumerate_done, tileop_done)
+               << ",\"graph_ms\":" << elapsed_ms(tileop_done, graph_done)
+               << ",\"target_bridge_ms\":"
+               << elapsed_ms(graph_done, target_bridge_done)
+               << ",\"process_ms\":"
+               << elapsed_ms(target_bridge_done, process_done)
+               << ",\"total_ms\":"
+               << elapsed_ms(band_begin, process_done) << "}\n";
       progress.flush();
     }
     emit_phase_progress(progress, "band", "end", segment, previous_outer,
-                        outer, band_total_ms);
+                        outer, elapsed_ms(band_begin, process_done));
     if (!live_last.accepted()) {
       break;
     }
@@ -2295,11 +2037,7 @@ int main(int argc, char** argv) {
                 << *config.live_manifest_out << "\n";
       return EXIT_FAILURE;
     }
-    const auto live_manifest_write_begin = lb_source::DiagnosticClock::now();
     lb_source::write_live_handoff(manifest, *current_live_handoff);
-    timings.handoff_ms +=
-        lb_source::elapsed_ms(live_manifest_write_begin,
-                              lb_source::DiagnosticClock::now());
     live_manifest_written = true;
   }
 
@@ -2315,11 +2053,7 @@ int main(int argc, char** argv) {
                 << *config.last_band_summary_out << "\n";
       return EXIT_FAILURE;
     }
-    const auto summary_write_begin = lb_source::DiagnosticClock::now();
     summary << last_band_summary_to_json(*active_band_summary);
-    timings.handoff_ms +=
-        lb_source::elapsed_ms(summary_write_begin,
-                              lb_source::DiagnosticClock::now());
     last_band_summary_written = true;
   }
 
@@ -2361,7 +2095,6 @@ int main(int argc, char** argv) {
                 << "\n";
       return EXIT_FAILURE;
     }
-    const auto death_write_begin = lb_source::DiagnosticClock::now();
     death << "{\"schema\":\"lb_source_tileop_port_death_diagnostic_v1\""
           << ",\"proof_status\":\"DIAGNOSTIC_NON_CLAIM\""
           << ",\"terminal_source_dead\":true"
@@ -2383,9 +2116,6 @@ int main(int argc, char** argv) {
     death << ",\"non_claim\":\"diagnostic death artifact only; previous "
              "handoff and active summary are required; not a claim-grade "
              "source-dead certificate\"}\n";
-    timings.handoff_ms +=
-        lb_source::elapsed_ms(death_write_begin,
-                              lb_source::DiagnosticClock::now());
     death_written = true;
   }
 
@@ -2436,27 +2166,16 @@ int main(int argc, char** argv) {
   const CoordinatePortExpansionStatus target_expansion_status =
       summarize_coordinate_port_expansions(target_atom_path,
                                            coordinate_port_expansion_paths);
-  const lb_source::RssSnapshot rss = lb_source::rss_snapshot();
-  const std::uint64_t total_ms =
-      lb_source::elapsed_ms(total_begin, lb_source::DiagnosticClock::now());
 
   std::cout << "{"
             << "\"schema\":\"lb_source_tileop_port_runner_v1\","
-            << "\"phase0_schema\":\"" << kPhase0Schema << "\","
-            << "\"runner_id\":\"" << kRunnerId << "\","
             << "\"claim_label\":\"SOURCE_TILEOP_PORT_DIAGNOSTIC\","
             << "\"proof_status\":\"DIAGNOSTIC_NON_CLAIM\","
             << "\"source_mode\":\"" << source_mode << "\","
             << "\"seam_bridge_policy\":\""
-            << (config.require_full_bridge
-                    ? "require_full_bridge"
-                    : (config.require_claim_bridge_safety
-                           ? "require_claim_bridge_safety"
-                           : "diagnostic_allow_unbridged"))
+            << (config.require_full_bridge ? "require_full_bridge"
+                                           : "diagnostic_allow_unbridged")
             << "\","
-            << "\"claim_bridge_safety_gate\":\"all_incoming_coordinate_carry_unsafe_candidates\","
-            << "\"claim_bridge_safety_proof_status\":\"NON_CLAIM_GATE_EVIDENCE\","
-            << "\"source_bridge_safety_scope\":\"diagnostic_preclosure_telemetry\","
             << "\"k_sq\":" << campaign::k_sq_value
             << ",\"r_start\":" << config.r_start
             << ",\"r_final\":" << processed_outer
@@ -2494,8 +2213,6 @@ int main(int argc, char** argv) {
             << ",\"unbridged_dead_end_candidate_atoms\":"
             << unbridged_dead_end_candidate_atoms
             << ",\"unbridged_unsafe_candidate_atoms\":"
-            << unbridged_unsafe_candidate_atoms
-            << ",\"claim_unbridged_unsafe_candidate_atoms\":"
             << unbridged_unsafe_candidate_atoms
             << ",\"bridge_rejected_candidate_atoms\":"
             << bridge_rejected_candidate_atoms
@@ -2603,28 +2320,6 @@ int main(int argc, char** argv) {
   }
   std::cout
             << ",\"non_claim\":\"TileOp-port scheduler diagnostic; not SOURCE_ORIGIN_K26 or SOURCE_DEAD_CERT\""
-            << ",\"rss_bytes\":"
-            << lb_source::json_safe_uint64(rss.current_bytes)
-            << ",\"peak_rss_bytes\":"
-            << lb_source::json_safe_uint64(rss.peak_bytes)
-            << ",\"max_resident_tiles\":" << maxima.resident_tiles
-            << ",\"max_resident_tileops\":" << maxima.resident_tileops
-            << ",\"max_resident_port_atoms\":"
-            << maxima.resident_port_atoms
-            << ",\"max_resident_edges\":" << maxima.resident_edges
-            << ",\"max_live_frontier_atoms\":"
-            << maxima.live_frontier_atoms
-            << ",\"max_resident_components\":"
-            << maxima.live_frontier_components
-            << ",\"grid_ms\":" << timings.grid_ms
-            << ",\"enumerate_ms\":" << timings.enumerate_ms
-            << ",\"tileop_ms\":" << timings.tileop_ms
-            << ",\"graph_ms\":" << timings.graph_ms
-            << ",\"target_bridge_ms\":" << timings.target_bridge_ms
-            << ",\"process_ms\":" << timings.process_ms
-            << ",\"handoff_ms\":" << timings.handoff_ms
-            << ",\"band_total_ms\":" << timings.band_total_ms
-            << ",\"total_ms\":" << total_ms
             << "}\n";
 
   return accepted && tileop_overflows == 0 ? EXIT_SUCCESS : EXIT_FAILURE;

@@ -2,14 +2,14 @@ import TileOp.FourCut
 import TileOp.Worked
 
 /-!
-# Why can't I slide one tower up by a unit?
+# Why can't we slide one tower up by a unit?
 
 Take the wider of the two little annuli, with radii 35 and 48,
 side 5 and jump 2. The left and right squares start at x = 20 and
 x = 25. Put both bottoms at y = 30, then raise just the left one.
 
-Both farmers still have four entries. Even the two ports in third
-place have the same number of primes. What happens if I join them?
+Both facing lists still have four entries. Even the two ports in third
+place have the same number of primes. What happens if we join them?
 
 The shifted square is a proposed change of geometry. It is deliberately
 outside the snapped grid of §4. We use exact primes throughout.
@@ -252,7 +252,7 @@ theorem aligned (hr : r ∈ rows) : ¬ reports r r := by
   · exact Reach.single (local_edge e)
 
 /-- Pairing by position now joins components that cannot be joined
-    even if the impala has the whole octant annulus at its disposal. -/
+    even by a walk in the entire octant annulus. -/
 theorem third (hp : p ∈ D) (hq : q ∈ C) :
     pair raised lower p q ∧ ¬ Reach wide.graph.edge p q := by
   refine ⟨⟨2,D,C,rfl,rfl,hp,hq⟩,?_⟩

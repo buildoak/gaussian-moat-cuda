@@ -1,0 +1,14 @@
+{
+  "schema":"NIGHT26_DISK_V1", "status":"DIAGNOSTIC_NON_CLAIM",
+  "scope":"FULL", "source_sha256":"9aa3a07e0ede10fbf5151fbc7634d2c7d6f28e8be83db12948ea37d188e039ff",
+  "k_sq":26, "radius":1015645, "x_begin":0, "x_end":718170,
+  "lattice_sites":405083621946, "primes":19374286259, "axis":39885, "diagonal":1,
+  "edges":39396364591, "unions":18896995159, "components":477291100,
+  "sum_x":4827396630977389, "sum_y":11654381116969525, "moment_mod_2_64":17870659089532366984,
+  "sum_norm_sq":9797102456506588947972,
+  "origin_neighbors":5, "neighbor_bits":34184,
+  "source_primes":14542615005, "source_sum_norm_sq":6351066186927579080166,
+  "farthest":[376039,943460], "max_norm_sq":1031522101121,
+  "collar_primes":187453, "outer_begin_norm_sq":1031524408464,
+  "last_outer_touched":1015643, "meets_outer":false
+}

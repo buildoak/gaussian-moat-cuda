@@ -3,7 +3,7 @@ import TileOp.Basic
 /-!
 # Connectivity through strip components
 
-In §§4.1–4.4 a tile sees the global graph induced on its halo. A port is
+In §§4.2–4.5 a tile sees the global graph induced on its halo. A port is
 an entire component of one strip, with both tile and face tags. The graph
 of reports connects different ports of one halo group and joins matching
 ports across a shared face. No assumption on component labels or on
@@ -110,7 +110,7 @@ theorem members_eq (h : D.Valid) (hx : p.members x) :
   funext y
   exact propext ⟨fun e => (hx.symm (D.induced_symm h _)).trans e, hx.trans⟩
 
-/-- Lemma 4.1. A port determines exactly one halo group. There is no
+/-- Lemma 1. A port determines exactly one halo group. There is no
     assumption that the port exhausts this group. -/
 theorem group_eq (h : D.Valid) (hx : p.members x) :
     D.group p = Reach (D.induced (D.halo p.tile)) x := by
@@ -243,7 +243,7 @@ theorem descend (h : D.Valid) (hp : D.group p x) (hq : D.group q y)
       rw [bridge.2] at hz
       exact prefixPath.trans (D.within_group h (D.group_mem hz) hq)
 
-/-- Lemma 4.6, including the extension to all points of represented groups. -/
+/-- Lemma 6, including the extension to all points of represented groups. -/
 theorem represented_iff (h : D.Valid) (hp : D.group p x) (hq : D.group q y) :
     Reach D.edge x y ↔ Reach D.portEdge p q := by
   constructor
@@ -275,7 +275,7 @@ theorem portless_inside (h : D.Valid) (hx : D.point x) (ht : D.halo t x)
   rw [pt]
   exact path.symm (D.induced_symm h _)
 
-/-- Lemma 4.8. Induct along any global walk from the omitted group. Each
+/-- Lemma 8. Induct along any global walk from the omitted group. Each
     reached vertex is in the proper square and every next step stays in
     the halo. This proves closure even for walks which turn back. -/
 theorem portless_closed (h : D.Valid) (hx : D.point x) (ht : D.halo t x)
@@ -310,7 +310,7 @@ theorem exit_port (h : D.Valid) (hx : D.point x) (ht : D.halo t x)
   intro none
   exact outside (D.portless_closed h hx ht none path).1
 
-/-- Proposition 4.9. Both ends of a crossing are represented, though
+/-- Proposition 9. Both ends of a crossing are represented, though
     neither endpoint has to lie in a strip. -/
 theorem port_iff (h : D.Valid) {I O : P → Prop}
     (inner : ∀ a, I a → D.point a) (outer : ∀ a, O a → D.point a)
@@ -437,7 +437,7 @@ theorem face_lists_eq (h : D.Valid) (opp : D.opposite t f u g)
     obtain ⟨p, pt, pf, bridge, _⟩ := D.copy_port h q (h.opposite_symm _ _ _ _ opp)
     exact ⟨p, pt, pf, bridge.2.symm⟩
 
-/-- Lemma 4.1, ordinal formulation. The zero-based indices `i,j` denote
+/-- Lemma 1, ordinal formulation. The zero-based indices `i,j` denote
     ports numbered `i+1,j+1` in the paper. Equality of the indices is
     exactly the semantic bridge relation used by the graph proof. -/
 theorem ordinal_bridge_iff (h : D.Valid) (opp : D.opposite p.tile p.face q.tile q.face)

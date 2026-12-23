@@ -10,7 +10,6 @@
 #include <span>
 #include <stdexcept>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -18,16 +17,11 @@
 #include "campaign/source32_reduce.h"
 
 // Single-shell computational diagnostic. No state is passed across bands.
-// At radius 101 we can reach every inner mark in a small disk. The two
-// builds check the corresponding R=101 prefix independently on every run.
+// The explicitly checked disk matters: for this geometry only, the starting
+// set of 59 points agrees exactly with the inner mark.
 namespace source32 {
 
-inline constexpr int k = campaign::k_sq_value;
-static_assert((k == 32 || k == 34) && campaign::S == 256);
-inline constexpr int seeds = k == 32 ? 59 : 60;
-inline constexpr std::uint64_t largest = k == 32 ? 2823061 : 24289458;
-inline constexpr auto option = k == 32 ? "--source32" : "--source34";
-inline constexpr auto output = k == 32 ? "--source32-out" : "--source34-out";
+static_assert(campaign::k_sq_value == 32 && campaign::S == 256);
 static_assert(campaign::OFFSET_X == 0 && campaign::OFFSET_Y == 0);
 
 inline void check_output(
@@ -36,12 +30,12 @@ inline void check_output(
   namespace fs = std::filesystem;
   if (target.filename().empty() || fs::exists(fs::symlink_status(target)) ||
       (target.has_parent_path() && !fs::is_directory(target.parent_path()))) {
-    throw std::runtime_error("source census needs a fresh output file");
+    throw std::runtime_error("source32 needs a fresh output file");
   }
   const auto canonical = fs::weakly_canonical(fs::absolute(target));
   for (const auto& file : others) {
     if (file && fs::weakly_canonical(fs::absolute(*file)) == canonical)
-      throw std::runtime_error("source census output conflicts with another artifact");
+      throw std::runtime_error("source32 output conflicts with another artifact");
   }
 }
 
@@ -54,7 +48,7 @@ struct Prefix {
 inline Prefix check_prefix() {
   constexpr int radius = 101;
   constexpr int r2 = radius * radius;
-  constexpr int limit = r2 + k + campaign::floor_isqrt(4 * k * r2);
+  constexpr int limit = r2 + 32 + campaign::floor_isqrt(4 * 32 * r2);
   constexpr int last = campaign::floor_isqrt(limit);
   auto prime = [](int n) {
     if (n < 2) return false;
@@ -81,7 +75,7 @@ inline Prefix check_prefix() {
     const auto [x, y] = queue[i];
     for (int dx = -5; dx <= 5; ++dx) {
       for (int dy = -5; dy <= 5; ++dy) {
-        if (dx * dx + dy * dy > k) continue;
+        if (dx * dx + dy * dy > 32) continue;
         const int a = x + dx, b = y + dy;
         if (a < 0 || a > b || b > last || !available[a][b]) continue;
         available[a][b] = false;
@@ -90,7 +84,7 @@ inline Prefix check_prefix() {
       }
     }
   }
-  if (out.strict_inner != 634 || out.collar != seeds ||
+  if (out.strict_inner != 634 || out.collar != 59 ||
       out.reached != out.strict_inner + out.collar)
     throw std::runtime_error("the radius-101 source prefix failed");
   return out;
@@ -110,20 +104,6 @@ class Run {
   campaign::Source32Tile* begin_batch(std::size_t n) {
     records_.resize(n);
     return records_.data();
-  }
-
-  // In the overlapped run each asynchronous dispatch owns its output.
-  // Hand it a buffer only after its last reader (including the sampler)
-  // has finished. The other buffer is either in flight or ready to read.
-  std::vector<campaign::Source32Tile> take_buffer(std::size_t n) {
-    records_.resize(n);
-    return std::move(records_);
-  }
-
-  void accept_buffer(std::vector<campaign::Source32Tile>&& data, std::size_t n) {
-    if (n == 0 || data.size() != n)
-      throw std::runtime_error("census dispatch length mismatch");
-    records_ = std::move(data);
   }
 
   const campaign::Source32Tile& record(std::size_t index) const {
@@ -162,8 +142,8 @@ class Run {
                          {"count", t.count}, {"max_key", t.max_key}});
     }
     const json record = {
-        {"schema", k == 32 ? "source32-v1" : "source34-v1"}, {"status", "DIAGNOSTIC_NON_CLAIM"},
-        {"k_sq", k}, {"r_inner", 101}, {"r_outer", outer},
+        {"schema", "source32-v1"}, {"status", "DIAGNOSTIC_NON_CLAIM"},
+        {"k_sq", 32}, {"r_inner", 101}, {"r_outer", outer},
         {"summary", {{"tiles", r.tiles}, {"shell_primes", r.shell_primes},
                      {"inner_primes", r.inner_primes}, {"source_primes", r.source_primes},
                      {"source_components", r.source_components},
@@ -176,7 +156,7 @@ class Run {
                              {"prefix", prefix_time_.count()}}},
         {"samples", std::move(samples)}};
     if (fs::exists(fs::symlink_status(path)))
-      throw std::runtime_error("source census output already exists");
+      throw std::runtime_error("source32 output already exists");
     std::ofstream out(path);
     out.exceptions(std::ios::failbit | std::ios::badbit);
     out << record.dump() << '\n';

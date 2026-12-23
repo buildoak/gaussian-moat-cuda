@@ -23,16 +23,6 @@ constexpr std::uint64_t kTerminalRadius = 1015645;
 constexpr std::uint64_t kBandWidth = 8192;
 constexpr std::uint64_t kPrefixOuter = 8192;
 constexpr std::uint64_t kRecommendedChunkBands = 8;
-constexpr const char* kExpectedSourceMode = "ORIGIN_SOURCE";
-constexpr const char* kExpectedSourceId = "omega";
-constexpr const char* kExpectedGeometryId =
-    "canonical_octant_coordinate_prefix_v1";
-constexpr const char* kExpectedBuildId = "local_sidecar_build";
-constexpr const char* kExpectedScheduleDigestAlgorithm =
-    "sha256:lb_source_origin_cpu_runner_schedule_v1";
-constexpr const char* kExpectedScheduleDigestHex =
-    "0000000000000000000000000000000000000000000000000000000000000000";
-constexpr const char* kExpectedOverflowSummary = "none";
 
 struct ScheduleStats {
   std::uint64_t min_width = std::numeric_limits<std::uint64_t>::max();
@@ -170,16 +160,6 @@ int main() {
       " --max-atoms 50000000 "
       "--target-a 376039 --target-b 943460 "
       "--live-manifest-in k26-prefix-live-handoff.txt "
-      "--live-manifest-band-index 0 "
-      "--live-manifest-source-mode ORIGIN_SOURCE "
-      "--live-manifest-source-id omega "
-      "--live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 "
-      "--live-manifest-build-id local_sidecar_build "
-      "--live-manifest-schedule-digest-algorithm "
-      "sha256:lb_source_origin_cpu_runner_schedule_v1 "
-      "--live-manifest-schedule-digest-hex "
-      "0000000000000000000000000000000000000000000000000000000000000000 "
-      "--live-manifest-overflow-summary none "
       "--prefix-witness-in k26-prefix-witness.txt";
   const std::string bundle_command =
       "run_k26_full_source_bundle.sh --build-dir BUILD_DIR --out-dir OUT_DIR "
@@ -225,23 +205,10 @@ int main() {
             << "\",\"schedule_digest_hex\":\"" << bz_schedule_digest << "\""
             << ",\"seam_bridge_policy\":\"diagnostic_allow_unbridged\""
             << ",\"blocked_if_unbridged_coordinate_carry_atoms\":false"
-            << ",\"claim_bridge_safety_gate\":\"all_incoming_coordinate_carry_unsafe_candidates\""
-            << ",\"claim_grade_requires_unbridged_unsafe_candidate_atoms\":0"
-            << ",\"source_unbridged_unsafe_candidate_atoms_scope\":\"diagnostic_preclosure_telemetry\""
+            << ",\"claim_grade_requires_source_unbridged_unsafe_candidate_atoms\":0"
             << ",\"schedule_radii_csv\":";
   emit_json_string(schedule_csv);
   std::cout << ",\"live_handoff_in\":\"k26-prefix-live-handoff.txt\","
-            << "\"expected_live_handoff\":{\"source_mode\":\""
-            << kExpectedSourceMode << "\",\"source_id\":\""
-            << kExpectedSourceId << "\",\"geometry_id\":\""
-            << kExpectedGeometryId << "\",\"build_id\":\""
-            << kExpectedBuildId
-            << "\",\"schedule_digest_algorithm\":\""
-            << kExpectedScheduleDigestAlgorithm
-            << "\",\"schedule_digest_hex\":\""
-            << kExpectedScheduleDigestHex
-            << "\",\"overflow_summary\":\"" << kExpectedOverflowSummary
-            << "\"},"
             << "\"prefix_witness_in\":\"k26-prefix-witness.txt\","
             << "\"target\":{\"a\":" << kCanonicalEndpointA
             << ",\"b\":" << kCanonicalEndpointB

@@ -17,6 +17,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE.parent / "direct-annulus" / "evidence"
+SUPPLEMENT = HERE.parents[1] / "paper/evidence/supplement/sweeps"
 CASES = {"calibration": ("high", 80000000, 80015790), "lower": ("lower", 72739560, 72772328)}
 K40 = ("k40", 855000001, 855262145)
 ALL_CASES = {**CASES, "k40": K40, "far40": K40}

@@ -296,7 +296,7 @@ theorem scheduled (x : A.Node) :
   rw [A.host_tile x] at h
   exact h
 
-/-- The ordered column updates of §4.5 written on the packed names. -/
+/-- The ordered column updates of §4.6 written on the packed names. -/
 def scan (n : Nat) : Frontier.State A.Node :=
   Frontier.run (a.schedule A) (A.nodeMark a.inner) (A.nodeMark a.outer) n
 
@@ -313,19 +313,19 @@ theorem scan_iff (n : Nat) :
     (A.host_mark a.valid rfl a.bound a.inner)
     (A.host_mark a.valid rfl a.bound a.outer) n
 
-/-- Theorem 4.14, early exit. The unconsumed suffix has no bearing on
+/-- Theorem 14, early exit. The unconsumed suffix has no bearing on
     this implication. There is no converse for a short prefix. -/
 theorem positive {n : Nat} (h : (a.scan A n).span) : a.crossing :=
   a.host_iff.mp (Frontier.positive _ _ _ n ((a.scan_iff A n).mp h))
 
-/-- Theorem 4.14, complete composition. Neither coverage, separation, nor
+/-- Theorem 14, complete composition. Neither coverage, separation, nor
     any verdict about the global graph is a hypothesis. -/
 theorem exact_verdict : (a.scan A a.columns).span ↔ a.crossing :=
   (a.scan_iff A a.columns).trans
     ((Frontier.complete _ _ _ _ (Grid.schedule_cover a.radii a.side a.valid)).trans a.host_iff)
 
 
-/-- Theorem 4.14, strict confinement. In ordinary lengths the conclusion
+/-- Theorem 14, strict confinement. In ordinary lengths the conclusion
     says that the point norm plus the jump length is strictly below R. -/
 theorem barrier {p : Point} (hn : ¬ (a.scan A a.columns).span)
     (h : OriginReach GPrime a.K p) :

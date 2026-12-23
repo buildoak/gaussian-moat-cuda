@@ -1,85 +1,50 @@
-# Post-Flight Checker
+# What did the run establish?
 
-`postflight_check` reads one compact JSON bundle and emits a JSON report:
+From the repository root, [configure the verification build](../README.md#check-our-annular-walks) and compare these two small bundles.
 
-```bash
-verification/build/postflight_check BUNDLE.json --report postflight.report.json
+```sh
+cmake --build build/verify --target postflight_check tile_sample_check
+build/verify/postflight_check verification/postflight/fixtures/span-proof-pass.json
+build/verify/postflight_check verification/postflight/fixtures/moat-claim-proof-missing.json
 ```
 
-It intentionally does not import campaign or CUDA implementation code. Inline
-SPANNING coordinate certificates are checked through
-`verification/include/independent_moat.hpp`.
+Both commands exit successfully. Read the top-level `status` field. The first gives `SPAN_PROOF_PASS` because the supplied coordinates establish a crossing. The second gives `CLAIM_PROOF_MISSING` because the sample leaves other tiles unchecked. To save the JSON report, add `--report` followed by a fresh output path.
 
-Post-flight owns the active Exact Profile, Independent Tile Sample, and SPANNING
-Cert evidence paths. For `MOAT`, it supports the hardening gate only:
-full-ingest, overflow-clean, BZ-clean detector evidence plus independent sample
-audit. It does not produce `MOAT_PROOF_PASS`.
+| Status | Interpretation |
+|---|---|
+| `RUN_CONTRACT_PASS` | The bundle is internally consistent. No sample audit or claim proof was accepted. |
+| `TILE_SAMPLE_AUDIT_PASS` | The bundle records a passing comparison of sampled tiles with independent calculations. |
+| `SPAN_PROOF_PASS` | The checker verified the inline crossing certificate. |
+| `CLAIM_PROOF_MISSING` | The recorded checks passed, but the requested proof is missing. |
+| `REJECT` | A run, artifact, boundary, overflow, sample or certificate check failed. Read `errors`. |
 
-## Bundle Contract
+The output vocabulary also includes `MOAT_PROOF_PASS` for future use. The checker never awards it. For an independent upper bound see the [CPU annulus searches](../direct-annulus/README.md).
 
-The row declares:
+## What goes in the bundle?
 
-- `claim_id`, `k_sq`, `r_inner`, `r_outer`, `width`, and `region`;
-- `verdict` plus `verdict_mode`;
-- `row_class`: `accepted`, `profile`, `sweep`, or `audit`;
-- `telemetry_level`: `none`, `profile`, `audit`, or `full`;
-- `claim_proof_required`.
+The [bundle schema](../schemas/postflight-bundle.schema.json) describes the row and its supporting records. The row carries the claim identifier, $K$, both radii, width and region. A `SPANNING` row uses `ANY-SPAN`. A `MOAT` row uses `ANY-SHELL-MOAT` and must cover the entire run with no early exit.
 
-Profile checks cover row/profile/stdout agreement when present, full-octant
-shape, BZ cleanliness, zero overflow counters, `MOAT` full-ingest evidence,
-build/hash identity, artifact table shape, telemetry sufficiency, sample-audit
-metadata, and SPANNING coordinate certificate validity.
+The [checker](src/postflight_check.cpp) compares the row with the profile and any supplied standard output. It checks full-octant geometry, both boundary intervals, overflow counts, build identifiers, artifact metadata and the level of detail recorded. For a crossing it checks the supplied coordinates with [independent arithmetic](../include/independent_moat.hpp).
 
-## Sample Audit
+The row class is `accepted`, `profile`, `sweep` or `audit`. Telemetry levels are `none`, `profile`, `audit` and `full`. A production audit normally compares 512 deterministic samples across `geo_I`, `geo_O`, `axis`, `diagonal`, `high_pressure` and `deterministic_random`. The manifest gives the quotas, actual counts and any classes that ran out of tiles.
 
-Production post-flight sample audits normally require `512` deterministic
-stratified samples unless the manifest reports population exhaustion. Larger
-sample counts are allowed for deliberate stress/checker benchmarks.
+## Check files from a new run
 
-Sample classes are `geo_I`, `geo_O`, `axis`, `diagonal`, `high_pressure`, and
-`deterministic_random`.
+With Python 3.10 or later, replace the example input paths with those of the same run. The [wrapper](postflight_orchestrate.py) invokes the independent tile checker on the supplied samples before building the bundle.
 
-## Status Meaning
-
-- `RUN_CONTRACT_PASS`: the bundle is internally coherent, but no sample audit or
-  claim proof was accepted.
-- `TILE_SAMPLE_AUDIT_PASS`: run contract passed and sampled production TileOps
-  matched the independent checker.
-- `SPAN_PROOF_PASS`: a SPANNING coordinate certificate passed.
-- `CLAIM_PROOF_MISSING`: run and optional sample checks passed, but the row
-  required a mathematical claim proof that is not built for that verdict.
-- `REJECT`: a contract, artifact, BZ, overflow, sample, or certificate check
-  failed.
-
-## Orchestration
-
-`postflight_orchestrate.py` builds compact bundles from campaign profile JSON,
-runs `tile_sample_check` when sample JSONL paths are present, runs
-`postflight_check`, and emits normalized sweep rows.
-
-```bash
-verification/postflight/postflight_orchestrate.py \
+```sh
+out=$(mktemp -d)
+python3 -B verification/postflight/postflight_orchestrate.py \
+  --tile-sample-check build/verify/tile_sample_check \
+  --postflight-check build/verify/postflight_check \
   --profiles RUN/profiles/R80015782_span.profile.json \
   --sample-manifest RUN/samples/span.manifest.json \
   --samples RUN/samples/span.tiles.jsonl \
   --span-cert RUN/certs/span.span-cert.json \
-  --out-dir RUN/postflight \
+  --out-dir "$out" \
   --fail-on-reject
 ```
 
-Useful options:
+Use `--log` for the run’s JSON output and `--bz-log` for a separate boundary check. Omit `--span-cert` for a negative run. Set `--claim-proof-required` to require the report to identify a missing proof. `--fail-on-reject` gives a nonzero exit on `REJECT`. A missing proof still requires checking the reported status.
 
-- `--sample-manifest` and `--samples` override sample path inference.
-- `--span-cert` adds an inline span certificate to the compact bundle.
-- `--log` includes a JSON log/stdout artifact when available.
-- `--fail-on-reject` makes the wrapper return non-zero on a `REJECT` report.
-
-Outputs are one `*.postflight.bundle.json`, one `*.postflight.report.json`,
-`postflight-summary.json`, and `sweep_rows.normalized.jsonl` unless
-`--no-normalize` is used.
-
-Residual limits:
-
-- Current `MOAT` bundles can pass profile coherence and sample audit, but there
-  is no independent negative-proof gate.
-- Compositor replay is reserved for emitted-TileOp debugging.
+The output directory contains one `*.postflight.bundle.json` and `*.postflight.report.json` per profile, plus `postflight-summary.json`. Unless given `--no-normalize`, the wrapper also uses [the normalizer](../stats/normalize_sweep_rows.py) to write `sweep_rows.normalized.jsonl`. Missing distributions stay null. The component census describes the live frontier only.

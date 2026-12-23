@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Which column shall we send?</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#132f39;--teal:#006958;--pale:#e4f2ed;--rust:#94360f;--edge:#c8d7d5;--sub:#405965}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{background:#fcfdfa}
+main{max-width:965px;margin:0 auto;padding:24px 20px 55px}
+h1,h2{font:normal 34px/1.2 Georgia,serif;letter-spacing:-.02em}
+h1{margin:7px 0 8px}h2{font-size:23px}
+.small,.eyebrow,.tip{font-size:14px;color:var(--sub)}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);font-weight:600}
+header,.tools,.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.tools{justify-content:space-between}header{margin-bottom:10px}header>div:first-child{min-width:0}
+.tools{display:grid;grid-template-columns:188px 1fr 409px;margin-top:12px}
+.presets{display:grid;grid-template-columns:1.33fr 1fr}.presets+.presets{grid-column:3;grid-template-columns:1fr 1.66fr 1.15fr}
+.presets button{display:block;width:100%;padding-inline:6px;overflow-wrap:anywhere}h1{white-space:nowrap}
+button{height:auto;width:auto;min-width:0;appearance:none;cursor:pointer;color:inherit;background:white;border:1px solid #97acaf;border-radius:5px;font:600 14px/1.15 system-ui,sans-serif;padding:9px 14px;min-height:44px;touch-action:manipulation}
+button:disabled{cursor:default}
+button:enabled:hover{border-color:var(--teal);background:var(--pale)}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#133941;color:white;border-color:#133941}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+#undo:disabled{color:#73858b}
+.ring{white-space:nowrap;display:flex;align-items:center;gap:5px}.ring span{margin-right:3px}
+.cols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:18px 0 12px}
+.cols button{width:100%;font:normal 14px/1.25 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:9px 3px;gap:7px;border:1px solid var(--teal);color:var(--teal)}
+.cols b{font:normal 32px/1.05 Georgia,serif;color:inherit}
+.cols button[data-state=Read]{background:#edf2f2;border-color:#d9e4e4;color:#48616c}
+.cols button[data-state=Waiting]{background:#fff0df;border-color:#c18858;color:var(--rust)}
+.cols strong{font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0;border-block:1px solid var(--edge);margin:18px 0 11px}
+.facts div{padding-left:16px;border-left:1px solid var(--edge)}.facts div:first-child{border:0;padding-left:0}
+.facts span,.facts b{display:block}.facts span{color:var(--sub);font-size:14px}.facts b{font-size:23px}
+.box{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.box div{background:white;padding:14px 17px}
+.box div+div{background:#f1f8f5}.box h2{margin-bottom:5px}
+#verdict[data-known=true]{color:var(--teal)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;background:white}
+thead th{color:var(--sub);font-size:14px;font-weight:500}
+th,td{text-align:center;padding:6px 4px;border-bottom:1px solid var(--edge)}
+thead th:nth-child(3){width:30%}
+td:nth-child(3){position:relative;text-align:right}
+td b{font-weight:600;position:relative;background:white;padding:0 2px 0 6px}
+.track{position:absolute;left:0;right:30px;top:calc(50% - 2px)}.bar{height:5px;background:#06816f;display:block}
+.key{color:var(--rust);font-weight:650}.key .bar{background:#bc511e}
+#receipt,#game,details{margin-top:20px}
+#receipt h2{margin-bottom:7px}#note{color:var(--rust);margin-top:6px}
+#game{background:var(--pale);padding:13px 17px;border-radius:6px}#game h2{margin-bottom:4px}
+details{border-top:1px solid var(--edge);padding-top:11px}summary{font-weight:600;cursor:pointer}
+details p{max-width:78ch;margin-top:10px}
+@media(max-width:650px){
+ main{padding:15px 12px 36px}.cols{grid-template-columns:repeat(4,1fr);gap:5px}.cols button{padding:8px 0;font-size:11px;gap:5px}.cols b{font-size:25px}.cols strong{font-size:12px}
+ .cols button span{line-height:1.2}.facts{gap:0}.facts div{padding-left:6px}.facts b{font-size:18px}.facts span{font-size:12px;max-width:61px;min-height:34px}
+ .box{grid-template-columns:1fr}.box div{padding:10px 13px}.box p{font-size:15px}h1{font-size:28px;white-space:normal}h2{font-size:21px}
+ .tools{grid-template-columns:1fr}.presets+.presets{grid-column:1}.presets:first-child{width:180px}.presets{gap:5px}.presets button{font-size:13px;padding:8px 3px}th,td,thead th{font-size:12px;padding:5px 2px;overflow-wrap:anywhere}thead th:nth-child(3){width:24%}
+ .track{right:22px}
+}
+@media(max-width:370px){.tools .presets button{font-size:12px;padding:8px 5px}.cols button{font-size:11px}.cols strong{font-size:11px}.cols{gap:3px}.facts b{font-size:16px}.presets{gap:4px}}
+</style>
+</head>
+<body><main>
+<header><div><p class="eyebrow">Gaussian moat &nbsp; / &nbsp; §7.2 &nbsp; / &nbsp; THE COLLECTOR</p>
+<h1>Which column shall we send?</h1></div>
+<div class="ring"><span class="small">Outer radius</span><button id="r47">47</button><button id="r48">48</button></div></header>
+<p>Can the impala get across the ring? The farmers can finish in any order. The collector reads the columns in order, starting with 0. Send him a column by pressing its number.</p>
+<noscript><p>Enable JavaScript for the experiment. With radius 47, compare the orders 0 1 2 3 4 5 6 and 1 0 3 2 5 4 6. Columns 0 through 6 bring 4, 4, 4, 4, 5, 4 and 3 letters respectively. The answer is known after reading column 3.</p></noscript>
+<div class="cols" role="group" aria-label="Send a column"><!--BUTTONS--></div>
+<div class="tools"><div class="presets"><button id="start">Start over</button><button id="undo">Undo</button></div>
+<div class="presets"><button id="straight">In order</button><button id="pairs">In reversed pairs</button><button id="reverse">Backwards</button></div></div>
+<div class="facts">
+<div><span>Letters sent</span><b id="total"></b></div><div><span>Unread now</span><b id="unread"></b></div><div><span>Most unread</span><b id="peak"></b></div><div><span>Live classes</span><b id="live"></b></div>
+</div>
+<section class="box" aria-live="polite" aria-atomic="true">
+<div><h2>On the desk</h2><p id="report"></p></div>
+<div><h2 id="verdict"></h2><p id="decision"></p></div>
+</section>
+<section id="receipt">
+<h2>One row per delivery</h2>
+<table aria-label="Delivery and reading record">
+<thead><tr><th>Column sent</th><th>Sent so far</th><th>Unread before reading</th><th>Read now</th><th>Left over</th><th>Live classes</th></tr></thead>
+<tbody id="history"></tbody>
+</table><p class="tip" id="note">* This delivery first settled the question. We continue for comparison.</p></section>
+<section id="game"><h2>Try it</h2><p id="task"></p></section>
+<details><summary>What does the collector keep?</summary>
+<p>One letter per square. Every letter takes 256 bytes. As soon as he has the next column he opens the whole pile and joins it to the columns he has finished reading. He goes on until the next column is missing.</p>
+<p>Two quite different things take up room. On his desk are the letters he has yet to read. We count them the moment a pile arrives. After reading, he has a little list of groups leading to the right. These are the live classes. Two contacts may be in the same group by way of a square whose letter he has already thrown away.</p>
+<p>He remembers one more thing. Has any group already joined the two collars? Once the answer is yes, it stays yes. It does not matter if the group itself has gone.</p>
+<p>Here the inner radius is 35, the impala jumps up to two units and each square has side five. Every square surveys its own primes. The collector receives only the addresses and the letters. This is a small calculation you can repeat offline. It measures space in the inbox and on the frontier. It gives no timing for a GPU.</p></details>
+<details><summary>Why is 16 the least possible at radius 47?</summary>
+<p>First deliver columns 0, 1 and 2. Keep column 3 for the very end. Even if we deliver every other column before 3 the collector cannot read past the gap. As 3 arrives, columns 3, 4, 5 and 6 together put 4 + 5 + 4 + 3 letters on the desk.</p>
+<p>Could another order do better? The crossing appears when the collector reads column 3. If the last delivery is to settle the question, some column among 0 to 3 must still have been missing. This leaves 3 through 6 unread at that instant, whatever order we chose.</p>
+<p>We have fixed the reading rule. If the collector can open letters in any order, two particular letters already establish this crossing. That is a different game, described in §3.4.2.</p></details>
+</main><script>
+/*CODE*/
+</script></body></html>

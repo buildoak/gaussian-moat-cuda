@@ -1,20 +1,4 @@
-command,root,source_sha256
-python3 -B formal/island/shore/run.py --four,Pebble,380556433dc2247b4eb0b833cd50a6f7f3fd99aeea4f2b9c04a8407b332f2f61
-python3 -B formal/distance/pages/run.py --five,Five,a649693d22192e198f2255dac2b69eddf7255fd3718482b065d54239bb109ff9
-python3 -B formal/corners/run.py --small,Ledger,74bafa7f022bd3fee4f126167b85eda4c94eec8d4146e2eeb729e3b60c74146d
-python3 -B formal/island/tickets/run.py,Short,debc125838a9d571987478438d95c4b9c339e3aefeec71c22d14a0ee7ee9feeb
-python3 -B formal/corners/step49.py,Step49Screen,b9569d24ae1c684e5b6adafe73f8ddcf45592233f9b912b6bab66ebef31262c8
-python3 -B formal/corners/join.py --last,LastColumn,9d4704b0e33a3c043be15542ab14ad14c7e1be83b0c671ae27fd366617352308
-python3 -B formal/corners/counter.py,Counter,5afc07e41fa88ea36c751458fb7809dc4025064832dabec99e0e8401dcbdf448
-python3 -B formal/corners/run.py --all,Ledger,d13b04888016acf7c5b7f93c9f985f401db07dfb32a3ec203ae8eba520696499
-python3 -B formal/locations/run.py,Conclusion,971f66188e13ce7ba45a7a9af794bc5f0428ac8c498c83d4345f93ad4801a19b
-python3 -B formal/farm/replay.py,ReadBoth,f75ef2a382d99441b6d8d9c0ee589121727aeeed70da693abd4ef593c387c302
-python3 -B formal/corners/crossing.py --narrow,Confined,36267b07801ca6d8a4d78ee6c3474b19abb657c31110f767d3444f84c8ad7f5a
-python3 -B formal/corners/crossing.py,Confined,0d18a9af86bfb2d75e149d1cbda1876101cc7b249a6ff2cc4e8a5f2d4db0d495
-python3 -B formal/corners/join.py,OneFurther,9ed1198f4b1a65022f6f7854d849468b7d826fbfd4f7da9c19e604d07af2edca
-python3 -B formal/island/tickets/approach.py,Crossing,36b46d6db7b41170b3f20cb504d5a2a68894ff4a26e2a85bf046c20df2682381
-python3 -B formal/enclosure/replay.py --refactor,Result,d5de0939dabc9eaadf25cce2f0dc7ff3c6397b4d715928fce5e053b12c9b76b3
-python3 -B formal/corners/eight/run.py,Fares,fa973b7aa7060766908e791589cda2ccbb3cd2ee019488b258a7eb4de2ca4daf
-python3 -B formal/corners/eight/complete.py,Three,4354b04c3c047ec165a681463e8cdb0e81687e725bec85a0b109d69545673337
-python3 -B formal/distance/pages/run.py,Meetings,ff829aa2b7e85013482d7f00068de9291aa52ab879a00b33055291a57197fd7a
-python3 -B formal/island/shore/run.py,Two,b03b3d3ac7edf937f5190844cb755f5f7126af57392e091b0cb4108270c62a00
+command,root,modules,declarations,theorems,private_theorems,source_sha256
+python3 -B formal/check.py,TileOp,76,3473,1930,542,ad6ffbc22a2e16fd6db774d8d8cdbf2cf35a63909ca52636bd5655dd5124152e
+python3 -B formal/table/replay.py,Table,21,1616,727,135,e305fd4dafe30e18e2a18b250527632799fed87a1eff0aceef73753b5041fd5b
+python3 -B formal/farm/replay.py,Farm,38,21604,1367,703,b4593bf49d8e52cbb2f1715045ff9c8b0b50e76e1347a3eb1a06a47c6b00ea36

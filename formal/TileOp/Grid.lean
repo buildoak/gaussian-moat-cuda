@@ -1,7 +1,7 @@
 import TileOp.Basic
 
 /-!
-# The integer grid (§§3.3 and 4.3)
+# The integer grid (§§3.3 and 4.4)
 
 All coordinates in the canonical octant are nonnegative. We use natural
 numbers and closed intervals throughout. Tile activity depends on a lattice
@@ -132,7 +132,7 @@ theorem projection_interval (hr : r < R) {u v z : Nat}
   obtain ⟨a, ia, ax, az, za⟩ := segment hr ix lo hi
   exact ⟨a, ⟨by omega, by omega, by omega⟩, ia, by omega⟩
 
-/-- Lemma 4.2, contiguity. A closed row band between active bands has an
+/-- Lemma 2, contiguity. A closed row band between active bands has an
     actual lattice witness on its lower edge. -/
 theorem active_interval (hr : r < R) {l h : Nat}
     (low : Active r R S i l) (high : Active r R S i h)
@@ -175,7 +175,7 @@ theorem common_row (hr : r < R) (hS : 0 < S) {i' j' : Nat}
     obtain ⟨k, left, right⟩ := adjacent_row hr hS p
     exact ⟨k, right, left⟩
 
-/-- Lemma 4.4. An active intermediary exists in one of the other two
+/-- Lemma 4. An active intermediary exists in one of the other two
     quadrants, even if the common corner itself is outside the annulus. -/
 theorem corner_active (hr : r < R) (hS : 0 < S) {i' j' : Nat}
     (p : Active r R S i j) (q : Active r R S i' j')
@@ -623,7 +623,7 @@ private theorem Near.div (hS : 0 < S) (h : Near S a b) : Near 1 (a / S) (b / S) 
   rw [Nat.add_div_right _ hS] at ab ba
   exact ⟨ab, ba⟩
 
-/-- Lemma 4.2. The bottom and top active rows each move by at most one,
+/-- Lemma 2. The bottom and top active rows each move by at most one,
     including when the last column has only one integer section. -/
 theorem endpoint_step (hr : r < R) (hS : 0 < S)
     (left : Bounds (Active r R S i) l h)
@@ -830,7 +830,7 @@ def selects (j : Nat) : Option (Nat × Nat) → Bool
   | none => false
   | some (lo, hi) => decide (lo ≤ j ∧ j ≤ hi)
 
-/-- Corollary 4.3. The actual bracket and two endpoint searches, followed
+/-- Corollary 3. The actual bracket and two endpoint searches, followed
     by filling the interval, include precisely the occupied closed squares. -/
 theorem exact_enumeration (hr : r < R) (hS : 0 < S) :
     selects j (rows r R S i) = true ↔ Active r R S i j := by

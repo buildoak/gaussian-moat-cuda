@@ -8,10 +8,8 @@ namespace campaign {
 // Supplement to the ordinary 256-byte report. Each point belongs to the
 // proper tile containing it with left and bottom boundaries included,
 // right and top excluded. The wire labels are one-based. The arrays are
-// indexed by label - 1. A nonzero key packs the maximum squared distance
-// and the two local coordinates, with eight bits for x then eight for y.
-// At K=32 the high bits hold the squared distance. At K=34 its last two
-// bits are always 01 and we omit them. Zero means no point owned here.
+// indexed by label - 1. The largest key packs (norm², local x, local y),
+// in that order, using eight bits for each local coordinate.
 struct Source32Tile {
   std::uint64_t max_key[128];
   std::uint32_t count[128];

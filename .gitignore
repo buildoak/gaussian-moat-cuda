@@ -48,5 +48,22 @@ legacy/campaign-sqrt-40/tile-cpp/test_compact_uf
 legacy/campaign-sqrt-40/tile-cpp/test_sieve
 legacy/campaign-sqrt-40/tile-cpp/test_sieve_asan
 
-# Historical source exports sometimes carried a stale checkout ID.
-/.git-commit
+# Reproducible working files. The reading copy lives one level up.
+/paper/editions/out/
+/formal/.lake/
+*.olean
+*.ilean
+*.olean.private
+*.olean.server
+
+# Locally restored inputs and generated proof data
+/tiles-maxxing/cpp-campaign-v2/include/campaign/fj64_table.h
+/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/fj64_table.cuh
+/legacy/campaign-sqrt-40/tile_cuda_multi_kernel/include/fj64_262k_table.h
+FJ64_262K.cc
+WordData.lean
+/.fj64-*/
+.ipynb_checkpoints/
+!/paper/diagrams/data/
+!/paper/diagrams/data/**
+!/paper/evidence/components/rectangles.log

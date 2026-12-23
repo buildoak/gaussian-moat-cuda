@@ -56,24 +56,13 @@
         "required": ["terminal_source_inventory_mode"]
       },
       "then": {
-        "required": [
-          "terminal_source_inventory_accumulator",
-          "terminal_source_inventory_replay_input_artifact",
-          "terminal_source_inventory_replay_result_artifact"
-        ],
+        "required": ["terminal_source_inventory_accumulator"],
         "properties": {
           "terminal_source_inventory_accumulator": {
             "properties": {
               "mode": { "const": "claim_grade_digest_accumulator" },
               "claim_grade_inventory_accepted": { "const": true }
-            },
-            "required": ["terminal_death_root"]
-          },
-          "terminal_source_inventory_replay_input_artifact": {
-            "required": ["relative_path", "name", "byte_count", "sha256"]
-          },
-          "terminal_source_inventory_replay_result_artifact": {
-            "required": ["relative_path", "name", "byte_count", "sha256"]
+            }
           }
         },
         "not": {
@@ -208,19 +197,8 @@
         "source_id": { "type": "string", "minLength": 1 },
         "geometry_id": { "type": "string", "minLength": 1 },
         "commit_id": { "type": "string", "minLength": 1 },
-        "support_envelope_id": { "type": "string", "minLength": 1 },
-        "boundary_ownership": { "type": "string", "minLength": 1 },
-        "port_overhang_policy": { "type": "string", "minLength": 1 },
         "build_id": { "type": "string", "minLength": 1 },
         "bz_status": { "type": "string", "minLength": 1 },
-        "bz_schedule_digest_algorithm": {
-          "type": "string",
-          "minLength": 1
-        },
-        "bz_schedule_digest_hex": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
         "artifact_hash": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
@@ -287,7 +265,6 @@
         "duplicate_free": { "type": "boolean" },
         "retired_component_finalized": { "type": "boolean" },
         "overflow_checked": { "type": "boolean" },
-        "terminal_death_root": { "type": "string", "minLength": 1 },
         "listed_inventory_present": { "const": false },
         "claim_grade_inventory_accepted": { "type": "boolean" },
         "count": { "type": "integer", "minimum": 1 },
@@ -343,7 +320,6 @@
             "duplicate_free",
             "retired_component_finalized",
             "overflow_checked",
-            "terminal_death_root",
             "listed_inventory_present",
             "claim_grade_inventory_accepted",
             "count",
@@ -366,46 +342,6 @@
           }
         }
       ]
-    },
-    "terminal_source_inventory_replay_result_artifact": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "relative_path",
-        "name",
-        "byte_count",
-        "sha256"
-      ],
-      "properties": {
-        "relative_path": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+\\.json$"
-        },
-        "name": { "type": "string", "minLength": 1 },
-        "byte_count": { "type": "integer", "minimum": 1 },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
-      }
-    },
-    "terminal_source_inventory_replay_input_artifact": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "relative_path",
-        "name",
-        "byte_count",
-        "sha256"
-      ],
-      "properties": {
-        "relative_path": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+\\.json$"
-        },
-        "name": { "type": "string", "minLength": 1 },
-        "byte_count": { "type": "integer", "minimum": 1 },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
-      }
     },
     "terminal_source_inventory": {
       "type": "array",

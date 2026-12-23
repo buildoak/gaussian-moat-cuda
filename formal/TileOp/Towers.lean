@@ -71,7 +71,7 @@ theorem ring_in_octant {p : Point} (hp : Ring (Oct P) r R p) :
   · rw [hnorm, Int.natCast_mul]
     grind
 
-/-- Lemmas 4.1, 4.4 and 4.5 supply the geometric facts used by the port
+/-- Lemmas 1, 4 and 5 supply the geometric facts used by the port
     correspondence. The parameter C can be any safe coordinate margin. -/
 theorem octant_valid (P : Point → Prop) (hr : r < R) (h : 2 * C < S)
     (hc : K < ((C : Int) + 1) ^ 2) :

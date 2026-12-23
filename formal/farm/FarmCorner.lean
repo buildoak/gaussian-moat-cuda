@@ -35,7 +35,7 @@ theorem south_west (h : Sites) (p : Point) :
     exact ⟨(h _).mpr ⟨34,by decide,rfl⟩,by decide +kernel⟩
 
 /-- The same jump belongs to both strips. Both first slots carry label 12
-    at byte offsets 4 and 47 in the captured letter. -/
+    at byte offsets 4 and 47 in the captured report. -/
 theorem exterior_corner (h : Sites) :
     point 34 = (19999742,70206973) ∧ point 58 = (19999739,70206976) ∧
     ¬ shell.graph.proper tile (point 34) ∧

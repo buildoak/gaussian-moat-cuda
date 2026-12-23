@@ -9,7 +9,7 @@ import json
 from math import isqrt
 
 from last_metre import absolute, branches, ENDS, load, splice
-from verify import (EVIDENCE, HERE, K40_START, LAST_SLICE, bound_bytes, checksums,
+from verify import (EVIDENCE, SUPPLEMENT, HERE, K40_START, LAST_SLICE, bound_bytes, checksums,
                     check_path, cutoff, load_sweep, match_far40, match_k40, match_sweep,
                     match_tip, norm, outer_threshold, point, require, unique)
 
@@ -82,13 +82,14 @@ def compute():
 
 
 def check_records(doc, n):
-    """Compare maxima in the last piece. edge_replay.py checks the contact lists."""
+    """Compare maxima in the last piece. The archived edge_replay.py checks the contact lists."""
     base = load_sweep("k40", last=True)
     require(point(doc["path"][-1]) == tuple(base["farthest"]), "wrong local maximum")
-    digests = checksums(EVIDENCE/"SHA256SUMS")
-    raw = bound_bytes(EVIDENCE/"one-jump.json", digests["one-jump.json"])
+    digests = checksums(SUPPLEMENT/"SHA256SUMS")
+    raw = bound_bytes(SUPPLEMENT/"one-jump.json", digests["one-jump.json"])
     report = json.loads(raw, object_pairs_hook=unique)
-    require(report["schema"] == "last-join-v1" and report["base_sha256"] == digests["k40.json"],
+    original = checksums(EVIDENCE/"SHA256SUMS")["k40.json"]
+    require(report["schema"] == "last-join-v1" and report["base_sha256"] == original,
             "wrong last join")
     for part, name in ((base, "T"), (report["without"]["record"], "U"),
                        (report["other"]["record"], "D")):

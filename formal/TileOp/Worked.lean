@@ -49,7 +49,7 @@ def valid (sites : Sites) (adj : Test) (key : Key) (gs : Groups) : Bool :=
   decide (gs.Pairwise fun g h => Survey.lex (key (anchor g)) (key (anchor h)))
 
 /-- Every vertex occurs once. A block is exactly a component. Its first
-    point and the block order use the lexicographic rule of §4.2. -/
+    point and the block order use the lexicographic rule of §4.3. -/
 structure Partition (sites : Sites) (e : Point → Point → Prop) (key : Key) (gs : Groups) : Prop where
   nodup : sites.Nodup
   covers : sites.Perm gs.flatten
@@ -137,7 +137,7 @@ def horizontal (p : Point) : Point := p
 def vertical (p : Point) : Point := (p.2, p.1)
 
 
-/-! ## The two moving levels (§2.2)
+/-! ## The two moving levels (§2.3)
 
 Number the seven vertices s, a, b, c, d, e, f from zero.
 The four columns are s, then a and b, then c and d, then e and f.
@@ -188,7 +188,7 @@ theorem stop : (∀ v : Vertex, Reach linked 0 v) ∧ ∀ v : Vertex, ¬ (run li
 
 end Levels
 
-/-! ## The five frames of the radial scan (§2.3)
+/-! ## The five frames of the radial scan (§2.4)
 
 These are synthetic points. Use rational coordinates on the specified
 circles to make every radius exact. For t = m / 10⁶ the point on the
@@ -319,7 +319,7 @@ theorem finished {p q : Point} (hp : p ∈ merged) (future : sq 280 ≤ normSq q
 
 end Band
 
-/-! ## The six-point tree (§2.4)
+/-! ## The six-point tree (§2.5)
 
 The six coordinates are Euclidean examples. No primality assumption
 enters the graph. The sorted scan below reconstructs the chosen tree,

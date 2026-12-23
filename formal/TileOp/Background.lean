@@ -4,8 +4,8 @@ import TileOp.Boundary
 /-!
 # The graph arguments behind the earlier searches
 
-Sections 2.1–2.4 use three different reasons for forgetting data. In a
-breadth-first search the next step cannot return to an old level. In a
+Sections 2.2–2.5 give several reasons for discarding data. In breadth-first
+search, a step changes the level by at most one. In a
 radial sweep a retired point has no edge to a later arrival. In a sorted
 edge scan a rejected edge has a replacement walk of no larger jump size.
 
@@ -19,7 +19,7 @@ open TileOp.Radial
 
 variable {α : Type} {e : α → α → Prop} {s x y : α}
 
-/-! ## A finished component (§2.1) -/
+/-! ## A finished component (§2.2) -/
 
 /-- A search is complete once its reached set contains the source and
     is closed under every permitted step. -/
@@ -136,7 +136,7 @@ private theorem Finite.union {P : α → Prop} {q : α → α → Prop} (h : Fin
 
 def LocallyFinite (e : α → α → Prop) : Prop := ∀ x, Finite (e x)
 
-/-! ## Two-level breadth-first search (§2.2) -/
+/-! ## Two-level breadth-first search (§2.3) -/
 
 namespace BFS
 
@@ -666,7 +666,7 @@ theorem origin_radius {p : Point} (hk : 0 ≤ K) (size : ComponentBound GPrime K
   have h : normSq p ≤ (n : Int) ^ 2 * K := by simpa [normSq, distSq] using d
   exact Int.le_trans h (Int.mul_le_mul_of_nonneg_right (sq_mono (by omega) (by omega)) hk)
 
-/-! ## The moving radial band (§§2.3 and 7.3)
+/-! ## The moving radial band (§2.4)
 
 The sweep parameter t is a squared radius, so a cut can pass through
 a lattice point even if its radius is irrational. Points on the cut
@@ -813,7 +813,7 @@ theorem band_exact (start : visible c K p) (finish : visible c K q) :
 
 end Sweep
 
-/-! ## Threshold connectivity and Kruskal's scan (§2.4)
+/-! ## Threshold connectivity and Kruskal's scan (§2.5)
 
 Each undirected edge is listed once in either orientation. Repetitions
 are harmless. We use natural-number weights, for example exact squared
@@ -1344,7 +1344,7 @@ theorem MSF.threshold_iff (msf : MSF price es keep)
 
 end Kruskal
 
-/-- A rectangular cutoff on the lattice (§2.4). -/
+/-- A rectangular cutoff on the lattice (§2.5). -/
 def box (lo hi p : Point) : Prop :=
   (lo.1 ≤ p.1 ∧ p.1 ≤ hi.1) ∧ (lo.2 ≤ p.2 ∧ p.2 ≤ hi.2)
 

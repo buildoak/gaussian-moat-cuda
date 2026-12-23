@@ -97,7 +97,7 @@ theorem marked_contraction (I O : P → Prop) :
     obtain ⟨q, rfl⟩ := D.host_surj b
     exact ⟨p, q, hi, ho, D.host_lift path rfl rfl⟩
 
-/-- Proposition 4.9, in the graph used by the host. -/
+/-- Proposition 9, in the graph used by the host. -/
 theorem host_iff (h : D.Valid) {I O : P → Prop}
     (inner : ∀ x, I x → D.point x) (outer : ∀ y, O y → D.point y)
     (sep : D.Separated I O) :

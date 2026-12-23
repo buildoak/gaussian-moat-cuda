@@ -2,11 +2,11 @@ import TileOp.FourCut
 import TileOp.Worked
 
 /-!
-# Two neighbours, four letters
+# Two neighbours, four reports (§3.2.5)
 
 Set K = 4, side 5, margin 2 and inner radius 35. Look at columns
-2 and 3 in row 7. I move the outer circle from 47 to 48. Do I
-need to change a single connection in either letter?
+2 and 3 in row 7. Move the outer circle from 47 to 48. Do we
+need to change a single connection in either report?
 
 We start with the prime list certified in FourCut. For each tile
 we verify a proposed partition of its whole halo and of each strip.
@@ -365,7 +365,7 @@ end ForTile
 
 /-! ## Two drawings
 
-Both farms see the same ten points on their common fence.
+The two tiles have the same ten primes in the common strip.
 A list within a component starts with its least point and
 adds one neighbour at a time. -/
 
@@ -485,7 +485,7 @@ theorem facing :
   rw [onStrip,west47.strip,narrow.valid.shared _ _ _ _ _ opp,west47.halo,east47.halo]
   exact ⟨fun ⟨a,b,c⟩ => ⟨⟨a,b⟩,a,c⟩,fun ⟨⟨a,b⟩,_,c⟩ => ⟨a,b,c⟩⟩
 
-/-! ## Why can the eastern farm join the first two ports? -/
+/-! ## Why can the eastern tile join the first two ports? -/
 
 theorem detour :
     jumps narrow right47 (16,35) (18,35) ∧
@@ -564,7 +564,7 @@ theorem ForTile.outer_sites (h : ForTile a t d) :
     exact ⟨hp,(test hp).mpr mark⟩
 
 /-- At 47 one of the two primes with an outer mark occurs in both
-    halos. At 48 neither farm has any outer mark. -/
+    halos. At 48 neither tile has any outer mark. -/
 theorem causes (p : Point) :
     (narrow.graph.halo left47 p ∧ narrow.outer p ↔ p = (17,42)) ∧
     (narrow.graph.halo right47 p ∧ narrow.outer p ↔ p = (20,41) ∨ p = (17,42)) ∧

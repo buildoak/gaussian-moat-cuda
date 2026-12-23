@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="426" viewBox="0 0 1000 426" role="img" aria-labelledby="title desc">
+<title id="title">Four halos, one owner</title><desc id="desc">The square outlines meet at (256,256). The dashed lines are the limits of the margins in the octant. A prime five units above the corner occurs in all four halos. Only the upper right tile gives two offsets between 0 and 255, namely 0 and 5.</desc>
+<rect x="0" y="0" width="1000" height="426" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<rect x="70" y="46" width="336" height="336" fill="white"/>
+<rect x="168" y="46" width="140" height="336" fill="#F5F5F5"/>
+<rect x="70" y="144" width="336" height="140" fill="#F5F5F5"/>
+<rect x="168" y="144" width="140" height="140" fill="#E7EBEF"/>
+<path d="M70 382 L406 46 V382 Z" stroke="none" stroke-width="0"  fill="#EEEEEE"/>
+<path d="M 168,46 L 168,284" stroke="#315978" stroke-width="1.8" stroke-dasharray="5 6" fill="none"/>
+<path d="M 70,284 L 168,284" stroke="#315978" stroke-width="1.8" stroke-dasharray="5 6" fill="none"/>
+<path d="M 308,46 L 308,144" stroke="#315978" stroke-width="1.8" stroke-dasharray="5 6" fill="none"/>
+<path d="M 70,144 L 308,144" stroke="#315978" stroke-width="1.8" stroke-dasharray="5 6" fill="none"/>
+<path d="M 70,382 L 406,46" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 70,214 L 406,214" stroke="#111111" stroke-width="2.5"  fill="none"/>
+<path d="M 238,46 L 238,382" stroke="#111111" stroke-width="2.5"  fill="none"/>
+<path d="M70 46 H406 V382 H70 Z" stroke="#CECECE" stroke-width="1.5"  fill="none"/>
+<text x="57" y="291" fill="#111111" font-size="21" font-weight="400" text-anchor="end">251</text>
+<text x="168" y="410" fill="#111111" font-size="21" font-weight="400" text-anchor="middle">251</text>
+<text x="57" y="221" fill="#111111" font-size="21" font-weight="400" text-anchor="end">256</text>
+<text x="238" y="410" fill="#111111" font-size="21" font-weight="400" text-anchor="middle">256</text>
+<text x="57" y="151" fill="#111111" font-size="21" font-weight="400" text-anchor="end">261</text>
+<text x="308" y="410" fill="#111111" font-size="21" font-weight="400" text-anchor="middle">261</text>
+<text x="70" y="30" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">b</text>
+<text x="427" y="389" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">a</text>
+<text x="117" y="257" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(0, 0)</text>
+<text x="346" y="357" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(1, 0)</text>
+<text x="117" y="76" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(0, 1)</text>
+<text x="346" y="76" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">(1, 1)</text>
+<text x="326" y="270" fill="#111111" font-size="21" font-weight="400" text-anchor="middle">b &lt; a</text>
+<text x="326" y="297" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">omitted</text>
+<circle cx="238" cy="214" r="5" fill="white" stroke="#111111" stroke-width="2"/>
+<circle cx="238" cy="144" r="10" fill="#315978" stroke="white" stroke-width="2.5"/>
+<text x="256" y="134" fill="#111111" font-size="24" font-weight="700" text-anchor="start">P</text>
+<path d="M 461,24 L 461,407" stroke="#CECECE" stroke-width="1.6"  fill="none"/>
+<text x="500" y="52" fill="#111111" font-size="26" font-weight="700" text-anchor="start">P = (256, 261)</text>
+<text x="500" y="86" fill="#111111" font-size="23" font-weight="400" text-anchor="start">In four halos. Counted once.</text>
+<text x="552" y="141" fill="#111111" font-size="22" font-weight="700" text-anchor="middle">Tile</text>
+<text x="741" y="141" fill="#111111" font-size="22" font-weight="700" text-anchor="middle">Offsets of P</text>
+<text x="918" y="141" fill="#111111" font-size="22" font-weight="700" text-anchor="middle">Count</text>
+<path d="M 493,155 L 978,155" stroke="#111111" stroke-width="2"  fill="none"/>
+<text x="552" y="190" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(0, 0)</text>
+<text x="741" y="190" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(256, 261)</text>
+<text x="918" y="190" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">0</text>
+<path d="M 493,206 L 978,206" stroke="#CECECE" stroke-width="1"  fill="none"/>
+<text x="552" y="236" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(1, 0)</text>
+<text x="741" y="236" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(0, 261)</text>
+<text x="918" y="236" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">0</text>
+<path d="M 493,252 L 978,252" stroke="#CECECE" stroke-width="1"  fill="none"/>
+<text x="552" y="282" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(0, 1)</text>
+<text x="741" y="282" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">(256, 5)</text>
+<text x="918" y="282" fill="#111111" font-size="23" font-weight="400" text-anchor="middle">0</text>
+<path d="M 493,298 L 978,298" stroke="#CECECE" stroke-width="1"  fill="none"/>
+<rect x="493" y="298" width="485" height="46" fill="#E7EBEF"/>
+<text x="552" y="328" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">(1, 1)</text>
+<text x="741" y="328" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">(0, 5)</text>
+<text x="918" y="328" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<text x="500" y="385" fill="#111111" font-size="22" font-weight="400" text-anchor="start">One byte per offset allows 0 to 255.</text>
+</g></svg>

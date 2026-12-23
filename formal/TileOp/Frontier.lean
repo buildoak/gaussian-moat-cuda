@@ -1,7 +1,7 @@
 import TileOp.Basic
 
 /-!
-# A moving frontier (§4.5, Appendix B.1)
+# A moving frontier (§4.6, Appendix B.1)
 
 A vertex is a tagged port, or a tile-qualified group after contraction.
 After consuming n columns, only the right interface of column n − 1 remains.
@@ -251,7 +251,7 @@ theorem advance_correct (inv : Invariant s i o n q) :
 
 variable (s) (i o : α → Prop)
 
-/-- Lemma 4.10. Applies to every prefix, even if the last column was empty. -/
+/-- Lemma 10. Applies to every prefix, even if the last column was empty. -/
 theorem invariant (n : Nat) : Invariant s i o n (run s i o n) := by
   induction n with
   | zero =>
@@ -272,13 +272,13 @@ theorem persistent (n k : Nat) (h : (run s i o n).span) : (run s i o (n + k)).sp
   | zero => exact h
   | succ _ ih => exact .inl ih
 
-/-- Corollary 4.11, early stopping. No coverage hypothesis is needed here. -/
+/-- Corollary 11, early stopping. No coverage hypothesis is needed here. -/
 theorem positive (n : Nat) : (run s i o n).span → Crossing e i o := by
   intro latched
   obtain ⟨x, y, ix, oy, p⟩ := (invariant s i o n).span.mp latched
   exact ⟨x, y, ix.2, oy.2, p.mono fun _ _ h => h.2.2⟩
 
-/-- Corollary 4.11, complete schedule. The converse uses coverage. -/
+/-- Corollary 11, complete schedule. The converse uses coverage. -/
 theorem complete (n : Nat) (cover : ∀ x, s.col x < n) :
     (run s i o n).span ↔ Crossing e i o := by
   refine ⟨positive s i o n, ?_⟩

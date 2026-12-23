@@ -23,7 +23,7 @@ def direct(case, count):
     n = case.inner**2
     points = {(x, y) for x in range(case.stop) for y in range(
         max(x, isqrt(n-x*x-1)+1), isqrt(case.outer**2-x*x)+1) if member(case, x, y)}
-    jumps = [(x, y) for x in range(-6, 7) for y in range(-6, 7) if 0 < x*x+y*y <= 40]
+    jumps = [(x, y) for x in range(-6, 7) for y in range(-6, 7) if 0 < x*x+y*y <= case.k]
     boundaries = [case.interval(i, count)[0] for i in range(1, count)]
     touches = [{p for p in points if b-6 <= p[0] < b+6} for b in boundaries]
     def best(row):
@@ -43,7 +43,7 @@ def direct(case, count):
                             min(x, x+a) < cut <= max(x, x+a) for cut in boundaries)):
                         remaining.remove(q)
                         queue.append(q)
-            if min(x*x+y*y for x, y in queue) <= n+40+isqrt(160*n):
+            if min(x*x+y*y for x, y in queue) <= n+case.k+isqrt(4*case.k*n):
                 for i, strip in enumerate(touches):
                     if not strip.isdisjoint(queue):
                         farthest[i].extend(queue)
@@ -53,14 +53,16 @@ def direct(case, count):
 
 
 class Cuts(unittest.TestCase):
+    k = 40
+
     @classmethod
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.work = Path(temp.name)
-        cls.binary = build(cls.work, 40)
+        cls.binary = build(cls.work, cls.k)
         cls.geometry = compile_one(HERE/"geometry.cpp", cls.work/"geometry")
-        cls.case = Case(40, 20000, 20013)
+        cls.case = Case(cls.k, 20000, 20013)
         cls.folder, cls.data, cls.index, cls.raw = cls.make(cls.case, 4)
 
     @classmethod
@@ -123,7 +125,7 @@ class Cuts(unittest.TestCase):
             compare(cuts, self.index, dict(merged, farthest=None))
 
     def test_two_cuts_share_a_group(self):
-        case = Case(40, 1, 90)
+        case = Case(self.k, 1, 90)
         _, data, index, _ = self.make(case, 8)
         receipts = unpack(data, case, index["pieces"])
         with self.assertRaisesRegex(ValueError, "spans both strips"):
@@ -162,6 +164,10 @@ class Cuts(unittest.TestCase):
                      raw[:512]+bytes([raw[512]^128])+raw[513:]):
             with self.assertRaises(ValueError):
                 self.read(lzma.compress(data))
+
+
+class Cuts36(Cuts):
+    k = 36
 
 
 if __name__ == "__main__":

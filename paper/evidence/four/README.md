@@ -1,4 +1,4 @@
-# How far can you get in five jumps?
+# Reachability in five jumps
 
 Download [index.html](index.html) and open the file locally. Everything is in it, including the primes. The three pictures below will do if you prefer to work on paper.
 
@@ -12,7 +12,7 @@ For given radii `r` and `R` the green band runs from `r` to `r + 2`, the blue on
 
 **The punch line.** At (17, 42) you are √2053 ≈ 45.31 units from the origin. You have lost nothing at all in moving the circle from 47 to 48. All 34 primes you could get to from the nine starts are still there. Now the blue band starts at 46. It takes just one more *unit of radius* to leave you stranded.
 
-## Can I find the first moat by binary search?
+## Can we find the first moat by binary search?
 
 Open **Move both circles together**. The jump is still two and the width is always twelve. The drawing stays at the same scale. The program starts from every square in the green band, tries every jump and draws a shortest crossing in red. If none exists it shows a path to the farthest prime it could reach.
 
@@ -22,9 +22,9 @@ Open **Move both circles together**. The jump is still two and the width is alwa
 | 36 through 42 | No |
 | 43 through 46 | Yes |
 
-Looking at 35 and 46 alone I might have missed all seven moats in between. Try 36. I still have nine possible starts. They're a different nine. This time the impala can get to 31 primes. At 43 I can get across again, from a group the origin cannot reach.
+Looking at 35 and 46 alone we might have missed all seven moats in between. Try 36. We still have nine possible starts. They're a different nine. This time the impala can get to 31 primes. At 43 we can get across again, from a group the origin cannot reach.
 
-The distinction matters in the large searches too. If I keep the **inner** circle still and move only the outer one, any path through the thicker ring has to cross the thinner one. That is a question on which binary search can work.
+The distinction matters in the large searches too. If we keep the **inner** circle still and move only the outer one, any path through the thicker ring has to cross the thinner one. That is a question on which binary search can work.
 
 ## Check the calculation
 

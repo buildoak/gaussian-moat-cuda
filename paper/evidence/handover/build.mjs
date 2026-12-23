@@ -1,5 +1,5 @@
 // Compile the experiment without dependencies. Recover the twenty
-// bottlenecks independently from the proof and from minimax closure.
+// bottlenecks independently by minimax closure.
 import {survey} from './survey.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -20,12 +20,11 @@ function close(land){
 }
 const left=close(T),right=close(U);
 assert.equal(close(dots)(start,end),three.K);
-const table=read('../../../formal/farm/MeetingPrices.lean').split('def table :')[1].split('private theorem')[0];
-const entries=[...table.matchAll(/\(\((\d+),(\d+)\),\s*(\d+),\s*(\d+)\)/g)].map(m=>m.slice(1).map(Number));
-assert.equal(entries.length,10);
-// The Lean port lists are in spanning tree order. The selector goes upwards.
-entries.sort(([x,y],[a,b])=>y-b||x-a);
-assert.deepEqual(entries,choices.map(c=>[...c.p,c.left.K,c.right.K]));
+assert.deepEqual(choices.map(c=>[...c.p,c.left.K,c.right.K]),[
+  [8600,8657,2,16], [8603,8658,10,16], [8606,8659,10,16],
+  [8600,8663,26,16], [8602,8663,26,16], [8605,8664,26,16],
+  [8602,8667,26,10], [8603,8668,26,10], [8605,8668,26,10], [8600,8669,26,10],
+]);
 for(const c of choices){
   assert.equal(left(start,c.p),c.left.K);
   assert.equal(right(c.p,end),c.right.K);
@@ -47,5 +46,5 @@ const html=read('experiment.html')
 assert(!/\/\* (?:READ|SURVEY) \*\//.test(html));
 if(check)assert.equal(html,read('index.html'),'Rebuild handover/index.html');
 else writeFileSync(url('index.html'),html);
-console.log('10 possible meetings. Both prices for each match minimax closure and the Lean table.');
+console.log('10 possible meetings. Both prices for each match minimax closure and the table.');
 console.log('Changing hands once costs 16 or 26. Three changes bring it down to 10.');

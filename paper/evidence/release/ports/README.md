@@ -1,6 +1,6 @@
-# Can we save six entries?
+# Why a label can occur twice on one face
 
-Here are two actual reports. The first square is the one in Appendix A.5, the other is immediately below it. There are 118 primes in the strip they share, in 22 groups. The two farmers independently number these groups in the same order.
+Here are two actual reports. The first square is the one in the full-size example, the other is immediately below it. There are 118 primes in the strip they share, in 22 groups. The two farmers independently number these groups in the same order.
 
 Now let each farmer use the rest of the land. Several of the 22 groups turn out to be connected. Each farmer has only 16 different labels left on this side. It seems silly to write down the same number twice.
 

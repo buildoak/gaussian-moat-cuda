@@ -1,13 +1,11 @@
-import TileOp.Walk
 import TileOp.Theorem
 import TileOp.Boundary
 
 /-!
 # The K36 calibration at fixed inner radius 80,000,000
 
-A checked crossing supplies one side of the bracket without a campaign
-hypothesis. A complete, faithful negative one unit farther out supplies
-the other side conditionally. All widths in this file are integers.
+All widths in this file are integers. The scan is a mathematical model.
+Its negative is an explicit hypothesis.
 -/
 
 namespace TileOp.Walk
@@ -82,34 +80,13 @@ theorem no_crossing (lo : 15782 ≤ w) (hi : w ≤ 15790)
   rw [Int.natCast_add]
   exact yes
 
-/-- Exact integer-width cut, conditional only on the negative once the
-    crossing at W has been proved. Applies also to widths outside the probe. -/
-theorem integer_cut (lo : 15782 ≤ W) (hi : W ≤ 15789) (yes : Calibration W)
-    (negative : CompleteNegative (W + 1) (by omega)) {v : Nat} (gap : 12 < v) :
-    Calibration v ↔ v ≤ W := by
-  constructor
-  · intro positive
-    apply Nat.le_of_not_gt
-    intro lt
-    exact no_crossing (w := W + 1) (by omega) (by omega) negative
-      (narrower positive (by omega) lt)
-  · exact narrower yes gap
-
-/-- If the detector answer is not assumed, the arithmetic still shows why
-    keeping the *same end point* of the old route is insufficient at 15,783.
-    Another route, or an extension, would have to be checked separately. -/
-theorem calibration_last :
-    normSq (6707371,79734156) - 80015776 ^ 2 = 49881801 ∧
-    80015777 ^ 2 - normSq (6707371,79734156) = 110149752 ∧
-    ¬ SqrtSumLE (80015783 ^ 2) (normSq (6707371,79734156)) 36 := by decide
-
 end TileOp.Walk
 
 /-!
 ## Boundary interval audits
 
 These are additional exact arithmetic checks. They are separate from the
-crossing and threshold theorems. A square norm cannot come from an off-axis
+crossing theorem. A square norm cannot come from an off-axis
 prime. It could come from an axis prime, so we check that case explicitly.
 -/
 
@@ -182,50 +159,5 @@ theorem shell_clean {w : Nat} (lo : 15782 ≤ w) (hi : w ≤ 15790) :
 theorem appendix_clean : Clean 36 73339843 73372611 :=
   square_clean (r := 73339843) (R := 73372611)
     (by decide) (by decide) (by intro h; omega) (by intro h; omega)
-
-theorem edge_clean :
-    Clean 36 66869528 66902296 ∧ Clean 36 66869528 66935064 :=
-  ⟨square_clean (r := 66869528) (R := 66902296)
-    (by decide) (by decide) (by intro h; omega) (by intro h; omega),
-   square_clean (r := 66869528) (R := 66935064)
-    (by decide) (by decide) (by intro h; omega) (by intro h; omega)⟩
-
-/-!
-## The adjacent widths in December
-
-The negative run reports 221,015 columns and 15,450,740 active jobs.
-Its 512 checked tiles are a sample. The optional proof in paths/ counts
-all the jobs geometrically. Neither a matching count nor a passing sample
-establishes what every job returned, so the negative remains a hypothesis.
--/
-
-/-- The arithmetic guards and boundary exclusions for the wider shell
-    do not depend on the outcome of either scan. -/
-theorem adjacent_geometry :
-    (shell 15788 (by decide)).ArithmeticDomain ∧
-    (shell 15788 (by decide)).columns = 221015 ∧
-    Clean 36 80000000 80015788 :=
-  ⟨shell_arithmetic (w := 15788) (by decide) (by decide),
-    shell_columns (w := 15788) (by decide) (by decide),
-    shell_clean (w := 15788) (by decide) (by decide)⟩
-
-/-- Once the path to width 15,787 is in hand, the missing mathematical
-    fact is exactly a faithful complete negative one unit farther out. -/
-theorem last_width_iff (positive : Calibration 15787) :
-    (∀ v : Nat, 12 < v → (Calibration v ↔ v ≤ 15787)) ↔
-      CompleteNegative 15788 (by decide) := by
-  constructor
-  · intro last
-    have no : ¬ Calibration 15788 :=
-      fun h => (by decide : ¬ 15788 ≤ 15787) ((last 15788 (by decide)).mp h)
-    let a := shell 15788 (by decide)
-    have missing : ¬ a.crossing := no
-    have report : a.Reported a.columns false := (a.reported_complete false).mpr
-      ⟨fun f => (Bool.false_ne_true f).elim, fun yes => (missing yes).elim⟩
-    have cols : a.columns = 221015 := adjacent_geometry.2.1
-    rw [cols] at report
-    exact report
-  · intro negative v gap
-    exact integer_cut (W := 15787) (by decide) (by decide) positive negative gap
 
 end TileOp.Walk

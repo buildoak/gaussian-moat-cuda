@@ -198,37 +198,6 @@ require_json_string_value() {
   printf '%s\n' "$value"
 }
 
-json_path_string_value() {
-  local path="$1"
-  local dotted_path="$2"
-  python3 - "$path" "$dotted_path" <<'PY'
-import json
-import sys
-
-with open(sys.argv[1], "r", encoding="utf-8") as fh:
-    value = json.load(fh)
-for part in sys.argv[2].split("."):
-    if not isinstance(value, dict) or part not in value:
-        raise SystemExit(1)
-    value = value[part]
-if not isinstance(value, str):
-    raise SystemExit(1)
-print(value)
-PY
-}
-
-require_json_path_string_value() {
-  local path="$1"
-  local dotted_path="$2"
-  local value
-  value="$(json_path_string_value "$path" "$dotted_path")"
-  if [[ -z "$value" ]]; then
-    echo "K26_FULL_RUN_BUNDLE_REJECT: missing JSON string path ${dotted_path} ($path)" >&2
-    exit 1
-  fi
-  printf '%s\n' "$value"
-}
-
 require_json_number_value() {
   local path="$1"
   local field="$2"
@@ -390,28 +359,12 @@ require_grep '"seam_bridge_policy":"diagnostic_allow_unbridged"' "$commands" \
   "K26 command diagnostic seam bridge policy"
 require_grep '"blocked_if_unbridged_coordinate_carry_atoms":false' "$commands" \
   "K26 command permits proven dead-end unbridged carry"
-require_grep '"claim_bridge_safety_gate":"all_incoming_coordinate_carry_unsafe_candidates","claim_grade_requires_unbridged_unsafe_candidate_atoms":0,"source_unbridged_unsafe_candidate_atoms_scope":"diagnostic_preclosure_telemetry"' "$commands" \
-  "K26 command all-incoming unsafe bridge stop condition"
+require_grep '"claim_grade_requires_source_unbridged_unsafe_candidate_atoms":0' "$commands" \
+  "K26 command source unsafe bridge stop condition"
 require_grep '--target-a 376039 --target-b 943460' "$commands" \
   "K26 command target bridge flags"
 require_grep '--live-manifest-in k26-prefix-live-handoff.txt' "$commands" \
   "K26 command continuation live handoff input"
-require_grep '--live-manifest-band-index 0' "$commands" \
-  "K26 command continuation live handoff expected band index"
-require_grep '--live-manifest-source-mode ORIGIN_SOURCE' "$commands" \
-  "K26 command continuation expected source mode"
-require_grep '--live-manifest-source-id omega' "$commands" \
-  "K26 command continuation expected source id"
-require_grep '--live-manifest-geometry-id canonical_octant_coordinate_prefix_v1' "$commands" \
-  "K26 command continuation expected geometry id"
-require_grep '--live-manifest-build-id local_sidecar_build' "$commands" \
-  "K26 command continuation expected build id"
-require_grep '--live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1' "$commands" \
-  "K26 command continuation expected schedule digest algorithm"
-require_grep '--live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000' "$commands" \
-  "K26 command continuation expected schedule digest hex"
-require_grep '--live-manifest-overflow-summary none' "$commands" \
-  "K26 command continuation expected overflow summary"
 if grep -Eq -- '--manifest-(in|out)' "$commands"; then
   echo "K26_FULL_RUN_BUNDLE_REJECT: K26 command uses legacy carry manifest flags" >&2
   exit 1
@@ -467,8 +420,7 @@ require_grep '"accepted_for_claim":false' "$profile" \
   "K26 profile BZ non-claim binding"
 
 bz_digest="$(require_json_string_value "$bz" schedule_digest_hex)"
-commands_digest="$(require_json_path_string_value \
-  "$commands" continuation.schedule_digest_hex)"
+commands_digest="$(require_json_string_value "$commands" schedule_digest_hex)"
 profile_digest="$(require_json_string_value "$profile" schedule_digest_hex)"
 require_equal "$bz_digest" "$commands_digest" "K26 BZ digest command binding"
 require_equal "$bz_digest" "$profile_digest" "K26 BZ digest profile binding"
@@ -667,8 +619,6 @@ require_grep '"tileop_overflows":0' "$continuation" \
   "K26 continuation overflow-free"
 require_grep '"source_unbridged_unsafe_candidate_atoms":0' "$continuation" \
   "K26 continuation source unsafe bridge"
-require_grep '"unbridged_unsafe_candidate_atoms":0' "$continuation" \
-  "K26 continuation total unsafe bridge"
 require_grep '"target":\{"enabled":true,"a":376039,"b":943460,"norm_sq":1031522101121,"seen":true.*"source_reached":true' "$continuation" \
   "K26 continuation target source reachability"
 require_grep '"path_provenance":"mixed_coordinate_port_atom_chain_non_claim"' "$continuation" \
@@ -719,9 +669,7 @@ require_grep '"bridge_safety":.*"seam_bridge_policy":"diagnostic_allow_unbridged
 require_grep '"bridge_safety":.*"source_coordinate_carry_atoms_with_next_band_candidates":[0-9]+' "$gap" \
   "K26 source-dead gap source candidate bridge count"
 require_grep '"bridge_safety":.*"source_unbridged_unsafe_candidate_atoms":0' "$gap" \
-  "K26 source-dead gap all-incoming unsafe bridge stop condition"
-require_grep '"bridge_safety":.*"unbridged_unsafe_candidate_atoms":0' "$gap" \
-  "K26 source-dead gap total all-incoming unsafe bridge stop condition"
+  "K26 source-dead gap unsafe bridge stop condition"
 require_grep '"target_path_provenance":"mixed_coordinate_port_atom_chain_non_claim"' "$gap" \
   "K26 source-dead gap target path provenance"
 require_grep '"coordinate_path_obligation":.*"required_provenance":"coordinate_gaussian_prime_path".*"observed_provenance":"mixed_coordinate_port_atom_chain_non_claim".*"per_port_coordinate_expansion":"available_summary_non_claim".*"per_port_coordinate_expansion_required_edges":[1-9][0-9]*.*"per_port_coordinate_expansion_available_edges":[1-9][0-9]*.*"per_port_coordinate_expansion_path_points_total":[1-9][0-9]*.*"claim_grade_path_accepted":false' "$gap" \

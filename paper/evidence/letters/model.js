@@ -42,12 +42,14 @@ function fence(tile,f) {
   return {along:f<2?'x':'y', across:f<2?'y':'x',
           at:side*((f<2?tile.j:tile.i)+(f%2))};
 }
-function survey(i,j,r,R) {
+function survey(i,j,r,R,pin=null) {
   const points=[];
   // The end coordinates of the squares and margins are included.
   for(let y=side*j-margin; y<=side*(j+1)+margin; y++) {
     for(let x=side*i-margin; x<=side*(i+1)+margin; x++){
       if (!eligible(x,y,r,R) || !gaussian(x,y)) continue;
+      // A pin forbids one landing on the second board in §7.4.
+      if (pin && x===pin[0] && y===pin[1]) continue;
       const mark = norm(x,y)<=(r+2)**2 ? 1 : norm(x,y)>=(R-2)**2 ? 2 : 0;
       points.push({x,y,mark});
     }
@@ -75,12 +77,12 @@ function survey(i,j,r,R) {
   });
   return {i,j,points,groups,faces,letter};
 }
-function farms(r,R) {
+function farms(r,R,pin=null) {
   if (!Number.isInteger(r) || r<35 || r>46 || !(R===r+12 || (r===35&&R===48)))
     throw new RangeError('choose one of the thirteen small rings');
   const tiles=[];
   for (let i=0; i*side<=R; i++) for (let j=0; j*side<=R; j++)
-    if (active(i,j,r,R)) tiles.push(survey(i,j,r,R));
+    if (active(i,j,r,R)) tiles.push(survey(i,j,r,R,pin));
   return tiles;
 }
 

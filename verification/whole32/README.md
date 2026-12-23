@@ -10,7 +10,7 @@ Give the impala jumps of length at most $\sqrt{32}$. Let it start at zero. Keep 
 
 One.
 
-Did I lose a prime somewhere between two strips of the disk? This is where I like having the third column. $316{,}969 = 563^2$. Go to $563i$ and have a look around.
+Did we lose a prime somewhere between two strips of the disk? This is where we like having the third column. $316{,}969 = 563^2$. Go to $563i$ and have a look around.
 
 The nearest other Gaussian prime in this octant is $3+568i$. Three units to the right, five up. $3^2+5^2=34$. The impala can't get there from $563i$. For exactly the same reason, it can't get **to** $563i$ from anywhere else.
 
@@ -27,9 +27,9 @@ The JSON goes to standard output. The progress log goes to standard error. The t
 
 ## Why count the whole disk?
 
-The [annulus experiment](../../paper/evidence/k32-coverage/README.md) can start at radius 101 and give every possible starting point on the inner collar a chance. That's useful if I want to rule out crossings. Now I want to know how far I can get **from zero** and how many primes I can reach on the way. So this time I start at zero, include the centre of the disk and keep track of the size of every component.
+The [annulus experiment](../../paper/evidence/k32-coverage/README.md) can start at radius 101 and give every possible starting point on the inner collar a chance. That's useful if we want to rule out crossings. Now we want to know how far we can get **from zero** and how many primes we can reach on the way. So this time we start at zero, include the centre of the disk and keep track of the size of every component.
 
-I count one representative with $0\le x\le y$ for each orbit under rotations and reflections. I include the axis and the diagonal. Zero is the starting point and contributes nothing to the prime count. Once the radius is at least six, the entire menu of first jumps in this octant is
+We count one representative with $0\le x\le y$ for each orbit under rotations and reflections. We include the axis and the diagonal. Zero is the starting point and contributes nothing to the prime count. Once the radius is at least six, the entire menu of first jumps in this octant is
 
 $$
 3i,\quad 1+i,\quad 1+2i,\quad 1+4i,\quad 2+3i,\quad 2+5i.
@@ -37,18 +37,18 @@ $$
 
 Each of the other five primes is within one jump of $1+i$. The program follows the component containing $1+i$ and checks that all six first steps end up in it. The edge count is for unordered pairs of distinct primes, excluding jumps from zero.
 
-## What can I throw away?
+## What can we throw away?
 
-At radius 2,823,061 there are 3,129,685,838,517 lattice sites to consider. The entire left edge of the octant is one column. The last column contains just a few sites. For each $x$ I visit the integers
+At radius 2,823,061 there are 3,129,685,838,517 lattice sites to consider. The entire left edge of the octant is one column. The last column contains just a few sites. For each $x$ we visit the integers
 
 $$
 x \le y \le \left\lfloor\sqrt{R^2-x^2}\right\rfloor.
 $$
 
-[The sieve](primes.hpp) gives me the primes in this column, in increasing order of $y$. On the axis I take ordinary primes congruent to 3 modulo 4. Elsewhere I test $x^2+y^2$. A factor table handles norms up to $R$, including $1+i$. For larger norms every composite has a proper prime divisor at most $R$. After removing even norms there are two cases.
+[The sieve](primes.hpp) gives us the primes in this column, in increasing order of $y$. On the axis we take ordinary primes congruent to 3 modulo 4. Elsewhere we test $x^2+y^2$. A factor table handles norms up to $R$, including $1+i$. For larger norms every composite has a proper prime divisor at most $R$. After removing even norms there are two cases.
 
-* For $p\equiv1\pmod4$ I check a root $t^2\equiv-1\pmod p$ and strike the two lines $y\equiv\pm tx\pmod p$.
-* For $p\equiv3\pmod4$ a divisor of the norm must divide both coordinates. I factor $x$ and strike the corresponding multiples of each such $p$.
+* For $p\equiv1\pmod4$ we check a root $t^2\equiv-1\pmod p$ and strike the two lines $y\equiv\pm tx\pmod p$.
+* For $p\equiv3\pmod4$ a divisor of the norm must divide both coordinates. We factor $x$ and strike the corresponding multiples of each such $p$.
 
 [The graph calculation](graph.hpp) joins consecutive points in a column whenever their gap is at most five. If two points farther apart in that list are within jumping distance, all intervening gaps are small enough too. The program counts every edge, including the ones whose endpoints are already connected.
 
@@ -58,9 +58,9 @@ Now try to jump to an earlier column. The horizontal displacement tells us exact
 |---|---:|---:|---:|---:|---:|---:|
 | Largest allowed vertical displacement | 5 | 5 | 4 | 4 | 2 | impossible |
 
-That last entry is what makes the calculation fit. Keep five columns behind the current one. A path can disappear far to the left and come back somewhere else. I can forget the points in the middle of that path **if I remember which points in the five columns are connected**. Each component also carries its population, sum of squared distances, farthest point and the first jumps it contains.
+That last entry is what makes the calculation fit. Keep five columns behind the current one. A path can disappear far to the left and come back somewhere else. We can forget the points in the middle of that path **if we remember which points in the five columns are connected**. Each component also carries its population, sum of squared distances, farthest point and the first jumps it contains.
 
-To run several strips at once I keep the first five columns of each strip that has a left neighbour. I keep the last five if it has a right neighbour. The columns belong to exactly one strip each. At a cut I try all permitted jumps from one side to the other using the same table. A component touching neither open side can be counted and put away for good. That's the entire job of the reducer.
+To run several strips at once we keep the first five columns of each strip that has a left neighbour. We keep the last five if it has a right neighbour. The columns belong to exactly one strip each. At a cut we try all permitted jumps from one side to the other using the same table. A component touching neither open side can be counted and put away for good. That's the entire job of the reducer.
 
 ## A second way to get the third column
 
@@ -89,7 +89,7 @@ Compare that with `sum_norm_sq`, and compare `primes` with the [separate count](
 
 ## The full disk
 
-I asked the GPU to give me two numbers. By the time I had them I had acquired an awful lot of machinery for producing one of them. I wanted to ask the same question of a program which had never heard of a tile.
+To check both GPU totals we counted the disk a second way, with a program that never reads a tile report.
 
 | One octant, radius 2,823,061 | Primes | Sum of squared distances |
 |---|---:|---:|
@@ -98,7 +98,7 @@ I asked the GPU to give me two numbers. By the time I had them I had acquired an
 
 The [four GPU runs](../../paper/evidence/source32/) and the [CPU run](evidence/disk.json) gave the same population, reachable count and last prime, $(1{,}879{,}505,2{,}106{,}442)$. Only the CPU calculated the two sums above. It visited 3,129,685,838,517 lattice points, found 283,113,108,247 edges between primes and finished with 3,489,354,017 components. All six starting primes ended up in one of them.
 
-On 17 December 2026 the scan and first merge took 7,720.54 seconds on an Apple M4 Pro with four workers under a shared load. A second merge took 12.35 seconds. This is a cross-check. Both machines were doing different jobs and they ran with different timing arrangements. I wouldn't use these times to estimate the speed of a GPU relative to a CPU.
+On 17 December 2026 the scan and first merge took 7,720.54 seconds on an Apple M4 Pro with four workers under a shared load. A second merge took 12.35 seconds. This is a cross-check. Both machines were doing different jobs and they ran with different timing arrangements. We wouldn't use these times to estimate the speed of a GPU relative to a CPU.
 
 The [record](evidence/) includes the executable hashes from Apple Clang 17, the strip plan, event streams from the two merges, the original result and a checksum for each strip. The `DIAGNOSTIC_NON_CLAIM` label on the result is intentional. Whether the code produced the correct groups and weights is a separate question from whether the conclusion follows from those groups and weights.
 
@@ -115,7 +115,7 @@ To join the original strips with your own compiler, unpack the supplementary arc
 
 ### Put the cuts on the table all at once
 
-When I process the strips in order I have to keep deciding which pieces of the graph I can throw away. Did I throw something away too early? Once we have finished the 64 strips we can afford to keep **all** their cuts. A [second reader](check_cuts.cpp) uses the same SHA-256 helper and its own decoder and graph search.
+When we process the strips in order we have to keep deciding which pieces of the graph we can throw away. Did we throw something away too early? Once we have finished the 64 strips we can afford to keep **all** their cuts. A [second reader](check_cuts.cpp) uses the same SHA-256 helper and its own decoder and graph search.
 
 ```sh
 c++ -std=c++20 -O2 -DNDEBUG -Wall -Wextra -Werror check_cuts.cpp -o "$out/check_cuts"
@@ -147,7 +147,7 @@ If interrupted, repeat the scan line with `--resume` and fresh log names. Keep t
 
 [Each checkpoint](receipt.hpp) carries a source digest, strip identity, totals, every point on the open cuts with its component label, and the remaining weight of those components. The merger checks a SHA-256 trailer, regenerates the cut columns, tests all mandatory connections on the cuts and checks population and sum balances. It trusts the interior work. To repeat that work, run the scan in a new directory. Try a different number of strips. The JSON should be identical. The only code shared with the [annulus check](../direct-annulus/) is its SHA-256 helper.
 
-## When can I stop?
+## When can we stop?
 
 Let $M$ be the largest squared distance reached in the disk. If $\sqrt M+\sqrt{32}<R$, even a jump straight outwards falls short. Suppose a path could leave the disk. Look at its first jump out. Where could the impala have stood to make that jump?
 

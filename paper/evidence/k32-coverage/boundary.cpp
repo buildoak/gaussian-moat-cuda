@@ -1,4 +1,4 @@
-// Direct segmented checks of short intervals. In each build the first
+// Direct segmented checks of short intervals. The first
 // interval runs from the reported maximum to one jump beyond it.
 #include <algorithm>
 #include <cmath>
@@ -15,15 +15,9 @@ int main() {
   Count r{};
   while (std::cin >> r.n >> r.one >> r.three >> r.axis >> r.oct)
     rows.push_back(r);
-#ifdef LARGE_DISK
-  if (rows.size() != 3 || rows[2].n != 24289458ULL * 24289458) return 2;
-  constexpr U bound = 24300000, K = 34, peak = 3587889ULL * 3587889 + 24023000ULL * 24023000;
-  const std::vector<std::pair<int, int>> jobs = {{0,1},{1,2}};
-#else
   if (rows.size() != 11) return 2;
   constexpr U bound = 2900000, K = 32, peak = 2106442ULL * 2106442 + 1879505ULL * 1879505;
   const std::vector<std::pair<int, int>> jobs = {{1,2},{3,7},{4,8},{5,9},{6,10}};
-#endif
   constexpr U block = 1024 * 1024;
   std::vector<bool> prime(bound + 1, true);
   prime[0] = prime[1] = false;

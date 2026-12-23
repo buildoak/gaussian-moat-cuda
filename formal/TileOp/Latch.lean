@@ -1,9 +1,9 @@
 import TileOp.Letters
 
 /-!
-# How many of these letters do I need?
+# Which reports suffice to establish a crossing?
 
-At K = 4, r = 35, R = 47 and S = 5 there are 28 tiles. Hand me
+At K = 4, r = 35, R = 47 and S = 5 there are 28 tiles. Take
 *any* subset of their correct reports. There are exactly two minimal
 sets which connect the two marks by matching face slots. Write
 
@@ -11,7 +11,7 @@ sets which connect the two marks by matching face slots. Write
       D   B          row 6
       2   3          columns
 
-I need A and either B or both C and D. In column order the latch is
+We need A and either B or both C and D. In column order the latch is
 clear through column 2 and set on completing column 3 (counting from
 zero). Failure to find a crossing in a subset says nothing by itself
 about the whole annulus.
@@ -33,7 +33,7 @@ def D : narrow.Tile :=
 
 abbrev LettersIn := narrow.Tile → Prop
 
-/-- Decode only the given letters. A vertex is a label that actually
+/-- Decode only the given reports. A vertex is a label that actually
     occurs on a face in one of these reports. -/
 def Won (U : LettersIn) (w : narrow.Tile → Packet.Wire) : Prop :=
   Crossing (fun x y : {x : narrow.Entry w // U x.tile} => narrow.matched w x.val y.val)

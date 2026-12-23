@@ -1,0 +1,29 @@
+{
+  "contacts": {
+    "15631": 10,
+    "15632": 7,
+    "15633": 5,
+    "15634": 3,
+    "15635": 2,
+    "15636": 1,
+    "15637": 0
+  },
+  "vertices": 1131609,
+  "inner_sites": 152,
+  "outer_sites": 1,
+  "start_x_range": [
+    45899433,
+    45901019
+  ],
+  "total_jumps": 1523558,
+  "min_jumps": 9916,
+  "max_jumps": 10221,
+  "walk_sha256": "cdc1a0c161fde3efea4b03a2cfc47c041906a063ff22908bd911fdb02183fced",
+  "site_sha256": "a4a96723ea680d8552dc269a365ea25259f9e1d58375213a99316126d5c365ee",
+  "endpoint": [
+    45917485,
+    65529274
+  ],
+  "last_width": 15636,
+  "joined_from": 1818
+}

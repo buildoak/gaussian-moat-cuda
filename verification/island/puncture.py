@@ -124,7 +124,7 @@ def run(out: Path, lean: Path | None):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("--save", type=Path, help="fresh directory for the checker and both drawings")
-    cli.add_argument("--lean", type=Path, help="also try the compiled formal/island checker")
+    cli.add_argument("--lean", type=Path, help="also try the historical compiled Lean island checker")
     args = cli.parse_args()
     if args.save:
         args.save.mkdir()

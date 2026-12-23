@@ -3,28 +3,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Four ports on each side. Can I get across?</title>
+<title>Matching ports after shifting a tile</title>
 <style>
 *{box-sizing:border-box}
-:root{color:#153340;font:16px/1.45 system-ui,sans-serif;background:white}
+:root{color:#111111;font:16px/1.45 system-ui,sans-serif;background:white}
 body,p,h1{margin:0}
 main{max-width:1010px;margin:auto;padding:.9rem}
 h1{font:normal 1.65rem/1.15 Georgia,serif;letter-spacing:-.02em;margin:0 0 .4rem}
 nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 .6rem}
-button{color:inherit;background:#fff;font:600 .92rem/1.35 system-ui,sans-serif;min-height:44px;cursor:pointer;border:1px solid #8fa6a8;padding:.5rem .82rem;border-radius:4px}
-button:hover{background:#e8f1ed}
-button[aria-pressed=true]{color:white;background:#175453;border-color:#175453}
-:focus-visible{outline:3px solid #a33920;outline-offset:3px}
+button{color:inherit;background:#fff;font:600 .92rem/1.35 system-ui,sans-serif;min-height:44px;cursor:pointer;border:1px solid #787878;padding:.5rem .82rem;border-radius:4px}
+button:hover{background:#E7EBEF}
+button[aria-pressed=true]{color:white;background:#315978;border-color:#315978}
+:focus-visible{outline:3px solid #1D1D1D;outline-offset:3px}
 button:last-child{margin-left:auto}
 #views{display:grid;grid-template-columns:655fr 424fr;gap:.8rem;margin:.8rem 0 .4rem}
-#views>div+div{border-left:1px solid #b5c9cf;padding-left:.6rem}
+#views>div+div{border-left:1px solid #CCCCCC;padding-left:.6rem}
 svg{display:block;width:100%;height:auto}
 [hidden]{display:none!important}
-output{display:block;padding:.75rem .9rem;background:#edf4f1;border-left:3px solid #006555}
-output[data-yes]{background:#fbefe7;border-color:#a33920}
+output{display:block;padding:.75rem .9rem;background:#E7EBEF;border-left:3px solid #111111}
+output[data-yes]{background:#F5F5F5;border-color:#1D1D1D}
 output strong{display:block;margin-bottom:.23em}
 details{margin:1rem 0 .2rem;font-size:.94rem}
-summary{cursor:pointer;color:#006555;font-weight:600;min-height:36px}
+summary{cursor:pointer;color:#111111;font-weight:600;min-height:36px}
 details p{margin:.5rem 0}
 #ports{line-height:1.75;font-variant-numeric:tabular-nums}
 @media(max-width:685px){
@@ -34,12 +34,12 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:.34rem}
 button{padding:.44rem .21rem;font-size:.88rem}
 button:last-child{margin-left:0}
 #views{display:block}
-#views>div+div{margin:.6rem auto 0;padding:.7rem 0 0;border:0;border-top:1px solid #b5c9cf;max-width:21rem}
+#views>div+div{margin:.6rem auto 0;padding:.7rem 0 0;border:0;border-top:1px solid #CCCCCC;max-width:21rem}
 }
 </style>
 <main>
-<h1>Four ports on each side. Can I get across?</h1>
-<p>Jump up to two. Start between radii 35 and 37. Finish between 46 and 48. Lift the left farm by one unit. Watch the two lists, especially number three.</p>
+<h1>Matching ports after shifting a tile</h1>
+<p>Jump up to two. Start between radii 35 and 37. Finish between 46 and 48. Lift the left tile by one unit. Watch the two lists, especially number three.</p>
 <noscript><!--STILL--><p>We matched D to C. That would tell us we could cross. They have no prime in common.</p></noscript>
 <section id="live" hidden>
 <nav aria-label="Change the alignment or the matching rule">
@@ -52,10 +52,10 @@ button:last-child{margin-left:0}
 <div id="views"><div id="plot"></div><div id="lists"></div></div>
 <details>
 <summary>Show me the dots and the actual lists</summary>
-<p>Read from the bottom. A to E name groups on the fence for the drawing. Each farmer writes down his own group numbers. An entry is filled if its group gets to the start or the finish.</p>
+<p>Read from the bottom. A to E label the ports in the drawing. Each tile records its own local group numbers. An entry is filled if its group gets to the start or the finish.</p>
 <div id="ports"></div>
 <p id="printed"></p>
-<p>Draw every possible jump between the 71 primes in our eighth of the ring. From nine starts we can visit 34 primes. None reaches the finish. Sliding a square can change who sees a dot. It cannot change whether the dot is there.</p>
+<p>Draw every possible jump between the 71 primes in our eighth of the ring. From nine starts we can visit 34 primes. None reaches the finish. Sliding a tile changes which primes its halo contains. The primes themselves stay put.</p>
 </details>
 </section>
 </main>
@@ -71,9 +71,9 @@ function draw(){
   const start=z.left.entries.find(v=>v.i).number;
   const finish=z.right.entries.find(v=>v.o).number;
   out.toggleAttribute('data-yes',z.inferred);
-  out.firstElementChild.textContent=z.inferred?'A crossing? We made it up.':'These two reports give no crossing.';
+  out.firstElementChild.textContent=z.inferred?'A false crossing.':'These two reports give no crossing.';
   out.lastElementChild.textContent=z.inferred?
-    'The left farmer gets to D. The right farmer can leave from C. Both of them wrote their answers in position three. Try matching by the dots, or lift the right farm as well.':
+    'The inner collar reaches D on the left. Port C reaches the outer collar on the right. Both are in position three. Try matching by the primes, or lift the right tile as well.':
     m&&l!==r?'B, C and D have partners. A and E do not. We have to send extra information to do this.':
     l!==r?'All four matches are wrong. Here the start and finish happen to miss each other.':
     'The start reaches position '+start+' on the left. Position '+finish+' on the right reaches the finish.';

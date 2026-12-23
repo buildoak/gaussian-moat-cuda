@@ -61,8 +61,7 @@ add_library(campaign_cuda STATIC
 )
 
 # The ordinary 256-byte wire stays unchanged. The diagnostic builds a
-# second record stream. Enable it with --source32 or --source34,
-# matching the squared jump limit of the build.
+# second record stream and is dormant until --source32 is requested.
 if(SOURCE32)
   target_sources(campaign_cuda PRIVATE src/source32.cu)
   target_compile_definitions(campaign_cuda PUBLIC SOURCE32=1)
@@ -152,8 +151,6 @@ target_compile_definitions(campaign_main_cuda
 )
 
 add_library(cuda_lb_source_static_reach STATIC
-  ../lb-source-propagation/src/detector_band_handoff.cpp
-  ../lb-source-propagation/src/diagnostic_telemetry.cpp
   ../lb-source-propagation/src/source_propagation.cpp
   ../lb-source-propagation/src/tileop_port_stream.cpp
   ../lb-source-propagation/src/tileop_static_reach.cpp
@@ -207,6 +204,15 @@ target_compile_definitions(cuda_golden_dump
 )
 
 enable_testing()
+
+add_executable(test_sample_rank tests/test_sample_rank.cpp)
+target_include_directories(test_sample_rank PRIVATE include)
+add_test(NAME test_sample_rank COMMAND test_sample_rank)
+find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME test_integer_bz
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_integer_bz.py)
+endif()
 
 add_library(k3k4_parity_support STATIC
   tests/support/k3k4_parity_support.cpp
@@ -309,7 +315,7 @@ add_test(NAME campaign_main_cuda_small_octant_snapshot
     --r-inner 100
     --r-outer 500
     --region full-octant
-    --snapshot-out /tmp/campaign_main_cuda_small_octant.bin
+    --snapshot-out "${CMAKE_CURRENT_BINARY_DIR}/campaign_main_cuda_small_octant.bin"
     --chunk-size 64)
 
 add_executable(test_k1_overflow_spanning

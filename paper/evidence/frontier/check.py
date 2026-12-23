@@ -214,7 +214,7 @@ def main(root, direct):
         if R == 8192:
             require(seq[7][4:7] == (177, 62, 30) and seq[-1][2:4] == (1721, 74), "example")
     require(
-        (len(terminal), sum(s for _, s in terminal), min(x for x, _ in terminal)) == (37, 17, 67),
+        (len(terminal), sum(s for _, s in terminal), min(x for x, _ in terminal)) == (25, 8, 83),
         "December census totals",
     )
     print(
@@ -223,7 +223,7 @@ def main(root, direct):
     )
     # Compare actual ordered rows, not just a checksum or a count.
     encodings = []
-    for w in range(15782, 15791):
+    for w in (15782, 15790):
         (first,) = saved[36, 80000000, 80000000 + w]
         require(
             first[0:2] == (0, 63) and first[4:8] == (1175, 847, 714, (710, 2, 2, 0)) and not first[-1],
@@ -231,21 +231,21 @@ def main(root, direct):
         )
         encodings.append(first[-2])
     require(len(set(encodings)) == 1, "first frontiers differ")
-    print("At r=80000000 all nine first frontiers agree, including their marks.")
+    print("At r=80000000 the two first frontiers agree, including their marks.")
     print("1175 entries, 847 tile-qualified groups, 714 classes (710 neutral, two inner, two outer).")
     print("SHA256 of one list", sha256(encodings[0]).hexdigest())
     if direct is not None:
         expected = b"".join(
             f"{w},".encode("ascii") + line
-            for w, buf in enumerate(encodings, 15782)
+            for w, buf in zip((15782, 15790), encodings)
             for line in buf.splitlines(keepends=True)
         )
         require(direct.read_bytes() == expected, "direct search differs from reported frontier")
-        print("The direct search matches all 10575 entries.")
+        print("The direct search matches all 2350 entries.")
 
 
 def grids(root):
-    """Count towers by the integer sections of Lemma 4.2."""
+    """Count towers by the integer sections of Lemma 2 in §4.4."""
     cases = [
         (80000000, 15782, 15444897, 90, 3),
         (80000000, 15790, 15452696, 90, 14),

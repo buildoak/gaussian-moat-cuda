@@ -1,11 +1,11 @@
 import TileOp.Theorem
 
 /-!
-# Tile @TILE@ (§A.5)
+# Tile @TILE@
 
 The arrays below are proposed data. Each site index starts at zero.
 Each face has its own port numbers starting at one. Zero means absence.
-A root is a site index. A label is the number put in the letter.
+A root is a site index. A label is the number put in the report.
 
 The two devices gave the same answer. Which parts can we check without
 trusting either one?

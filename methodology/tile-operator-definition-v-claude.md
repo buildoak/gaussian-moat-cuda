@@ -6,15 +6,15 @@
 
 ## Motivation
 
-Give me a square somewhere near radius 855 million. Before I tell you where the walk starts, what can you find out about this square?
+Can we compute the connections through a square before we know where a walk enters it? Look a little beyond its four sides. In this enlarged square, restricted to the region under study, we can find all the Gaussian primes, join every pair within one jump and work out which contacts on its sides lead to one another. We can also mark the groups that touch either radial collar of the annulus. We can do all of this for the next square at the same time.
 
-Quite a lot. Look a little beyond its four sides. Within this enlarged square we can find all the Gaussian primes, join every pair within one jump, and work out which contacts on its sides lead to one another. We can also mark the groups that touch either radial collar of the annulus we are testing. We can do all of this for the next square at the same time.
+A **tile operator** (TileOp) turns that calculation into a report. Align the squares so that the enlarged regions of two side neighbours share exactly the same strip. Each can independently number the connected groups *within the strip*. The third such group then means the same thing on both sides of the fence. One square may connect it to the fifth by a detour through its interior. Its neighbour may see no such connection. That difference is what we want to keep.
 
-A **tile operator** (TileOp) turns that calculation into a report. Align the squares so two neighbours have exactly the same strip of land in common. Each can independently number the connected groups *within the strip*. The third such group then means the same thing on both sides of the fence. One square may connect it to the fifth by a detour through its interior. Its neighbour may see no such connection. That difference is what we want to keep.
+The question here is **whether any path crosses a specified annulus**. A crossing can belong to a component unreachable from zero. A valid complete negative under the conditions below gives a strict upper bound on how far a walk from zero can get.
 
-In the CUDA implementation a thread block works on a tile at each stage. The host joins the reports a column at a time. For the large K40 scan there were 2,689,814,835 reports of 256 bytes each. We can discard the old columns as we go, provided we remember how their surviving contacts are connected.
+**Reading the proof.** The numbering here is local to these notes. [Paper §4](../paper/editions/04-correctness.md) gives the assumptions in §4.2, passes from ports to the host graph in §§4.3–4.5 and proves the column scan and origin bound in §§4.6–4.7. For the separate count at $K=32$, see [who counts a shared prime](source32.md).
 
-The question here is **whether any path crosses a specified annulus**. A crossing can exist in a component entirely unreachable from zero. A complete negative under the conditions below gives a strict upper bound on how far a walk from zero can get. The [paper](../paper/main-appendix/paper.pdf) develops this distinction from the first jump, with a worked example in §1.4. The [Lean development](../formal/) checks the mathematics. This document gives the implementation definitions and proof obligations.
+Start in Lean with [`Annulus.exact_verdict`](../formal/TileOp/Theorem.lean). It concerns mathematical reports. [Read.lean](../formal/Read.lean) and the [proof guide](../formal/README.md) trace the additional hypotheses for packed reports and a recorded answer. The proof does not verify a GPU execution.
 
 ## Definitions
 
@@ -54,22 +54,17 @@ Proof: if u, v ∈ S, then u and v lie in the same connected component of G_loca
 - To a finite collection {P_1, ..., P_n} of single local connectivity groups:
     ufs_global({P_1, ..., P_n}) := { ufs_global(P_1), ..., ufs_global(P_n) }   (a set of scalars).
 
-We then define **Process P** - P(I) and P(O) for sets I and O as P(I) = {P^I_1, P^I_2, ..., P^I_a} and P(O) = {P^O_1, P^O_2, ...., P^O_b}
-0) each element of P(I) is a non empty set of gaussian primes
-1) no gaussian primes are lost - each of the element from I belongs to at least one element of the P(I).
-2) set of all vertices of all elements of P(I) is equal to I - there are no additional gaussian primes
-3) Each element `P^I_j` of P(I) is a *single local connectivity group* per the strengthened definition above: with `G_local` taken to satisfy `V(G_local) = P^I_j`, the set `P^I_j` is exactly the vertex set of one connected component of `G_local` (equivalently, `G_local` is connected). By the Fact, this allows `ufs_global(P^I_j)` to be well-defined as a single scalar.
-4*) Note: there is no strict requirement for a single gaussian prime to be in a single element of P(I) - there could be several elements of P(I) containing one gaussian prime
-5*) Note: there is no strict rule for preserving all edges of the G_I - graph over the elements of set I - some of the edges could be lost.
-_Points 1 to 5 apply to both P(I) and P(O)_
+**Process P.** Write P(I) = {P^I_1, ..., P^I_a} for a collection of nonempty sets with the following properties. The same conditions define P(O).
 
+1. Every vertex of I belongs to at least one set in P(I).
+2. Every vertex of each such set belongs to I.
+3. Each set is the vertex set of a connected subgraph of G_full. In particular, it is one local group for that subgraph and has a common global label.
 
-**Lemma 1**
-I ~ O is equivalent (both ways) to existance of same scalar in ufs_global(I) and ufs_global(O)
-1) I ~ O means exist element n that belongs to both ufs_global(I) and ufs_global(O)
-2) I !~ O means intersection of set ufs_global(I) with ufs_global(O) is empty (no same scalars exist)
-3) existance of element n belonning to both ufs_global(I) and ufs_global(O) - non empty intersections - guarantees I~O
-4) empty ufs_global(I), ufs_global(O) intersection guarantees I!~O
+Different sets may overlap. We need not retain every edge of the graph induced by I. A group has a scalar label when treated as one group and a singleton set of labels when treated as a set of vertices.
+
+**Lemma 1.** I ~ O iff ufs_global(I) ∩ ufs_global(O) ≠ ∅.
+
+Proof. A common label gives vertices of I and O in the same component. Conversely, the endpoints of any path from I to O have the same label. ∎
 
 **Lemma 2.** I ~ O over G_full is equivalent (both ways) to existence of a common scalar in ufs_global(P(I)) and ufs_global(P(O)).
 
@@ -79,23 +74,14 @@ Proof: we show ufs_global(P(I)) = ufs_global(I) as sets of scalars; by symmetry 
 
 (⊇) Take s ∈ ufs_global(I). Then s = ufs_global(u) for some u ∈ I. By Process P condition 1, u ∈ P^I_j for some j. Since all elements of P^I_j share one ufs_global value (Fact), s = ufs_global(u) = ufs_global(P^I_j) ∈ ufs_global(P(I)).
 
-Hence ufs_global(P(I)) = ufs_global(I), and by symmetry ufs_global(P(O)) = ufs_global(O). Applying Lemma 1:
-1) I ~ O iff ufs_global(I) ∩ ufs_global(O) ≠ ∅ iff ufs_global(P(I)) ∩ ufs_global(P(O)) ≠ ∅.
-2) I !~ O iff that intersection is empty.
-3) A common element of ufs_global(P(I)) and ufs_global(P(O)) guarantees I ~ O.
-4) Empty intersection guarantees I !~ O. ∎
-
-
-Lemma 1 and Lemma 2 in combination mean that by showing that ufs_global(P(I)) has empty intersection with ufs_global(P(O)) we can guarantee that sets I and O are disconnected - in other words that no path exists between any gaussian prime of set I to set O.
-
-We will use this logic in order to show the soundness and completeness of the Tile Operator Connectivity Pipeline.
+Hence ufs_global(P(I)) = ufs_global(I), and by symmetry ufs_global(P(O)) = ufs_global(O). Apply Lemma 1. ∎
 
 ---
 ## Tile Operator
 
 ### Tile
 
-A tile T is defined by origin (tₓ, tᵧ) ∈ Z² and three parameters:
+Fix positive integers K and S. A tile T has lower-left corner (tₓ, tᵧ) ∈ Z² and the following geometry.
 
 | Parameter | Symbol | Role |
 |-----------|--------|------|
@@ -103,16 +89,16 @@ A tile T is defined by origin (tₓ, tᵧ) ∈ Z² and three parameters:
 | Collar | C = ⌊√K⌋ | Extension beyond tile proper on all four sides |
 | Halo | — | Full processing domain: tile proper + collar = (S + 1 + 2C)² lattice points |
 
-**Boundary sharing (by design).** Tile proper regions are CLOSED intervals [tₓ, tₓ + S] × [tᵧ, tᵧ + S], so two face-adjacent tiles share a full row (or column) of S+1 lattice points along their common boundary line; at a shared corner, up to four tiles share one lattice point. A prime sitting exactly on this shared boundary is a lattice point of *every* adjacent tile's proper region and is counted in all of them — this is intentional. Lemma 6 (Tile coverage) only asserts each prime lies in *some* active tile's proper; all downstream lemmas are likewise agnostic to which tile "owns" a boundary prime.
+**Boundary sharing (by design).** Tile proper regions are CLOSED intervals [tₓ, tₓ + S] × [tᵧ, tᵧ + S], so two face-adjacent tiles share a full row (or column) of S+1 lattice points along their common boundary line; at a shared corner, up to four tiles share one lattice point. If that point is prime, every adjacent tile uses it for connectivity. Counting primes requires a separate ownership rule, as in [the K32 calculation](source32.md).
 
-**Collar sufficiency.** C = ⌊√K⌋ is the tight collar width. For any edge {p, q} ∈ E, the per-axis offset satisfies |Δ| ≤ C: if |Δ| ≥ C + 1, then Δ² ≥ (⌊√K⌋ + 1)² > K, contradicting ‖p − q‖² ≤ K.
+**Collar sufficiency.** C = ⌊√K⌋ bounds each coordinate of every permitted integer displacement. For any edge {p, q} ∈ E, the per-axis offset satisfies |Δ| ≤ C: if |Δ| ≥ C + 1, then Δ² ≥ (⌊√K⌋ + 1)² > K, contradicting ‖p − q‖² ≤ K.
 
-**Edge completeness.** If p lies in any tile's proper region, every neighbor q (with ‖p − q‖² ≤ K) lies within that tile's halo. Both endpoints of every edge survive in at least one tile's local graph.
+**Edge completeness.** If p lies in a tile's proper region, every neighbour q (with ‖p − q‖² ≤ K) lies within its halo. Lemma 6 supplies such a tile for each prime in the annular grid.
 
-**Face-to-face connections** - under the snapped grid constraint - two tiles can be connected only via sharing full face with each other.
+**Face-to-face connections.** The report graph joins side neighbours across a full shared face. Halos can also meet at a corner. Lemma 8 routes these contacts through a common side neighbour.
 
 
-Each tile has four faces at the edges of its proper region — the interfaces through which tiles communicate.
+Each tile has four faces at the edges of its proper region — the interfaces the host uses to join reports. Face names I and O denote bottom and top. They do not determine membership in the radial sets I and O.
 
 **Coordinate convention.** Tile-relative coordinates: col = x − tₓ (horizontal), row = y − tᵧ (vertical). Row 0 is the bottom edge (face I), row S is the top edge (face O).
 
@@ -123,7 +109,7 @@ Each tile has four faces at the edges of its proper region — the interfaces th
 | **face_L** (left) | col = 0 | h = row | col ∈ [−C, C] |
 | **face_R** (right) | col = S | h = row | col ∈ [S−C, S+C] |
 
-A **face prime** of tile T on face f is a Gaussian prime p ∈ V(G_full) ∩ halo(T) within perpendicular distance C of f's boundary line. Face primes have no along-face restriction beyond the halo — a prime in a corner of the halo (outside T's proper region in both axes) is a face prime of both adjacent faces of T simultaneously.
+A **face prime** of tile T on face f is a Gaussian prime p ∈ V(G_full) ∩ halo(T) within perpendicular distance C of f's boundary line. Face primes have no along-face restriction beyond the halo — a prime in a corner of the halo (outside T's proper region in both axes) belongs to both adjacent faces of T.
 
 The **set of face primes** of a face f is denoted face_f_primes — the full perpendicular-C strip of face f, clipped to V(G_full) ∩ halo(T). We write face_I_primes, face_O_primes, face_L_primes, face_R_primes for the four faces of T. Equivalently: face_f_primes = { p ∈ V(G_full) ∩ halo(T) : p is within perpendicular distance C of f's boundary line }.
 
@@ -147,17 +133,16 @@ G_facestrip_f and the enumeration rule depend only on the physical face-prime st
 
 **Lemma 3.** For each face f of tile T, Ports(face_f_primes) is a valid Process P decomposition of face_f_primes (taking face_f_primes in the role of I).
 
-Proof: Ports are the ufs_local(·; G_facestrip_f) equivalence classes on face_f_primes — non-empty by definition, partitioning face_f_primes by construction (conditions 0–2), each a single local connectivity group of G_facestrip_f ⊆ G_full (condition 3). Ports on a single face are disjoint (stronger than 4* requires), and G_facestrip_f drops G_full edges with one endpoint outside face_f_primes (permitted by 5*). ∎
+Proof. Each port is a nonempty connected component of the face graph. Its induced subgraph witnesses condition 3. The ports partition the face primes, giving conditions 1 and 2. An empty strip gives an empty list. ∎
 
 
-[NOTE] - claim about being connected over G_full seems like too broad here - inspect how exactly this one is used - maybe there is a beautoful edge of simplification
 **Corollary (Lemma 3 + Lemma 2) — port-level face connectivity.** For any single tile T and any two faces A, B of T (possibly A = B):
 
     face_A_primes ~ face_B_primes over G_full  ⟺  ufs_global(Ports(face_A_primes)) ∩ ufs_global(Ports(face_B_primes)) ≠ ∅.
 
 Proof: by Lemma 3, `Ports(face_A_primes)` and `Ports(face_B_primes)` are valid Process P decompositions of `face_A_primes` and `face_B_primes`. Apply Lemma 2 with `I := face_A_primes`, `P(I) := Ports(face_A_primes)`, and similarly for B. ∎
 
-This is the single-tile port-level analogue of Lemma 1; Theorem 9 below extends it to the N-tile port graph.
+This equivalence uses global labels. The tile alone knows only local connectivity. Theorem 9 recovers the global comparison from the assembled reports.
 
 **Lemma 4.**
 
@@ -196,14 +181,11 @@ Let T be an arbitrary tile. Let **G_tile** be the graph induced from G_full on T
 
 4) Emit
        TileOp_T = { face_I_groups, face_O_groups, face_L_groups, face_R_groups },
-   four ordered sets where position k in face_f_groups holds the G_tile-UF label of port k on face f.
+   four lists, allowing repeated labels, where position k in face_f_groups holds the G_tile-UF label of port k on face f.
 
-**Lemma 5:**
-u and v are 2 arbitrary gaussian primes from sets of face primes of Tile T -- u belongs to face_A_primes, v belongs to face_B_primes; face_A_primes and face_B_primes could be the same sets. port_u - is a port containing prime u, port_v is a port containing prime v;
+**Lemma 5.** Let u and v be face primes of T. Choose any two ports port_u and port_v of T containing u and v respectively. The two faces or even the ports may coincide. Then
 
-u~v over the G_tile is equivalent (both ways) to ufs_local(port_u) = ufs_local(port_v), where G_local = G_tile
-
-(port_u could be equal to port_v - then it's true by the port definition)
+    u ~ v over G_tile  ⟺  ufs_local(port_u; G_tile) = ufs_local(port_v; G_tile).
 
 Proof: by step 3 of the Tile Operator Creation Process, ufs_local(port_p; G_tile) = ufs_local(w; G_tile) for every w ∈ port_p — well-defined because port_p is a single G_facestrip_f-component and G_facestrip_f ⊆ G_tile. Hence ufs_local(port_u; G_tile) = ufs_local(u; G_tile) and ufs_local(port_v; G_tile) = ufs_local(v; G_tile). The claim follows: u ~ v over G_tile iff ufs_local(u; G_tile) = ufs_local(v; G_tile) iff ufs_local(port_u; G_tile) = ufs_local(port_v; G_tile). ∎
 
@@ -217,15 +199,15 @@ For Tile T with TileOp_T = {face_I_groups, face_O_groups, face_L_groups, face_R_
 - V(G_ports_T) := set of ports of Tile T. Each port is denoted (f, p) — f ∈ {I, O, L, R} is the face the port belongs to and p is its ordinal position in the TileOp_T ordered set for that face.
 - E(G_ports_T) := { {(f, p), (f', p')} : (f, p) ≠ (f', p'), face_f_groups[p] = face_f'_groups[p'] }.
 
-Two ports are connected in G_ports_T iff they have the same group number in TileOp_T. The connected components of G_ports_T correspond exactly to the distinct group numbers in TileOp_T.
+Two ports are connected in G_ports_T iff they have the same group number in TileOp_T. The connected components of G_ports_T correspond exactly to the distinct group numbers referenced by ports.
 
-By Lemma 5, {(f, p), (f', p')} ∈ E(G_ports_T) iff port_{f,p} ~ port_{f',p'} over G_tile — port-graph edges encode within-tile connectivity at the port level.
+For distinct port vertices, by Lemma 5, {(f, p), (f', p')} ∈ E(G_ports_T) iff port_{f,p} ~ port_{f',p'} over G_tile — port-graph edges encode within-tile connectivity at the port level.
 
 **Corollary of Lemma 5 — a prime's component in G_ports_T is well-defined.**
 
 If a Gaussian prime w is a face prime of Tile T on multiple faces (e.g., a corner prime sitting on both face_R and face_O simultaneously), all ports of Tile T containing w lie in the same connected component of G_ports_T.
 
-Proof: apply Lemma 5 with u = v = w. Since w ~ w over G_tile trivially, any two ports containing w satisfy ufs_local(port_1) = ufs_local(port_2) — same group in TileOp_T — hence these ports share an edge in G_ports_T (by the definition of E(G_ports_T)), and therefore sit in the same connected component. ∎
+Proof. All such ports have the halo label of w by Lemma 5. Distinct ports with this label share an edge. ∎
 
 **Stitched port graph.**
 
@@ -284,7 +266,13 @@ TileOp_AS and TileOp_BS are the result of applying stitching to initial TileOp_A
 
 ### Tower tiling on the annular octant
 
-**Region R (octant-annulus).** Let R_inner² and R_outer² be integers with 0 < R_inner² < R_outer². Define:
+**Assumptions for the crossing test.** As in [§4.2](../paper/editions/04-correctness.md), take positive integers K, S, R_inner and R_outer with
+
+    C = ⌊√K⌋,   2C < S,   W = R_outer − R_inner > S√2 + 2√K.
+
+Use zero offset, nonnegative tile indices and closed proper squares. We require exact arithmetic and primality decisions, completed local operations, lossless reports within all capacities and correct placement of each report. The host reads complete columns in increasing order, with rows in increasing order within each column. These requirements apply to every column used in the answer. Each procedure must also be within its numerical domain.
+
+**Region R (octant-annulus).** Define
 
     R := { (x, y) ∈ Z² : x ≥ 0, y ≥ x, R_inner² ≤ x² + y² ≤ R_outer² }
 
@@ -292,8 +280,8 @@ From this point on, G_full is the Gaussian-prime graph of §Definitions restrict
 
 **Lattice-witness boundary sets (comparison definition).** Distinguish available integer jumps beyond a radial boundary from radial collar membership. Define:
 
-    geo_I_w := { p ∈ V(G_full) : ∃ q ∈ Z² with q² < R_inner² and ‖p − q‖² ≤ K },
-    geo_O_w := { p ∈ V(G_full) : ∃ q ∈ Z² with q² > R_outer² and ‖p − q‖² ≤ K }.
+    geo_I_w := { p ∈ V(G_full) : ∃ q ∈ Z² with ‖q‖² < R_inner² and ‖p − q‖² ≤ K },
+    geo_O_w := { p ∈ V(G_full) : ∃ q ∈ Z² with ‖q‖² > R_outer² and ‖p − q‖² ≤ K }.
 
 The witness q is a lattice point, not necessarily prime. Intersection of a continuous jump disk with the outside region does not itself supply such a witness. The pipeline uses the radial definitions below.
 
@@ -302,58 +290,63 @@ The witness q is a lattice point, not necessarily prime. Intersection of a conti
     geo_I := { p ∈ V(G_full) : ‖p‖² ≤ (R_inner + √K)² },
     geo_O := { p ∈ V(G_full) : ‖p‖² ≥ (R_outer − √K)² }.
 
-These radial sets contain every possible annular endpoint of an entry/exit jump. They can also contain primes without an outside lattice witness. Their connectivity is the exact computational question; a negative is sufficient for a global barrier, whereas a positive alone supplies no origin reachability.
+These radial sets contain every possible annular endpoint of an entry/exit jump. They can also contain primes without an outside lattice witness. The computation tests connectivity between these radial sets. A negative suffices for a global barrier. A positive alone does not establish origin reachability.
 
 **Integer-arithmetic test.** For `p ∈ V(G_full)` in the sufficient domain `R_inner ≥ √K`, with representable intermediates, membership reduces to pure integer comparisons:
 
     p ∈ geo_I   ⟺   (‖p‖² − R_inner² − K)² ≤ 4 · R_inner² · K,
     p ∈ geo_O   ⟺   (R_outer² − ‖p‖² + K)² ≤ 4 · R_outer² · K.
 
-*Derivation (geo_I).* Let `ε := ‖p‖² − R_inner² − K`. Rearrange `‖p‖² ≤ (R_inner + √K)² = R_inner² + 2 R_inner √K + K` to `ε ≤ 2 R_inner √K`. Two branches:
-- **Branch `ε ≥ 0`.** `ε ≤ 2 R_inner √K` with both sides non-negative is equivalent to `ε² ≤ 4 R_inner² K`.
-- **Branch `ε < 0`.** For `p ∈ V(G_full)` we have `‖p‖² ≥ R_inner²`, so `ε ≥ −K` and `ε² ≤ K²`. Under `K ≤ 4 R_inner²` (trivial at any deployment with `R_inner ≥ √K / 2`), `ε² ≤ K² ≤ 4 R_inner² K` holds vacuously.
+*Derivation.* For a boundary radius r ≥ √K, either squared test amounts to
 
-In both branches `ε² ≤ 4 R_inner² K`, i.e., `(‖p‖² − R_inner² − K)² ≤ 4 R_inner² K`. Symmetric derivation for geo_O. All quantities `‖p‖²`, `R_inner²`, `R_outer²`, `K` are integers — O(1) per prime, no irrationals.
+    |‖p‖² − r² − K| ≤ 2r√K  ⟺  (r − √K)² ≤ ‖p‖² ≤ (r + √K)².
 
-*Arithmetic footprint.* For the radius `R` of the boundary being tested, an accepted prime satisfies `|‖w‖²−R²−K|≤2R√K`; its squared left side is therefore at most `4R²K`. At `R=80,000,000`, `K=36`, this bound is `9.216·10¹⁷`. Before squaring, the implementation conservatively rejects `|‖w‖²−R²−K|>2R⌈√K⌉+1`. Using `⌊√K⌋` here is unsound for non-square K because it can reject a true collar member. The norm, signed difference, prefilter and squared product must each be representable; the current CUDA squared comparison uses two 64-bit limbs. A prefilter alone does not establish that earlier arithmetic was valid. Use R_inner for the inner collar and R_outer for the outer collar.
+Taking square roots gives the interval from r − √K to r + √K. Annulus membership supplies the lower bound at the inner circle and the upper bound at the outer circle. All steps are reversible. Outside the stated domain the radial definitions still apply, but squaring a negative lower endpoint can exclude a collar prime. See [Lemma 7](../paper/editions/04-correctness.md) and [§E.1](../paper/editions/appendix-e-proof-details.md).
+
+*Arithmetic footprint.* For the radius `R` of the boundary being tested, a prime that passes the collar test satisfies `|‖w‖²−R²−K|≤2R√K`. Its squared left side is therefore at most `4R²K`. At `R=80,000,000`, `K=36`, this bound is `9.216·10¹⁷`. Before squaring, the implementation conservatively rejects `|‖w‖²−R²−K|>2R⌈√K⌉+1`. Using `⌊√K⌋` here is unsound for non-square K because it can reject a true collar member. The norm, signed difference, prefilter and squared product must each be representable. The current CUDA squared comparison uses two 64-bit limbs. A prefilter alone does not establish that earlier arithmetic was valid. Use R_inner for the inner collar and R_outer for the outer collar.
 
 **Relation to the lattice-witness form.** Let `geo_I_w`, `geo_O_w` denote the witness-based sets defined at the top of this section. Triangle inequality gives one-directional inclusion:
 
     p ∈ geo_I_w  ⟹  ‖p‖ ≤ R_inner + √K  ⟹  p ∈ geo_I      (analogous for O).
 
-The reverse **does not hold in general**. Counterexample: `R_inner = 2, K = 1, p = (0, 3)`. Norm form: `‖p‖ = 3 = R_inner + √K` → `p ∈ geo_I`. Witness form: the lattice points within distance 1 of `p` are `{(0, 2), (0, 3), (0, 4), (±1, 3)}` with `q² ∈ {4, 9, 16, 10, 10}`; none satisfies `q² < R_inner² = 4`, so `p ∉ geo_I_w`.
+The reverse **does not hold in general**. At `R_inner = 2` and `K = 1`, the prime `p = (0, 3)` lies exactly on the limit `‖p‖ = 3 = R_inner + √K`. The lattice points within distance 1 of p are `(0, 2), (0, 3), (0, 4), (±1, 3)`. Their squared radii are 4, 9, 16, 10 and 10. None satisfies `‖q‖² < R_inner² = 4`, so `p ∉ geo_I_w`.
 
-**BZ intervals and their limitation (corrected 2026-09-24).** Earlier versions incorrectly claimed that prime-freeness of the following "bad zone" established radial/lattice-witness equality. It does not account for direction-dependent integer jump reach. The operational interval remains
+**BZ intervals and their limitation.** The operational “bad zone” check tests narrow intervals of squared radii for Gaussian-prime norms. It does not test the directions of the available integer jumps. Its inner interval is
 
     BZ_I := ( (√(R_inner² − 1) + √K)²,  (R_inner + √K)² ].
 
-The interval's width in `‖p‖²`-space evaluates to `1 + 2√K / (R_inner + √(R_inner² − 1))`, exceeding 1 by an `O(√K / R_inner)` term. A width-`1+ε` interval can a priori hold 1 or 2 integers; the count must be confirmed by explicit endpoint computation, not inferred from width. The symmetric outer-boundary zone is
+Its width is `1 + 2√K / (R_inner + √(R_inner² − 1))`. Compute the integer endpoints explicitly. The outer interval is
 
     BZ_O := [(R_outer − √K)²,  (√(R_outer² + 1) − √K)² ).
 
-The historical check lists the integers in `BZ_I` and `BZ_O` and tests whether any is a Gaussian-prime norm. Its result is a property of the chosen radii and jump bound.
+For example, at `R_inner = 80 000 000` and `R_outer = 80 008 192` the [integer check](../paper/evidence/bz.py) gives the following candidates.
 
-**Project deployment `(R_inner = 80 · 10⁶, R_outer = 80 008 192, K ∈ {36, 40})`** (computed by `build/bz_check.py` in 50-digit arbitrary precision; see `docs/supportive/2026-04-20-codex-bz-check-design.md`):
+| K | BZ_I | BZ_O |
+|---|---|---|
+| 36 | 6 400 000 960 000 035 and 6 400 000 960 000 036 | 6 401 309 827 010 596 |
+| 40 | 6 400 001 011 928 891 | 6 401 309 775 076 432 |
 
-- `K = 36`: `BZ_I` candidates are `6 400 000 960 000 035` and `6 400 000 960 000 036`; `BZ_O` candidate is `6 401 309 827 010 596`. All three are non-Gaussian-prime norms (`6 400 000 960 000 035` is composite; `6 400 000 960 000 036 = 4 · 40 000 003²`; `6 401 309 827 010 596 = 80 008 186²`).
-- `K = 40`: `BZ_I` candidate is `6 400 001 011 928 891`; `BZ_O` candidate is `6 401 309 775 076 432`. Both are composite non-Gaussian-prime norms.
+All five are greater than two and congruent to 0 or 3 modulo 4. Every Gaussian-prime norm greater than two is 1 modulo 4. This settles the interval checks. Equality with the witness sets at these radii would require separate evidence.
 
-The recorded calculations report these project parameter sets as BZ-prime-free. This establishes the interval check only, not `geo_I_w = geo_I` or `geo_O_w = geo_O`. Existing operational checks and acceptance policy are unchanged by this correction. Equality for any deployment would require additional evidence.
+At `K=36`, `R_inner=1000` and `R_outer=2000`, the only candidates are 1,012,035, 1,012,036 and 3,976,036. The same residue check excludes all three. Yet both reverse inclusions fail.
 
-An exact counterexample to general BZ sufficiency is `K=36`, `R_inner=1000`, `R_outer=2000`, `p=(322,953)`. Its norm `1,011,893` is prime and below `1006²`, yet the smallest destination norm among all 113 allowed integer offsets is `319²+948²=1,000,465>1000²`, at offset `(-3,-5)`. Thus `p ∈ geo_I` but `p ∉ geo_I_w`. Both BZ intervals are prime-free: their only candidate norms are `1,012,035`, `1,012,036`, and `3,976,036`, none a Gaussian-prime norm. [Appendix E.2](../paper/main-appendix/appendix-e-proof-details.md) gives the arithmetic. The Lean proof [`appendix_e_counterexample`](../formal/TileOp/Boundary.lean) checks both collars. This refutes the general implication, not any historical moat result, and does not separately establish inequality at the 80-million deployment.
+* The prime (322,953) has norm 1,011,893, below 1006². Among all 113 permitted integer displacements including zero, the minimum destination norm is 319² + 948² = 1,000,465 > 1000².
+* The prime (729,1856) has norm 3,976,177, above 1994². The maximum destination norm is 732² + 1861² = 3,999,145 < 2000².
 
-**Implementation and proof scope.** The pipeline computes radial marks. Theorem 11 uses their radial bounds directly. The full-annulus negative consequence requires only the inclusion of all possible crossing endpoints in these collars, by triangle inequality; it needs no lattice-witness equality or BZ premise. A witness-based implementation could answer a different crossing question and is not substituted here. Paper §4.6 supplies the explicit first-hit/last-entry proof and strict origin-radius bound.
+See [§E.2](../paper/editions/appendix-e-proof-details.md) for the arithmetic and [`appendix_e_counterexample`](../formal/TileOp/Boundary.lean) for the Lean proof of both examples.
 
-**Domain of the CUDA sieve.** A graph argument can start with any exact list of primes. How far in can we take the particular sieve that deletes off-axis norms divisible by any prime through 10,000? At integer inner radius 100, equality means a norm of 10,000, which is composite. Every off-axis prime in the ring is therefore larger than every sieving prime. On the axis the coordinate 100 is itself composite and the axis rule is separate. At radius 99 the sieve would delete a prime, (57,82), since 57² + 82² = 9,973. Even a clean BZ check cannot repair a missing vertex. The release CUDA driver and constant upload require `R_inner ≥ 100`. See `formal/TileOp/SieveEdge.lean` for the sharp threshold, with correct roots and primality tests. The paper's large experiments all use `R_inner > 100`. This restriction is specific to the sieve and does not apply to the mathematical definition of a tile.
+**Implementation and proof scope.** The pipeline computes radial marks. Theorem 11 uses their radial bounds directly. The triangle inequality puts every possible crossing endpoint in these collars. The full-annulus negative consequence needs neither a BZ premise nor equality with the witness sets. Paper §4.7 supplies the explicit first-hit/last-entry proof and strict origin-radius bound.
+
+**Domain of the CUDA sieve.** A graph argument can start with any exact list of primes. How far in can we take the particular sieve that deletes off-axis norms divisible by any prime through 10,000? At integer inner radius 100, equality means a norm of 10,000, which is composite. Every off-axis prime in the ring is therefore larger than every sieving prime. On the axis the coordinate 100 is itself composite and the axis rule is separate. At radius 99 the sieve would delete a prime, (57,82), since 57² + 82² = 9,973. Even a clean BZ check cannot repair a missing vertex. The release CUDA driver and constant upload require `R_inner ≥ 100`. See [SieveEdge.lean](../formal/TileOp/SieveEdge.lean) for the sharp threshold at fixed outer radius at least 100, with correct roots and primality tests. The paper's large experiments all use `R_inner > 100`. This restriction is specific to the sieve and does not apply to the mathematical definition of a tile.
 
 **Annulus thickness assumption.** R_outer − R_inner > S√2 + 2√K. This bound serves two purposes:
 
 - geo_I ∩ geo_O = ∅ (requires R_outer − R_inner > 2√K alone).
 - No single tile's proper region can host both a geo_I prime and a geo_O prime simultaneously — used by Theorem 11's degenerate-case argument (requires R_outer − R_inner > S√2 + 2√K, tighter).
 
-For project parameters (R_outer − R_inner ~ 8192, S = 256, √K ≤ 7), the threshold is ≈ S√2 + 2√K ≈ 362 + 14 = 376, abundantly satisfied.
+At S = 256 and K = 40 the width threshold is about 375. A width of 8,192 satisfies it.
 
-**Historical tower-closing argument — superseded.** A prior argument converted discrete tower height at most one into a bound on every continuous vertical section without justification. It is not used below. The exact integer-section argument now proves I1–I4 uniformly for the implemented zero-offset, nonnegative-index grid, including the diagonal tip. The [May version](https://github.com/buildoak/gaussian-moat-cuda/blob/8c91a869d228c85ed684cfcba0076cf1627aff17/methodology/tile-operator-definition-v-claude.md) preserves the earlier argument. Arbitrary grid offsets require a separate proof.
+The [May argument](https://github.com/buildoak/gaussian-moat-cuda/blob/8c91a869d228c85ed684cfcba0076cf1627aff17/methodology/tile-operator-definition-v-claude.md) inferred a bound on continuous sections from a count of active rows. We use integer sections throughout, including at the diagonal tip.
 
 **Grid parameters.** Fix:
 - S — tile side length, positive integer.
@@ -379,9 +372,9 @@ and its halo is
 
 **Only face-adjacent pairs (case 1) share full faces**, and full-face sharing is the sole mechanism by which tiles "connect" in the pipeline — bridge edges in G_ports_AB and G_ports_grid run exclusively between face-adjacent tiles. Diagonal adjacency is handled separately via corner-closure (Lemma 8); distant tile pairs play no role in the compositional structure. **No other tile-pair geometries are admissible under the snapped grid.**
 
-**Active tile.** T_{i,j} is **active** iff its proper region contains at least one lattice point of R.
+**Active tile.** From here on o=(0,0). T_{i,j} is **active** iff i,j≥0 and its proper region contains at least one lattice point of R. A point on the boundary suffices.
 
-**Tower at column i.** Tower_i := { j ∈ Z : T_{i,j} is active }.
+**Tower at column i.** Tower_i := { j ≥ 0 : T_{i,j} is active } for integer row indices j.
 
 For each column i with Tower_i non-empty, define:
     j_low(i)  := min Tower_i,
@@ -399,26 +392,20 @@ Three complementary views of the same object. Pick whichever makes the current r
 
 **View 1 — Bricks in a wall.** Each tile is an S×S "brick" with 4 labeled faces (I bottom, O top, L left, R right). Tiles in a single column i stack vertically into a **tower**; towers sit side-by-side across the octant. Two adjacent bricks share a full face when they touch edge-to-edge in the same row (left-right) or the same column (up-down). Natural view for face-sharing and port-bridge arguments.
 
-**View 2 — Column-strip slices of R.** The octant-annulus R is partitioned into vertical column-strips of width S:
+**View 2 — Column-strip slices of R.** Closed column strips cover R and share their boundary lines.
     strip_i := { (x, y) ∈ R : o_x + iS ≤ x ≤ o_x + (i+1)S }.
-Each strip is a curved 2D region bounded by the outer arc (above), and either the inner arc or the line y = x (below), depending on x's location relative to R_inner/√2. Tower_i is the set of row-indices j whose horizontal row-strip [o_y + jS, o_y + (j+1)S] captures at least one lattice point of strip_i. Natural view for curvature and boundary-slope arguments.
+Each strip consists of the lattice points in a region bounded by the outer arc (above), and either the inner arc or the line y = x (below), depending on x's location relative to R_inner/√2. Tower_i is the set of row-indices j whose horizontal row-strip [o_y + jS, o_y + (j+1)S] captures at least one lattice point of strip_i. Natural view for curvature and boundary-slope arguments.
 
-**View 3 — Z² index grid.** Active tiles form a subset of Z² (the (i, j) index plane). Drawing this subset reveals a **"staircase"-shaped region**: the top boundary rises/falls one step per column as j_high(i) shifts; the bottom boundary does the same for j_low(i). Its exposed faces separate scheduled tiles from absent neighbours. They determine where no cross-tile match is added, not which groups receive radial geo_I/geo_O marks. Natural view for combinatorial/adjacency arguments.
+**View 3 — Z² index grid.** Active tiles form a subset of Z² (the (i, j) index plane). Drawing this subset reveals a **"staircase"-shaped region**: the top and bottom rows each shift by at most one per column. Its exposed faces separate scheduled tiles from absent neighbours. They determine where no cross-tile match is added, not which groups receive radial geo_I/geo_O marks. Natural view for combinatorial/adjacency arguments.
 
 The same tower is: a stack of bricks in View 1; a curved vertical slice of R in View 2; a column of integer points in Z² in View 3. In all three views, the verdict concerns Gaussian-prime connectivity between the radial sets geo_I and geo_O. Component-wide marks carry that question into the port graph; geometric face exposure alone cannot supply those marks.
 
 
 ### Geometric invariants of the tiling
 
-**Cross-section Lemma.** For each x ≥ 0, the slice { y : (x, y) ∈ R } is either empty or a single closed y-interval [y_lower(x), y_upper(x)], where:
-    y_lower(x) = max(x, √max(0, R_inner² − x²)),
-    y_upper(x) = √max(0, R_outer² − x²).
+**Cross-section lemma.** At integer x ≥ 0 the section of R is empty or consists of all the integer heights between two bounds. The exact bounds below include points on both circles and on the diagonal.
 
-Proof: at fixed x ≥ 0, R's constraints on y are (a) y ≥ x from the octant cut, (b) y ≥ √(R_inner² − x²) from R_inner² ≤ x² + y² (upper branch, since y ≥ 0 in the octant), (c) y ≤ √(R_outer² − x²) from x² + y² ≤ R_outer². The maximum of lower bounds (a) and (b) against the single upper bound (c) gives a single interval (or empty). ∎
-
----
-
-**Project-parameter axioms.** The grid parameters (S, C, o, R_inner, R_outer) are required to satisfy:
+**Grid conditions.** We assume I0 and derive I1–I4 for the grid of §4.2.
 
 **(I0) Collar-side inequality.** C < S/2.
 (Forces distant-tile halos disjoint — used throughout the halo-overlap classification and, load-bearing, in Theorem 9's run-boundary case analysis, which relies on halo(T) ∩ halo(T') ≠ ∅ ⟹ T, T' equal / face-adjacent / diagonally-adjacent. Project params: C = 6, S = 256, abundantly satisfied.)
@@ -435,17 +422,17 @@ Proof: at fixed x ≥ 0, R's constraints on y are (a) y ≥ x from the octant cu
 
 **(I4) Grid face-connectivity — no diagonal orphans.** For every pair of diagonally-adjacent active tiles (T_{i,j}, T_{i+1, j±1}), at least one of the two face-neighbor tiles common to both is also active.
 
-**Exact discrete proof for the implemented grid (2026-09-24).** Assume integer radii, zero offset, i,j≥0, and W=R_outer−R_inner>1, as implied by the thickness condition. Put X=⌊R_outer/√2⌋. For every integer 0≤a≤X, the annular-octant heights are exactly
+**Exact discrete proof for the implemented grid.** For I1–I4 it suffices to assume integer radii 0 ≤ R_inner < R_outer, integer S ≥ 1, zero offset and i,j ≥ 0. Put X=⌊R_outer/√2⌋. For every integer 0≤a≤X, the annular-octant heights are exactly
 
     J(a)=[L(a),U(a)]∩Z,
     L(a)=max(a,ceil(sqrt(max(0,R_inner²−a²)))),
     U(a)=floor(sqrt(R_outer²−a²)).
 
-Every section is nonempty. For a≤R_inner/√2 the unrounded circular separation is (R_outer²−R_inner²)/(sqrt(R_outer²−a²)+sqrt(R_inner²−a²))≥W>1, so an integer height exists. For a≥R_inner/√2 the integer point (a,a) satisfies both radial bounds. No section exists for integer a>X.
+Every section is nonempty. For a≤R_inner/√2 the unrounded circular separation is (R_outer²−R_inner²)/(sqrt(R_outer²−a²)+sqrt(R_inner²−a²))≥W≥1, so an integer height exists even when W=1. For a≥R_inner/√2 the integer point (a,a) satisfies both radial bounds. No section exists for integer a>X.
 
-The real lower function follows the inner arc only up to its meeting with the diagonal, then follows y=a. It is continuous and its slopes have magnitude at most one. The outer function also has slope magnitude at most one on [0,R_outer/√2]. Thus both are 1-Lipschitz; ceil/floor at integer arguments give |L(a+1)−L(a)|≤1 and |U(a+1)−U(a)|≤1.
+The real lower function follows the inner arc only up to its meeting with the diagonal, then follows y=a. It is continuous and its slopes have magnitude at most one. The outer function also has slope magnitude at most one on [0,R_outer/√2]. Thus both are 1-Lipschitz; ceil/floor at consecutive integer arguments give |L(a+1)−L(a)|≤1 and |U(a+1)−U(a)|≤1.
 
-**I1.** Consecutive nonempty integer intervals J(a) can be disjoint but cannot skip an integer. Their union over D_i=[iS,min((i+1)S,X)]∩Z is therefore [m_i,M_i]∩Z, where m_i=min L(a), M_i=max U(a). Closed row bands intersect this projection exactly for
+**I1.** Consecutive nonempty integer intervals J(a) can be disjoint but cannot skip an integer. For example, at radii 6 and 7 we have J(3)={6} and J(4)={5}. The union of the sections over each nonempty D_i=[iS,min((i+1)S,X)]∩Z is therefore [m_i,M_i]∩Z, where m_i=min L(a), M_i=max U(a). Closed row bands intersect this projection exactly for
 
     j_low(i)=max(0,ceil(m_i/S)−1),
     j_high(i)=floor(M_i/S).
@@ -458,7 +445,7 @@ The minus one retains boundary-only intersections. Thus all intermediate rows ar
 
 **I4.** If active T_{i,j} and T_{i+1,j+1} had neither common face neighbour active, I1 would force all rows of the first column to be at most j and all rows of the second to be at least j+1, contrary to I3. The downward diagonal case reverses these inequalities. The intermediate tile's halo contains the entire shared coordinate-C corner square, so a prime there lies on its two relevant face strips, as used in Lemma 8.
 
-Necessary corner and octant bounds discard no active row; exact integer-column testing finds the active endpoints; I1 supplies every row between them. This proves the actual endpoint-trimming enumeration. Runtime invariant checks are additional evidence. The proof's scope is the implemented zero-offset selection, not arbitrary translated selection; [Lemma 4.2 in §4.3](../paper/main-appendix/04-correctness.md) supplies the expanded derivation.
+The necessary corner and octant bounds preserve every active row. Testing the candidate rows at integer abscissae finds both endpoints, and I1 supplies every row between them. [Lemma 2 and Corollary 3 in §4.4](../paper/editions/04-correctness.md) give the enumeration proof. See also [Towers.lean](../formal/TileOp/Towers.lean). The selection proof is specific to the stated grid.
 
 ---
 
@@ -483,11 +470,11 @@ This is the operational form of (I1)+(I2)+(I3): walking the grid column-by-colum
 - face_L (left): T_{i-1, j}
 - face_R (right): T_{i+1, j}
 
-**Exposure, clipping and radial marks (clarified 2026-09-24).** Exposure is a scheduling fact: the absent neighbour supplies no bridge edge. The active tile still reports every port on that face, and the host instantiates its referenced halo groups and reads their radial marks. Such a group may connect to another face of the same tile. No exposed-face class is removed from the host graph.
+**Exposure, clipping and radial marks.** Exposure is a scheduling fact: the absent neighbour supplies no bridge edge. The active tile still reports every port on that face, and the host instantiates its referenced halo groups and reads their radial marks. Such a group may connect to another face of the same tile. No exposed-face class is removed from the host graph.
 
-The geometric graph boundaries are the two circles, the axis x=0 and the diagonal y=x. Every halo is clipped against all of them. Axis clipping affects the first column; diagonal clipping affects tiles along the full bisector, not just the final column's right faces. In particular, a vertical final-column face is not the sloping diagonal. A face's outward radial direction does not determine whether any of its halo groups contains a geo_I or geo_O prime.
+The geometric graph boundaries are the two circles, the axis x=0 and the diagonal y=x. Each local graph is restricted to the annular octant. Axis clipping affects the first column; diagonal clipping affects tiles along the full bisector, not just the final column's right faces. In particular, a vertical final-column face is not the sloping diagonal. A face's outward radial direction does not determine whether any of its halo groups contains a geo_I or geo_O prime.
 
-Reflection closure concerns full-annulus prime paths: Theorem 12 shows that folding those paths loses no crossing answer. It adds no reflected reports or bridge edges and supplies no radial marks. Paper §§4.2–4.6 prove the report correspondence, component-wide marking and symmetry steps separately.
+Folding prime paths preserves the full-annulus crossing answer by paper §4.7. It adds no reflected reports or bridge edges and supplies no radial marks. Paper §§4.3–4.7 prove the report correspondence, component-wide marking and symmetry steps separately.
 
 
 **Lemma 6 — Tile coverage.**
@@ -530,7 +517,7 @@ with vertices tagged by host tile: (T, f, p) for each port (f, p) of active tile
 
 where each E_bridge^{T, T', f} is the set of N_f bridge edges { { (T, f, k), (T', f', k) } : k ∈ 1..N_f } identifying corresponding ports on the shared face of T and T' (T's face f coincides with T''s face f'). This is exactly the pairwise bridge construction from the Stitching operator section, repeated over all shared-face pairs in the tiling.
 
-**G_grid.** By Lemmas 7 and 8, ⋃_{T active} V(G_T) = V(G_full) and ⋃_{T active} E(G_T) = E(G_full). So the union of tile graphs equals G_full; we write G_grid := G_full interchangeably.
+**G_grid.** By Lemmas 6 and 7, ⋃_{T active} V(G_T) = V(G_full) and ⋃_{T active} E(G_T) = E(G_full). So the union of tile graphs equals G_full; we write G_grid := G_full interchangeably.
 
 
 **Theorem 9 — N-tile port/prime equivalence.**
@@ -545,7 +532,7 @@ Proof:
   - within-tile edge of G_ports_T for some active T — by Lemma 5, any prime in one endpoint-port is connected over G_T ⊆ G_full to any prime in the other.
   - bridge edge at a shared face — by Lemma 4, the two endpoint-ports refer to the same set of primes; any common representative w witnesses w ~ w trivially.
 
-Chain representative primes across the walk. By Corollary of Lemma 5, any port containing u lies in the same G_ports_T-component as port_u (analogously for v), so extending the walk to start at the chosen representative-port for u and end at the representative-port for v is free. Concatenation yields u ~ v over G_full.
+At each bridge choose a common prime. Inside each visited port, connect the chosen primes by a path in its strip component. This also connects u and v to the first and last choices in their own ports. If the walk has no edge, u and v already share a strip component. Concatenating gives u ~ v over G_full.
 
 (⇒) Suppose u ~ v over G_full.
 
@@ -608,10 +595,12 @@ The extended TileOp:
 
     TileOp_T = { face_I_groups, face_O_groups, face_L_groups, face_R_groups, inner_flags, outer_flags }.
 
-**Computation.** Per active tile T: iterate `w ∈ V(G_tile)`; for each `w` compute `‖w‖²` (one integer multiply-add) and test `geo_I` / `geo_O` membership via the integer-arithmetic test from §Tower tiling:
-    `w ∈ geo_I  ⟺  (‖w‖² − R_inner² − K)² ≤ 4 · R_inner² · K`,
-    `w ∈ geo_O  ⟺  (R_outer² − ‖w‖² + K)² ≤ 4 · R_outer² · K`.
-Mark the G_tile UF group `ufs_local(w; G_tile)` with the corresponding flag if positive. Per-tile cost: O(|V(G_tile)|), one O(1) test per prime; no lattice scan needed. Fully data-parallel across tiles; no cross-tile communication. (These are radial marks. BZ does not imply equality with lattice-witness sets; see the corrected §Tower tiling discussion.)
+**Computation.** Examine every prime w in the tile halo. For `R_inner ≥ √K` and representable intermediates, use the following integer tests on these annular primes.
+
+    w ∈ geo_I  ⟺  (‖w‖² − R_inner² − K)² ≤ 4 · R_inner² · K,
+    w ∈ geo_O  ⟺  (R_outer² − ‖w‖² + K)² ≤ 4 · R_outer² · K.
+
+Set the corresponding flag on `ufs_local(w; G_tile)` for every successful test. This takes constant work per prime at fixed precision. No lattice-witness search or communication between tiles is needed.
 
 **Inner port set.** I_ports := { (T, f, p) : T active, inner_flag_T(face_f_groups[p]) = true }.
 
@@ -644,7 +633,7 @@ The following are equivalent:
 
 2) No connected component of G_ports_grid contains both an I_ports vertex and an O_ports vertex.
 
-When (1) and (2) hold, we say a **Gaussian moat of width √K exists within the annular octant R**.
+These are two formulations of a **negative annular crossing test**. The origin consequence follows after folding and the barrier argument.
 
 Proof. By Lemma 1, (1) is equivalent to `ufs_global(geo_I) ∩ ufs_global(geo_O) = ∅`. We prove (1) ⟺ (2) via contrapositive: a common G_full component label in `ufs_global(geo_I) ∩ ufs_global(geo_O)` exists iff a G_ports_grid component contains both an I_ports vertex and an O_ports vertex.
 
@@ -662,8 +651,11 @@ Proof. By Lemma 1, (1) is equivalent to `ufs_global(geo_I) ∩ ufs_global(geo_O)
 
 In every viable case, we have `port_I ∈ I_ports` and `port_O ∈ O_ports` in the same G_ports_grid component. ∎
 
-**Soundness and completeness.** Theorem 11 pins the pipeline's port-graph verdict exactly to the geometric moat verdict on the octant R. No false positives: if the pipeline reports "moat exists," then no geo_I prime connects to any geo_O prime in G_full|_R. No false negatives: if the pipeline reports "no moat" via some shared G_ports_grid component, that component's underlying UF groups carry witnesses u ∈ geo_I and u' ∈ geo_O with a concrete G_full path between them. The tile staircase approximates R's boundaries at cost S, but the UF-flag machinery bridges the gap — geo_I primes in tile interiors are represented through the ports of their UF components (Exit lemma); geo_I primes in isolated-interior components have no path to geo_O and are correctly invisible to the verdict.
+**From the port graph to the host.** The host contracts all ports with the same pair (tile, halo label) to one node. Those ports form a clique and have identical flags. Contracting the clique preserves connectivity, and a walk in the contracted graph can be expanded within each clique. Distinct tiles may use the same label for unrelated groups. The host joins their nodes only through matching ports.
 
+The report also retains marked groups with no port. They supply no node in the ordinary crossing test. By Lemma 10 and the diameter argument in Theorem 11, a portless group is a whole component confined to the proper square and cannot cross the annulus. It can matter to a [count](source32.md).
+
+**Column scan.** Keep the partition of the last column's right-face ports by connectivity in the entire processed graph, including classes carrying no flag. Every bridge to the next column uses one of these ports. Each class retains the OR of both flags over its component. Record any component with both flags before retiring it, and preserve that positive answer. [§4.6](../paper/editions/04-correctness.md) proves the invariant and the precise region covered after each column. A valid positive prefix suffices. The program requires every column for a negative. An overflow invalidates this interpretation even if it sets the crossing bit.
 
 ### Cross-octant symmetry closure (full-annulus extension)
 
@@ -689,13 +681,13 @@ We show that the octant verdict (I_R !~ O_R over G_full|_R) is equivalent to the
 2) g preserves Gaussian-prime status: p is a Gaussian prime iff g(p) is. The 4 rotations correspond to unit multiplication (×1, ×i, ×−1, ×−i) in Z[i]; the 4 reflections correspond to complex conjugation composed with rotations. Both preserve the norm-prime / associate-of-p classification of §Definitions.
 3) g preserves edges of G_full|_A: ‖g(p) − g(q)‖ = ‖p − q‖, so {p, q} ∈ E(G_full|_A) iff {g(p), g(q)} ∈ E(G_full|_A).
 
-Hence G_full|_A is D_4-equivariant: for any u, v ∈ A and g ∈ D_4, u ~ v over G_full|_A iff g(u) ~ g(v) over G_full|_A.
+Hence G_full|_A is D_4-equivariant: for any vertices u, v of G_full|_A and g ∈ D_4, u ~ v over G_full|_A iff g(u) ~ g(v) over G_full|_A.
 
 **Octant covering.** A = ⋃_{g ∈ D_4} g(R). The 8 octants meet pairwise only on reflection axes. In particular:
 - R and σ_diag(R) share the line y = x.
 - R and σ_y(R) share the line x = 0 (where σ_y(x, y) := (−x, y)).
 
-I_A and O_A are D_4-invariant: g(I_A) = I_A and g(O_A) = O_A for all g ∈ D_4. Reason: D₄ preserves norms (‖g(p)‖ = ‖p‖ for all g ∈ D₄), so the norm-form membership conditions `‖p‖² ≤ (R_inner + √K)²` and `‖p‖² ≥ (R_outer − √K)²` are invariant under D₄. The witness-form counterparts `I_A_w`, `O_A_w` are D₄-invariant by the same isometry argument: if q witnesses p ∈ I_A_w, then g(q) witnesses g(p) ∈ I_A_w, since D₄ preserves both ‖q‖ and ‖p − q‖. Both forms are separately symmetric; their invariance does not make them equal.
+I_A and O_A are D_4-invariant: g(I_A) = I_A and g(O_A) = O_A for all g ∈ D_4. Reason: D₄ preserves norms (‖g(p)‖ = ‖p‖ for all g ∈ D₄), so the norm-form membership conditions `‖p‖² ≤ (R_inner + √K)²` and `‖p‖² ≥ (R_outer − √K)²` are invariant under D₄. The witness-form counterparts `I_A_w`, `O_A_w` are D₄-invariant by the same isometry argument: if q witnesses p ∈ I_A_w, then g(q) witnesses g(p) ∈ I_A_w, since D₄ preserves both ‖q‖ and ‖p − q‖. These invariance statements do not imply equality between the two definitions.
 
 ---
 
@@ -707,7 +699,7 @@ Proof: u ∈ R has polar angle θ_u ∈ [π/4, π/2]. ‖u − v‖ ≤ √K, so
 
 since R_inner > √(2K) gives √K / R_inner < 1/√2 = sin(π/4). Hence θ_v ∈ (θ_u − π/4, θ_u + π/4) ⊂ (0, 3π/4), which is exactly covered by the three octants R (θ ∈ [π/4, π/2]), σ_diag(R) (θ ∈ [0, π/4]), and σ_y(R) (θ ∈ [π/2, 3π/4]). ∎
 
-For project parameters, R_inner ~ 10⁹ vs √(2K) ~ 9.4 — comfortably satisfied.
+The large scans at K=36 and K=40 and the count at K=32 all satisfy this additional restriction.
 
 ---
 
@@ -737,9 +729,9 @@ since a ≥ 0 and c ≤ 0. ∎
 
 Proof:
 
-(⇐ contrapositive: I_R ~ O_R over G_full|_R implies I_A ~ O_A over G_full|_A.) R ⊂ A, so any path in G_full|_R is a path in G_full|_A. I_R ⊂ I_A and O_R ⊂ O_A, so a path from I_R to O_R within R witnesses I_A ~ O_A over G_full|_A.
+(⇐ contrapositive: I_R ~ O_R over G_full|_R implies I_A ~ O_A over G_full|_A.) R ⊂ A, so any path in G_full|_R is a path in G_full|_A. I_R ⊆ I_A and O_R ⊆ O_A, so a path from I_R to O_R within R witnesses I_A ~ O_A over G_full|_A.
 
-(⇒ contrapositive: I_A ~ O_A over G_full|_A implies I_R ~ O_R over G_full|_R.) Let p = (y_0, y_1, ..., y_n) be a path in G_full|_A with y_0 ∈ I_A and y_n ∈ O_A. We construct a folded path x = (x_0, x_1, ..., x_n) in G_full|_R with x_0 ∈ I_R and x_n ∈ O_R.
+(⇒ contrapositive: I_A ~ O_A over G_full|_A implies I_R ~ O_R over G_full|_R.) Let p = (y_0, y_1, ..., y_n) be a path in G_full|_A with y_0 ∈ I_A and y_n ∈ O_A. We first construct a folded sequence x = (x_0, x_1, ..., x_n) in G_full|_R with x_0 ∈ I_R and x_n ∈ O_R.
 
 *Base case.* I_A is D_4-invariant and A = ⋃_g g(R), so there exists g_0 ∈ D_4 with g_0⁻¹(y_0) ∈ I_A ∩ R = I_R. (If y_0 is axis-fixed, multiple g_0's work; fix any.) Set x_0 := g_0⁻¹(y_0) ∈ I_R.
 
@@ -759,28 +751,24 @@ Choose g_k according to which region contains g_{k−1}⁻¹(y_k):
 - Case 2 (v ∈ σ_diag(R)): x_k = σ_diag(v). By the Monotone Reflection Lemma, ‖u − σ_diag(v)‖² ≤ ‖u − v‖² ≤ K.
 - Case 3 (v ∈ σ_y(R)): analogous with σ_y.
 
-In every case the images are either equal or joined by an edge of G_full|_R. Distinct original primes may fold to the same prime; a zero-length pair is not an edge.
+In every case the images are either equal or joined by an edge of G_full|_R. Distinct original primes may fold to the same prime. A zero-length pair is not an edge.
 
 *Endpoint.* x_n = g_n⁻¹(y_n) with y_n ∈ O_A, and O_A is D_4-invariant, so x_n ∈ O_A ∩ R = O_R.
 
-Delete consecutive repeated vertices from (x_0,...,x_n). The result is a walk in G_full|_R with the same collar endpoints; remove cycles if a simple path is desired. Thus I_R ~ O_R. ∎
+Delete consecutive repeated vertices from (x_0,...,x_n). The result is a walk in G_full|_R with the same collar endpoints. Remove cycles if a simple path is desired. Thus I_R ~ O_R. ∎
 
-**Direct folding without the adjacent-octant restriction.** Paper §4.6 proves F(a,b)=(min(|a|,|b|),max(|a|,|b|)) nonexpansive: absolute values contract coordinate differences, and sorting two nonnegative pairs minimises squared pairing distance. F preserves norms and primality, proving the same crossing equivalence without the older radius restriction, after deleting consecutive repetitions. This strengthens the mathematical symmetry result, not the implementation support contract.
-
----
-
-**Corollary — Full-annulus moat verdict.** For project parameters (R_inner ≫ √K), Theorem 11's octant-verdict on R is equivalent to the full-annulus moat verdict on A:
-
-    (moat in R: I_R !~ O_R over G_full|_R)    iff    (moat in A: I_A !~ O_A over G_full|_A).
-
-No artificial links across the axis or diagonal are needed: by Theorem 12, any full-annulus A-path folds into an R-path with the same collar memberships. This justifies the clipped-octant crossing question. Exposed-face ports remain in the port graph with their halo-group connections and marks; only matches to absent neighbour tiles are absent.
-
-The diagonal tip is where `y = x` meets the outer circle at `x = y = R_outer/√2`. Full-annulus paths fold into octant paths by Theorem 12 (or the direct folding argument). Port-graph I4 at the tip is a separate question, resolved by the exact integer-section and shared-seam argument in §Geometric invariants, without reflection. All active tip tiles remain in the implemented grid; the two arguments concern different objects, prime paths and report-graph interfaces.
-
-
-**Pipeline interpretation.** The CUDA pipeline computes G_ports_grid components (per-tile TileOps produced in parallel; cross-tile bridge edges resolved via a union-find pass). The verdict is then a disjointness check between components labeled by I_ports and components labeled by O_ports:
-- Disjoint → **no radial-collar crossing** in the annular octant. Together with symmetry and the barrier argument, a valid complete negative bounds origin reach.
-- Any shared component → **a radial-collar crossing exists**. It need not connect to the origin and does not rule out a moat elsewhere.
-
+**Direct folding without the adjacent-octant restriction.** [Lemma 12](../paper/editions/04-correctness.md) proves that F(a,b)=(min(|a|,|b|),max(|a|,|b|)) cannot increase distances. Absolute values contract coordinate differences, and sorting two nonnegative pairs minimises squared pairing distance. F preserves norms and primality. Deleting consecutive repetitions therefore proves the same crossing equivalence without the older radius restriction. The numerical requirements on an implementation still apply.
 
 ---
+
+**Corollary — Full-annulus crossing verdict.** Under the stated grid and width conditions, direct folding extends Theorem 11 to the full annulus.
+
+    I_R !~ O_R over G_full|_R    iff    I_A !~ O_A over G_full|_A.
+
+Folding requires no additional links at the axis or diagonal. Exposed-face ports keep their halo-group connections and marks. They have no match to a tile across that face.
+
+The diagonal meets the outer circle at `x = y = R_outer/√2`. The integer sections prove I4 at this tip independently of the folding argument. All active tip tiles remain in the implemented grid.
+
+**Origin bound.** A crossing can exist in a component unreachable from zero. In the other direction suppose I_A !~ O_A, with R_inner > 0 and W > 2√K. If a walk from zero reached radius at least B = R_outer − √K, stop at the first such vertex. Its predecessor had radius below B, so this landing has radius strictly below R_outer and belongs to O_A. Find the last preceding vertex strictly inside R_inner. The next landing has radius in [R_inner, R_inner + √K), hence belongs to I_A. The intervening prime path stays in A, contradicting the negative.
+
+Thus every reachable point satisfies **‖p‖ < R_outer − √K**. This proves finiteness of the origin component for this jump bound. See [Lemma 13 and Theorem 14](../paper/editions/04-correctness.md) and [Barrier.lean](../formal/TileOp/Barrier.lean). A recorded negative requires evidence for the execution assumptions above. [§5](../paper/editions/05-campaign-methodology.md) describes those checks.

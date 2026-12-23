@@ -6,7 +6,7 @@ project(cpp_campaign_v2 CXX)
 # ---------------------------------------------------------------------------
 if(NOT DEFINED K_SQ)
   message(FATAL_ERROR
-    "K_SQ must be set via -DK_SQ=36 or -DK_SQ=40 (execution plan §9)")
+    "K_SQ must be set via -DK_SQ=32, -DK_SQ=36 or -DK_SQ=40")
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -97,10 +97,10 @@ target_include_directories(campaign
 
 target_compile_definitions(campaign PUBLIC K_SQ=${K_SQ})
 
-option(SOURCE32 "Build the single-shell census diagnostic for K=32 or K=34" OFF)
+option(SOURCE32 "Build the single-shell K32 census diagnostic" OFF)
 if(SOURCE32)
-  if(NOT K_SQ MATCHES "^(32|34)$")
-    message(FATAL_ERROR "SOURCE32 requires -DK_SQ=32 or -DK_SQ=34")
+  if(NOT K_SQ STREQUAL "32")
+    message(FATAL_ERROR "SOURCE32 requires -DK_SQ=32")
   endif()
   target_sources(campaign PRIVATE src/source32_reduce.cpp)
   add_executable(test_source32_reduce tests/test_source32_reduce.cpp)
@@ -169,4 +169,7 @@ target_link_libraries(compare_snapshots PRIVATE campaign)
 if(CAMPAIGN_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+  if(SOURCE32)
+    add_test(NAME test_source32_reduce COMMAND test_source32_reduce)
+  endif()
 endif()

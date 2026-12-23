@@ -8,7 +8,7 @@ scope: tiles-maxxing/cuda-campaign-v2-sqrt-36
 
 # Poster 3 Source: TileOp Math to CUDA Engineering Synthesis
 
-> **December 2026 correction to this May source.** The implementation marks radial collars. Every jump across a circle has its annular endpoint in the corresponding collar. The converse fails even when both BZ intervals contain no Gaussian-prime norm. See the [two examples](../../paper/main-appendix/appendix-e-proof-details.md) and the [formal proof](../../formal/TileOp/Boundary.lean). The theorem numbers below refer to the original notes.
+> **Historical poster source, May 2026.** The local theorem numbers refer to the [TileOp notes](../tile-operator-definition-v-claude.md). For the assumptions and proofs see [Paper §4](../../paper/editions/04-correctness.md). The grid proof uses integer points in closed squares with zero offset and nonnegative indices. A jump across a circle has its annular endpoint in the corresponding radial collar. The converse fails even with both BZ intervals clear. See [the two examples](../../paper/editions/appendix-e-proof-details.md) and [the formal proof](../../formal/TileOp/Boundary.lean). A valid complete negative bounds origin reach. A crossing alone does not establish origin reachability.
 
 ## Authority And Evidence Boundary
 
@@ -149,8 +149,8 @@ This is the poster's exact engineering+math crosswalk:
 | Face-strip ports | Ports are connected components of each face-strip graph, not arbitrary boundary bins | `d_face_indices`, `d_face_roots`, `d_face_reps`, `d_face_rep_counts` | K5a: `src/kernel_face_encode_v2.cu:237-355`; CPU reference: `cpp-campaign-v2/src/tileop.cpp:86-155` | deterministic representative selection and ordering |
 | `face_f_groups[p]` | Port stores the local `G_tile` UF group label, not the face-strip label | `TileOp.face_groups` | K5b pack: `src/kernel_face_sort_pack.cu:52-151`; `include/cuda_campaign/tileop.cuh:11-31` | full TileOp byte parity; zeroed unused bytes |
 | Shared-face stitching | Same snapped physical face has identical ordered ports on both neighboring tiles | compositor bridge logic over canonical TileOp stream | CPU compositor surface cited in Poster 1; campaign ingest: `apps/campaign_main_cuda.cpp:450-469` | snapshot SHA and known-answer gates; B16 defensive assertion remains an improvement area |
-| Theorem 11 verdict | Moat iff no stitched port component carries both inner and outer flags | CPU compositor verdict | CPU owns final stitching/verdict; CUDA returns only TileOps | Tsuchimura K=36 known-answer gate: `80,015,782` spans, `80,015,790` moats |
-| Conservative overflow | Engineering caps are not math constraints; overflow must not create false moat optimism | `OVERFLOW_BIT` TileOp, zero payload | K1/K4/K5 overflow paths; `test_k1_overflow_spanning.cpp:41-63` | compositor returns conservative `SPANNING` on overflow |
+| Theorem 11 verdict | No radial crossing iff no stitched port component carries both inner and outer flags | CPU compositor verdict | CPU owns final stitching/verdict; CUDA returns only TileOps | At K=36 and inner radius 80,000,000, `80,015,782` spans and `80,015,790` does not |
+| Conservative overflow | Engineering caps are not math constraints; overflow must not create false moat optimism | `OVERFLOW_BIT` TileOp, zero payload | K1/K4/K5 overflow paths; `test_k1_overflow_spanning.cpp:41-63` | overflow can set `SPANNING` and invalidates the verdict |
 
 ## Seven-Panel Poster Plan
 
@@ -167,7 +167,7 @@ Math copy:
 ```text
 G_full = Gaussian primes in R
 E = { {p,q} : ||p-q||^2 <= K }
-Moat iff geo_I !~ geo_O
+No radial crossing iff geo_I !~ geo_O
 ```
 
 Implementation bridge:
@@ -324,7 +324,7 @@ Math copy:
 
 ```text
 Theorem 9: port paths agree with prime paths for port primes
-Theorem 11: no mixed I/O port component iff moat
+Theorem 11: no mixed I/O port component iff no radial crossing
 Theorem 12: octant verdict folds to full annulus by D4 symmetry
 ```
 
@@ -387,7 +387,7 @@ Caption:
 | Boundary flags on groups | Interior boundary-band primes must not be lost | K4 geo bits and group flags; K5 flag unpack | Exposed face class is explanatory, not the verdict definition |
 | Diagonal transition closure | Whole-grid graph uses face bridges, not diagonal bridges | Grid topology/tower obligations inherited from canon | I4/Lemma 8 must remain visible in proof-facing explanations |
 | Conservative overflow | Caps must not create false moat results | zero-payload `OVERFLOW_BIT`; compositor treats overflow as spanning | Capacity is engineering, not mathematical truth |
-| D4 full-annulus closure | One octant must represent the full annulus | CPU campaign semantics and Theorem 12 framing | Side-exposed faces are handled by symmetry, not ordinary moat boundaries |
+| D4 full-annulus closure | One octant must represent the full annulus | CPU campaign semantics and Theorem 12 framing | Keep exposed ports and group marks. Folding applies to prime paths |
 
 ## Callout Library
 

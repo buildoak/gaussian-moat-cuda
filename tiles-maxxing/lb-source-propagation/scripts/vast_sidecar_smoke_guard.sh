@@ -6,8 +6,6 @@ usage() {
 Usage:
   vast_sidecar_smoke_guard.sh [--execute] [--max-dph PRICE] [--max-budget USD]
                               [--k-sq N]
-                              [--image IMAGE]
-                              [--direct-ssh]
                               [--offer-id ID] [--remote DIR] [--pull-dir DIR]
                               [--exclude-offer-id ID]
                               [--exclude-host-id ID]
@@ -17,15 +15,10 @@ Usage:
                               [--max-create-attempts N]
                               [--wait-ssh-seconds N] [--ssh-poll-seconds N]
                               [--stop-on-ssh-timeout]
-                              [--destroy-on-ssh-timeout]
                               [--run-remote-smoke]
                               [--run-k26-timing-probe]
                               [--k26-timing-chunk-bands N]
-                              [--k26-timeout-seconds N]
-                              [--k26-max-runtime-seconds N]
                               [--k26-tileop-threads N]
-                              [--k26-resume-seed-dir DIR]
-                              [--k26-resume-live-handoff RELPATH]
                               [--destroy-on-exit]
 
 Dry-run by default. Searches for a single RTX 4090 offer, enforces the price
@@ -35,17 +28,15 @@ wait for SSH, deploy the current tree, run remote_sidecar_smoke.sh, pull
 artifacts, and run the local artifact acceptance checker. Add
 --run-k26-timing-probe instead to run remote_k26_timing_probe.sh and pull its
 non-claim timing artifacts. Add --destroy-on-exit to destroy the created
-instance after success or failure. Add --destroy-on-ssh-timeout to destroy only
-instances that never become reachable during SSH readiness polling.
+instance after success or failure.
 
 Optional offer polling handles transient market races, and optional SSH
 readiness polling can stop or destroy a newly-created instance when SSH never
 opens. Exclusion flags are for avoiding hosts/offers that have already failed
 SSH readiness during the current campaign.
 When --execute and --max-create-attempts is greater than one, SSH timeouts
-destroy the timed-out instance when --destroy-on-exit or
---destroy-on-ssh-timeout is supplied, exclude that offer id, and try the next
-capped offer.
+destroy the timed-out instance when --destroy-on-exit is supplied, exclude that
+offer id, and try the next capped offer.
 When --failure-ledger is supplied, prior offer_id/host_id rows are loaded as
 exclusions and new create/SSH failures are appended for future runs.
 
@@ -54,10 +45,7 @@ Hard defaults from the LB source-propagation goal:
   --max-budget  1.50
   --k-sq        26
 
-This script destroys an instance only when --destroy-on-exit is supplied,
-except a just-created instance whose live price cannot be verified or exceeds
---max-dph is always destroyed before exit, and --destroy-on-ssh-timeout destroys
-only an instance that never reached SSH readiness.
+This script destroys an instance only when --destroy-on-exit is supplied.
 USAGE
 }
 
@@ -66,8 +54,6 @@ max_dph="0.37"
 max_budget="1.50"
 offer_id=""
 k_sq="26"
-vast_image="pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel"
-direct_ssh=0
 remote_dir="/workspace/gaussian-moat-cuda"
 pull_dir="tiles-maxxing/lb-source-propagation/artifacts/vast-smoke-pull"
 offer_wait_seconds="0"
@@ -76,22 +62,16 @@ max_create_attempts="1"
 wait_ssh_seconds="0"
 ssh_poll_seconds="10"
 stop_on_ssh_timeout=0
-destroy_on_ssh_timeout=0
 run_remote_smoke=0
 run_k26_timing_probe=0
 k26_timing_chunk_bands="1"
-k26_timeout_seconds="1200"
-k26_max_runtime_seconds="14000"
 k26_tileop_threads="0"
-k26_resume_seed_dir=""
-k26_resume_live_handoff=""
 destroy_on_exit=0
 created_instance_id=""
 failure_ledger=""
 exclude_offer_ids=()
 exclude_host_ids=()
 ledger_extra_fields=""
-k26_default_failure_ledger="tiles-maxxing/lb-source-propagation/artifacts/k26-vast-failure-ledger.tsv"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -114,14 +94,6 @@ while [[ $# -gt 0 ]]; do
     --k-sq)
       k_sq="$2"
       shift 2
-      ;;
-    --image)
-      vast_image="$2"
-      shift 2
-      ;;
-    --direct-ssh)
-      direct_ssh=1
-      shift
       ;;
     --remote)
       remote_dir="$2"
@@ -167,10 +139,6 @@ while [[ $# -gt 0 ]]; do
       stop_on_ssh_timeout=1
       shift
       ;;
-    --destroy-on-ssh-timeout)
-      destroy_on_ssh_timeout=1
-      shift
-      ;;
     --run-remote-smoke)
       run_remote_smoke=1
       shift
@@ -183,24 +151,8 @@ while [[ $# -gt 0 ]]; do
       k26_timing_chunk_bands="$2"
       shift 2
       ;;
-    --k26-timeout-seconds)
-      k26_timeout_seconds="$2"
-      shift 2
-      ;;
-    --k26-max-runtime-seconds)
-      k26_max_runtime_seconds="$2"
-      shift 2
-      ;;
     --k26-tileop-threads)
       k26_tileop_threads="$2"
-      shift 2
-      ;;
-    --k26-resume-seed-dir)
-      k26_resume_seed_dir="$2"
-      shift 2
-      ;;
-    --k26-resume-live-handoff)
-      k26_resume_live_handoff="$2"
       shift 2
       ;;
     --destroy-on-exit)
@@ -259,60 +211,10 @@ require_nonnegative_integer "$offer_wait_seconds" "--offer-wait-seconds"
 require_nonnegative_integer "$offer_poll_seconds" "--offer-poll-seconds"
 require_nonnegative_integer "$max_create_attempts" "--max-create-attempts"
 require_nonnegative_integer "$k26_tileop_threads" "--k26-tileop-threads"
-require_nonnegative_integer "$k26_timeout_seconds" "--k26-timeout-seconds"
-require_nonnegative_integer "$k26_max_runtime_seconds" "--k26-max-runtime-seconds"
 require_nonnegative_integer "$k26_timing_chunk_bands" "--k26-timing-chunk-bands"
 if [[ "$k26_timing_chunk_bands" == "0" ]]; then
   echo "--k26-timing-chunk-bands must be positive" >&2
   exit 2
-fi
-if [[ -n "$k26_resume_seed_dir" && ! -d "$k26_resume_seed_dir" ]]; then
-  echo "--k26-resume-seed-dir must be a directory: $k26_resume_seed_dir" >&2
-  exit 2
-fi
-if [[ -n "$k26_resume_live_handoff" ]]; then
-  if [[ -z "$k26_resume_seed_dir" ]]; then
-    echo "--k26-resume-live-handoff requires --k26-resume-seed-dir" >&2
-    exit 2
-  fi
-  if [[ "$k26_resume_live_handoff" == /* ||
-        "$k26_resume_live_handoff" == *..* ||
-        "$k26_resume_live_handoff" =~ [[:space:]] ||
-        ! "$k26_resume_live_handoff" =~ ^[A-Za-z0-9._/-]+$ ]]; then
-    echo "--k26-resume-live-handoff must be a simple relative seed path: $k26_resume_live_handoff" >&2
-    exit 2
-  fi
-  if [[ ! -f "$k26_resume_seed_dir/$k26_resume_live_handoff" ]]; then
-    echo "--k26-resume-live-handoff not found under seed dir: $k26_resume_seed_dir/$k26_resume_live_handoff" >&2
-    exit 2
-  fi
-fi
-if [[ -n "$k26_resume_seed_dir" ]]; then
-  seed_pull_relation="$(
-    python3 - "$k26_resume_seed_dir" "$pull_dir" <<'PY'
-import os
-import sys
-
-seed = os.path.realpath(sys.argv[1])
-pull = os.path.realpath(sys.argv[2])
-
-def nested(child: str, parent: str) -> bool:
-    return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
-
-if nested(seed, pull):
-    print("seed_under_pull")
-elif nested(pull, seed):
-    print("pull_under_seed")
-PY
-  )"
-  if [[ "$seed_pull_relation" == "seed_under_pull" ]]; then
-    echo "--k26-resume-seed-dir must not be equal to or under --pull-dir" >&2
-    exit 2
-  fi
-  if [[ "$seed_pull_relation" == "pull_under_seed" ]]; then
-    echo "--pull-dir must not be equal to or under --k26-resume-seed-dir" >&2
-    exit 2
-  fi
 fi
 for id in "${exclude_offer_ids[@]+"${exclude_offer_ids[@]}"}"; do
   require_nonnegative_integer "$id" "--exclude-offer-id"
@@ -336,11 +238,8 @@ if [[ "$max_create_attempts" != "1" && -n "$offer_id" ]]; then
   echo "--max-create-attempts greater than 1 cannot be combined with --offer-id" >&2
   exit 2
 fi
-if [[ "$execute" -eq 1 &&
-      "$max_create_attempts" != "1" &&
-      "$destroy_on_exit" -ne 1 &&
-      "$destroy_on_ssh_timeout" -ne 1 ]]; then
-  echo "--max-create-attempts greater than 1 requires --destroy-on-exit or --destroy-on-ssh-timeout when executing" >&2
+if [[ "$execute" -eq 1 && "$max_create_attempts" != "1" && "$destroy_on_exit" -ne 1 ]]; then
+  echo "--max-create-attempts greater than 1 requires --destroy-on-exit when executing" >&2
   exit 2
 fi
 if [[ "$run_remote_smoke" -eq 1 && "$run_k26_timing_probe" -eq 1 ]]; then
@@ -493,7 +392,7 @@ instance_id = int(sys.argv[1])
 for item in json.load(sys.stdin):
     if int(item.get("id", -1)) == instance_id:
         print(
-            "{}\x1f{}\x1f{}\x1f{}\x1f{}\x1f{}".format(
+            "{}\t{}\t{}\t{}\t{}\t{}".format(
                 item.get("cur_state") or "",
                 item.get("intended_status") or "",
                 item.get("actual_status") or "",
@@ -504,81 +403,6 @@ for item in json.load(sys.stdin):
         )
         break
 ' "$instance_id"
-}
-
-instance_live_price() {
-  local instance_id="$1"
-  vastai show instances --raw | python3 -c '
-import json
-import sys
-
-instance_id = int(sys.argv[1])
-price_fields = (
-    "dph_total",
-    "totalHour",
-    "total_hour",
-    "totalHourCost",
-    "total_hour_cost",
-)
-for item in json.load(sys.stdin):
-    if int(item.get("id", -1)) != instance_id:
-        continue
-    for field in price_fields:
-        value = item.get(field)
-        if value is not None and value != "":
-            print(f"{field}\t{value}")
-            raise SystemExit(0)
-    print("missing\t")
-    raise SystemExit(0)
-' "$instance_id"
-}
-
-enforce_live_price_cap() {
-  local instance_id="$1"
-  local live_price_field live_price
-  IFS=$'\t' read -r live_price_field live_price < <(instance_live_price "$instance_id" || true) || true
-  if [[ -z "${live_price_field:-}" ]]; then
-    echo "LIVE_PRICE_UNAVAILABLE id=${instance_id}" >&2
-    record_failure_ledger "live_price_unavailable"
-    echo "DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=${instance_id}" >&2
-    vastai destroy instance "$instance_id" -y >&2 || true
-    created_instance_id=""
-    return 6
-  fi
-  if [[ "$live_price_field" == "missing" || -z "${live_price:-}" ]]; then
-    echo "LIVE_PRICE_UNAVAILABLE id=${instance_id}" >&2
-    record_failure_ledger "live_price_unavailable"
-    echo "DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=${instance_id}" >&2
-    vastai destroy instance "$instance_id" -y >&2 || true
-    created_instance_id=""
-    return 6
-  fi
-  set +e
-  python3 - "$live_price" "$max_dph" "$instance_id" "$live_price_field" <<'PY'
-import sys
-
-price = float(sys.argv[1])
-cap = float(sys.argv[2])
-instance_id = sys.argv[3]
-field = sys.argv[4]
-if price > cap:
-    print(
-        f"LIVE_PRICE_OVER_CAP id={instance_id} field={field} live_dph={price:.4f} max_dph={cap:.4f}",
-        file=sys.stderr,
-    )
-    raise SystemExit(6)
-print(f"LIVE_PRICE_OK id={instance_id} field={field} live_dph={price:.4f} max_dph={cap:.4f}")
-PY
-  live_price_status="$?"
-  set +e
-  if [[ "$live_price_status" -ne 0 ]]; then
-    ledger_extra_fields="live_price_field=${live_price_field} live_dph=${live_price} max_dph=${max_dph}"
-    record_failure_ledger "live_price_over_cap"
-    echo "DESTROYING_LIVE_PRICE_REJECTED_INSTANCE id=${instance_id}" >&2
-    vastai destroy instance "$instance_id" -y >&2 || true
-    created_instance_id=""
-    return "$live_price_status"
-  fi
 }
 
 wait_for_ssh_ready() {
@@ -592,7 +416,7 @@ wait_for_ssh_ready() {
     host=""
     port=""
     status_msg=""
-    IFS=$'\x1f' read -r state intended actual host port status_msg < <(instance_ssh_fields "$instance_id" || true) || true
+    IFS=$'\t' read -r state intended actual host port status_msg < <(instance_ssh_fields "$instance_id" || true) || true
     if [[ -n "${host:-}" && -n "${port:-}" ]]; then
       echo "SSH_PROBE id=${instance_id} state=${state:-unknown} intended=${intended:-unknown} actual=${actual:-unknown} host=${host} port=${port} status_msg=${status_msg:-none}"
       if ssh -o StrictHostKeyChecking=accept-new \
@@ -618,7 +442,7 @@ wait_for_ssh_ready() {
 require_ssh_endpoint() {
   local instance_id="$1"
   local state intended actual host port status_msg
-  IFS=$'\x1f' read -r state intended actual host port status_msg < <(instance_ssh_fields "$instance_id" || true) || true
+  IFS=$'\t' read -r state intended actual host port status_msg < <(instance_ssh_fields "$instance_id" || true) || true
   if [[ -z "${host:-}" || -z "${port:-}" ]]; then
     echo "SSH endpoint unavailable for instance ${instance_id}" >&2
     exit 5
@@ -698,45 +522,14 @@ run_remote_k26_timing_probe_gate() {
     -czf - . |
     "${ssh_cmd[@]}" "tar -xzf - -C ${remote_dir}"
 
-  if [[ -n "$k26_resume_seed_dir" ]]; then
-    echo "SEEDING_REMOTE_K26_ARTIFACTS id=${instance_id} seed=${k26_resume_seed_dir}"
-    tar -czf - -C "$k26_resume_seed_dir" . |
-      "${ssh_cmd[@]}" \
-        "mkdir -p /workspace/lb-source-k26-timing-probe && tar -xzf - -C /workspace/lb-source-k26-timing-probe"
-    "${ssh_cmd[@]}" \
-      "cd /workspace/lb-source-k26-timing-probe && \
-       [ ! -f deployed_source.txt ] || cp deployed_source.txt resume_seed_deployed_source.txt && \
-       [ ! -f deployed_source_status.txt ] || cp deployed_source_status.txt resume_seed_deployed_source_status.txt && \
-       [ ! -f deployed_source_diff.patch ] || cp deployed_source_diff.patch resume_seed_deployed_source_diff.patch && \
-       [ ! -f deployed_source_untracked.sha256 ] || cp deployed_source_untracked.sha256 resume_seed_deployed_source_untracked.sha256 && \
-       find . -maxdepth 1 -type f \\( -name 'k26-*' -o -name 'status.txt' \\) -print0 | sort -z | xargs -0 --no-run-if-empty sha256sum > resume_seed_artifacts.sha256"
-  fi
   printf "deployed_local_head=%s\ndeployed_local_branch=%s\n" \
       "$local_head" "$local_branch" |
     "${ssh_cmd[@]}" \
       "mkdir -p /workspace/lb-source-k26-timing-probe && cat > /workspace/lb-source-k26-timing-probe/deployed_source.txt"
-  git status --short |
-    "${ssh_cmd[@]}" \
-      "cat > /workspace/lb-source-k26-timing-probe/deployed_source_status.txt"
-  git diff --binary |
-    "${ssh_cmd[@]}" \
-      "cat > /workspace/lb-source-k26-timing-probe/deployed_source_diff.patch"
-  {
-    untracked_files="$(git ls-files --others --exclude-standard)"
-    if [[ -n "$untracked_files" ]]; then
-      printf '%s\n' "$untracked_files" | xargs shasum -a 256
-    fi
-  } |
-    "${ssh_cmd[@]}" \
-      "cat > /workspace/lb-source-k26-timing-probe/deployed_source_untracked.sha256"
 
   echo "RUNNING_REMOTE_K26_TIMING_PROBE id=${instance_id}"
-  local resume_live_handoff_arg=""
-  if [[ -n "$k26_resume_live_handoff" ]]; then
-    resume_live_handoff_arg=" --resume-live-handoff /workspace/lb-source-k26-timing-probe/${k26_resume_live_handoff}"
-  fi
   "${ssh_cmd[@]}" \
-    "cd ${remote_dir} && tiles-maxxing/lb-source-propagation/scripts/remote_k26_timing_probe.sh --repo ${remote_dir} --out-dir /workspace/lb-source-k26-timing-probe --chunk-bands ${k26_timing_chunk_bands} --timeout-seconds ${k26_timeout_seconds} --max-runtime-seconds ${k26_max_runtime_seconds} --tileop-threads ${k26_tileop_threads} --deployed-head ${local_head} --deployed-branch ${local_branch}${resume_live_handoff_arg}"
+    "cd ${remote_dir} && tiles-maxxing/lb-source-propagation/scripts/remote_k26_timing_probe.sh --repo ${remote_dir} --out-dir /workspace/lb-source-k26-timing-probe --chunk-bands ${k26_timing_chunk_bands} --tileop-threads ${k26_tileop_threads}"
 
   echo "PULLING_REMOTE_K26_TIMING_ARTIFACTS id=${instance_id}"
   "${ssh_cmd[@]}" "cd /workspace/lb-source-k26-timing-probe && tar -czf - ." |
@@ -895,59 +688,29 @@ print_offer_plan() {
   if [[ -n "$failure_ledger" ]]; then
     echo "FAILURE_LEDGER ${failure_ledger}"
   fi
-  if [[ "$run_k26_timing_probe" -eq 1 ]]; then
-    echo "K26_RETRY_ROBUSTNESS ssh_timeout_destroy=on post_run_auto_destroy=off"
-    if [[ -z "$failure_ledger" ]]; then
-      echo "K26_FAILURE_LEDGER_RECOMMENDED ${k26_default_failure_ledger}"
-    fi
-  fi
 
   one_shot_wait_ssh_seconds="$wait_ssh_seconds"
   if [[ "$one_shot_wait_ssh_seconds" == "0" ]]; then
     one_shot_wait_ssh_seconds="600"
   fi
-  one_shot_max_create_attempts="$max_create_attempts"
-  one_shot_failure_ledger="$failure_ledger"
-  if [[ "$run_k26_timing_probe" -eq 1 ]]; then
-    if [[ "$one_shot_max_create_attempts" == "1" ]]; then
-      one_shot_max_create_attempts="3"
-    fi
-    if [[ -z "$one_shot_failure_ledger" ]]; then
-      one_shot_failure_ledger="$k26_default_failure_ledger"
-    fi
-  fi
-  one_shot_cmd=("$0" --execute
+  one_shot_cmd=("$0" --execute --destroy-on-exit
     --max-dph "$max_dph" --max-budget "$max_budget" --k-sq "$k_sq"
-    --image "$vast_image"
     --offer-wait-seconds "$offer_wait_seconds"
     --offer-poll-seconds "$offer_poll_seconds"
-    --max-create-attempts "$one_shot_max_create_attempts"
+    --max-create-attempts "$max_create_attempts"
     --wait-ssh-seconds "$one_shot_wait_ssh_seconds"
     --ssh-poll-seconds "$ssh_poll_seconds")
-  if [[ "$direct_ssh" -eq 1 ]]; then
-    one_shot_cmd+=(--direct-ssh)
-  fi
   if [[ "$run_k26_timing_probe" -eq 1 ]]; then
-    one_shot_cmd+=(--destroy-on-ssh-timeout)
     one_shot_cmd+=(--run-k26-timing-probe)
     one_shot_cmd+=(--k26-timing-chunk-bands "$k26_timing_chunk_bands")
-    one_shot_cmd+=(--k26-timeout-seconds "$k26_timeout_seconds")
-    one_shot_cmd+=(--k26-max-runtime-seconds "$k26_max_runtime_seconds")
     if [[ "$k26_tileop_threads" != "0" ]]; then
       one_shot_cmd+=(--k26-tileop-threads "$k26_tileop_threads")
     fi
-    if [[ -n "$k26_resume_seed_dir" ]]; then
-      one_shot_cmd+=(--k26-resume-seed-dir "$k26_resume_seed_dir")
-    fi
-    if [[ -n "$k26_resume_live_handoff" ]]; then
-      one_shot_cmd+=(--k26-resume-live-handoff "$k26_resume_live_handoff")
-    fi
   else
-    one_shot_cmd+=(--destroy-on-exit)
     one_shot_cmd+=(--run-remote-smoke)
   fi
-  if [[ -n "$one_shot_failure_ledger" ]]; then
-    one_shot_cmd+=(--failure-ledger "$one_shot_failure_ledger")
+  if [[ -n "$failure_ledger" ]]; then
+    one_shot_cmd+=(--failure-ledger "$failure_ledger")
   fi
   for id in "${exclude_offer_ids[@]+"${exclude_offer_ids[@]}"}"; do
     one_shot_cmd+=(--exclude-offer-id "$id")
@@ -957,11 +720,8 @@ print_offer_plan() {
   done
 
   create_cmd=(vastai create instance "$selected_offer_id"
-    --image "$vast_image"
+    --image pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel
     --disk 40 --ssh)
-  if [[ "$direct_ssh" -eq 1 ]]; then
-    create_cmd+=(--direct)
-  fi
 
   cat <<EOF
 CREATE:
@@ -981,20 +741,11 @@ DEPLOY:
 EOF
 
   if [[ "$run_k26_timing_probe" -eq 1 ]]; then
-    if [[ -n "$k26_resume_seed_dir" ]]; then
-      cat <<EOF
-  tar -czf - -C ${k26_resume_seed_dir} . | \$SSH_CMD "mkdir -p /workspace/lb-source-k26-timing-probe && tar -xzf - -C /workspace/lb-source-k26-timing-probe"
-  \$SSH_CMD "cd /workspace/lb-source-k26-timing-probe && [ ! -f deployed_source.txt ] || cp deployed_source.txt resume_seed_deployed_source.txt && [ ! -f deployed_source_status.txt ] || cp deployed_source_status.txt resume_seed_deployed_source_status.txt && [ ! -f deployed_source_diff.patch ] || cp deployed_source_diff.patch resume_seed_deployed_source_diff.patch && [ ! -f deployed_source_untracked.sha256 ] || cp deployed_source_untracked.sha256 resume_seed_deployed_source_untracked.sha256 && find . -maxdepth 1 -type f \\( -name 'k26-*' -o -name 'status.txt' \\) -print0 | sort -z | xargs -0 --no-run-if-empty sha256sum > resume_seed_artifacts.sha256"
-EOF
-    fi
     cat <<EOF
   printf "deployed_local_head=%s\ndeployed_local_branch=%s\n" "\$LOCAL_HEAD" "\$LOCAL_BRANCH" | \$SSH_CMD "mkdir -p /workspace/lb-source-k26-timing-probe && cat > /workspace/lb-source-k26-timing-probe/deployed_source.txt"
-  git status --short | \$SSH_CMD "cat > /workspace/lb-source-k26-timing-probe/deployed_source_status.txt"
-  git diff --binary | \$SSH_CMD "cat > /workspace/lb-source-k26-timing-probe/deployed_source_diff.patch"
-  { untracked_files="\$(git ls-files --others --exclude-standard)"; if [[ -n "\$untracked_files" ]]; then printf '%s\n' "\$untracked_files" | xargs shasum -a 256; fi; } | \$SSH_CMD "cat > /workspace/lb-source-k26-timing-probe/deployed_source_untracked.sha256"
 
 REMOTE_K26_TIMING_PROBE:
-  \$SSH_CMD "cd ${remote_dir} && tiles-maxxing/lb-source-propagation/scripts/remote_k26_timing_probe.sh --repo ${remote_dir} --out-dir /workspace/lb-source-k26-timing-probe --chunk-bands ${k26_timing_chunk_bands} --timeout-seconds ${k26_timeout_seconds} --max-runtime-seconds ${k26_max_runtime_seconds} --tileop-threads ${k26_tileop_threads} --deployed-head ${local_head} --deployed-branch ${local_branch}${k26_resume_live_handoff:+ --resume-live-handoff /workspace/lb-source-k26-timing-probe/${k26_resume_live_handoff}}"
+  \$SSH_CMD "cd ${remote_dir} && tiles-maxxing/lb-source-propagation/scripts/remote_k26_timing_probe.sh --repo ${remote_dir} --out-dir /workspace/lb-source-k26-timing-probe --chunk-bands ${k26_timing_chunk_bands} --tileop-threads ${k26_tileop_threads}"
 
 PULL:
   mkdir -p ${pull_dir}
@@ -1063,8 +814,7 @@ while (( attempt <= max_create_attempts )); do
   create_success="$(parse_create_success "$create_output")"
   if [[ "$create_success" == "false" ]]; then
     echo "CREATE_REPORTED_FAILURE id=${created_instance_id} offer_id=${selected_offer_id}" >&2
-    if [[ ( "$destroy_on_exit" -eq 1 || "$destroy_on_ssh_timeout" -eq 1 ) &&
-          -n "$created_instance_id" ]]; then
+    if [[ "$destroy_on_exit" -eq 1 && -n "$created_instance_id" ]]; then
       echo "DESTROYING_FAILED_CREATE_INSTANCE id=${created_instance_id}" >&2
       vastai destroy instance "$created_instance_id" -y >&2 || true
     fi
@@ -1079,28 +829,13 @@ while (( attempt <= max_create_attempts )); do
     exit 5
   fi
 
-  set +e
-  enforce_live_price_cap "$created_instance_id"
-  live_price_status="$?"
-  set -e
-  if [[ "$live_price_status" -ne 0 ]]; then
-    if (( attempt < max_create_attempts )); then
-      echo "RETRYING_AFTER_LIVE_PRICE_REJECT offer_id=${selected_offer_id} next_attempt=$((attempt + 1)) host_id=${selected_host_id:-unknown}"
-      add_failed_selection_exclusions
-      attempt=$((attempt + 1))
-      continue
-    fi
-    exit "$live_price_status"
-  fi
-
   if [[ "$wait_ssh_seconds" != "0" ]]; then
     set +e
     wait_for_ssh_ready "$created_instance_id"
     ssh_ready_status="$?"
     set -e
     if [[ "$ssh_ready_status" -ne 0 ]]; then
-      if [[ ( "$destroy_on_exit" -eq 1 || "$destroy_on_ssh_timeout" -eq 1 ) &&
-            -n "$created_instance_id" ]]; then
+      if [[ "$destroy_on_exit" -eq 1 && -n "$created_instance_id" ]]; then
         echo "DESTROYING_UNREADY_INSTANCE id=${created_instance_id}" >&2
         vastai destroy instance "$created_instance_id" -y >&2 || true
       fi

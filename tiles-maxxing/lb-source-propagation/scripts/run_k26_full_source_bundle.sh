@@ -8,12 +8,10 @@ Usage:
                                 [--max-atoms N]
                                 [--timeout-seconds N]
                                 [--max-runtime-seconds N]
-	                                [--tileop-threads N]
-	                                [--continuation-chunk-bands N]
-	                                [--stop-after-chunks N]
-	                                [--resume-existing]
-	                                [--resume-live-handoff PATH]
-	                                [--cert-in PATH]
+                                [--tileop-threads N]
+                                [--continuation-chunk-bands N]
+                                [--resume-existing]
+                                [--cert-in PATH]
                                 [--source-dead-gap-checker PATH]
                                 [--source-dead-checker PATH]
 
@@ -58,9 +56,7 @@ timeout_seconds="0"
 max_runtime_seconds="0"
 tileop_threads="0"
 continuation_chunk_bands="0"
-stop_after_chunks="0"
 resume_existing="0"
-resume_live_handoff=""
 cert_in=""
 source_dead_gap_checker=""
 source_dead_checker=""
@@ -95,18 +91,10 @@ while [[ $# -gt 0 ]]; do
       continuation_chunk_bands="$2"
       shift 2
       ;;
-    --stop-after-chunks)
-      stop_after_chunks="$2"
-      shift 2
+    --resume-existing)
+      resume_existing="1"
+      shift
       ;;
-	    --resume-existing)
-	      resume_existing="1"
-	      shift
-	      ;;
-	    --resume-live-handoff)
-	      resume_live_handoff="$2"
-	      shift 2
-	      ;;
     --cert-in)
       cert_in="$2"
       shift 2
@@ -176,18 +164,6 @@ if [[ ! "$continuation_chunk_bands" =~ ^[0-9]+$ ]]; then
   echo "--continuation-chunk-bands must be a nonnegative integer" >&2
   exit 2
 fi
-if [[ ! "$stop_after_chunks" =~ ^[0-9]+$ ]]; then
-  echo "--stop-after-chunks must be a nonnegative integer" >&2
-  exit 2
-fi
-if [[ -n "$resume_live_handoff" && "$continuation_chunk_bands" == "0" ]]; then
-  echo "--resume-live-handoff requires --continuation-chunk-bands" >&2
-  exit 2
-fi
-if [[ "$stop_after_chunks" != "0" && "$continuation_chunk_bands" == "0" ]]; then
-  echo "--stop-after-chunks requires --continuation-chunk-bands" >&2
-  exit 2
-fi
 
 require_k26_cmake_cache() {
   local cache="$build_dir/CMakeCache.txt"
@@ -217,28 +193,6 @@ status_file="$out_dir/status.txt"
 artifact_manifest="$out_dir/k26-full-run-artifacts.sha256"
 source_dead_gap="$out_dir/k26-source-dead-gap.json"
 chunk_ledger="$out_dir/k26-continuation-chunks.jsonl"
-k26_live_manifest_context_args=(
-  --live-manifest-source-mode ORIGIN_SOURCE
-  --live-manifest-source-id omega
-  --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1
-  --live-manifest-build-id local_sidecar_build
-  --live-manifest-schedule-digest-algorithm \
-    sha256:lb_source_origin_cpu_runner_schedule_v1
-  --live-manifest-schedule-digest-hex \
-    0000000000000000000000000000000000000000000000000000000000000000
-  --live-manifest-overflow-summary none
-)
-k26_port_live_manifest_context_args=(
-  --live-manifest-source-mode ORIGIN_PREFIX_PORT_WITNESS
-  --live-manifest-source-id omega
-  --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1
-  --live-manifest-build-id local_sidecar_build
-  --live-manifest-schedule-digest-algorithm \
-    sha256:lb_source_origin_cpu_runner_schedule_v1
-  --live-manifest-schedule-digest-hex \
-    0000000000000000000000000000000000000000000000000000000000000000
-  --live-manifest-overflow-summary none
-)
 
 record_runtime_budget_diagnostic() {
   local label="$1"
@@ -323,14 +277,10 @@ write_status() {
     echo "timeout_seconds=$timeout_seconds"
     echo "max_runtime_seconds=$max_runtime_seconds"
     echo "tileop_threads=$tileop_threads"
-	    echo "elapsed_seconds=$((SECONDS - run_start_seconds))"
-	    echo "continuation_chunk_bands=$continuation_chunk_bands"
-	    echo "stop_after_chunks=$stop_after_chunks"
-	    echo "resume_existing=$resume_existing"
-	    if [[ -n "$resume_live_handoff" ]]; then
-	      echo "resume_live_handoff=$resume_live_handoff"
-	    fi
-	    echo "non_claim=this is an executed bundle harness, not a source-dead acceptance"
+    echo "elapsed_seconds=$((SECONDS - run_start_seconds))"
+    echo "continuation_chunk_bands=$continuation_chunk_bands"
+    echo "resume_existing=$resume_existing"
+    echo "non_claim=this is an executed bundle harness, not a source-dead acceptance"
     if [[ -f "$out_dir/k26-source-dead-gap-check.log" ]]; then
       sed -nE 's/.*"status":"([^"]+)".*/source_dead_gap_check_status=\1/p' \
         "$out_dir/k26-source-dead-gap-check.log" | head -n 1
@@ -552,12 +502,6 @@ json_array_value() {
   sed -nE "s/.*\"${field}\":(\[[0-9, -]*\]).*/\\1/p" "$path" | head -n 1
 }
 
-live_handoff_value() {
-  local path="$1"
-  local field="$2"
-  sed -nE "s/^${field}[[:space:]]+(.+)$/\\1/p" "$path" | head -n 1
-}
-
 join_csv_range() {
   local begin="$1"
   local end="$2"
@@ -633,29 +577,13 @@ prefix_resume_ready() {
 }
 
 chunk_resume_ready() {
-  local chunk_id="$1"
-  local chunk_json="$2"
-  local chunk_progress="$3"
-  local chunk_live_handoff="$4"
-  local final_chunk="$5"
-  local expected_r_start="$6"
-  local expected_r_final="$7"
+  local chunk_json="$1"
+  local chunk_progress="$2"
+  local chunk_live_handoff="$3"
+  local final_chunk="$4"
   if [[ "$resume_existing" != "1" ||
-	    ! -f "$chunk_json" ||
-	    ! -f "$chunk_progress" ]]; then
-    return 1
-  fi
-  local observed_r_start observed_r_final
-  observed_r_start="$(json_number_value "$chunk_json" r_start)"
-  observed_r_final="$(json_number_value "$chunk_json" r_final)"
-  if [[ -n "$observed_r_start" && -n "$observed_r_final" &&
-        ( "$observed_r_start" != "$expected_r_start" ||
-          "$observed_r_final" != "$expected_r_final" ) ]]; then
-    write_status "K26_FULL_RUN_BUNDLE_BLOCKED_CHUNK_${chunk_id}_STALE_RESUME_METADATA"
-    echo "K26 continuation chunk ${chunk_id} existing result covers ${observed_r_start}->${observed_r_final}, expected ${expected_r_start}->${expected_r_final}" >&2
-    exit 1
-  fi
-  if [[ -z "$observed_r_start" || -z "$observed_r_final" ]]; then
+        ! -f "$chunk_json" ||
+        ! -f "$chunk_progress" ]]; then
     return 1
   fi
   if [[ "$final_chunk" == "1" ]]; then
@@ -683,8 +611,6 @@ run_k26_continuation() {
         --target-a 376039 \
         --target-b 943460 \
         --live-manifest-in "$out_dir/k26-prefix-live-handoff.txt" \
-        --live-manifest-band-index 0 \
-        "${k26_live_manifest_context_args[@]}" \
         --prefix-witness-in "$out_dir/k26-prefix-witness.txt" \
         --progress-out "$out_dir/k26-continuation-progress.jsonl"
     return
@@ -711,55 +637,9 @@ run_k26_continuation() {
   local chunk_start=0
   local chunk_index=0
   local live_handoff_in="$out_dir/k26-prefix-live-handoff.txt"
-  if [[ -n "$resume_live_handoff" ]]; then
-    if [[ ! -f "$resume_live_handoff" ]]; then
-      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_MISSING"
-      echo "--resume-live-handoff file not found: $resume_live_handoff" >&2
-      exit 2
-    fi
-    local resume_k_sq resume_cut_radius resume_band_index resume_overflow
-    resume_k_sq="$(live_handoff_value "$resume_live_handoff" k_sq)"
-    resume_cut_radius="$(live_handoff_value "$resume_live_handoff" cut_radius)"
-    resume_band_index="$(live_handoff_value "$resume_live_handoff" band_index)"
-    resume_overflow="$(live_handoff_value "$resume_live_handoff" overflow_summary)"
-    if [[ "$resume_k_sq" != "26" ]]; then
-      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_K_MISMATCH"
-      echo "--resume-live-handoff must be a K26 handoff; found k_sq=${resume_k_sq:-missing}" >&2
-      exit 1
-    fi
-    if [[ ! "$resume_band_index" =~ ^[0-9]+$ ||
-          "$resume_band_index" == "0" ||
-          "$resume_band_index" -ge "$segment_count" ]]; then
-      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_BAND_MISMATCH"
-      echo "--resume-live-handoff band_index must be within 1..$((segment_count - 1)); found ${resume_band_index:-missing}" >&2
-      exit 1
-    fi
-    if [[ ! "$resume_cut_radius" =~ ^[0-9]+$ ||
-          "${radii[$resume_band_index]}" != "$resume_cut_radius" ]]; then
-      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_RADIUS_MISMATCH"
-      echo "--resume-live-handoff cut_radius=${resume_cut_radius:-missing} does not match schedule radius ${radii[$resume_band_index]} at band_index=$resume_band_index" >&2
-      exit 1
-    fi
-    if [[ "$resume_overflow" != "none" ]]; then
-      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_OVERFLOW"
-      echo "--resume-live-handoff must have overflow_summary none; found ${resume_overflow:-missing}" >&2
-      exit 1
-    fi
-    if (( resume_band_index % chunk_size != 0 )); then
-      write_status "K26_FULL_RUN_BUNDLE_BLOCKED_RESUME_LIVE_HANDOFF_CHUNK_ALIGNMENT"
-      echo "--resume-live-handoff band_index=$resume_band_index is not aligned to continuation chunk size $chunk_size" >&2
-      exit 1
-    fi
-    chunk_start="$resume_band_index"
-    chunk_index=$((chunk_start / chunk_size))
-    live_handoff_in="$resume_live_handoff"
-    echo "RESUME K26_CONTINUATION_FROM_LIVE_HANDOFF band_index=${resume_band_index} cut_radius=${resume_cut_radius} path=${resume_live_handoff}" \
-      >> "$out_dir/run.log"
-  fi
   local chunk_id chunk_end chunk_r_start chunk_r_final chunk_csv
   local chunk_json chunk_progress chunk_live_handoff
   local terminal_dead has_live_source source_carry_atoms
-  local completed_chunk_count=0
   while (( chunk_start < segment_count )); do
     chunk_end=$((chunk_start + chunk_size))
     if (( chunk_end > segment_count )); then
@@ -785,17 +665,12 @@ run_k26_continuation() {
       chunk_output_live_handoff="$chunk_live_handoff"
     fi
 
-    if chunk_resume_ready "$chunk_id" "$chunk_json" "$chunk_progress" \
-        "$chunk_live_handoff" "$final_chunk" "$chunk_r_start" \
-        "$chunk_r_final"; then
+    if chunk_resume_ready "$chunk_json" "$chunk_progress" "$chunk_live_handoff" \
+        "$final_chunk"; then
       echo "SKIP K26_CONTINUATION_CHUNK_${chunk_id}: existing complete chunk" \
         >> "$out_dir/run.log"
       action="reused"
     else
-      local live_manifest_context_args=("${k26_live_manifest_context_args[@]}")
-      if (( chunk_index > 0 )); then
-        live_manifest_context_args=("${k26_port_live_manifest_context_args[@]}")
-      fi
       local args=(
         "$build_dir/source_tileop_port_runner"
         --r-start "$chunk_r_start"
@@ -807,8 +682,6 @@ run_k26_continuation() {
         --target-a 376039
         --target-b 943460
         --live-manifest-in "$live_handoff_in"
-        --live-manifest-band-index "$chunk_start"
-        "${live_manifest_context_args[@]}"
         --progress-out "$chunk_progress"
       )
       if (( chunk_index == 0 )); then
@@ -850,17 +723,6 @@ run_k26_continuation() {
       "$chunk_output_live_handoff" "$chunk_json" "$chunk_progress" \
       "$terminal_dead" "$has_live_source" "$source_carry_atoms"
     enforce_chunk_runtime_budget "$chunk_id"
-
-    completed_chunk_count=$((completed_chunk_count + 1))
-    if [[ "$stop_after_chunks" != "0" &&
-          "$completed_chunk_count" -ge "$stop_after_chunks" &&
-          "$final_chunk" != "1" ]]; then
-      write_artifact_manifest
-      write_status \
-        "K26_FULL_RUN_BUNDLE_BLOCKED_STOP_AFTER_CHUNKS_CONTINUATION"
-      echo "K26 continuation stopped after ${completed_chunk_count} chunk(s) by --stop-after-chunks=${stop_after_chunks}; resume from ${chunk_live_handoff}" >&2
-      exit 3
-    fi
 
     chunk_start="$chunk_end"
     chunk_index=$((chunk_index + 1))
@@ -957,10 +819,7 @@ write_source_dead_gap() {
   local bz_digest_hex
   local chunk_ledger_artifact_json=""
   local bridge_artifact_json=""
-  local seam_bridge_policy total_with_next_candidates total_bridged
-  local total_unbridged total_unbridged_without total_unbridged_with
-  local total_dead_end total_unsafe total_bridge_rejected
-  local source_with_next_candidates source_bridged
+  local seam_bridge_policy source_with_next_candidates source_bridged
   local source_unbridged source_unbridged_without source_unbridged_with
   local source_dead_end source_unsafe source_bridge_rejected
   local atom_path_counts coordinate_atom_count port_atom_count
@@ -980,14 +839,6 @@ write_source_dead_gap() {
   max_norm="$(json_number_value "$continuation" max_source_norm_sq)"
   max_ties="$(json_array_value "$continuation" max_source_norm_atom_ids)"
   seam_bridge_policy="$(json_string_value "$bridge_source" seam_bridge_policy)"
-  total_with_next_candidates="$(json_number_value "$bridge_source" coordinate_carry_atoms_with_next_band_candidates)"
-  total_bridged="$(json_number_value "$bridge_source" bridged_coordinate_carry_atoms)"
-  total_unbridged="$(json_number_value "$bridge_source" unbridged_coordinate_carry_atoms)"
-  total_unbridged_without="$(json_number_value "$bridge_source" unbridged_without_next_band_candidates)"
-  total_unbridged_with="$(json_number_value "$bridge_source" unbridged_with_next_band_candidates)"
-  total_dead_end="$(json_number_value "$bridge_source" unbridged_dead_end_candidate_atoms)"
-  total_unsafe="$(json_number_value "$bridge_source" unbridged_unsafe_candidate_atoms)"
-  total_bridge_rejected="$(json_number_value "$bridge_source" bridge_rejected_candidate_atoms)"
   source_with_next_candidates="$(json_number_value "$bridge_source" source_coordinate_carry_atoms_with_next_band_candidates)"
   source_bridged="$(json_number_value "$bridge_source" source_bridged_coordinate_carry_atoms)"
   source_unbridged="$(json_number_value "$bridge_source" source_unbridged_coordinate_carry_atoms)"
@@ -1128,14 +979,6 @@ PY
   require_extracted "$terminal_accumulator_json" "TERMINAL_ACCUMULATOR"
 
   require_extracted "$seam_bridge_policy" "SEAM_BRIDGE_POLICY"
-  require_extracted "$total_with_next_candidates" "TOTAL_CARRY_WITH_NEXT_BAND_CANDIDATES"
-  require_extracted "$total_bridged" "TOTAL_BRIDGED_CARRY"
-  require_extracted "$total_unbridged" "TOTAL_UNBRIDGED_CARRY"
-  require_extracted "$total_unbridged_without" "TOTAL_UNBRIDGED_WITHOUT_CANDIDATES"
-  require_extracted "$total_unbridged_with" "TOTAL_UNBRIDGED_WITH_CANDIDATES"
-  require_extracted "$total_dead_end" "TOTAL_UNBRIDGED_DEAD_END"
-  require_extracted "$total_unsafe" "TOTAL_UNBRIDGED_UNSAFE"
-  require_extracted "$total_bridge_rejected" "TOTAL_BRIDGE_REJECTED"
   require_extracted "$source_with_next_candidates" "SOURCE_CARRY_WITH_NEXT_BAND_CANDIDATES"
   require_extracted "$source_bridged" "SOURCE_BRIDGED_CARRY"
   require_extracted "$source_unbridged" "SOURCE_UNBRIDGED_CARRY"
@@ -1182,7 +1025,7 @@ PY
   fi
 
   cat > "$source_dead_gap" <<JSON
-{"schema":"lb_source_k26_source_dead_gap_v1","claim_label":"SOURCE_ORIGIN_K26","proof_status":"DIAGNOSTIC_NON_CLAIM","blocker":"$blocker","non_claim":"executed prefix and continuation evidence only; not a SOURCE_DEAD_CERT","k_sq":26,"terminal_radius":1015645,"target":{"tsuchimura_endpoint":{"a":943460,"b":376039,"norm_sq":1031522101121},"canonical_octant_endpoint":{"a":376039,"b":943460,"norm_sq":1031522101121}},"prefix_live_handoff_artifact":{"name":"k26-prefix-live-handoff.txt","sha256":"$prefix_live_handoff_digest"},"prefix_witness_artifact":{"name":"k26-prefix-witness.txt","sha256":"$prefix_witness_digest"},"continuation_artifact":{"name":"k26-continuation-result.json","sha256":"$continuation_digest"}$chunk_ledger_artifact_json$bridge_artifact_json,"bz_evidence":{"status":"$bz_status","accepted_for_schedule":true,"accepted_for_claim":false,"schedule_digest_algorithm":"$bz_digest_algorithm","schedule_digest_hex":"$bz_digest_hex"},"bz_schedule_obligation":{"required_status":"claim_grade_bz_schedule","observed_status":"$bz_status","observed_schedule_digest_algorithm":"$bz_digest_algorithm","observed_schedule_digest_hex":"$bz_digest_hex","accepted_for_schedule":true,"accepted_for_claim":false,"claim_grade_bz_accepted":false},"bridge_safety":{"seam_bridge_policy":"$seam_bridge_policy","coordinate_carry_atoms_with_next_band_candidates":$total_with_next_candidates,"bridged_coordinate_carry_atoms":$total_bridged,"unbridged_coordinate_carry_atoms":$total_unbridged,"unbridged_without_next_band_candidates":$total_unbridged_without,"unbridged_with_next_band_candidates":$total_unbridged_with,"unbridged_dead_end_candidate_atoms":$total_dead_end,"unbridged_unsafe_candidate_atoms":$total_unsafe,"bridge_rejected_candidate_atoms":$total_bridge_rejected,"source_coordinate_carry_atoms_with_next_band_candidates":$source_with_next_candidates,"source_bridged_coordinate_carry_atoms":$source_bridged,"source_unbridged_coordinate_carry_atoms":$source_unbridged,"source_unbridged_without_next_band_candidates":$source_unbridged_without,"source_unbridged_with_next_band_candidates":$source_unbridged_with,"source_unbridged_dead_end_candidate_atoms":$source_dead_end,"source_unbridged_unsafe_candidate_atoms":$source_unsafe,"source_bridge_rejected_candidate_atoms":$source_bridge_rejected},"target_path_provenance":"$path_provenance","target_atom_path_length":$atom_path_length,"target_atom_path":$atom_path,"coordinate_path_obligation":{"required_provenance":"coordinate_gaussian_prime_path","observed_provenance":"$path_provenance","observed_coordinate_atom_count":$coordinate_atom_count,"observed_port_atom_count":$port_atom_count,"origin_prefix_witness_artifact":"k26-prefix-witness.txt","origin_prefix_witness_target_atom_id":${prefix_atom_id:-null},"origin_prefix_witness_accepted":$prefix_accepted_json,"origin_prefix_witness_path_available":$target_prefix_path_available_json,"origin_prefix_witness_path_target_atom_id":$target_prefix_path_atom_id_json,"origin_prefix_witness_path_points":$target_prefix_path_points,"origin_prefix_witness_seed_norm_sq":$target_prefix_path_seed_norm_sq,"origin_prefix_witness_path_target_norm_sq":$target_prefix_path_target_norm_sq,"per_port_coordinate_expansion":"$per_port_expansion_status","per_port_coordinate_expansion_required_edges":$target_port_expansion_required_edges,"per_port_coordinate_expansion_available_edges":$target_port_expansion_available_edges,"per_port_coordinate_expansion_path_points_total":$target_port_expansion_path_points_total,"claim_grade_path_accepted":false},"target_bridge_obligation":{"endpoint_atom_id":1615075207964004,"observed_target_seen":$target_seen_json,"observed_target_source_reached":$target_source_reached_json,"observed_target_port_atoms":$target_port_atoms,"observed_target_bridge_edges":$target_bridge_edges,"endpoint_bridge_accepted":$target_source_reached_json},"terminal_source_inventory_summary":{"count":$inventory_count,"digest_algorithm":"sha256:lb_source_inventory_v1","digest_hex":"$inventory_digest","max_norm_sq":$max_norm,"max_norm_atom_ids":$max_ties},"terminal_source_inventory_accumulator":$terminal_accumulator_json,"terminal_inventory_obligation":{"required_mode":"claim_grade_terminal_inventory","observed_mode":"summary_digest_only_non_claim","listed_inventory_present":false,"claim_grade_inventory_accepted":false,"observed_count":$inventory_count,"observed_digest_algorithm":"sha256:lb_source_inventory_v1","observed_digest_hex":"$inventory_digest","observed_max_norm_sq":$max_norm},"missing_for_source_dead_cert":[$missing_for_cert]}
+{"schema":"lb_source_k26_source_dead_gap_v1","claim_label":"SOURCE_ORIGIN_K26","proof_status":"DIAGNOSTIC_NON_CLAIM","blocker":"$blocker","non_claim":"executed prefix and continuation evidence only; not a SOURCE_DEAD_CERT","k_sq":26,"terminal_radius":1015645,"target":{"tsuchimura_endpoint":{"a":943460,"b":376039,"norm_sq":1031522101121},"canonical_octant_endpoint":{"a":376039,"b":943460,"norm_sq":1031522101121}},"prefix_live_handoff_artifact":{"name":"k26-prefix-live-handoff.txt","sha256":"$prefix_live_handoff_digest"},"prefix_witness_artifact":{"name":"k26-prefix-witness.txt","sha256":"$prefix_witness_digest"},"continuation_artifact":{"name":"k26-continuation-result.json","sha256":"$continuation_digest"}$chunk_ledger_artifact_json$bridge_artifact_json,"bz_evidence":{"status":"$bz_status","accepted_for_schedule":true,"accepted_for_claim":false,"schedule_digest_algorithm":"$bz_digest_algorithm","schedule_digest_hex":"$bz_digest_hex"},"bz_schedule_obligation":{"required_status":"claim_grade_bz_schedule","observed_status":"$bz_status","observed_schedule_digest_algorithm":"$bz_digest_algorithm","observed_schedule_digest_hex":"$bz_digest_hex","accepted_for_schedule":true,"accepted_for_claim":false,"claim_grade_bz_accepted":false},"bridge_safety":{"seam_bridge_policy":"$seam_bridge_policy","source_coordinate_carry_atoms_with_next_band_candidates":$source_with_next_candidates,"source_bridged_coordinate_carry_atoms":$source_bridged,"source_unbridged_coordinate_carry_atoms":$source_unbridged,"source_unbridged_without_next_band_candidates":$source_unbridged_without,"source_unbridged_with_next_band_candidates":$source_unbridged_with,"source_unbridged_dead_end_candidate_atoms":$source_dead_end,"source_unbridged_unsafe_candidate_atoms":$source_unsafe,"source_bridge_rejected_candidate_atoms":$source_bridge_rejected},"target_path_provenance":"$path_provenance","target_atom_path_length":$atom_path_length,"target_atom_path":$atom_path,"coordinate_path_obligation":{"required_provenance":"coordinate_gaussian_prime_path","observed_provenance":"$path_provenance","observed_coordinate_atom_count":$coordinate_atom_count,"observed_port_atom_count":$port_atom_count,"origin_prefix_witness_artifact":"k26-prefix-witness.txt","origin_prefix_witness_target_atom_id":${prefix_atom_id:-null},"origin_prefix_witness_accepted":$prefix_accepted_json,"origin_prefix_witness_path_available":$target_prefix_path_available_json,"origin_prefix_witness_path_target_atom_id":$target_prefix_path_atom_id_json,"origin_prefix_witness_path_points":$target_prefix_path_points,"origin_prefix_witness_seed_norm_sq":$target_prefix_path_seed_norm_sq,"origin_prefix_witness_path_target_norm_sq":$target_prefix_path_target_norm_sq,"per_port_coordinate_expansion":"$per_port_expansion_status","per_port_coordinate_expansion_required_edges":$target_port_expansion_required_edges,"per_port_coordinate_expansion_available_edges":$target_port_expansion_available_edges,"per_port_coordinate_expansion_path_points_total":$target_port_expansion_path_points_total,"claim_grade_path_accepted":false},"target_bridge_obligation":{"endpoint_atom_id":1615075207964004,"observed_target_seen":$target_seen_json,"observed_target_source_reached":$target_source_reached_json,"observed_target_port_atoms":$target_port_atoms,"observed_target_bridge_edges":$target_bridge_edges,"endpoint_bridge_accepted":$target_source_reached_json},"terminal_source_inventory_summary":{"count":$inventory_count,"digest_algorithm":"sha256:lb_source_inventory_v1","digest_hex":"$inventory_digest","max_norm_sq":$max_norm,"max_norm_atom_ids":$max_ties},"terminal_source_inventory_accumulator":$terminal_accumulator_json,"terminal_inventory_obligation":{"required_mode":"claim_grade_terminal_inventory","observed_mode":"summary_digest_only_non_claim","listed_inventory_present":false,"claim_grade_inventory_accepted":false,"observed_count":$inventory_count,"observed_digest_algorithm":"sha256:lb_source_inventory_v1","observed_digest_hex":"$inventory_digest","observed_max_norm_sq":$max_norm},"missing_for_source_dead_cert":[$missing_for_cert]}
 JSON
 }
 

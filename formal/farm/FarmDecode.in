@@ -2,7 +2,7 @@ import @M@Packet
 
 /-!
 # What can be recovered from these bytes?
-Given the site and component checks, read the letter in both directions.
+Given the site and component checks, read the report in both directions.
 -/
 
 namespace TileOp.@M@
@@ -89,7 +89,7 @@ def visible (p : Point) : Prop :=
   ∃ q, inside q ∧ Reach (Edge inside 36) p q ∧
     (shell.inner q ∨ shell.outer q ∨ ∃ f, strip f q)
 
-/-- A retained letter has a witness. Conversely any site with an exit
+/-- A retained label has a witness. Conversely any site with an exit
     passes its nonzero label to its entire halo component. -/
 theorem retained (h : Sites) (r : Roots) (m : Members) (b : First)
     {i : Nat} (hi : i < @N@) : label i ≠ 0 ↔ visible (point i) := by

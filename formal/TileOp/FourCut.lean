@@ -237,6 +237,12 @@ theorem seven_columns : narrow.columns = 7 ∧ wide.columns = 7 :=
   ⟨narrow.columns_eq (m := 6) (by decide) (by decide),
    wide.columns_eq (m := 6) (by decide) (by decide)⟩
 
+/-- The numbers of tile reports in the columns of §7.2. -/
+theorem pile (R i : Nat) (hR : R ∈ [47,48]) (hi : i < 7) :
+    height 35 R 5 i = (interval R i).2 + 1 - (interval R i).1 := by
+  unfold height
+  rw [selected R i hR hi]
+
 theorem job_counts : jobCount 35 47 5 = 28 ∧ jobCount 35 48 5 = 30 := by
   have short : columnCount 47 5 = 7 := seven_columns.1
   have long : columnCount 48 5 = 7 := seven_columns.2

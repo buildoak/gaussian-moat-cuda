@@ -4,7 +4,7 @@ import @M@Ports
 import @M@Decode
 
 /-!
-# Reading the recorded letter for @TILE@ (§A.5)
+# Reading the recorded report for @TILE@ (§A.5)
 These results have no assumptions about how a GPU computes.
 -/
 
@@ -27,7 +27,7 @@ theorem received_exact : received = encode fields := by
   simp only [Option.map_some, Option.getD_some, Local.Packet.read, dif_pos hk]
   exact Nat.mod_eq_of_lt (encode fields k).isLt
 
-/-- Start from the recorded letter. Every entry has meaning, and no
+/-- Start from the recorded report. Every entry has meaning, and no
     possible site, exit or halo connection is left out of the check. -/
 theorem letter :
     (List.range 256).map (read received) = wire ∧

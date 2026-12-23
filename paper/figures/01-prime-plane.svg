@@ -2,77 +2,77 @@
 <title id="title">Gaussian primes on a square lattice</title><desc id="desc">The first-quadrant square from 0 to 5. The point (2,1) has prime norm 5. The hollow origin is not prime.</desc>
 <rect x="0" y="0" width="650" height="351" fill="white"/>
 <g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
-<path d="M 37,307 L 37,47" stroke="#627684" stroke-width="2"  fill="none"/>
-<text x="37" y="339" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">0</text>
-<path d="M 89,307 L 89,47" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="89" y="339" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">1</text>
-<path d="M 141,307 L 141,47" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="141" y="339" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">2</text>
-<path d="M 193,307 L 193,47" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="193" y="339" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">3</text>
-<path d="M 245,307 L 245,47" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="245" y="339" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">4</text>
-<path d="M 297,307 L 297,47" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="297" y="339" fill="#172F40" font-size="19" font-weight="400" text-anchor="middle">5</text>
-<path d="M 37,307 L 297,307" stroke="#627684" stroke-width="2"  fill="none"/>
-<path d="M 37,255 L 297,255" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="20" y="262" fill="#172F40" font-size="19" font-weight="400" text-anchor="end">1</text>
-<path d="M 37,203 L 297,203" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="20" y="210" fill="#172F40" font-size="19" font-weight="400" text-anchor="end">2</text>
-<path d="M 37,151 L 297,151" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="20" y="158" fill="#172F40" font-size="19" font-weight="400" text-anchor="end">3</text>
-<path d="M 37,99 L 297,99" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="20" y="106" fill="#172F40" font-size="19" font-weight="400" text-anchor="end">4</text>
-<path d="M 37,47 L 297,47" stroke="#D8E1E6" stroke-width="1"  fill="none"/>
-<text x="20" y="54" fill="#172F40" font-size="19" font-weight="400" text-anchor="end">5</text>
-<text x="37" y="27" fill="#172F40" font-size="21" font-weight="700" text-anchor="middle">b</text>
-<text x="324" y="313" fill="#172F40" font-size="21" font-weight="700" text-anchor="middle">a</text>
-<circle cx="37" cy="307" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="37" cy="255" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="37" cy="203" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="37" cy="151" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="37" cy="99" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="37" cy="47" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="89" cy="307" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="89" cy="255" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="89" cy="203" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="89" cy="151" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="89" cy="99" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="89" cy="47" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="141" cy="307" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="141" cy="255" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="141" cy="203" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="141" cy="151" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="141" cy="99" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="141" cy="47" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="193" cy="307" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="193" cy="255" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="193" cy="203" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="193" cy="151" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="193" cy="99" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="193" cy="47" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="245" cy="307" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="245" cy="255" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="245" cy="203" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="245" cy="151" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="245" cy="99" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="245" cy="47" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="297" cy="307" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="297" cy="255" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="297" cy="203" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="297" cy="151" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="297" cy="99" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<circle cx="297" cy="47" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<circle cx="37" cy="307" r="7" fill="white" stroke="#172F40" stroke-width="2.5"/>
-<path d="M141 255 l26 -26 H315 L343 69 H352" stroke="#08776B" stroke-width="2"  fill="none"/>
-<circle cx="141" cy="255" r="10" fill="#08776B" stroke="white" stroke-width="2"/>
-<circle cx="141" cy="255" r="13" fill="none" stroke="#08776B" stroke-width="2"/>
-<text x="362" y="71" fill="#08776B" font-size="29" font-weight="700" text-anchor="start">2 + i</text>
-<text x="362" y="109" fill="#172F40" font-size="21" font-weight="400" text-anchor="start">a = 2,   b = 1</text>
-<text x="362" y="153" fill="#172F40" font-size="23" font-weight="700" text-anchor="start">2² + 1² = 5</text>
-<text x="362" y="189" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">5 is prime in ℤ.</text>
-<circle cx="372" cy="250" r="7" fill="#172F40" stroke="none" stroke-width="1.5"/>
-<text x="394" y="257" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">Gaussian prime</text>
-<circle cx="372" cy="291" r="3" fill="#91A3AE" stroke="none" stroke-width="1.5"/>
-<text x="394" y="298" fill="#172F40" font-size="20" font-weight="400" text-anchor="start">Other lattice point</text>
+<path d="M 37,307 L 37,47" stroke="#787878" stroke-width="2"  fill="none"/>
+<text x="37" y="339" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">0</text>
+<path d="M 89,307 L 89,47" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="89" y="339" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">1</text>
+<path d="M 141,307 L 141,47" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="141" y="339" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">2</text>
+<path d="M 193,307 L 193,47" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="193" y="339" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">3</text>
+<path d="M 245,307 L 245,47" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="245" y="339" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">4</text>
+<path d="M 297,307 L 297,47" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="297" y="339" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">5</text>
+<path d="M 37,307 L 297,307" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 37,255 L 297,255" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="20" y="262" fill="#111111" font-size="19" font-weight="400" text-anchor="end">1</text>
+<path d="M 37,203 L 297,203" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="20" y="210" fill="#111111" font-size="19" font-weight="400" text-anchor="end">2</text>
+<path d="M 37,151 L 297,151" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="20" y="158" fill="#111111" font-size="19" font-weight="400" text-anchor="end">3</text>
+<path d="M 37,99 L 297,99" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="20" y="106" fill="#111111" font-size="19" font-weight="400" text-anchor="end">4</text>
+<path d="M 37,47 L 297,47" stroke="#DEDEDE" stroke-width="1"  fill="none"/>
+<text x="20" y="54" fill="#111111" font-size="19" font-weight="400" text-anchor="end">5</text>
+<text x="37" y="27" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">b</text>
+<text x="324" y="313" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">a</text>
+<circle cx="37" cy="307" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="37" cy="255" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="37" cy="203" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="37" cy="151" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="37" cy="99" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="37" cy="47" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="89" cy="307" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="89" cy="255" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="89" cy="203" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="89" cy="151" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="89" cy="99" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="89" cy="47" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="141" cy="307" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="141" cy="255" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="141" cy="203" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="141" cy="151" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="141" cy="99" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="141" cy="47" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="193" cy="307" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="193" cy="255" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="193" cy="203" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="193" cy="151" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="193" cy="99" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="193" cy="47" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="245" cy="307" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="245" cy="255" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="245" cy="203" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="245" cy="151" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="245" cy="99" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="245" cy="47" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="297" cy="307" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="297" cy="255" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="297" cy="203" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="297" cy="151" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="297" cy="99" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<circle cx="297" cy="47" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<circle cx="37" cy="307" r="7" fill="white" stroke="#111111" stroke-width="2.5"/>
+<path d="M141 255 l26 -26 H315 L343 69 H352" stroke="#315978" stroke-width="2"  fill="none"/>
+<circle cx="141" cy="255" r="10" fill="#315978" stroke="white" stroke-width="2"/>
+<circle cx="141" cy="255" r="13" fill="none" stroke="#315978" stroke-width="2"/>
+<text x="362" y="71" fill="#111111" font-size="29" font-weight="700" text-anchor="start">2 + i</text>
+<text x="362" y="109" fill="#111111" font-size="21" font-weight="400" text-anchor="start">a = 2,   b = 1</text>
+<text x="362" y="153" fill="#111111" font-size="23" font-weight="700" text-anchor="start">2² + 1² = 5</text>
+<text x="362" y="189" fill="#111111" font-size="20" font-weight="400" text-anchor="start">5 is prime in ℤ.</text>
+<circle cx="372" cy="250" r="7" fill="#111111" stroke="none" stroke-width="1.5"/>
+<text x="394" y="257" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Gaussian prime</text>
+<circle cx="372" cy="291" r="3" fill="#9C9C9C" stroke="none" stroke-width="1.5"/>
+<text x="394" y="298" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Other lattice point</text>
 </g></svg>

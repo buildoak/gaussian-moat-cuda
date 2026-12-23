@@ -1,4 +1,4 @@
-# Did we just invent a road?
+# What the second primality test rejects
 
 Take two Gaussian primes
 
@@ -7,10 +7,6 @@ P=(175926685,836802526),\qquad Q=(175926691,836802520).
 $$
 
 Give the impala $\sqrt{40}$ for a jump. Can we get from one to the other? [Open the experiment](index.html) locally. Ask it to use just base 2. Then try 4, 8 and 16. Ask it to use the table.
-
-![Two isolated primes would be joined by two short jumps if we kept Z.](../../figures/false-bridge.svg)
-
-Here is what I find slightly disconcerting. We can have the right GPU answer about this ring, and two programs agreeing with one another about this pair of primes, and still have got **both primes' components** wrong. Neither prime has a neighbour in the entire plane.
 
 Put $Z=(175926686,836802521)$. Then
 
@@ -27,19 +23,19 @@ $$
 
 Neither passes. Cross out $Z$. Goodbye road.
 
-[The Lean proof](../../../formal/TileOp/FalseBridge.lean) checks the prime certificates, the factors, the geometry and the modular arithmetic. It checks all 256 sites in the union of the three jump disks. After just the first test the component consists of exactly these three points. None touches a collar. For the second test the proof takes the value at slot 70,807 as input. [Another proof](../../../formal/locations/Table.lean) supplies it from the words read from the headers. Now try asking the very same question at a distance of more than 108 million units from $Z$.
+The [local check](replay.py) tests the arithmetic and the neighbours of both primes. [The proof about the table](../../../formal/table/) is a separate check of the supplied words.
 
 Multiply $2258 + 1987i$ by $247500 + 139883i$. Now change just the sign in front of 139883 and multiply again. Have a look at the two coordinates you get. One answer is the other way round.
 
 ## Would you see the mistake in the letter?
 
-Suppose I gave you both farmers' letters. Every byte. Could you tell whether I used the second test? [Take the letters apart.](letters/)
+Suppose we gave you both farmers' letters. Every byte. Could you tell whether we used the second test? [Take the letters apart.](letters/)
 
 ```sh
 python3 -B letters.py
 ```
 
-One norm puts us in two different places. At $Z$ we have just connected two lonely primes. At $Z'=(280907479,807638314)$ we have connected a lonely prime to 204 others. We got **205 answers** to “Can I get from this prime to that one?” wrong, counting each unordered pair of genuine primes once.
+One norm puts us in two different places. At $Z$ we have just connected two lonely primes. At $Z'=(280907479,807638314)$ we have connected a lonely prime to 204 others. We got **205 answers** to “Can we get from this prime to that one?” wrong, counting each unordered pair of genuine primes once.
 
 | Farm | Dots | Possible jumps | Groups | Groups with a label | Ports (bottom, top, left, right) | Bytes changed |
 |---|---|---|---|---|---|---|
@@ -48,7 +44,7 @@ One norm puts us in two different places. At $Z$ we have just connected two lone
 
 In these two halos stopping at base two has exactly the effect of keeping the one extra dot in each. Read each arrow from the true primes to that larger set. We count each jump once. Both farms have side 256 and a margin of six, giving $269^2$ positions apiece. The script checks each position with trial division through 10,000 and the [twelve-base bound](https://arxiv.org/pdf/1509.00864#page=2). It finds precisely one error in each farm. No affected group touches a strip. All four radial masks in the two letters are empty. The script compares the bytes directly. [Here are the counts and the SHA-256 digests.](letters.txt)
 
-Now shrink the farms, keeping the origin fixed. Can you put $P$ and $Q$ on strips of the same farm but keep $Z$ inside, off every strip? Try to find the side before [opening the proof](../../../formal/locations/TwentyFour.lean).
+Now shrink the farms, keeping the origin fixed. Can you put $P$ and $Q$ on strips of the same farm but keep $Z$ inside, off every strip? Try to find the side.
 
 <details>
 <summary>What changes?</summary>
@@ -59,7 +55,7 @@ Count the bytes from zero. Read bytes **7 and 14**. You have just asked if the i
 
 At the other farm $Z'$ stays off its strips too. Now bytes 5 and 9 both go from 3 to 2. They refer to the very same isolated prime on two different faces. The new halo sees 42 of the 204 primes in the group it joins. The small farms are an experiment with the geometry. The campaign uses side 256.
 
-At side 24 exactly two letters change, even though all the ordered port lists stay put. At 256 every letter is identical to the one before. For the mathematical comparison we keep just $Z,Z'$ in addition to the primes, and we take the earlier storage checks to have passed. [The proof](../../../formal/locations/) works without a saved GPU report.
+At side 24 exactly two letters change, even though all the ordered port lists stay put. At 256 every letter is identical to the one before. For the mathematical comparison we keep just $Z,Z'$ in addition to the primes, and we take the earlier storage checks to have passed.
 
 </details>
 
@@ -93,9 +89,9 @@ From this directory, with Python 3.10 or newer and no third-party libraries, run
 python3 -B replay.py
 ```
 
-This compares the three tables in this checkout, repeats the example, checks all the factors in [the short list](k40-factors.txt) by trial division, and finds every occurrence of these norms in the octant. The strong tests for $P$ and $Q$ here use the [twelve-base bound](https://arxiv.org/pdf/1509.00864#page=2). The Lean proof uses Lucas certificates instead.
+This compares the three tables in this checkout, repeats the example, checks all the factors in [the short list](k40-factors.txt) by trial division, and finds every occurrence of these norms in the octant. The strong tests for $P$ and $Q$ here use the [twelve-base bound](https://arxiv.org/pdf/1509.00864#page=2).
 
-I got the factors by running `sympy.factorint` (1.14.0) on the surviving norms and writing one sorted row of prime factors per norm. Every factor in a row occurs just once. If a prime congruent to 3 modulo 4 divided a sum of two squares it would divide both coordinates and its square would divide the norm. This rules out every row containing such a prime. For a product of $k$ distinct primes congruent to 1 modulo 4, choose one of two conjugate factors above each prime in the Gaussian integers. The choices give different points up to units by unique factorization. Simultaneous conjugation pairs them up. The odd square-free product is neither a square nor twice a square. So exactly $2^{k-1}$ points remain in the octant. The script constructs the points, checks their norms and compares their number with that count. [Here is another way of checking completeness](../../../formal/locations/Places.lean), one division at a time.
+We obtained the factors by running `sympy.factorint` (1.14.0) on the surviving norms and writing one sorted row of prime factors per norm. Every factor in a row occurs just once. If a prime congruent to 3 modulo 4 divided a sum of two squares it would divide both coordinates and its square would divide the norm. This rules out every row containing such a prime. For a product of $k$ distinct primes congruent to 1 modulo 4, choose one of two conjugate factors above each prime in the Gaussian integers. The choices give different points up to units by unique factorization. Simultaneous conjugation pairs them up. The odd square-free product is neither a square nor twice a square. So exactly $2^{k-1}$ points remain in the octant. The script constructs the points, checks their norms and compares their number with that count.
 
 | In the closed shell with radii 855,000,001 and 855,262,145 | Norms | Sites in one octant |
 |---|---:|---:|
@@ -104,13 +100,13 @@ I got the factors by running `sympy.factorint` (1.14.0) on the surviving norms a
 | Three split factors | 9 | 36 |
 | Total | 1,595 | 2,644 |
 
-Put 2 in place of 491 in slot 70,807. Of these 2,644 sites just $Z$ and $Z'$ pass the altered test. [Check `one_edit`.](../../../formal/locations/Count.lean) The edit repeats the first test for every input using that slot. We would have to get past the table digest check to send these words to the GPU.
+Put 2 in place of 491 in slot 70,807. Of these 2,644 sites just $Z$ and $Z'$ pass the altered test. The edit repeats the first test for every input using that slot. We would have to get past the table digest check to send these words to the GPU.
 
-Those 2,644 are distinct off-axis lattice positions. The same site can be processed in several overlapping tiles. The count says nothing about how many new connections would affect a crossing. On the axis we test the coordinate itself. I could afford to check all 65,536 coordinates congruent to 3 modulo 4 in this interval with an ordinary sieve. Base 2 alone agrees with the sieve on every one.
+Those 2,644 are distinct off-axis lattice positions. The same site can be processed in several overlapping tiles. The count says nothing about how many new connections would affect a crossing. On the axis we test the coordinate itself. We could afford to check all 65,536 coordinates congruent to 3 modulo 4 in this interval with an ordinary sieve. Base 2 alone agrees with the sieve on every one.
 
 ## Where did the 1,595 come from?
 
-[John Tinsman, §3.2](https://www.preprints.org/manuscript/202612.0779), describes checking the second witnesses against the Feitsma–Galway enumeration. I repeated the check. Start at [the original tables](https://www.cecm.sfu.ca/Pseudoprimes/). We used the file filtered down to base-two **strong** pseudoprimes, listed under [links on the Miller–Rabin records page](https://miller-rabin.appspot.com/). Download [`2-SPRP-2-to-64.zip`](https://drive.google.com/file/d/0B5LrzXUFBfhKNDlkNDExYWUtNjYyMC00ZDJmLWE5YTQtYmI1ZGI2NDgxOTgz/view?usp=sharing) and leave it compressed. Allow 204 MB for the archive. The checker streams the text without installing it.
+[John Tinsman, §3.2](https://doi.org/10.20944/preprints202612.0779.v1) describes checking the second witnesses against the Feitsma–Galway enumeration. We repeated the check. Start at [the archived description of the tables](https://web.archive.org/web/20250716032931/https://www.cecm.sfu.ca/Pseudoprimes/). We used the file filtered down to base-two **strong** pseudoprimes, listed under [links on the Miller–Rabin records page](https://miller-rabin.appspot.com/). Download [`2-SPRP-2-to-64.zip`](https://drive.google.com/file/d/0B5LrzXUFBfhKNDlkNDExYWUtNjYyMC00ZDJmLWE5YTQtYmI1ZGI2NDgxOTgz/view?usp=sharing) and leave it compressed. Allow 204 MB for the archive. The checker streams the text without installing it.
 
 The test is due to [Forišek and Jančina, §3](https://ceur-ws.org/Vol-1326/020-Forisek.pdf). For the table comparison we used the [source committed in May 2019](https://github.com/Eppie/euler/blob/d45112ecb86e4cca7946d3062c4d30a129947168/bench/FJ64_262K.cc). Downloading this file is optional. We compare the integers without running any of the downloaded code.
 
@@ -124,7 +120,7 @@ The second command needs a C++20 compiler with unsigned 128-bit integers. Set `C
 * For every entry below $2^{64}$ it uses the full 128-bit product and ordinary division. It requires a pass at base 2 and a rejection at the base selected by the hash. It checks that all **31,894,014** entries have this property. Every one of the 262,144 slots is used, between 73 and 172 times.
 * For the **23,355,139** entries below $2^{63}$ it also compiles the [actual device functions](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/gpu_math.cuh) on the CPU, replacing the CUDA intrinsics for the high half of a product and the lowest set bit. It checks the two rounds separately as well as the combined decision. [Why stop at this smaller bound?](../../../formal/TileOp/OutsideDomain.lean)
 
-Of 2,050 listed integers between the squared radii, 1,611 are congruent to 1 modulo 4. Of those, 1,595 have no divisor from 2 through 10,000. The script compares these **in order**, including their hashes and selected witnesses, with the products from the short list. The other lines in [the output](expected.txt) give the same preliminary counts for five more intervals of radii. They are counts of integers before checking whether they occur as norms.
+Of 2,050 listed integers between the squared radii, 1,611 are congruent to 1 modulo 4. Of those, 1,595 have no divisor from 2 through 10,000. The script compares these **in order**, including their hashes and selected witnesses, with the products from the short list. The other lines in [the output](expected.txt) give the same preliminary counts for four more intervals of radii. They are counts of integers before checking whether they occur as norms.
 
 The checks agreed with Apple Clang 17 and GCC 15. We take completeness of the published list as an external input. Replaying a device formula on a CPU leaves the GPU compiler, memory transfers and execution to be checked separately.
 

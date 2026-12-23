@@ -22,6 +22,8 @@ The `K_SQ=36` pipeline still has one correctness bug that can change the campaig
 
 ## What I Checked
 
+> **Archive note.** The source locations below are relative to `tiles-maxxing/campaign-sqrt-36/`. See `e9b68f0` in the [revision lookup](../../README.md#looking-up-an-old-file) for the April 14 implementation.
+
 - Specs: `docs/tile_spec.md`, `docs/tile_operations.md`, `docs/grid_spec.md`
 - CUDA path: `tile_cuda_multi_kernel/include/gpu_constants.cuh`, `src/kernel_sieve.cu`, `src/kernel_mr.cu`, `src/kernel_compact.cu`, `src/kernel_uf.cu`, `src/kernel_face_encode.cu`, `src/main.cu`
 - C++ reference: `tile-cpp/include/constants.h`, `include/types.h`, `src/process_tile.cpp`, `src/compact.cpp`, `src/union_find.cpp`, `src/face_extract.cpp`, `src/prune.cpp`, `src/encode.cpp`
@@ -37,13 +39,13 @@ The `K_SQ=36` pipeline still has one correctness bug that can change the campaig
 
 **Evidence**
 
-- GPU K5 still has hard face-extraction caps: `MAX_FACE_PRIMES_PER_FACE = 256`, `MAX_FACE_PORTS_GPU = 48`, `MAX_TOTAL_PORTS_GPU = 192` in [gpu_constants.cuh](../../tiles-maxxing/campaign-sqrt-36/tile_cuda_multi_kernel/include/gpu_constants.cuh#L52), and it poisons on overflow in [kernel_face_encode.cu](../../tiles-maxxing/campaign-sqrt-36/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L207), [kernel_face_encode.cu](../../tiles-maxxing/campaign-sqrt-36/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L222), [kernel_face_encode.cu](../../tiles-maxxing/campaign-sqrt-36/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L279), [kernel_face_encode.cu](../../tiles-maxxing/campaign-sqrt-36/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L476).
+- GPU K5 still has hard face-extraction caps: `MAX_FACE_PRIMES_PER_FACE = 256`, `MAX_FACE_PORTS_GPU = 48`, `MAX_TOTAL_PORTS_GPU = 192` in `tile_cuda_multi_kernel/include/gpu_constants.cuh:52`, and it poisons on overflow in `tile_cuda_multi_kernel/src/kernel_face_encode.cu:207`, `tile_cuda_multi_kernel/src/kernel_face_encode.cu:222`, `tile_cuda_multi_kernel/src/kernel_face_encode.cu:279`, `tile_cuda_multi_kernel/src/kernel_face_encode.cu:476`.
 - Campaign-side handling does not reprocess those tiles; it rewrites them to dead/empty TileOps in all paths:
-  - tower 0 C++ path: [campaign.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/campaign.cpp#L610)
-  - CUDA stream path: [campaign.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/campaign.cpp#L743)
-  - CUDA burst path: [campaign.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/campaign.cpp#L920)
-  - non-burst CUDA path: [campaign.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/campaign.cpp#L1013)
-- The code comment explicitly admits the sound fallback is missing: “extended reprocessing not yet implemented” at [campaign.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/campaign.cpp#L1021).
+  - tower 0 C++ path: `tiles-compositor/src/campaign.cpp:610`
+  - CUDA stream path: `tiles-compositor/src/campaign.cpp:743`
+  - CUDA burst path: `tiles-compositor/src/campaign.cpp:920`
+  - non-burst CUDA path: `tiles-compositor/src/campaign.cpp:1013`
+- The code comment explicitly admits the sound fallback is missing: “extended reprocessing not yet implemented” at `tiles-compositor/src/campaign.cpp:1021`.
 - This is not hypothetical. The prior `K_SQ=36` campaign saw `651,413` overflow/malformed replacements (`22.4%`) and concluded the verdict was unreliable in [2026-04-13-k36-campaign-postmortem.md](../supportive/2026-04-13-k36-campaign-postmortem.md#L5) and [2026-04-13-k36-campaign-postmortem.md](../supportive/2026-04-13-k36-campaign-postmortem.md#L86).
 
 **Why It Matters**
@@ -62,9 +64,9 @@ Replacing an overflow tile with an empty tile deletes all connectivity crossing 
 
 **Evidence**
 
-- `parse_counts()` only enforces `off_I <= off_L <= off_R` and `residual >= 0`, then truncates the remaining budget with `counts.r_cnt = residual / 2` in [tileop_parse.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/tileop_parse.cpp#L17).
+- `parse_counts()` only enforces `off_I <= off_L <= off_R` and `residual >= 0`, then truncates the remaining budget with `counts.r_cnt = residual / 2` in `tiles-compositor/src/tileop_parse.cpp:17`.
 - It never rejects odd residual payloads, so malformed headers can leave one unaccounted byte and still be treated as valid.
-- Campaign-side malformed filtering is weaker than it looks. The check at [campaign.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/campaign.cpp#L755) and [campaign.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/src/campaign.cpp#L930) only validates monotone offsets; `b2 > TILEOP_SIZE` is dead code because `b2` is `uint8_t` and `TILEOP_SIZE` is `256`, which the compiler already warns about.
+- Campaign-side malformed filtering is weaker than it looks. The check at `tiles-compositor/src/campaign.cpp:755` and `tiles-compositor/src/campaign.cpp:930` only validates monotone offsets; `b2 > TILEOP_SIZE` is dead code because `b2` is `uint8_t` and `TILEOP_SIZE` is `256`, which the compiler already warns about.
 - This matters because the pipeline has already produced malformed TileOps in practice: the prior `K_SQ=36` run hit `FATAL parse_counts: off_I=3 off_L=0 off_R=0 ...` in [2026-04-13-k36-campaign-postmortem.md](../supportive/2026-04-13-k36-campaign-postmortem.md#L15).
 
 **Why It Matters**
@@ -84,9 +86,9 @@ Today the pipeline catches only one class of corruption: non-monotone offsets. I
 **Evidence**
 
 - `tiles-compositor/test_tileop` fails under a clean `-DK_SQ=36` build:
-  - `test_synthetic_normal_tile` still expects `counts.r_cnt == 57` in [test_tileop.cpp](../../tiles-maxxing/campaign-sqrt-36/tiles-compositor/test/test_tileop.cpp#L55), but the current parser derives a much larger `r_cnt` from the 256-byte layout.
+  - `test_synthetic_normal_tile` still expects `counts.r_cnt == 57` in `tiles-compositor/test/test_tileop.cpp:55`, but the current parser derives a much larger `r_cnt` from the 256-byte layout.
 - `tile-cpp/test_face_encode` also fails under a clean `-DK_SQ=36` build:
-  - `test_parser_helpers` still expects handcrafted `r_cnt == 1` in [test_face_encode.cpp](../../tiles-maxxing/campaign-sqrt-36/tile-cpp/tests/test_face_encode.cpp#L188), but the current encoder/parser pair derives `65`.
+  - `test_parser_helpers` still expects handcrafted `r_cnt == 1` in `tile-cpp/tests/test_face_encode.cpp:188`, but the current encoder/parser pair derives `65`.
 
 **Why It Matters**
 
@@ -102,8 +104,8 @@ This is not just “missing tests”. The tests that are supposed to defend the 
 
 - **Shared constants are aligned across the active paths.** CUDA, C++, and compositor all use `TILE_SIDE = 256`, `TILEOP_SIZE = 256`, `TILEOP_HEADER_BYTES = 3`, `EMPTY_OFFSET = 3`, and `OVERFLOW_SENTINEL = 0xFF` in the active `campaign-sqrt-36` tree.
 - **The 257x257 shared-boundary convention is implemented.** Both CUDA and C++ face membership logic include `tile_row <= TILE_SIDE` / `tile_col <= TILE_SIDE`, so the shared endpoint row/column is not dropped.
-- **Norm arithmetic is wide enough for the intended operating range.** CUDA MR computes `uint64_t norm = ua * ua + ub * ub` in [kernel_mr.cu](../../tiles-maxxing/campaign-sqrt-36/tile_cuda_multi_kernel/src/kernel_mr.cu#L58), and the active radius range stays well below `2^63`.
-- **The known dead `atomicCAS` in GPU path compression is performance-only.** `atomic_find_root()` in [kernel_uf.cu](../../tiles-maxxing/campaign-sqrt-36/tile_cuda_multi_kernel/src/kernel_uf.cu#L46) does not actually split paths, but it still walks to the true root, and the final pass stores `tile_parent[i] = atomic_find_root(...)`, so I did not find a correctness break from that bug.
+- **Norm arithmetic is wide enough for the intended operating range.** CUDA MR computes `uint64_t norm = ua * ua + ub * ub` in `tile_cuda_multi_kernel/src/kernel_mr.cu:58`, and the active radius range stays well below `2^63`.
+- **The known dead `atomicCAS` in GPU path compression is performance-only.** `atomic_find_root()` in `tile_cuda_multi_kernel/src/kernel_uf.cu:46` does not actually split paths, but it still walks to the true root, and the final pass stores `tile_parent[i] = atomic_find_root(...)`, so I did not find a correctness break from that bug.
 - **I did not find a diagonal-specific composition bug in the active path.** The current grid/compositor strategy relies on sub-diagonal tiles and ordinary L/R composition, which is consistent with `grid_spec.md`; no extra diagonal stitching code is present, and no contradictory special-casing was found.
 
 ## Bottom Line

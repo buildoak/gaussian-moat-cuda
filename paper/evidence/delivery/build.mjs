@@ -1,0 +1,11 @@
+import {readFileSync, writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const url=p=>new URL(p,import.meta.url);
+const read=p=>readFileSync(url(p),'utf8');
+const code=read('../letters/model.js')+'\n'+read('delivery.js')+'\npostOffice(document);\n';
+assert(!code.includes('</script>'));
+const buttons=Array.from({length:7},(_,i)=>'<button data-column="'+i+'"><b>'+i+'</b><span id="size'+i+'"></span><strong id="action'+i+'"></strong></button>');
+const html=read('page.html').replace('<!--BUTTONS-->',()=>buttons.join('\n')).replace('/*CODE*/',()=>code);
+if(process.argv.includes('--check')) assert.ok(html===read('index.html'),'Run node build.mjs to refresh the experiment');
+else writeFileSync(url('index.html'),html);
+console.log('The collector’s desk. Two rings and seven columns.');

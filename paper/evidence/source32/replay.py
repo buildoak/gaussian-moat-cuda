@@ -292,7 +292,7 @@ def check(root, build, writing=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--build", required=True, type=Path, help="directory of the four CPU checkers")
+    ap.add_argument("--build", required=True, type=Path, help="directory of the five CPU checkers")
     ap.add_argument("--data", type=Path, default=HERE/"measurements")
     ap.add_argument("--collect", type=Path, help="input from the eight December measurements, requires fresh --data")
     args = ap.parse_args()

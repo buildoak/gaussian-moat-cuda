@@ -12,20 +12,18 @@ namespace {
 
 constexpr int groups = MAX_GROUPS_PER_TILE;
 constexpr std::uint64_t inner_radius = 101;
-constexpr std::uint64_t max_radius = k_sq_value == 34 ? 24289458 : 2823061;
-constexpr int norm_shift = k_sq_value == 34 ? 2 : 0;
+constexpr std::uint64_t max_radius = 2823061;
 constexpr std::uint64_t inner_sq = inner_radius * inner_radius;
 constexpr std::uint64_t last_inner =
     inner_sq + k_sq_value + campaign::floor_isqrt(4 * k_sq_value * inner_sq);
-static_assert((k_sq_value == 32 || k_sq_value == 34) && S == 256 && groups == 128);
-static_assert((max_radius * max_radius >> norm_shift) < (1ULL << 48));
-static_assert(12 * max_radius < (1ULL << 32));
+static_assert(k_sq_value == 32 && S == 256 && groups == 128);
+static_assert(max_radius * max_radius < (1ULL << 48));
 
 // Check K4's marks independently. On this restricted domain the outer
-// comparison fits in 64 bits after rejecting gaps over 2R ceil(sqrt(K)).
+// comparison fits in 64 bits after rejecting gaps over 2R ceil(sqrt(32)).
 __device__ unsigned marks(std::uint64_t n, std::uint64_t outer) {
   const auto gap = outer * outer + k_sq_value - n;
-  const bool far = gap <= 12 * outer && gap * gap <= 4 * k_sq_value * outer * outer;
+  const bool far = gap <= 12 * outer && gap * gap <= 128 * outer * outer;
   return (n <= last_inner ? 1U : 0U) | (far ? 2U : 0U);
 }
 
@@ -50,7 +48,7 @@ __global__ void census_kernel(UfBuffers uf, campaign::Source32Tile* output) {
 
   // Do not read K3/K4's unused tails or follow roots after any overflow.
   const bool valid =
-      c.K_SQ_value == k_sq_value && c.S_value == S && c.C_value == C &&
+      c.K_SQ_value == 32 && c.S_value == S && c.C_value == C &&
       c.R_inner == inner_radius && c.R_inner_sq == inner_sq &&
       c.R_outer >= 478 && c.R_outer <= max_radius &&
       c.R_outer_sq == c.R_outer * c.R_outer &&
@@ -103,19 +101,10 @@ __global__ void census_kernel(UfBuffers uf, campaign::Source32Tile* output) {
     // ownership, so an interior unlabeled component contributes exactly once
     // to the population even though no neighbor can attach to it.
     if (x < 0 || y < 0 || x >= S || y >= S) continue;
-    // The K34 disk needs 50 norm bits. Every prime here has odd norm
-    // (including the axis primes), hence norm 1 mod 4. Check this even
-    // for unlabeled points before omitting the two fixed bits.
-    if constexpr (k_sq_value == 34) {
-      if ((n & 3U) != 1U) {
-        invalid = true;
-        continue;
-      }
-    }
     ++local_owned;
     local_inner += bits & 1U;
     if (label == 0) continue;
-    const unsigned long long key = ((n >> norm_shift) << 16) | (x << 8) | y;
+    const unsigned long long key = (n << 16) | (x << 8) | y;
     atomicAdd(&counts[label - 1], 1U);
     atomicMax(&maxima[label - 1], key);
   }

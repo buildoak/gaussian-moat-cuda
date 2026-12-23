@@ -2,29 +2,29 @@
 <title id="title">An unmarked class can complete a crossing</title><desc id="desc">Two contacts of a retained unmarked class attach separately to inner- and outer-marked groups. The union carries both bits.</desc>
 <rect width="940" height="287" fill="white"/>
 <g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
-<text x="12" y="28" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">Processed prefix</text>
-<text x="372" y="28" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">Next column</text>
-<path d="M600 21 L676 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
-<path d="M667 15 L676 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
-<path d="M667 27 L676 21" stroke="#172F40" stroke-width="2" stroke-dasharray="none" fill="none"/>
-<text x="709" y="28" font-size="23" font-weight="700" fill="#172F40" text-anchor="start">After the joins</text>
-<path d="M341 48 L341 247" stroke="#CAD6DD" stroke-width="2" stroke-dasharray="none" fill="none"/>
-<path d="M649 48 L649 247" stroke="#CAD6DD" stroke-width="2" stroke-dasharray="none" fill="none"/>
-<path d="M285 88 H133 C42 88 42 200 133 200 H285" fill="none" stroke="#172F40" stroke-width="4"/><text x="183" y="138" font-size="21" font-weight="700" fill="#172F40" text-anchor="middle">One class</text>
-<text x="183" y="166" font-size="21" font-weight="400" fill="#172F40" text-anchor="middle">(0, 0)</text>
-<path d="M285 88 L414 88" stroke="#627684" stroke-width="2.5" stroke-dasharray="7 6" fill="none"/>
-<rect x="272" y="75" width="26" height="26" fill="white" stroke="#172F40" stroke-width="2" stroke-dasharray="none"/>
-<circle cx="414" cy="88" r="23" fill="#D9F0EA" stroke="#08776B" stroke-width="2.5"/>
-<text x="414" y="96" font-size="23" font-weight="700" fill="#08776B" text-anchor="middle">I</text>
-<text x="459" y="95" font-size="21" font-weight="400" fill="#172F40" text-anchor="start">(1, 0)</text>
-<path d="M285 200 L414 200" stroke="#627684" stroke-width="2.5" stroke-dasharray="7 6" fill="none"/>
-<rect x="272" y="187" width="26" height="26" fill="white" stroke="#172F40" stroke-width="2" stroke-dasharray="none"/>
-<circle cx="414" cy="200" r="23" fill="#E1ECFB" stroke="#285C9D" stroke-width="2.5"/>
-<text x="414" y="208" font-size="23" font-weight="700" fill="#285C9D" text-anchor="middle">O</text>
-<text x="459" y="207" font-size="21" font-weight="400" fill="#172F40" text-anchor="start">(0, 1)</text>
-<circle cx="792" cy="144" r="47" fill="#D9F0EA" stroke="#08776B" stroke-width="3"/>
-<text x="792" y="151" font-size="22" font-weight="700" fill="#08776B" text-anchor="middle">(1, 1)</text>
-<text x="180" y="273" font-size="20" font-weight="400" fill="#172F40" text-anchor="middle">Two connected contacts</text>
-<text x="485" y="273" font-size="20" font-weight="400" fill="#172F40" text-anchor="middle">Two separate groups</text>
-<text x="792" y="273" font-size="20" font-weight="700" fill="#08776B" text-anchor="middle">One crossing</text>
+<text x="12" y="28" font-size="23" font-weight="700" fill="#111111" text-anchor="start">Processed prefix</text>
+<text x="372" y="28" font-size="23" font-weight="700" fill="#111111" text-anchor="start">Next column</text>
+<path d="M600 21 L676 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M667 15 L676 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M667 27 L676 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="709" y="28" font-size="23" font-weight="700" fill="#111111" text-anchor="start">After the joins</text>
+<path d="M341 48 L341 247" stroke="#CCCCCC" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M649 48 L649 247" stroke="#CCCCCC" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M285 88 H133 C42 88 42 200 133 200 H285" fill="none" stroke="#1D1D1D" stroke-width="4"/><text x="183" y="138" font-size="21" font-weight="700" fill="#111111" text-anchor="middle">One class</text>
+<text x="183" y="166" font-size="21" font-weight="400" fill="#111111" text-anchor="middle">(0, 0)</text>
+<path d="M285 88 L414 88" stroke="#787878" stroke-width="2.5" stroke-dasharray="7 6" fill="none"/>
+<rect x="272" y="75" width="26" height="26" fill="white" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="414" cy="88" r="23" fill="#E7EBEF" stroke="#315978" stroke-width="2.5"/>
+<text x="414" y="96" font-size="23" font-weight="700" fill="#111111" text-anchor="middle">I</text>
+<text x="459" y="95" font-size="21" font-weight="400" fill="#111111" text-anchor="start">(1, 0)</text>
+<path d="M285 200 L414 200" stroke="#787878" stroke-width="2.5" stroke-dasharray="7 6" fill="none"/>
+<rect x="272" y="187" width="26" height="26" fill="white" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="414" cy="200" r="23" fill="#DADADA" stroke="#1D1D1D" stroke-width="2.5"/>
+<text x="414" y="208" font-size="23" font-weight="700" fill="#111111" text-anchor="middle">O</text>
+<text x="459" y="207" font-size="21" font-weight="400" fill="#111111" text-anchor="start">(0, 1)</text>
+<circle cx="792" cy="144" r="47" fill="#E7EBEF" stroke="#315978" stroke-width="3"/>
+<text x="792" y="151" font-size="22" font-weight="700" fill="#111111" text-anchor="middle">(1, 1)</text>
+<text x="180" y="273" font-size="20" font-weight="400" fill="#111111" text-anchor="middle">Two connected contacts</text>
+<text x="485" y="273" font-size="20" font-weight="400" fill="#111111" text-anchor="middle">Two separate groups</text>
+<text x="792" y="273" font-size="20" font-weight="700" fill="#111111" text-anchor="middle">One crossing</text>
 </g></svg>

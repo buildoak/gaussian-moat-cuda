@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How much room does a letter need?</title>
+<style>
+:root{font:16px/1.49 system-ui,sans-serif;background:white;color:#111111;--line:#CCCCCC;--accent:#315978;--dark:#1D1D1D;--band:#E7EBEF;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}p{max-width:865px}p+p{margin-top:.7em}
+main{max-width:990px;padding:26px 24px 60px;margin:auto}
+h1,h2{font:normal 35px/1.16 Georgia,serif;letter-spacing:-.02em;margin:7px 0 10px}h2{font-size:28px}
+.kicker{font-size:12px;letter-spacing:.09em;font-weight:650;text-transform:uppercase}
+section{border-top:1px solid var(--line);margin-top:35px;padding-top:25px}
+button,summary{cursor:pointer;touch-action:manipulation;color:inherit;font-weight:650}
+button{display:block;width:auto;text-wrap:balance;border:1px solid #787878;background:white;border-radius:5px;min-height:44px;min-width:0;font:600 15px/1.26 system-ui,sans-serif;padding:7px 10px}
+button:hover:not(:disabled){background:var(--band);border-color:var(--accent)}button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--dark);color:white;border-color:var(--dark)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}input{width:100%;accent-color:var(--accent);min-height:36px;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.choices button{width:100%;white-space:normal}.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+#answer,.paper{border-radius:6px;padding:14px 18px;background:var(--band);margin:10px 0 14px}
+#result{font-size:18px}#answer[data-yes=false]{background:#F4F4F4}
+#explanation{min-height:48px;margin-top:3px}
+.chart{display:grid;grid-template-columns:593fr 457fr;background:white;border-block:1px solid var(--line);padding:14px 0;align-items:center}
+.chart svg{min-width:0;overflow:hidden;width:100%;height:auto;display:block}
+
+details{margin-top:15px}details p, .fine{font-size:15px;margin-top:10px}
+#number{font:600 21px/1.4 ui-monospace,monospace;letter-spacing:.05em;margin-left:7px}
+.count{font-weight:550}
+.ports{display:grid;grid-template-columns:repeat(16,1fr);border-block:1px solid var(--line)}
+.port{text-align:center;padding:7px 0}
+.port span,.port strong{display:block;line-height:1.65}
+.port strong{font-size:19px}
+.port[data-state=now]{background:var(--dark);color:white}
+.port[data-state=now] small,.port[data-state=now] strong{color:white}
+.port[data-state=repeat]{background:var(--band)}
+.picker{display:grid;grid-template-columns:64px minmax(0,1fr) 104px;gap:10px;align-items:center;margin-top:10px}.picker .row{margin:0;flex-wrap:nowrap;justify-content:flex-end}.picker button{width:46px;min-width:42px}
+.reading{min-height:160px;background:#F4F4F4}
+#formula{font:normal 21px/1.4 Georgia,serif;margin:6px 0}
+#working,#end{font-size:15px;margin-top:3px}
+.scale{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:center}
+.scale>div{min-width:0}.scale .row{margin:6px 0}
+#bits{font-size:21px}#m{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:710px){
+ main{padding:17px 13px 30px;font-size:15px}h1{font-size:27px}h2{font-size:24px}
+ .row{gap:5px;margin:12px 0}button{font-size:13px;padding:6px 7px}
+ .chart,.scale{grid-template-columns:minmax(0,1fr);gap:12px}
+ .chart .walk{grid-row:2;grid-column:1}
+ .chart #lists{grid-column:1}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.picker{grid-template-columns:58px minmax(0,1fr) 94px}
+ .chart{padding:7px 0}.chart #lists{grid-row:1;width:100%;max-width:400px;margin:auto}
+ #answer,.paper{padding:11px 12px}#explanation{min-height:0}#result{font-size:16px}#number{font-size:18px;margin-left:3px}
+ .ports{grid-template-columns:repeat(8,1fr)}.port span,.port strong{line-height:1.42}.port{border-top:1px solid var(--line)}
+ .reading{min-height:0}#formula{font-size:18px}.scale{margin-top:11px;gap:0}
+}
+@media print{section{break-before:page}.chart{break-inside:avoid}}
+</style></head><body>
+<main>
+<header><p class="kicker">Gaussian moat &nbsp; / &nbsp; §§4.8 and E.5</p>
+<h1>What did the farmer in the middle do?</h1>
+<p>We have 79 primes between the circles of radii 45 and 57 in one octant. The impala can jump two units. The farmer below can get us to (20,47). The farmer above can finish the walk from (20,49). Does the collector need to know that these points belong to the same group in the letter in between?</p></header>
+<noscript><p>Splitting only the middle letter leaves a second route. Splitting all 33 loses the crossing. Restoring the link between the two 1s suffices. Enable JavaScript to try all four readings and decode the five-byte numbers below.</p></noscript>
+<div class="row choices" role="group" aria-label="Information to retain from each letter">
+<button id="all">Keep all links</button><button id="middle">Split one letter</button><button id="split">Split all 33 letters</button><button id="one">Put back one link</button>
+</div>
+<div id="answer" role="status" aria-live="polite" aria-atomic="true"><strong id="result"></strong><p id="explanation"></p></div>
+<figure class="chart"><!--CHART--></figure>
+<p class="fine">Read upwards. The open circles mark the jump from (20,47) to (20,49). The two thin lines match the first positions in neighbouring lists. In every experiment the collector reads all 33 letters. We change only which unmarked groups across different faces it recognises as the same.</p>
+<details><summary>Where did the collector go after we split just the middle letter?</summary>
+<p>Take the very same walk. At (20,47) we can hand the pencil to (3,8), then to (3,9), all without moving the impala. Now jump to (20,49). Hand the pencil to (3,10) and finish. Each of these three transfers uses the <em>second</em> port of a common strip. Folding the letter at every change of face on farm (4,9) has done no harm.</p>
+<p>Split all 33 letters. We have also lost the connection between the second ports in the letter from (3,9). Put back the single link between the two 1s on farm (4,9). The other route is still missing, but we only need one.</p></details>
+<details><summary>Could a different pair of farmers do it?</summary>
+<p>There are twelve possible starts. Only (23,40) can reach the outer collar. There are fourteen possible finishes. Only (20,53) can be reached. Two neighbouring rows cover a difference in height of 14. We need only 13. Look at where the rows start.</p>
+<p>Rows 8 and 9 end at 52. Rows 9 and 10 begin at 43. No adjacent pair includes both 40 and 53. After we separate the faces, an unmarked group can only take us back over the same shared side. At a marked group we can start afresh or finish then and there. A shortest crossing in the letters would be confined to one pair.</p></details>
+<section><p class="kicker">The two farms of §3.2.3</p>
+<h2>What can we still read in five bytes?</h2>
+<p>Now agree that the only places we can make any further connections are the sixteen shared ports and the two terminals. The terminals have names 0 and 1. Give each new unmarked group the next unused name. We shall send just the position of the resulting list among all possible lists, counting from zero.</p>
+<div class="row" role="group" aria-label="Shared face in the two captured reports"><button id="T">Farmer T</button><button id="U">Farmer U</button><code id="number"></code><span class="count">= <span id="decimal"></span></span></div>
+<p class="fine">Port number above, original label in the middle, decoded name below. An earlier appearance of the current group is shaded.</p>
+<div class="ports"><!--PORTS--></div>
+<div class="picker"><label for="position">Port <b id="place"></b></label><input type="range" id="position" min="1" max="16" value="5"><div class="row"><button id="back" aria-label="Back one port">−</button><button id="next" aria-label="Next port">+</button></div></div>
+<div class="row"><button id="join">Read through port 7</button><button id="finish">Open the whole list</button></div>
+<div class="paper reading" role="status" aria-live="polite" aria-atomic="true"><strong id="reading"></strong><p id="working"></p><div id="formula"></div><p id="end"></p></div>
+<details><summary>Why can we skip a whole block at a time?</summary>
+<p>If we have already used <i>b</i> names, how many ways can we fill another <i>n</i> places? Call this number <i>D</i>(<i>n</i>, <i>b</i>). Each old name leaves the same choices for the rest of the list. The first unused name leaves one more name available at the following step. So <i>D</i>(0, <i>b</i>) = 1 and <i>D</i>(<i>n</i> + 1, <i>b</i>) = <i>bD</i>(<i>n</i>, <i>b</i>) + <i>D</i>(<i>n</i>, <i>b</i> + 1).</p>
+<p>For T at port 5 we see the label 5 for the second time. For U, look instead at ports 6 and 7. In each case we can find the repeated name without knowing the coordinates of a single prime.</p></details>
+</section>
+<section><p class="kicker">A fixed set of contacts</p>
+<h2>Could we have saved one more bit?</h2>
+<p>We require an exact answer to the crossing question after any further undirected joins. If the terminals are already connected we can send a single answer. Otherwise each different partition can be told apart by a suitable continuation.</p>
+<div class="scale"><div>
+<div class="row"><button id="n2">2</button><button id="n16">16</button><button id="n192">192</button><label for="contacts" id="howmany"></label></div>
+<input id="contacts" type="range" min="0" max="192" value="16">
+</div><div class="paper" aria-live="polite"><strong id="bits"></strong><div id="m"></div><span class="fine">different messages, including a crossing already made</span></div></div>
+<p>The slider assumes that we know the layout in advance. A whole letter has to tell us four lengths as well. Allow every layout with at most 192 positions, every partition, and a separate message for failure. We get <strong>903 bits, or 113 whole bytes</strong>. Some partitions cannot arise on a real tile. The CUDA timings use the original 256 bytes.</p>
+</section>
+</main>
+<script>
+/*CODE*/
+</script>
+</body></html>

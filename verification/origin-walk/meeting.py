@@ -1,6 +1,6 @@
 """Do the two computations meet? Compare the records, without redoing the walks.
 
-See verify.py for membership and ../direct-annulus/ for the complete sweeps.
+See verify.py for membership and paper/evidence/supplement/ for sweep records.
 A retained site can be composite. The walk on primes must reach the bound.
 """
 from hashlib import sha256
@@ -11,7 +11,7 @@ from pathlib import Path
 from verify import require, TARGETS, unpack
 
 HERE = Path(__file__).resolve().parent
-EVIDENCE = HERE.parent / 'direct-annulus' / 'evidence'
+EVIDENCE = HERE.parents[1] / 'paper/evidence/supplement/sweeps'
 
 
 def upper(k, scan):
@@ -53,7 +53,7 @@ def main():
         print(f"K = {k}, width {scan['outer']-scan['inner']:,}. "
               f"The walk and the sweep both give {tuple(walk['end'])}.")
         print(f"The first outer mark is {margin:,} higher in squared norm.")
-    print("This compares records. Check the jumps with --origin. "
+    print("This compares records. Check the jumps with verify.py --k 34 and verify.py --k 36. "
           "The upper bounds depend on the complete sweeps.")
 
 

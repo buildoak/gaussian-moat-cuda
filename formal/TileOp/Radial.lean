@@ -3,7 +3,7 @@ import TileOp.Basic
 /-!
 # Exact radial geometry
 
-Sections 4.4 and 4.6 use Euclidean length. All the squared lengths in the
+Sections 4.5 and 4.7 use Euclidean length. All the squared lengths in the
 problem are integers. We compare square roots by exact integer inequalities,
 including at equality and for nonsquare K. The weighted characterization
 below lets us compose several such bounds without rounding any root.
@@ -159,14 +159,14 @@ theorem sqrtSumLE_iff_squared (hz : 0 ≤ z) (hzy : z ≤ y) (hyx : y ≤ x) :
     omega
   · exact h
 
-/-- Lemma 4.7, inner collar. This works equally in the octant and the full ring. -/
+/-- Lemma 7, inner collar. This works equally in the octant and the full ring. -/
 theorem inner_iff_test (hp : Ring P ri ro p) (hk : 0 ≤ K) (hr : K ≤ ri ^ 2) :
     Inner P K ri ro p ↔ (normSq p - ri ^ 2 - K) ^ 2 ≤ 4 * ri ^ 2 * K := by
   unfold Inner
   rw [sqrtSumLE_iff_squared hk hr hp.2.1]
   exact and_iff_right hp
 
-/-- Lemma 4.7, outer collar. The change of sign in the implemented test
+/-- Lemma 7, outer collar. The change of sign in the implemented test
     follows by moving the radical from the point norm to the circle radius. -/
 theorem outer_iff_test (hp : Ring P ri ro p) (hk : 0 ≤ K) (hr : K ≤ ri ^ 2) :
     Outer P K ri ro p ↔ (ro ^ 2 - normSq p + K) ^ 2 ≤ 4 * ro ^ 2 * K := by
@@ -328,7 +328,7 @@ private theorem abs_bound_of_lt_sq {u v : Int} (hv : 0 ≤ v) (h : u ^ 2 < (v + 
     omega
   omega
 
-/-- Lemma 4.5's coordinate bound, using the upper defining inequality
+/-- Lemma 5's coordinate bound, using the upper defining inequality
     for C = floor √K. -/
 theorem bounds_of_distSq {C : Int} (hc : 0 ≤ C) (hk : K < (C + 1) ^ 2)
     (hd : distSq p q ≤ K) :

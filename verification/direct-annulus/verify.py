@@ -15,7 +15,7 @@ from records import (
     CASES, EVIDENCE, HERE, ORIGINAL, SHARED, build, check_record, checksums, compile_one, digest,
     exact, original_source, parse, require, source_check,
 )
-from receipts import verify_execution
+from receipts import single_run, verify_execution
 
 
 def controls(temp: Path, geo: Path) -> None:
@@ -48,7 +48,15 @@ def controls(temp: Path, geo: Path) -> None:
         print(f"PASS {name} {bounds or 'full'} {digest(result)}")
 
 
-def check_directory(folder: Path, geo: Path, target: str | None, python_wide: bool = False) -> None:
+def check_sweep_log(record: bytes, manifest: dict, log: bytes) -> None:
+    """Match the final counters, timing and full progress log to the four-worker run."""
+    runs = [r for r in manifest["runs"] if r["host"]["slab"] == 64 and r["host"]["jobs"] == 4]
+    require(len(runs) == 1, "expected one four-worker sweep with 64-column slabs")
+    run = runs[0]
+    exact(single_run(record, log, run["host"], SHARED), run, "four-worker sweep")
+
+
+def check_directory(folder: Path, geo: Path, target: str | None) -> None:
     if folder.resolve() == EVIDENCE.resolve():
         entries = checksums(folder/"SHA256SUMS")
         public = {f.name for f in folder.iterdir() if f.name != "SHA256SUMS"}
@@ -59,26 +67,26 @@ def check_directory(folder: Path, geo: Path, target: str | None, python_wide: bo
                                            for p in folder.glob("*.manifest.json"))
     require(bool(names), "no evidence manifests")
     for name in names:
-        if name == "wide36":
-            # This case uses a different source digest and carries the nearest
-            # point of each component across a cut as well as its farthest.
-            cmd = [sys.executable, "-B", HERE/"wide36.py", "--evidence", folder]
-            if python_wide:
-                cmd.append("--python")
-            subprocess.run(cmd, check=True)
-            continue
         record = (folder/f"{name}.json").read_bytes()
         manifest = parse((folder/f"{name}.manifest.json").read_bytes())
         verify_execution(name, CASES[name], record, manifest, geo)
         print(f"PASS {name} {digest(record)} {parse(record)['result']}")
+        if folder.resolve() == EVIDENCE.resolve() and name in {"high", "lower"}:
+            check_sweep_log(record, manifest, (folder/f"{name}.slab64.txt").read_bytes())
+            print(f"PASS {name} four workers, 64-column slabs, same result and matching log")
+        chunks = folder/f"{name}.cuts.json"
+        if chunks.exists():
+            repeated = parse(chunks.read_bytes())
+            require(repeated["mode"] == "chunks" and len(repeated["pieces"]) == 64,
+                    "expected the 64-piece repeat")
+            verify_execution(name, CASES[name], record, repeated, geo)
+            print(f"PASS {name} shared program, 64 pieces, same result")
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dir", type=Path, default=EVIDENCE, help="output directory from reproduce.py")
-    p.add_argument("--case", choices=sorted([*CASES, "wide36"]))
-    p.add_argument("--python-wide", action="store_true",
-                   help="also join the 24 pieces of wide36 independently in Python")
+    p.add_argument("--case", choices=sorted(CASES))
     p.add_argument("--controls", action="store_true", help="build and compare the bounded controls")
     opt = p.parse_args()
     with tempfile.TemporaryDirectory() as work:
@@ -87,7 +95,7 @@ def main() -> None:
         original_source(temp)
         print(f"PASS sources {ORIGINAL} {SHARED}")
         geo = compile_one(HERE/"geometry.cpp", temp/"geometry")
-        check_directory(opt.dir, geo, opt.case, opt.python_wide)
+        check_directory(opt.dir, geo, opt.case)
         if opt.controls:
             controls(temp, geo)
     print("Record checks complete. A full connectivity replay requires reproduce.py.")

@@ -1,112 +1,49 @@
-# Walking John Tinsman’s paths
+# Can the impala reach the last prime?
 
-I wanted to see how much of this I could check with the search code
-completely out of the picture. Give me a starting point, a little table
-of jumps and the indices into it. I can walk the whole thing, test every
-prime and tell you where I end up.
+Start at $1+i$. If every landing is a Gaussian prime and every squared jump length lies between 1 and $K$, we can reach the last prime $P$. That gives a lower bound. Could we go farther? The [enclosing curve](../compare-curves/README.md) answers that question.
 
-These are **John Tinsman’s paths**. I wrote a separate reader and checker for
-the compact form of his [Gaussian Prime Moat Certificates, K20–K40](https://doi.org/10.5281/zenodo.24600452)
-(27 November 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
-The counts and hashes in the code identify his files. The [receipts](receipts.json)
-record the results of this replay.
+John Tinsman published six walks in [*Gaussian Prime Moat Certificates, K20–K40*](https://doi.org/10.5281/zenodo.24600452) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). His [preprint, §3.7](https://doi.org/10.20944/preprints202612.0779.v1) explains how he found them. We transcribed the endpoints, counts and digests, wrote an independent checker and saved [its results](receipts.json). The original walks remain on Zenodo.
 
-A walk gives a **lower bound**. There is a route from `1+i` to the endpoint
-at that jump limit. To call it the farthest endpoint we also need an upper
-bound. A TileOp shell test starts with a different set of points. This check
-uses neither its output nor its assumptions.
+## Check the saved records
 
-## Run it
+Run all commands on this page from the repository root. The first needs only Python 3.10 or later and its standard library.
 
-Use Python 3.10 or later and a C++17 compiler with 128-bit integer arithmetic
-(GCC or Clang on a 64-bit Unix system). No Python packages are needed.
+```sh
+python3 -B verification/compare-paths/check_receipts.py
+```
 
-Download `CONTENTS_SHA256.txt`, `path_compact_r20-r36.zip` and
-`path_compact_r40.zip` from the [Zenodo record](https://zenodo.org/records/24600452).
-Keep the ZIPs intact. The small ZIP and the index suffice through `K=36`.
-Set `DATA` to their directory and run these commands from here.
+Expect `All six recorded endpoints and norms agree. No certificate replayed.` This compares the walk summaries with the [curve records](../compare-curves/receipt.json). It checks the recorded endpoints, lengths and joins. For $K=40$ the deposit gives a hash of the piece manifest. Checking that hash requires the original input.
+
+## Build and test without a download
+
+Use a 64-bit macOS or Linux system with a C++17 compiler supporting unsigned 128-bit integers. Keep this shell open for the replay. No CUDA, NumPy or campaign build is required.
 
 ```sh
 work=$(mktemp -d)
-c++ -std=c++17 -O3 path.cpp -o "$work/path"
-python3 -B test_compare.py "$work/path"
-python3 -B compare.py "$DATA" "$work/path" --k 20 --match
-python3 -B control20.py "$DATA"
-python3 -B compare.py "$DATA" "$work/path" --match > "$work/replay.json"
+c++ -std=c++17 -O3 verification/compare-paths/path.cpp -o "$work/path"
+python3 -B verification/compare-paths/test_compare.py "$work/path"
 ```
 
-The last command checks all six walks, reports progress on standard error and
-compares the regenerated counts and digests to `receipts.json`. Omit `--match`
-to verify directly against the deposit. Pass `--k 34 36` to check just those
-two paths. Allow about 400 MB of scratch space for the largest piece. The
-canonical decimal text goes through a pipe.
+Expect five tests ending in `OK`. The [test walk](test_compare.py) goes from $(1,1)$ through the axis prime $(3,0)$ to $(3,2)$. Damaged inputs include an illegal jump, a composite landing and a duplicated join.
 
-## What gets checked
+## Replay a walk
 
-* `compare.py` verifies the SHA-256 and size of the requested files, then the
-  digests of the embedded certificates. It checks the exact NPY headers used
-  in this record and reads the signed offsets, unsigned indices and metadata.
-  The rounded radius is for display.
-* `path.cpp` decodes the jumps, checks the first octant and computes every
-  squared length in integers. Zero and values above `K` fail. It also checks
-  that no point on this particular walk goes farther than its final endpoint.
-  A piece endpoint can be nearer than an earlier point.
-* For `a + bi` off the axes we test `a² + b²` for primality. On the positive
-  real axis we test `a` for primality and require `a ≡ 3 (mod 4)`. All primality
-  inputs are strictly below `2^60`. For odd numbers above 37 we use strong
-  Miller–Rabin tests to the first twelve primes through 37. The least composite
-  passing all twelve is 318,665,857,834,031,151,167,461
-  ([Sorenson & Webster, Theorem 1.1](https://arxiv.org/pdf/1509.00864#page=2)).
-  This computational check relies on that published bound.
-* For each piece we rebuild the ASCII list (`a,b` and a line feed per point)
-  and check its SHA-256 against the published value. At `K=40` we check all
-  62 pieces against the pinned `pieces.json` manifest, including every link.
-  The files list 550,562,884 positions. Keep each of the 61 shared ends once
-  and you have 550,562,823 positions and 550,562,822 jumps. The joined digest
-  is an extra result of this replay. How many **different** primes did we
-  visit? [550,363,361. And there is a little trap in crossing out the
-  repetitions.](VISITS.md)
-* `control20.py` independently decodes the complete `K=20` walk and checks
-  primality by a second method. Every composite up to the endpoint norm has
-  a prime factor at most 133,679. Sieve to that number, multiply the 12,471
-  primes together and use GCD above the sieve range.
-* `test_compare.py` exercises malformed arrays, bad steps, composites, link
-  and digest errors. The native self-test also compares against trial division
-  on all integers below 100,000 and rejects a succession of strong pseudoprimes.
+Set `data` to the directory containing the [pinned originals](../README.md#original-inputs). For $K=20$ use `CONTENTS_SHA256.txt` and `path_compact_r20-r36.zip`. Leave the ZIP closed. The driver reads the originals directly and writes the new JSON below the temporary directory.
 
-## A detour on the way to 834 million
+```sh
+data="$HOME/Downloads/zenodo-24600452"  # change to your directory
+python3 -B verification/compare-paths/compare.py "$data" "$work/path" --k 20 --match > "$work/path20.json"
+```
 
-Look at piece 047 in Tinsman’s manifest. Start at
-`(700855621,350441436)`. Take 215,355,729 jumps.
-You are now at `(776936222,102255735)`.
+Require exit status zero. Look for `K=20 verified` on standard error and 61,694 positions ending at $(120510,57857)$ in [the same order as the deposit](compare.py). The norm is 17,870,092,549. The `--match` comparison with our saved result happens **after** the progress message. A mismatch stops the command.
 
-That is about 259,585,054 units away from where you started.
-How much farther are you from the origin? About 49,978 units.
+For $K=40$ use the index and `path_compact_r40.zip`. For all six use the index and **both** ZIPs. Choose one command. The second already includes the first case.
 
-I counted 107,522,033 jumps inward and 107,833,696 outward on that
-piece. It accounts for over 39% of the jumps in the whole walk. If you
-want to draw it, the first point is at about 26.566° and the last at
-7.498°. The radius stays between 783,586,490 and 783,685,512.
-A plot of radius against time hides almost the entire journey.
+```sh
+python3 -B verification/compare-paths/compare.py "$data" "$work/path" --k 40 --match > "$work/path40.json"
+python3 -B verification/compare-paths/compare.py "$data" "$work/path" --match > "$work/paths.json"
+```
 
-Those are observations about one deposited route. Another walk could
-take a different turn.
+[compare.py](compare.py) verifies file sizes and SHA-256 digests, checks each piece against the index and decodes its offset table. [path.cpp](path.cpp) follows every jump and emits the canonical coordinates for hashing. At $K=40$ there are 62 pieces. Each piece after the first begins at the previous endpoint. Count each join once to obtain **550,562,823 positions and 550,562,822 jumps**. A walk may visit a prime more than once. The expected endpoint is $(825296609,125815370)$.
 
-![The red part turns through nineteen degrees, barely changing its distance from zero.](../../paper/figures/detour.svg)
-
-[Figure 41](../../paper/figures/build-detour.mjs) uses
-[two views](views.csv) of that one trip. I took the ends of every
-piece and one position every half million jumps within each piece.
-The straight line between two samples can be hundreds of thousands
-of units long. For the actual jumps we need the original data.
-
-To regenerate the samples use the same data directory and a Python
-environment with NumPy 1.23 or later.
-
-~~~sh
-python3 -B draw40.py "$DATA" | cmp - views.csv
-~~~
-
-Data by John Tinsman, [Gaussian Prime Moat Certificates, K20–K40](https://doi.org/10.5281/zenodo.24600452),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The sample, measurements and drawing are derived here.
+Off the axes the checker tests the norm. On the positive real axis it tests the coordinate and requires it to be 3 modulo 4. Every primality input is below $2^{60}$. The twelve Miller–Rabin bases through 37 suffice in this range by [Sorenson and Webster, Theorem 1.1](https://arxiv.org/pdf/1509.00864#page=2).

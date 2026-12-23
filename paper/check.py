@@ -1,179 +1,187 @@
-"""Replay the examples and selected evidence accompanying the TileOp paper.
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
+"""Check the evidence for Global Connectivity in Implicit Graphs via Independent Local Computations.
 
-With no options only Python 3.10+ and its standard library are needed.
-Each line beginning with a dollar sign gives the command to run again.
+The default checks reconstruct the measured sources and check the records
+using Python's standard library. The native CPU checks also require patch.
+Run individual commands from the repository root. No check uses a GPU.
 """
+
 from __future__ import annotations
 
 import argparse
 import os
-from pathlib import Path
 import shlex
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import time
-
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
-EVIDENCE = Path("paper/evidence")
+DATA = Path("paper/evidence")
 VERIFY = Path("verification")
-RELEASE = EVIDENCE / "release"
+RUNS = DATA / "release"
+DIRECT = VERIFY / "direct-annulus"
+TOOLS = (
+    "bz_exact_check",
+    "tile_sample_check",
+    "exact_global_uf",
+    "span_cert_check",
+    "postflight_check",
+    "source32_check",
+)
 
 
 def run(*args: str | Path) -> None:
     cmd = [str(x) for x in args]
     print(f"\n$ {shlex.join(cmd)}", flush=True)
-    subprocess.run(cmd, check=True, cwd=ROOT)
+    subprocess.run(cmd, check=True, cwd=ROOT, env=dict(os.environ, PYTHON=sys.executable))
 
 
-def py(file: Path | str, *args: str | Path) -> None:
+def py(file: Path, *args: str | Path) -> None:
     run(sys.executable, "-B", file, *args)
 
 
-def examples() -> None:
-    print("Which mistakes would change the answer?")
-    py(EVIDENCE / "lost-crossing/check.py")
-    py(EVIDENCE / "witness-table/replay.py")
-    py(EVIDENCE / "witness-table/letters.py")
-    py(EVIDENCE / "columns/check.py")
-    py(EVIDENCE / "columns/test_check.py")
-    py(EVIDENCE / "columns/detour.py")
-    py(EVIDENCE / "columns/reunion.py")
-    py(RELEASE / "repeats.py")
-    py(RELEASE / "thirty/check.py", "--check")
-    py(VERIFY / "source32/turn/replay.py")
-    py(VERIFY / "source32/turn/retreat.py")
-    py(VERIFY / "origin-walk/bypass.py")
-    py(VERIFY / "origin-walk/change.py")
-    py(VERIFY / "origin-walk/meeting.py")
-    py("formal/neighbor/verify.py")
-    print("\nWhat did we keep from the large runs?")
-    py(EVIDENCE / "replay.py", "--inventory")
-    py(RELEASE / "verify.py", "--inventory")
-    py(RELEASE / "overlap.py")
-    py(EVIDENCE / "frontier/check.py")
-    py(EVIDENCE / "source32/timers.py")
-    py(EVIDENCE / "source34/count.py")
-    py(VERIFY / "whole32/replay.py")
-    print("\nDo our two checks on Tinsman's files agree?")
+def examples(with_pictures: bool) -> None:
+    py(Path("distribution/prepare_table.py"), "--check")
+    py(DATA / "tested-source/verify.py")
+    py(DATA / "components/check.py")
+    py(DATA / "supplement/verify.py")
+    if sys.version_info >= (3, 12):
+        py(DATA / "connectivity/check.py")
+    else:
+        print("The additional connectivity replay needs Python 3.12 or later. Skipping it.")
+    py(DATA / "periodic/check.py")
+    py(DATA / "usage/check.py")
+    py(DATA / "interface/check.py")
+    py(DATA / "messages/check.py", *(["--rings"] if with_pictures else []))
+    py(DATA / "bridge/check.py")
+    py(DATA / "pin/check.py")
+    py(DATA / "seven/check.py")
+    py(DATA / "cut/check.py")
+    py(DATA / "lost-crossing/check.py")
+    py(DATA / "witness-table/replay.py")
+    py(DATA / "witness-table/letters.py")
+    py(RUNS / "repeats.py")
+    py(RUNS / "hardware.py")
+    py(DATA / "test_replay.py")
+    py(DATA / "reports/check.py")  # Includes the two search-cost runs.
+    py(DATA / "bands/check.py")
+    py(VERIFY / "compare-paths/check_receipts.py")
     py(VERIFY / "compare-curves/check.py", "--receipt-only")
-    py(VERIFY / "compare-curves/pairs.py")
-    py(VERIFY / "compare-curves/test_below.py")
-    py("formal/enclosure/quick.py")
-    py("formal/enclosure/test_quick.py")
-    py(EVIDENCE / "endpoints.py")
-
-
-def walks(native: Path | None) -> None:
-    print("\nCan I jump from one prime to the next?")
-    extra = ["--span-checker", native / "span_cert_check"] if native else []
-    py(VERIFY / "direct-walk/verify.py", "--match-k40-sweep", *extra)
-    py(VERIFY / "direct-walk/last_metre.py", *extra)
-    py(VERIFY / "direct-walk/moving_collar.py", "--match-sweep")
-    py(VERIFY / "direct-walk/three_jumps.py", "--match-sweep", *extra)
-    py(VERIFY / "direct-walk/guest.py", "--match", *extra)
-    py(VERIFY / "direct-walk/inlet.py", "--match", *extra)
-    py(VERIFY / "compare-curves/below.py")
-    py(VERIFY / "direct-annulus/change_farms.py", *extra)
-
-
-def origin(native: Path | None, tmp: Path) -> None:
-    print("\nCan I actually get to the proposed endpoint from one and one?")
-    base = VERIFY / "origin-walk"
-    opts = []
-    if native:
-        exe = tmp / "check_origin"
-        run(os.environ.get("CXX", "c++"), "-O3", "-std=c++17", base / "check.cpp", "-o", exe)
-        opts = ["--native", exe]
-    for k in (34, 36):
-        py(base / "verify.py", "--k", str(k), *opts)
+    py(DATA / "search-cost/test_verify.py")
+    py(RUNS / "overlap.py")
+    py(DATA / "source32/timers.py")
+    py(DATA / "source32/one.py")
 
 
 def pictures() -> None:
-    print("\nCan I reproduce the drawings?")
-    run("node", EVIDENCE / "endpoint-audit.mjs")
-    run("node", "paper/figures/replay.mjs")
-    run("node", RELEASE / "thirty/build.mjs", "--check")
-    run("node", EVIDENCE / "four/verify.mjs")
-    run("node", EVIDENCE / "errors/test.mjs")
-    for name in ("letters", "seam"):
-        run("node", EVIDENCE / name / "replay.mjs")
-    for name in ("four", "errors", "letters", "slide", "seam", "turn", "exit", "finish",
-                 "sieve", "five", "bet", "bypass", "twelve", "runner", "split",
-                 "witness-table/letters", "columns", "columns/reunion", "handover"):
-        run("node", EVIDENCE / name / "build.mjs", "--check")
-    run("node", "paper/experiments/build.mjs", "--check")
+    run("node", DIRECT / "thresholds/test-radii.cjs")
+    run("node", DATA / "four/verify.mjs", "formal/TileOp")
+    run("node", DATA / "errors/test.mjs", "formal/TileOp/FourCut.lean")
+    run("node", DATA / "letters/replay.mjs")
+    run("node", DATA / "letters/order.mjs", "--check")
+    run("node", DATA / "interface/build.mjs", "--check")
+    run("node", DATA / "interface/test.mjs")
+    run("node", DATA / "messages/test.mjs")
+    run("node", DATA / "delivery/test.mjs")
+    run("node", DATA / "bridge/test.mjs")
+    run("node", DATA / "pin/test.mjs")
+    run("node", DATA / "seven/test.mjs")
+    for name in (
+        "four",
+        "errors",
+        "letters",
+        "messages",
+        "delivery",
+        "pin",
+        "bridge",
+        "seven",
+        "slide",
+        "sieve",
+        "witness-table/letters",
+        "handover",
+    ):
+        run("node", DATA / name / "build.mjs", "--check")
 
 
-def compiled(build: Path, tmp: Path) -> None:
-    print("\nWhat can a second program check on a CPU?")
-    ranks, stitch = tmp / "ranks", tmp / "stitch"
-    for exe, src in ((ranks, "check_ranks.cpp"), (stitch, "stitch_tiles.cpp")):
-        run(os.environ.get("CXX", "c++"), "-O3", "-std=c++17", RELEASE / src, "-o", exe)
-    py(EVIDENCE / "replay.py", "--build", build, "--grids")
-    py(RELEASE / "verify.py", "--build", build, "--ranks", ranks)
-    py(RELEASE / "stitch.py", "--checker", stitch)
-    py(RELEASE / "hardware.py")
-    py(RELEASE / "diagnostics.py", "--build", build)
-    py(EVIDENCE / "lost-crossing/gpu.py", "--checks", build)
-    py(EVIDENCE / "source32/replay.py", "--build", build)
-    py(EVIDENCE / "source34/replay.py", "--build", build, "--ranks", ranks)
-    py(VERIFY / "island/verify.py")
-    py(VERIFY / "island/adjacent.py")
-    py(VERIFY / "island/puncture.py")
-    for check in ("edge_replay", "cuts", "except_two"):
-        py(VERIFY / "direct-annulus" / (check + ".py"))
-    py(VERIFY / "direct-annulus/tips.py", "--k", "34", "--match-tip")
-    print("\nAt six the same width fails. Watch what happens to the upper bound.")
-    py(VERIFY / "direct-annulus/tips.py", "--k", "36")
-    print("\nNow use the wider ring. Rejoin its 24 pieces in C++ and in Python.")
-    py(VERIFY / "direct-annulus/verify.py", "--controls", "--python-wide")
-    py(VERIFY / "origin-walk/meeting.py")
+def compiled(build: Path, tmp: Path, legacy: bool) -> None:
+    ranks, first = tmp / "ranks", tmp / "first"
+    for exe, src in ((ranks, RUNS / "check_ranks.cpp"), (first, DATA / "frontier/column.cpp")):
+        run(os.environ.get("CXX", "c++"), "-O3", "-std=c++17", src, "-o", exe)
+    py(DATA / "replay.py", "--build", build, "--legacy-grids" if legacy else "--grids")
+    py(RUNS / "verify.py", "--build", build, "--ranks", ranks)
+    py(RUNS / "test_verify.py", "--build", build, "--ranks", ranks)
+    py(DATA / "lost-crossing/gpu.py", "--checks", build)
+    table = tmp / "first.csv"
+    print(f"\n$ {shlex.quote(str(first))} > {shlex.quote(str(table))}", flush=True)
+    with table.open("wb") as output:
+        subprocess.run([first], stdout=output, check=True, cwd=ROOT)
+    py(DATA / "frontier/check.py", "--direct", table)
+    py(VERIFY / "source32/test_check.py", build / "source32_check")
+    py(DATA / "source32/replay.py", "--build", build)
+    run(build / "span_cert_check", DATA / "seven/walk.json")
+    py(DIRECT / "verify.py", "--controls")
+    for name in ("high", "lower", "k40"):
+        py(DIRECT / "cuts.py", "--case", name)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--walks", action="store_true",
-                        help="also check the landings on the direct annular walks")
-    parser.add_argument("--origin", action="store_true",
-                        help="also check both long walks from 1+i (quicker with --native)")
-    parser.add_argument("--pictures", action="store_true",
-                        help="also rebuild the figures and check the experiment book")
-    parser.add_argument("--native", type=Path, metavar="BUILD",
-                        help="use a CMake build of verification/ for the independent CPU checks")
-    parser.add_argument("--lean", action="store_true",
-                        help="also rebuild and check the mathematical library with Lean 4.22.0")
+    parser.add_argument(
+        "--pictures", action="store_true", help="check the worked examples with Node.js"
+    )
+    parser.add_argument(
+        "--native", type=Path, metavar="BUILD", help="use a CMake build of verification/"
+    )
+    parser.add_argument(
+        "--legacy-grids",
+        action="store_true",
+        help="also hash the older coordinate streams (requires --native)",
+    )
+    parser.add_argument(
+        "--cuts32", type=Path, metavar="DIR", help="also merge the 64 external K32 strips"
+    )
     args = parser.parse_args()
     if sys.version_info < (3, 10):
         parser.error("use Python 3.10 or later")
     if not __debug__ or os.environ.get("PYTHONOPTIMIZE"):
         parser.error("keep Python assertions enabled")
-    build = args.native.resolve() if args.native else None
-    if build:
-        for tool in ("bz_exact_check", "tile_sample_check", "exact_global_uf", "span_cert_check",
-                     "postflight_check", "source32_check"):
-            binary = build / tool
-            if not binary.is_file() or not os.access(binary, os.X_OK):
-                parser.error(f"build {tool} first, expected an executable at {binary}")
+    if args.legacy_grids and not args.native:
+        parser.error("--legacy-grids requires --native")
+    if args.native:
+        build = args.native.resolve()
+        for tool in TOOLS:
+            exe = build / tool
+            if not exe.is_file() or not os.access(exe, os.X_OK):
+                parser.error(f"expected an executable at {exe}")
     started = time.monotonic()
     print(f"Working directory {ROOT}", flush=True)
-    examples()
-    if args.walks:
-        walks(build)
-    if args.origin:
-        with TemporaryDirectory(prefix="moat-start-") as work:
-            origin(build, Path(work))
+    examples(args.pictures)
+    py(DIRECT / "thresholds/test_thresholds.py")
+    py(DIRECT / "thresholds/radii.py")
+    native_walk = ["--native", build / "span_cert_check"] if args.native else []
+    py(DIRECT / "thresholds/check.py", *native_walk)
+    py(DATA / "search-cost/test_translate.py")
+    py(DATA / "search-cost/translate.py", *native_walk)
     if args.pictures:
         pictures()
-    if build:
+    if args.native:
         with TemporaryDirectory(prefix="tileop-") as work:
-            compiled(build, Path(work))
-    if args.lean:
-        py("formal/check.py")
-        py("formal/verify_positivity.py", ".")
-    print(f"\nRequested checks passed in {time.monotonic()-started:.1f} seconds.")
-    print("No large sweep was repeated. A sample cannot rule out errors in unexamined tiles.")
+            compiled(build, Path(work), args.legacy_grids)
+    else:
+        py(DATA / "replay.py", "--inventory")
+        py(RUNS / "verify.py", "--inventory")
+        py(DATA / "frontier/check.py")
+    opts = ["--arithmetic"] if args.native else []
+    if args.cuts32:
+        opts.extend(["--cuts", str(args.cuts32.resolve())])
+    py(VERIFY / "whole32/replay.py", *opts)
+    print(f"\nRequested checks passed in {time.monotonic() - started:.1f} seconds.")
+    print("No full sweep was repeated. A sample cannot rule out errors in unexamined tiles.")
 
 
 if __name__ == "__main__":

@@ -281,6 +281,27 @@ theorem three_shells :
     Crosses GPrime 4 35 47 ∧ ¬ Crosses GPrime 4 36 48 ∧ Crosses GPrime 4 46 58 :=
   ⟨span,exclusion farthest36.1 (by decide),Four.shell.witness_crossing Four.six_points⟩
 
+/-- §7.5. The two crossing walks cannot belong to one component.
+    Even the start of the first and the end of the second are separated
+    in the full plane, with no restriction on the intervening walk. -/
+theorem separate_crossings (a : Inner GPrime 4 35 47 p) (b : Outer GPrime 4 46 58 q) :
+    ¬ Reach (Edge GPrime 4) p q := by
+  have low : normSq p ≤ 37 ^ 2 := by
+    apply Int.le_of_not_gt
+    intro h
+    exact (by decide : ¬ SqrtSumLE (37^2 + 1) (35^2) 4)
+      (a.2.mono (sq_nonneg _) (by decide) (by omega) (Int.le_refl _) (Int.le_refl _))
+  have high : 56 ^ 2 ≤ normSq q := by
+    apply Int.le_of_not_gt
+    intro h
+    exact (by decide : ¬ SqrtSumLE (58^2) (56^2 - 1) 4)
+      (b.2.mono (normSq_nonneg _) (by decide) (Int.le_refl _) (by omega) (Int.le_refl _))
+  intro path
+  have blocked := strict_barrier_from (by decide) (by decide) (by decide) (by decide)
+    first_barrier (Int.lt_of_le_of_lt low (by decide))
+    (path.mono fun _ _ e => ⟨.inr e.1,.inr e.2.1,e.2.2⟩)
+  exact blocked (.inl (by omega))
+
 /-- After the first translation even a route to the outer collar
     starting anywhere in the ring must stay outside the component of
     zero. Here we allow the route to wander through the full plane. -/

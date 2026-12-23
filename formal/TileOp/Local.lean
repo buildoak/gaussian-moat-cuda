@@ -4,7 +4,7 @@ import TileOp.Radial
 /-!
 # From occupied sites to local components
 
-The input to Lemma 4.1 is a correct occupancy test. Three results
+The input to Lemma 1 is a correct occupancy test. Three results
 connect the computation in §3.2 to the host graph in §4.
 
 * `Bitmap.scan_pass` and `Bitmap.strip_pass` construct the two edge
@@ -263,7 +263,7 @@ private theorem sound (ends : ∀ a b, e a b → v a ∧ v b)
     · exact ((inv _ _ ha va left).step edge).trans (inv _ _ vb hb right.symm)
     · exact ((inv _ _ ha vb left).step (symm _ _ edge)).trans (inv _ _ va hb right.symm)
 
-/-- Lemma 4.1. Singleton IDs plus a completed pass recover precisely
+/-- Lemma 1. Singleton IDs plus a completed pass recover precisely
     the connected components of the surveyed graph. -/
 theorem labels_iff (pass : Pass v e pairs)
     (unique : ∀ a b, v a → v b → initial a = initial b → a = b)

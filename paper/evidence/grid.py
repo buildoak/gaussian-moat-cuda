@@ -1,4 +1,4 @@
-"""Reconstruct the octant grid directly from integer sections (paper, Lemma 4.2).
+"""Reconstruct the octant grid directly from integer sections (paper, Lemma 2 in §4.4).
 
 This code does not call the application's corner tests or its endpoint trimmer.
 The serialized hash formats are those of src/snapshot.cpp and campaign_constants.cpp.

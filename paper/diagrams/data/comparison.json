@@ -1,0 +1,386 @@
+{
+  "K32_paired": {
+    "binary": "141c568bf0c9a3106a40bea7f4982bba27cc5d02bd2b4e63e774fc15e70595e8",
+    "rows": [
+      {
+        "mode": "census",
+        "pair": 1,
+        "engine_s": 3248.446350698,
+        "wall_s": 3248.55804693,
+        "dispatch_s": 2862.54371773,
+        "compositor_s": 220.172853418,
+        "count_reducer_s": 135.03392628599974,
+        "count_device_s": 11.045455967278196,
+        "peak_MiB": 263.95703125,
+        "common": 512,
+        "identical_229": 512,
+        "semantic": 512,
+        "identical_jsonl": true,
+        "same_coordinates": null
+      },
+      {
+        "mode": "ordinary",
+        "pair": 1,
+        "engine_s": 2969.148320962,
+        "wall_s": 2969.240626254,
+        "dispatch_s": 2720.616677975,
+        "compositor_s": 218.024206604,
+        "count_reducer_s": null,
+        "count_device_s": null,
+        "peak_MiB": 185.30859375,
+        "common": 512,
+        "identical_229": 512,
+        "semantic": 512,
+        "identical_jsonl": true,
+        "same_coordinates": null
+      },
+      {
+        "mode": "ordinary",
+        "pair": 2,
+        "engine_s": 2969.12047127,
+        "wall_s": 2969.2148986869997,
+        "dispatch_s": 2722.935009555,
+        "compositor_s": 215.892999348,
+        "count_reducer_s": null,
+        "count_device_s": null,
+        "peak_MiB": 185.3125,
+        "common": 512,
+        "identical_229": 512,
+        "semantic": 512,
+        "identical_jsonl": true,
+        "same_coordinates": null
+      },
+      {
+        "mode": "census",
+        "pair": 2,
+        "engine_s": 3247.759745075,
+        "wall_s": 3247.8701350730007,
+        "dispatch_s": 2864.374898883,
+        "compositor_s": 218.086944034,
+        "count_reducer_s": 134.76656528300006,
+        "count_device_s": 11.050547355074409,
+        "peak_MiB": 263.9765625,
+        "common": 512,
+        "identical_229": 512,
+        "semantic": 512,
+        "identical_jsonl": true,
+        "same_coordinates": null
+      }
+    ],
+    "engine_s": {
+      "pairs": [
+        {
+          "census": 3248.446350698,
+          "ordinary": 2969.148320962,
+          "difference": 279.298029736,
+          "ratio": 1.0940667152813397
+        },
+        {
+          "ordinary": 2969.12047127,
+          "census": 3247.759745075,
+          "difference": 278.6392738049999,
+          "ratio": 1.093845728558739
+        }
+      ],
+      "census": 3248.1030478865,
+      "ordinary": 2969.134396116,
+      "difference": 278.96865177049995,
+      "ratio": 1.0939562219200394
+    },
+    "wall_s": {
+      "pairs": [
+        {
+          "census": 3248.55804693,
+          "ordinary": 2969.240626254,
+          "difference": 279.317420676,
+          "ratio": 1.0940703216190286
+        },
+        {
+          "ordinary": 2969.2148986869997,
+          "census": 3247.8701350730007,
+          "difference": 278.655236386001,
+          "ratio": 1.093848120090339
+        }
+      ],
+      "census": 3248.2140910015005,
+      "ordinary": 2969.2277624705,
+      "difference": 278.9863285310005,
+      "ratio": 1.0939592208546838
+    },
+    "dispatch_s": {
+      "pairs": [
+        {
+          "census": 2862.54371773,
+          "ordinary": 2720.616677975,
+          "difference": 141.9270397549999,
+          "ratio": 1.052167231386907
+        },
+        {
+          "ordinary": 2722.935009555,
+          "census": 2864.374898883,
+          "difference": 141.43988932799994,
+          "ratio": 1.0519439093594507
+        }
+      ],
+      "census": 2863.4593083065,
+      "ordinary": 2721.775843765,
+      "difference": 141.68346454149992,
+      "ratio": 1.0520555703731789
+    },
+    "compositor_s": {
+      "pairs": [
+        {
+          "census": 220.172853418,
+          "ordinary": 218.024206604,
+          "difference": 2.1486468139999886,
+          "ratio": 1.0098550837426168
+        },
+        {
+          "ordinary": 215.892999348,
+          "census": 218.086944034,
+          "difference": 2.193944686000009,
+          "ratio": 1.0101621854002945
+        }
+      ],
+      "census": 219.129898726,
+      "ordinary": 216.958602976,
+      "difference": 2.1712957499999987,
+      "ratio": 1.0100086345714556
+    },
+    "peak_MiB": {
+      "pairs": [
+        {
+          "census": 263.95703125,
+          "ordinary": 185.30859375,
+          "difference": 78.6484375,
+          "ratio": 1.424418727207572
+        },
+        {
+          "ordinary": 185.3125,
+          "census": 263.9765625,
+          "difference": 78.6640625,
+          "ratio": 1.4244940978077572
+        }
+      ],
+      "census": 263.966796875,
+      "ordinary": 185.310546875,
+      "difference": 78.65625,
+      "ratio": 1.4244564125076646
+    },
+    "count_reducer_s": 134.9002457844999,
+    "count_device_s": 11.048001661176302
+  },
+  "K32": {
+    "common": 512,
+    "identical_229": 512,
+    "semantic": 512,
+    "identical_jsonl": true,
+    "same_coordinates": null,
+    "ordinary_s": 3148.931454796,
+    "census_s": 3508.470939817,
+    "difference_s": 359.539485021,
+    "ratio": 1.1141782506803701
+  },
+  "K36_path": {
+    "pairs": [
+      {
+        "decision": {
+          "engine_s": 187.106195024,
+          "wall_s": 187.2468894800004,
+          "peak_MiB": 400.2890625,
+          "compositor_s": 30.428395239,
+          "gpu_s": 149.298786675,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": null
+        },
+        "path": {
+          "engine_s": 242.900362459,
+          "wall_s": 243.9358150679982,
+          "peak_MiB": 10753.41015625,
+          "compositor_s": 62.89496606,
+          "gpu_s": 149.981128061,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": true
+        }
+      },
+      {
+        "decision": {
+          "engine_s": 186.161954204,
+          "wall_s": 186.3117169340003,
+          "peak_MiB": 400.2421875,
+          "compositor_s": 29.563710398,
+          "gpu_s": 149.309189518,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": null
+        },
+        "path": {
+          "engine_s": 236.992244854,
+          "wall_s": 238.09135855799832,
+          "peak_MiB": 10753.44921875,
+          "compositor_s": 61.124912323,
+          "gpu_s": 149.828331798,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": true
+        }
+      },
+      {
+        "decision": {
+          "engine_s": 185.825947621,
+          "wall_s": 185.9827706520009,
+          "peak_MiB": 399.98046875,
+          "compositor_s": 29.394572417,
+          "gpu_s": 149.162070122,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": null
+        },
+        "path": {
+          "engine_s": 235.884849771,
+          "wall_s": 236.64612545199998,
+          "peak_MiB": 10751.1015625,
+          "compositor_s": 61.339787394,
+          "gpu_s": 148.827991233,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": true
+        }
+      },
+      {
+        "decision": {
+          "engine_s": 187.101130608,
+          "wall_s": 187.2456834980003,
+          "peak_MiB": 399.38671875,
+          "compositor_s": 29.93721268,
+          "gpu_s": 149.594094269,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": null
+        },
+        "path": {
+          "engine_s": 234.611495977,
+          "wall_s": 235.35188108199873,
+          "peak_MiB": 10750.9609375,
+          "compositor_s": 60.266290577,
+          "gpu_s": 148.812696318,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": true
+        }
+      },
+      {
+        "decision": {
+          "engine_s": 186.145515407,
+          "wall_s": 186.29679243099963,
+          "peak_MiB": 399.89453125,
+          "compositor_s": 29.698095641,
+          "gpu_s": 149.184786385,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": null
+        },
+        "path": {
+          "engine_s": 238.594903955,
+          "wall_s": 239.6410658679997,
+          "peak_MiB": 10752.5546875,
+          "compositor_s": 62.115968758,
+          "gpu_s": 149.646357375,
+          "common": 512,
+          "identical_229": 512,
+          "semantic": 512,
+          "identical_jsonl": true,
+          "same_coordinates": true
+        }
+      }
+    ],
+    "timed": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "engine_s": {
+      "decision": 186.1537348055,
+      "path": 236.43854731250002,
+      "paired_difference": 50.444596399999995,
+      "paired_ratio": 1.271214676192167,
+      "min_ratio": 1.2539287989046954,
+      "max_ratio": 1.281765523243047
+    },
+    "wall_s": {
+      "decision": 186.30425468249996,
+      "path": 237.36874200499915,
+      "paired_difference": 51.22149821199855,
+      "paired_ratio": 1.275164133510915,
+      "min_ratio": 1.2569148547796147,
+      "max_ratio": 1.2863402678108786
+    },
+    "compositor_s": {
+      "decision": 29.6309030195,
+      "path": 61.2323498585,
+      "paired_difference": 31.753208451,
+      "paired_ratio": 2.077169113123511,
+      "min_ratio": 2.013089569198999,
+      "max_ratio": 2.0915808713419723
+    },
+    "gpu_s": {
+      "decision": 149.2469879515,
+      "path": 149.237174304,
+      "paired_difference": 0.06374605050001492,
+      "paired_ratio": 1.0004271254005936,
+      "min_ratio": 0.9947765454591082,
+      "max_ratio": 1.0034769613422716
+    },
+    "peak_MiB": {
+      "decision": 399.9375,
+      "path": 10751.828125,
+      "paired_difference": 10352.1171875,
+      "paired_ratio": 26.8837714072073,
+      "min_ratio": 26.86735570260194,
+      "max_ratio": 26.918674139060865
+    }
+  },
+  "K36_providers": {
+    "15782": {
+      "common": 512,
+      "identical_229": 512,
+      "semantic": 512,
+      "identical_jsonl": true,
+      "same_coordinates": true,
+      "t4_s": 1048.952305058,
+      "4090_s": 349.860282173,
+      "ratio": 2.998203450082713
+    },
+    "15790": {
+      "common": 512,
+      "identical_229": 512,
+      "semantic": 512,
+      "identical_jsonl": true,
+      "same_coordinates": null,
+      "t4_s": 987.537766287,
+      "4090_s": 300.419084396,
+      "ratio": 3.287200506161148
+    }
+  }
+}

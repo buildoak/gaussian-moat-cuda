@@ -15,6 +15,7 @@ import unittest
 
 from records import CASES, HERE, compile_one, digest, original_bytes, parse
 from receipts import collect, verify_execution
+from verify import check_sweep_log
 
 
 class Records(unittest.TestCase):
@@ -40,6 +41,19 @@ class Records(unittest.TestCase):
 
     def verify(self, data: bytes, manifest: dict) -> None:
         verify_execution(self.name, self.case, data, manifest, self.geo)
+
+    def test_whole_sweep_log(self) -> None:
+        folder = HERE/"evidence"
+        record = (folder/"high.json").read_bytes()
+        manifest = parse((folder/"high.manifest.json").read_bytes())
+        log = (folder/"high.slab64.txt").read_bytes()
+        check_sweep_log(record, manifest, log)
+        for altered in (b"changed\n"+log, log.split(b"\n", 1)[0]):
+            with self.assertRaises(ValueError):
+                check_sweep_log(record, manifest, altered)
+        manifest["runs"] = manifest["runs"][:2]
+        with self.assertRaises(ValueError):
+            check_sweep_log(record, manifest, log)
 
     def test_same_output(self) -> None:
         self.assertEqual(self.raw, (self.root/"single"/f"{self.name}.json").read_bytes())

@@ -1,5 +1,4 @@
 import TileOp.Retirement
-import TileOp.Source34
 
 /-!
 # Reading a component census in columns
@@ -269,7 +268,7 @@ theorem census (ok : ReportsOK a w A) (table : Table a A rows)
   rw [total_eq ok roots]
   exact exact_sum a A (exact_of_table a A table.distinct (capacity ok) table.slots table.localCounts)
 
-/-! ## Two radii chosen for counting -/
+/-! ## Counting at K = 32 -/
 
 open OctantCount
 
@@ -324,16 +323,5 @@ theorem replay32 {w : Replay32.shell.Tile → Packet.Wire} {A : Replay32.shell.R
     rw [peak] at cap
     rw [K32.endpoint_norm]
     exact cap
-
-/-- The analogous statement at K = 34 also identifies every point of
-    maximum norm up to symmetry. -/
-theorem replay34 {w : Source34.shell.Tile → Packet.Wire} {A : Source34.shell.Reports}
-    {rows : List (Item Source34.shell)} {reps : Nat → List (Key Source34.shell)}
-    (ok : ReportsOK Source34.shell w A) (table : Table Source34.shell A rows)
-    (roots : Valid (a := Source34.shell) w reps)
-    (peak : (result Source34.shell w reps rows).peak = 589977476476321) :
-    Source34.Result (result Source34.shell w reps rows).count := by
-  rw [total_eq ok roots] at peak ⊢
-  exact Source34.from_table table.distinct (capacity ok) table.slots table.localCounts peak
 
 end TileOp.Streaming

@@ -79,4 +79,4 @@ const source=['model','picture'].map(k=>read(k+'.mjs').replace(/^export /gm,''))
 const html=read('page.html').replace('/*MODEL*/',()=>source).replace('<!--STILL-->',()=>still);
 if(process.argv.includes('--check'))eq(html,read('index.html'));
 else writeFileSync(here('index.html'),html);
-console.log('Four placements, two matching rules. Only the raised left farm and a positional join give a false crossing.');
+console.log('Four placements, two matching rules. Only the raised left tile and a positional join give a false crossing.');

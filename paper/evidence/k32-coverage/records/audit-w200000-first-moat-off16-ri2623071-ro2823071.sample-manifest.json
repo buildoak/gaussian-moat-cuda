@@ -1,6 +1,6 @@
 {
   "artifacts": {
-    "tile_sample_path": "/workspace/runs/k32-tsuchimura-style-widew-20260507/sampled-audits/audit-w200000-first-moat-off16-ri2623071-ro2823071.samples.jsonl"
+    "tile_sample_path": "audit-w200000-first-moat-off16-ri2623071-ro2823071.samples.jsonl"
   },
   "claim_id": "k32-r2623071-w200000",
   "class_counts": {

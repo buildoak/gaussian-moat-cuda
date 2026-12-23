@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from verify import (EVIDENCE, HERE, bound_bytes, check_external, check_path, checksums,
+from verify import (SUPPLEMENT, HERE, bound_bytes, check_external, check_path, checksums,
                     integer, norm, point, require, unique)
 
 BASE = 66269534
@@ -90,9 +90,10 @@ def main():
     walk = inspect(doc)
     print("SHA-256 of the uncompressed coordinate file", sha256(raw).hexdigest())
     print("Walk on primes", walk, flush=True)
-    report = HERE.parent / "compare-curves" / "below.json"
-    positions(walk, json.loads(report.read_bytes(), object_pairs_hook=unique))
-    print("The two positions agree with below.json. Use below.py to check the other starts.")
+    report = SUPPLEMENT / "below.json"
+    hashes = checksums(SUPPLEMENT / "SHA256SUMS")
+    positions(walk, json.loads(bound_bytes(report, hashes[report.name]), object_pairs_hook=unique))
+    print("The two positions agree with below.json. See the supplement for the historical outside check.")
     try:
         check_path(dict(doc, r_inner=walk["inner"] - 1))
     except ValueError as err:
@@ -100,16 +101,15 @@ def main():
     else:
         raise ValueError("the same walk starts one unit earlier")
     if args.match:
-        hashes = checksums(EVIDENCE / "SHA256SUMS")
         name = "wide36.ends.json"
-        record = json.loads(bound_bytes(EVIDENCE/name, hashes[name]), object_pairs_hook=unique)
+        record = json.loads(bound_bytes(SUPPLEMENT/name, hashes[name]), object_pairs_hook=unique)
         for key, name in (("record_sha256", "wide36.json"),
                           ("archive_sha256", "wide36-cuts.tar.xz")):
-            bound_bytes(EVIDENCE/name, hashes[name])
+            bound_bytes(SUPPLEMENT/name, hashes[name])
             require(record[key] == hashes[name], "the join concerns different data")
         t = compare(record, walk)
         print(f"First inner radius {t:,}, subject to the wide sweep.")
-        print("To check the join itself, run wide36.py --python in ../direct-annulus/.")
+        print("For the independent join, see paper/evidence/supplement/README.md.")
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         if args.span_checker:

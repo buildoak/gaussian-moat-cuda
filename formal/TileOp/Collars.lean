@@ -3,7 +3,7 @@ import TileOp.Worked
 /-!
 # Two jump limits, one graph, two crossing answers
 
-The example at the end of §4 uses the annulus 19 ≤ |z| ≤ 24.
+Consider the annulus 19 ≤ |z| ≤ 24 at K = 2 and K = 3.
 Enumerate the canonical octant, including the axis primes, and certify
 its nine components. The folding theorem transfers the crossing answers
 to the whole annulus. No tile size or execution assumption is needed.
@@ -168,7 +168,7 @@ theorem changes :
     ¬ Crosses GPrime 2 19 24 ∧ Crosses GPrime 3 19 24 :=
   ⟨same_edges _, no_crossing, crossing⟩
 
-/-! ## How far could the impala get from the origin?
+/-! ## How far can a walk from the origin reach?
 
 A small second certificate makes the distinction between annular crossing
 and origin reach concrete. Starting at 1+i, the following fourteen primes

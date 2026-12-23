@@ -6,7 +6,7 @@ const pairOfRings=new Map([47,48].map(r=>{
   return [r,{tiles,states}];
 }));
 const markName=['Neither','Inner','Outer','Both'];
-const cell=(v,m=0)=>`<span class="tag c${m}">${v}</span>`;
+const cell=(v,m=0)=>`<span class="tag c${m}" title="${markName[m]}">${v}</span>`;
 const bits=n=>n.toString(2).padStart(8,'0');
 const hex=n=>n.toString(16).toUpperCase().padStart(2,'0');
 function table(head,rows) {
@@ -21,10 +21,10 @@ function dump(bytes,other) {
   return '<pre tabindex="0">'+lines.join('\n')+'</pre>';
 }
 function inspectLetters(pair,other) {
-  const cards=pair.map(({i,j,letter},idx)=>'<div><h3>'+(idx?'Right':'Left')+' square ('+i+', '+j+')</h3>'+
+  const cards=pair.map(({i,j,letter},idx)=>'<div><h3>'+(idx?'Right':'Left')+' tile ('+i+', '+j+')</h3>'+
     dump(letter,other[idx].letter)+'</div>');
   el('hex').innerHTML='<p>Offsets on the left are decimal, starting at zero. The first four bytes are list lengths. The lists themselves start at 4. The inner marks start at 196 and the outer marks at 212. Bit zero belongs to group one. Status is at 228. The last 27 bytes are padding.</p>'+
-    '<p>Underlined in red is the only byte in each letter that changes when we move the outer circle.</p>'+
+    '<p>We have underlined the only byte in each report that changes when we move the outer circle.</p>'+
     '<div class="records">'+cards.join('')+'</div>';
 }
 function choose(key,want) {
@@ -33,28 +33,28 @@ function choose(key,want) {
 function readPair(tiles) {
   const pair=selectedPair(tiles), [l,r]=pair.map(t=>decode(t.letter));
   const ports=pair[0].faces[3];
-  const show=(val,cls)=>'<strong style="color:'+cls+'">'+val+'</strong>';
+  const show=val=>'<strong>'+val+'</strong>';
   if(stage===0) {
     const block=ports[focus-1];
     const h=block?'Port '+focus+' has '+block.length+' primes.':'Three ways of meeting';
     const list=block?'They are '+block.map(p=>'('+p.x+', '+p.y+')').join(', ')+'.':
-      'For the moment you may land only in the green strip. How many groups do the ten primes form?';
-    const rows=ports.map((ps,k)=>[show(k+1,portInk[k]),ps.length,'('+ps[0].x+', '+ps[0].y+')']);
+      'For the moment you may land only in the common strip. How many groups do the ten primes form?';
+    const rows=ports.map((ps,k)=>[show(k+1),ps.length,'('+ps[0].x+', '+ps[0].y+')']);
     return '<h2>'+h+'</h2><p>'+list+'</p>'+table(['Port','Primes','First prime'],rows)+
-      '<p>Go up the strip. On the same row, go left to right. Give a group its number when you see it for the first time. Both farmers do this on their own.</p>';
+      '<p>Go up the strip. On the same row, go left to right. Give a group its number when you see it for the first time. Each tile does this independently.</p>';
   }
   if(stage===1) {
-    const rows=ports.map((ps,k)=>[show(k+1,portInk[k]),l.lists[3][k],cell(r.lists[2][k],k<2?3:0)]);
-    return '<h2>Why the two 2s?</h2><p>The right farmer has land outside the strip. Follow the red path through (18, 35) and (18, 37).</p>'+
-      table(['Port','Left farmer','Right farmer'],rows)+
-      '<p>The first two ports both lead to <b>his group 2</b>. He has just told us how to connect two groups on the left, without telling us where a single prime is.</p>';
+    const rows=ports.map((ps,k)=>[show(k+1),l.lists[3][k],'<span class="tag '+(k<2?'repeat':'')+'">'+r.lists[2][k]+'</span>']);
+    return '<h2>Why the two 2s?</h2><p>The path in the right halo can leave the strip. Follow the heavy line through (18, 35) and (18, 37).</p>'+
+      table(['Port','Left tile','Right tile'],rows)+
+      '<p>The first two ports both lead to <b>group 2 on the right</b>. We can now join two groups on the left without knowing the coordinates of a single prime.</p>';
   }
   const lists=faceNames.map((n,k)=>[n,...[l,r].map(b=>b.lists[k].map(g=>cell(g,b.mark(g))).join(''))]);
   lists.push(['Byte 212',...pair.map(t=>'<span class="bits">'+bits(t.letter[212])+'</span>')]);
-  return '<h2>One byte changes in each letter</h2>'+table(['Face','Left farmer','Right farmer'],lists)+
-    '<p>'+cell('Inner',1)+' '+cell('Outer',2)+' The rings mark individual primes. The letters give the mark to the entire group.</p>'+
-    (R===47?'<p>The left farmer sees (17, 42) in group 3. The right one sees it in group 2. He also sees (20, 41) in group 4. Hence the two masks, 4 and 2 + 8 = 10.</p>':
-      '<p>The outer band now starts at 46. Both primes fall short. Check the other bytes. In these two letters every single one has stayed put.</p>');
+  return '<h2>One byte changes in each report</h2>'+table(['Face','Left tile','Right tile'],lists)+
+    '<p>'+cell('Inner',1)+' '+cell('Outer',2)+' Solid rings mark primes in the inner band. Dashed rings mark primes in the outer band. The reports give the mark to the entire group.</p>'+
+    (R===47?'<p>On the left, (17, 42) belongs to group 3. On the right, it belongs to group 2 and (20, 41) belongs to group 4. Hence the two masks, 4 and 2 + 8 = 10.</p>':
+      '<p>The outer band now starts at 46. Both primes fall short. Check the other bytes. In these two reports every single one has stayed put.</p>');
 }
 function readColumn(states) {
   const s=states[col+1];
@@ -65,7 +65,7 @@ function readColumn(states) {
   const intro=`<p>${total} right ports. ${n} live ${n===1?'class':'classes'}. Number them afresh in order of first appearance from the bottom up.</p>`;
   const legend=[1,2,3,0].map(k=>cell(markName[k],k)).join(' ');
   const result='<p id="answer">'+msg+'</p>';
-  const extra=col===4?'<p class="callout">Switch rings. The numbers and colours here stay exactly the same. Look at the answer below them.</p>':
+  const extra=col===4?'<p class="callout">Switch rings. The numbers and marks here stay exactly the same. Look at the answer below them.</p>':
     col===6?'<p>The last right edge is empty in both runs. If I keep only the list, what answer can I give you?</p>':
     col===3&&R===47?'<p class="callout">Class 2 has both marks. Please remember that for one more column.</p>':'';
   return intro+table(['Row','Classes at the right edge'],rows)+'<div class="sub">'+legend+'</div>'+extra+result;
@@ -81,21 +81,21 @@ function pickLetters(run) {
     const m=decode(t.letter).mark(b.dataset.tile==='D'?1:2);
     b.querySelector('small').textContent=['No band','Inner band','Outer band','Both bands'][m];
   });
-  el('pile').textContent=(pile?'Close':'Open')+' the other '+others+' letters';
-  el('mailCount').textContent=count+' of '+n+' letters open';
+  el('pile').textContent=(pile?'Close':'Open')+' the other '+others+' reports';
+  el('mailCount').textContent=count+' of '+n+' reports open';
   const all=count===n;
   el('mailTitle').textContent=found?'Across.':all?'A moat.':'No crossing in hand.';
   const has=x=>opened.has(x);
   el('mailText').textContent=found ? (has('B')?
-    'B can get to the inner band. A can get to the outer one. Match the first entries on their common side. You can put every other letter away.':
+    'B can get to the inner band. A can get to the outer one. Match the first entries on their common side. You can put every other report away.':
     'D passes its inner mark to C through their second port. C passes it to A through their first port. A has the outer mark.') :
-    all?'This time we have read every letter. We may answer no.':
-    !count?'Open two letters. See if you can make that enough.':
-    R===48?'A has lost its outer mark. We have more letters to read before we may say no.':
+    all?'This time we have read every report. We may answer no.':
+    !count?'Open two reports. See if you can make that enough.':
+    R===48?'A has lost its outer mark. We have more reports to read before we may say no.':
     has('A')&&has('D')&&!has('C')?
-    'Both farmers see the very same prime. But I have thrown the coordinates away. Which pair of sides can I match?':
-    !has('A')&&count===n-1?'One letter to go. What could possibly be in it?':
-    'So far I cannot put the two marks together. I am still missing letters.';
+    'Both halos contain the same prime. Once we discard the coordinates, which pair of faces can we match?':
+    !has('A')&&count===n-1?'One report to go. What could possibly be in it?':
+    'So far I cannot put the two marks together. I am still missing reports.';
 }
 function render(){
   choose('step',stage); choose('port',focus); choose('radius',R);
@@ -106,8 +106,8 @@ function render(){
   el('work').hidden=stage===4;
   el('desk').hidden=stage!==4;
   if(stage===4) {
-    el('ask').textContent='How many letters do I really need?';
-    el('note').textContent='Open and close the four letters. Try getting across with two. Now close one of them and try every other letter.';
+    el('ask').textContent='How many reports do I really need?';
+    el('note').textContent='Open and close the four reports. Try getting across with two. Now close one of them and try every other report.';
     el('next').textContent='Back to the strip';
     pickLetters(pairOfRings.get(R));
     return;
@@ -115,7 +115,7 @@ function render(){
   el('work').classList.toggle('run',stage===3);
   const {tiles,states}=pairOfRings.get(R);
   const other=pairOfRings.get(R===47?48:47);
-  el('ask').textContent=['The two squares share columns 13 to 17.','Now let the impala leave the strip.', 'Move the outer circle by one unit.', tiles.length+' letters. The coordinates are gone.'][stage];
+  el('ask').textContent=['The two halos share columns 13 to 17.','Now allow the path to leave the strip.', 'Move the outer circle by one unit.', tiles.length+' reports. The coordinates are gone.'][stage];
   el('map').innerHTML=stage===3?sweepMap(tiles,states[col+1],R):pairMap(tiles,stage,focus);
   el('panel').innerHTML=stage===3?readColumn(states):readPair(tiles);
   if(stage===2)inspectLetters(selectedPair(tiles),selectedPair(other.tiles));
@@ -123,11 +123,11 @@ function render(){
   el('col').textContent='Column '+col;
   el('note').textContent=[
     'A port is one group connected entirely inside the shared strip. Can we get from port 1 to port 2?',
-    'The two numbers in a row need not agree. What matters is whose numbers we are comparing. Now ask which groups can get to a coloured band.',
-    'These two farmers have had their say. Other letters change too. Let us give all the letters to somebody who has never seen a prime.',
-    'The red dots are list entries. We no longer have their coordinates. Match entries by row and position, pass on the connections and remember if we have ever joined the two bands.'
+    'The two numbers in a row need not agree. What matters is whose numbers we are comparing. Now ask which groups can get to either band.',
+    'Other reports change too. Can we decide whether there is a crossing using only the reports?',
+    'The dots on the right edge are list entries. We no longer have their coordinates. Match entries by row and position, pass on the connections and remember if we have ever joined the two bands.'
   ][stage];
-  el('next').textContent=['Let us out →','Read the letters →','Join the letters →','Pick your letters →'][stage];
+  el('next').textContent=['Follow the detour →','Read the reports →','Join the reports →','Pick your reports →'][stage];
 }
 function go(k){
   stage=k;focus=0;

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1000" height="304" viewBox="0 0 1000 304">
+<title>Where each component supplies a crossing</title>
+<desc>Intervals of integer inner radii at width 15,636. The component through z starts earlier. Both supply crossings at 889 positions. At 80,000,001 F still supplies a crossing and z does not.</desc>
+<rect x="0" y="0" width="1000" height="304" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="518.204" y="47" width="362.204" height="178" fill="#e6ebef" stroke="none" stroke-width="1"/>
+<path d="M518.204,47 518.204,188" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M518.204,222 518.204,225" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M880.409,47 880.409,51" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M880.409,83 880.409,225" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="699.307" y="30" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Both at 889 integer radii</text>
+<text x="128" y="100" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">Through F</text>
+<path d="M518.204,92 942.0,92" stroke="#285777" fill="none" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="518.204" cy="92" r="8" fill="#285777" stroke="none" stroke-width="1"/>
+<text x="527.204" y="74" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#285777">79,999,112</text>
+<circle cx="942.0" cy="92" r="8" fill="#285777" stroke="none" stroke-width="1"/>
+<text x="933.0" y="74" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#285777">80,000,151</text>
+<text x="730.102" y="122" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">1,040 placements</text>
+<text x="128" y="191" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">Through z</text>
+<path d="M156.0,183 880.409,183" stroke="#17191c" fill="none" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="156.0" cy="183" r="8" fill="#17191c" stroke="none" stroke-width="1"/>
+<text x="165.0" y="165" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">79,998,224</text>
+<circle cx="880.409" cy="183" r="8" fill="#17191c" stroke="none" stroke-width="1"/>
+<text x="871.409" y="165" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">80,000,000</text>
+<text x="518.204" y="213" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">1,777 placements</text>
+<path d="M136,237 972,237" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M268.577,237 268.577,246" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="268.577" y="267" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">79,998,500</text>
+<path d="M472.521,237 472.521,246" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="472.521" y="267" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">79,999,000</text>
+<path d="M676.465,237 676.465,246" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="676.465" y="267" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">79,999,500</text>
+<path d="M880.409,237 880.409,246" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="880.409" y="267" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">80,000,000</text>
+<text x="555" y="298" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Inner radius at fixed width 15,636</text>
+</svg>

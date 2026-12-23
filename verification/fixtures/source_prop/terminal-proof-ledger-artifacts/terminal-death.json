@@ -1,6 +1,0 @@
-{
-  "schema": "lb_source_terminal_death_v1",
-  "terminal_death_root": "terminal-root-valid",
-  "previous_handoff_sha256": "619f9dcc3845453fbadb2e5642f59d417925dda8feeb98c0e26d0d043c9074e5",
-  "chunk_ledger_sha256": "dc82bb1baf4aed0ee8f1e57ff87d516ac4a8b5c33b70bcb32630839c6ec7ab7e"
-}

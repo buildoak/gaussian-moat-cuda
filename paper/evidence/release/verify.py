@@ -38,25 +38,6 @@ BASE = {
     "k36-lower-moat": (36, 72739560, 72772328, "MOAT"),
     "k40-moat": (40, 855000001, 855262145, "MOAT"),
 }
-PROBES = {
-    **{f"cal36-w{w}": (36, 80000000, 80000000 + w, None) for w in range(15782, 15791)},
-    **{f"edge36-w{w}": (36, 66869528, 66869528 + w, None) for w in (32768, 65536)},
-}
-# Only this sealed archive may supply a completed prefix of an interrupted
-# experiment. No later attempt can license a verdict for the interrupted row.
-START = "probe-start"
-START_MANIFEST = "286838ea5f799fc1139cd6c490e5d35cf28a89f35ef2f75773481dae88fbdda3"
-START_PROJECTION = "dc19188f83759bb4055ef752a0a69f8d36a00a7717e3325ae2baac0a07ed3fe0"
-START_COMMIT = "9380e08b4d708d683f4cd5c57147b9548f88840f"
-START_ERROR = "campaign: process-group RSS soft guard exceeded"
-START_FAILURE = dict(
-    id="cal36-w15788", execution_status="FAILED", reason=START_ERROR,
-    external_wall_seconds=135.05890554515645, peak_group_rss_bytes=43078610944,
-    rss_guard_gib=40, returncode=-15, timed_out=False,
-    process_sha256="b27c271832b2da430817af170753a76616024382aea8d98353827187a9b724ad",
-    row_sha256="bd8d580ed0bedf5b29e15d0483fba2c674ac3731c826c300498f960a0ff8ce93")
-CAMPAIGN_LOGS = ("campaign.process.json", "campaign.resources.txt", "campaign.stderr.log", "campaign.stdout.log")
-DETECTOR_FILES = CAMPAIGN_LOGS + ("profile.json", "samples.manifest.json", "samples.tiles.jsonl")
 REPLAY32 = {
     "replay32-" + name: (32, 101, 2823061, "MOAT") for name in ("warmup", "run1", "run2", "run3")
 }
@@ -123,45 +104,6 @@ def compact_table(attempts):
                 writer = csv.DictWriter(out, list(fields), lineterminator="\n")
                 writer.writeheader()
             writer.writerow(fields)
-    return out.getvalue().encode()
-
-
-def probe_table(attempts):
-    """One line per process. Also show planned widths that never started."""
-    out = StringIO()
-    writer = csv.DictWriter(out, (
-        "run", "row", "r_inner", "width", "phase", "execution_status", "verdict", "grade",
-        "external_s", "engine_s", "peak_group_rss_bytes", "reason", "process_sha256",
-        "profile_sha256", "samples_sha256", "path_sha256"), lineterminator="\n")
-    for run, attempt in attempts.items():
-        if attempt["bundle"] != "probe36":
-            continue
-        if not out.tell():
-            writer.writeheader()
-        for row in [*attempt["rows"], *attempt.get("unfinished", []),
-                    *(dict(id=s, execution_status="SKIPPED_AFTER_MOAT") for s in attempt["skipped_after_moat"])]:
-            name = row["id"]
-            _, ri, ro, _ = PROBES[name]
-            identity = dict(run=run, row=name, r_inner=ri, width=ro-ri)
-            if "execution_status" in row:
-                writer.writerow(dict(**identity, execution_status=row["execution_status"],
-                    phase="trace" if row["execution_status"] == "FAILED" else "",
-                    external_s=row.get("external_wall_seconds"), peak_group_rss_bytes=row.get("peak_group_rss_bytes"),
-                    reason=row.get("reason"), process_sha256=row.get("process_sha256")))
-                continue
-            if "detector" in row:
-                passes = [("detector", row["detector"]), ("trace", row)]
-            else:
-                passes = [("detector" if attempt["defer_trace"] else "trace", row)]
-            for phase, record in passes:
-                hashes = record["original_sha256"]
-                profile = record.get("measurement", record)
-                writer.writerow(dict(**identity, phase=phase, execution_status="COMPLETED",
-                    verdict=profile["verdict"], grade=record.get("report", {}).get("status"),
-                    external_s=record["external_wall_seconds"], engine_s=profile["timings_seconds"]["total"],
-                    peak_group_rss_bytes=record["peak_group_rss_bytes"], process_sha256=hashes["campaign.process.json"],
-                    profile_sha256=hashes["profile.json"], samples_sha256=hashes["samples.tiles.jsonl"],
-                    path_sha256=hashes.get("span-cert.json")))
     return out.getvalue().encode()
 
 
@@ -242,7 +184,7 @@ def check_clocks(p, elapsed):
 def check_record(row, attempt):
     name = row["id"]
     bundle = attempt["bundle"]
-    cases = {"probe36": PROBES, "replay32": REPLAY32}
+    cases = {"replay32": REPLAY32}
     k, ri, ro, expected = cases.get(bundle, BASE)[name]
     key = k, ri, ro
     require(bundle in cases or bundle == f"k{k}", "wrong experiment")
@@ -282,7 +224,7 @@ def check_record(row, attempt):
         values = [b["value"] for b in buckets if b["count"]]
         subset(record, observed_min=min(values), observed_max=max(values))
     report = row["report"]
-    if bundle in ("probe36", "replay32", "k40"):
+    if bundle in ("replay32", "k40"):
         require(sampler(row) == "tile-rank-v2", "unexpected sampler in current experiment")
     subset(report, errors=[], status="SPAN_PROOF_PASS" if positive else "TILE_SAMPLE_AUDIT_PASS")
     subset(report["detail"], sample_audit="PASS", sample_audit_checked=True, run_contract="PASS",
@@ -516,65 +458,17 @@ def compare_historical(by_key):
         print(f"  {stem} shares {len(common)} of {len(current)} locations with the historical sample.")
 
 
-def check_detector(row):
-    """The first observation has no certificate and receives no grade."""
-    detector = row["detector"]
-    equal(sorted(detector), sorted(("external_wall_seconds", "peak_group_rss_bytes", "verdict",
-          "timings_seconds", "cuda_stage_timings_seconds", "original_sha256")), "detector fields")
-    subset(detector, verdict="SPANNING")
-    hashes = detector["original_sha256"]
-    equal(sorted(hashes), sorted(DETECTOR_FILES), "detector file set")
-    for name, value in hashes.items():
-        fingerprint(value)
-        if name in ("samples.manifest.json", "samples.tiles.jsonl"):
-            equal(value, row["original_sha256"][name], "detector and replay samples")
-        if name in ("profile.json", "campaign.process.json"):
-            require(value != row["original_sha256"][name], "detector and replay must be separate processes")
-    for field in ("timings_seconds", "cuda_stage_timings_seconds"):
-        equal(sorted(detector[field]), sorted(row["measurement"][field]), "detector timing fields")
-        for x in detector[field].values():
-            require(type(x) in (int, float) and x >= 0 and math.isfinite(x), "invalid detector timing")
-    seconds, peak = detector["external_wall_seconds"], detector["peak_group_rss_bytes"]
-    require(type(seconds) in (int, float) and 0 < seconds <= 7200 and detector["timings_seconds"]["total"] > 0
-            and type(peak) is int and peak > 0, "invalid detector measurements")
-    check_clocks(detector, seconds)
+RUNS = {"baseline":"k36", "corrected":"k36", "spread":"k36", "a100":"k36",
+        "replay32":"replay32", "k40":"k40"}
 
 
 def check_attempt(label, attempt):
+    bundle = RUNS[label]
     names = [r["id"] for r in attempt["rows"]]
-    require(len(names) == len(set(names)), "duplicate run row")
-    if attempt["bundle"] == "replay32":
-        equal(names, list(REPLAY32), "K32 warmup and three timed scans")
-    if label == START:
-        subset(attempt, bundle="probe36", original_manifest_sha256=START_MANIFEST, commit=START_COMMIT,
-               gpu="NVIDIA GeForce RTX 4090", arch="sm_89", execution_status="PARTIAL_FAILED",
-               required_core_complete=False, defer_trace=False, planned=list(PROBES), skipped_after_moat=[],
-               unfinished=[START_FAILURE, *(dict(id=s, execution_status="BLOCKED_DEPENDENCY")
-                                           for s in list(PROBES)[7:])])
-        equal(names, list(PROBES)[:6], "completed prefix of the interrupted probe")
-        require(all(r["measurement"]["verdict"] == "SPANNING" for r in attempt["rows"]),
-                "interrupted probe has six saved crossings")
-        # The primary archive checksum binds collection. This second checksum
-        # binds the complete published projection when replaying offline.
-        compact = json.dumps(attempt, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-        equal(digest(compact), START_PROJECTION, "published prefix of interrupted probe")
-        print(f"{label}  PARTIAL_FAILED  6 completed, 1 RSS stop without a verdict, 4 blocked")
-    else:
-        require(attempt["original_manifest_sha256"] != START_MANIFEST and "unfinished" not in attempt,
-                "only the pinned first probe can supply an interrupted run")
-        if attempt["bundle"] == "probe36":
-            subset(attempt, execution_status="EXECUTION_TARGET_COMPLETE", required_core_complete=True)
-        require(attempt["planned"] == names + attempt["skipped_after_moat"], "missing run row")
-    if attempt["skipped_after_moat"]:
-        require(attempt["skipped_after_moat"] == ["edge36-w65536"] and names[-1] == "edge36-w32768"
-                and attempt["rows"][-1]["measurement"]["verdict"] == "MOAT", "unexpected skip")
-    if attempt["bundle"] == "probe36":
-        require(type(attempt["defer_trace"]) is bool, "missing probe strategy")
-    for row in attempt["rows"]:
-        double = attempt.get("defer_trace", False) and row["measurement"]["verdict"] == "SPANNING"
-        require(("detector" in row) == double, "missing or unexpected first pass")
-        if double:
-            check_detector(row)
+    expected = list(REPLAY32) if bundle == "replay32" else [k for k in BASE if k.startswith(bundle + "-")]
+    equal(names, expected, "selected geometries")
+    subset(attempt, bundle=bundle, planned=names, skipped_after_moat=[])
+    require("unfinished" not in attempt, "incomplete run")
 
 
 def verify(folder, build=None, ranks=None):
@@ -583,15 +477,11 @@ def verify(folder, build=None, ranks=None):
     require(attempts and (folder / "runs.csv").read_bytes() == compact_table(attempts), "index disagrees")
     check_tables(ROOT)
     used = {"records.json", "runs.csv", "coverage.csv", "SHA256SUMS"}
-    probes = probe_table(attempts)
-    if probes:
-        used.add("probe.csv")
-        require((folder / "probe.csv").read_bytes() == probes, "probe process table mismatch")
+    equal(sorted(attempts), sorted(RUNS), "selected runs")
     by_key = defaultdict(list)
     repeated = {}
     outcomes = defaultdict(dict)
     captures = []
-    worked_trace = None
     paths = set()
     reports = Counter()
 
@@ -612,7 +502,7 @@ def verify(folder, build=None, ranks=None):
                 all(t["returncode"] == 0 for t in attempt["tests"]),
                 "expected 13 completed test processes")
         check_attempt(label, attempt)
-        if attempt["bundle"] in ("k36", "probe36"):
+        if attempt["bundle"] == "k36":
             captures.append(check_capture(attempt, payload(attempt["capture_sha256"], "capture")))
             equal(captures[-1], captures[0], "diagnostic fixtures across builds")
         for row in attempt["rows"]:
@@ -623,12 +513,7 @@ def verify(folder, build=None, ranks=None):
             observations = sample_map(samples, row)
             p = row["measurement"]
             path = None
-            worked = row["id"] == "cal36-w15787" and p["verdict"] == "SPANNING"
-            require(("spanning_trace" in row) == worked, "worked stitch trace presence")
-            if worked:
-                if worked_trace is not None:
-                    equal(row["spanning_trace"], worked_trace, "repeated stitch trace")
-                worked_trace = row["spanning_trace"]
+            require("spanning_trace" not in row and "detector" not in row, "unexpected trace")
             if p["verdict"] == "SPANNING":
                 path = payload(originals["span-cert.json"], "path")
                 cert = parse(path)

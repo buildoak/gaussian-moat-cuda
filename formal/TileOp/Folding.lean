@@ -3,7 +3,7 @@ import TileOp.Radial
 /-!
 # The canonical octant
 
-Lemma 4.12 folds the whole plane by absolute values and a two-coordinate sort.
+Lemma 12 folds the whole plane by absolute values and a two-coordinate sort.
 We use the classification in §1.1 as the vertex predicate. The argument works
 for any test for ordinary primes, and requires no lower bound on the radius.
 -/

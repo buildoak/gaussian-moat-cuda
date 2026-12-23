@@ -1,8 +1,8 @@
 # How did the impala get to the first prime?
 
-I can show you [62,636 Gaussian primes](../../paper/evidence/release/measurements/85c874da5c9fa858aa7765d1335bc46bb5694134ff5b63be66b8ff390b389779.path.gz), in order, taking the impala across an annulus 65,536 units wide. You can check every single jump. The longest is six.
+I can show you [62,636 Gaussian primes](../../paper/evidence/supplement/measurements/85c874da5c9fa858aa7765d1335bc46bb5694134ff5b63be66b8ff390b389779.path.gz), in order, taking the impala across an annulus 65,536 units wide. You can check every single jump. The longest is six.
 
-For a proof of separation entirely in the Lean kernel, [change the drawing](../../formal/island/shore/). For a shorter exercise, [let the impala make one jump of squared length 40](../../paper/evidence/split/). The new island has just four primes.
+The [original GPU receipts](../../paper/evidence/supplement/) identify both walks. For a proof of separation entirely in the Lean kernel, see the [archived alternative drawing](../../paper/evidence/supplement/README.md#historical-checks). For a shorter exercise, [let the impala make one jump of squared length 40](../../paper/evidence/supplement/exercises/split.html). The new island has just four primes.
 
 Here is the beginning of the walk.
 
@@ -80,7 +80,7 @@ A and try to get to B. The point at A is outside the drawing. To get to B
 you would have to make a jump which the drawing rules out.
 
 The Python check proves primality on these walks by recursive certificates.
-See the [Lean version](../../formal/adjacent/). For the two roads on the
+See the [archived Lean version](../../paper/evidence/supplement/README.md#historical-checks). For the two roads on the
 island, try the breadth-first search in [roads.cpp](roads.cpp).
 
 ```sh
@@ -124,9 +124,9 @@ All Gaussian primes in the strip survive. Some composites can survive too. That 
 
 Of the starting squares, 689,311 survive. For each, take the 112 nonzero integer offsets with squared length at most 36 and keep just the jumps out of the coloured set in the folded octant. Of the resulting **21,176,032 pairs**, zero have a surviving landing spot.
 
-That is the whole argument. In [Island.lean](../../formal/TileOp/Island.lean), `Outline.probe_keeps` proves why the arithmetic is safe, `Outline.runs_cover` and `Outline.in_band` justify the interval reduction and `Outline.cut` gives the separation once the check has passed.
+That is the whole argument. In the archived [Island.lean](../../paper/evidence/supplement/README.md#historical-checks), `Outline.probe_keeps` proves why the arithmetic is safe, `Outline.runs_cover` and `Outline.in_band` justify the interval reduction and `Outline.cut` gives the separation once the check has passed.
 
-We also [ran this test in Lean](../../formal/island/). The compiled checker reads the same packed drawing. It accepts the original and rejects a drawing with just one square erased, the one at $66\,899\,419i$. In [IslandCheck.lean](../../formal/TileOp/IslandCheck.lean) the kernel proves what acceptance means for any drawing. The Boolean result on this particular file comes from running the program.
+We also [ran this test in Lean](../../paper/evidence/supplement/README.md#historical-checks). The compiled checker reads the same packed drawing. It accepts the original and rejects a drawing with just one square erased, the one at $66\,899\,419i$. In [IslandCheck.lean](../../paper/evidence/supplement/README.md#historical-checks) the kernel proves what acceptance means for any drawing. The Boolean result on this particular file comes from running the program.
 
 ## Draw it yourself
 
@@ -153,9 +153,9 @@ vertices = ((x - 0.5, y - 0.5) for x, y in corners())
 
 Erase the square at $66\,899\,419i$. The checker finds a jump from the square four units above it. Was that a way to reach my walk from zero?
 
-![The eleven primes, with one and then all eleven uncoloured. The same five edges change colour at one endpoint only in the middle drawing.](../../paper/figures/puncture.svg)
+![The eleven primes, with one and then all eleven uncoloured. The same five edges change colour at one endpoint only in the middle drawing.](../../paper/evidence/supplement/figures/puncture.svg)
 
-Take the jumps from that prime until you run out of places to go. There are just eleven. The [small proof](../../formal/TileOp/Puncture.lean) checks the entire component in the full plane, including every possible way out. We have managed to break the certificate a long way from either of the two primes we were trying to separate.
+Take the jumps from that prime until you run out of places to go. There are just eleven. The [archived proof in `Puncture.lean`](../../paper/evidence/supplement/README.md#historical-checks) checks the entire component in the full plane, including every possible way out. We have managed to break the certificate a long way from either of the two primes we were trying to separate.
 
 Now leave that square alone. Uncolour the other ten primes in its component. The very same test passes. In the folded drawing this means erasing seven squares in all, three on the axis and four to its right.
 
@@ -163,7 +163,7 @@ Now leave that square alone. Uncolour the other ten primes in its component. The
 python3 -B puncture.py
 ```
 
-The [experiment](puncture.py) checks that only these squares changed. It tries both variants with the C++ checker. To try them with the Lean program too, build it using [the instructions here](../../formal/island/) with `--save /tmp/island-check`. Then run `python3 -B puncture.py --lean /tmp/island-check`.
+The [experiment](puncture.py) checks that only these squares changed. It tries both variants with the C++ checker. To try them with the Lean program too, build it using [the archived instructions in `formal/island/README.md`](../../paper/evidence/supplement/README.md#historical-checks) with `--save /tmp/island-check`. Then run `python3 -B puncture.py --lean /tmp/island-check`.
 
 ## Where I got the drawing
 
@@ -183,7 +183,7 @@ Take point number 43,533 of the longer walk, counting the first point as one. It
 
 Reflect the whole thing in the imaginary axis. The impala can walk to the axis and walk back along the reflection. The two copies have exactly one common point. From this walk and its branch alone we have $2(62\,636+91)-1=125\,453$ distinct sites in a connected set. The drawing puts that set on an island.
 
-Both the [shorter walk](../../paper/evidence/release/measurements/a3952f22de7cd0d5a42427bb5037976f2b9f9cdc85529c8c1754ffbca2842146.path.gz) and the longer one start at the same prime. The last thirty primes of the shorter walk are new. Keep them and their reflections. Now we have **125,513** different primes in the same component. [Check the lists](../../formal/paths/). The same cut works for both walks. It says nothing about where the component of the origin ends.
+Both the [shorter walk](../../paper/evidence/supplement/measurements/a3952f22de7cd0d5a42427bb5037976f2b9f9cdc85529c8c1754ffbca2842146.path.gz) and the longer one start at the same prime. The last thirty primes of the shorter walk are new. Keep them and their reflections. Now we have **125,513** different primes in the same component. [Check the lists](#repeat-the-checks). The same cut works for both walks. It says nothing about where the component of the origin ends.
 
 ## Count this particular island
 
@@ -234,7 +234,7 @@ Look at `nearest` in [this run](composite-seed.json) and [the first one](upper.j
 
 There is a nice shortcut here. Take the larger component and cross out that one composite. Cross out its reflection too. We have already brought the **upper bound** down to $215\,967\,231-2=215\,967\,229$. For this direction I only need the larger count, the two searches reaching the same point and one factorization.
 
-[IslandCount.lean](../../formal/TileOp/IslandCount.lean) spells out exactly what goes into the arithmetic.
+The archived [IslandCount.lean](../../paper/evidence/supplement/README.md#historical-checks) spells out exactly what goes into the arithmetic.
 
 * `TileOp.Island.Census.measured_erase` proves that shortcut. The file also checks the five factorizations and the six-versus-five example in the two rows.
 * `TileOp.Island.Census.full_count` gives $2n-a$ for a complete list of the folded component with no repetitions or extra points, within the stated bounds and touching the imaginary axis. Here $n$ counts the folded sites and $a$ counts those on the axis.
@@ -247,9 +247,10 @@ Use Python 3.10 or newer. There are no third-party Python dependencies. The C++ 
 ```sh
 python3 -B verify.py
 python3 -B test_cut.py -v
+python3 -B ../../paper/evidence/supplement/verify.py --walks
 ```
 
-The first command runs the separation check, reads the intervals again in Python, checks the recorded walk hashes and geometry, checks that both walks are inside and verifies recursive Lucas certificates for the branch. The [Lean path checker](../../formal/paths/) verifies primality along the two long walks separately. The tests compare against explicit sets of lattice points, try corrupt drawings and include a jump of length exactly six.
+The first command runs the separation check, reads the intervals again in Python, checks the recorded walk hashes and geometry, checks that both walks are inside and verifies recursive Lucas certificates for the branch. The tests compare against explicit sets of lattice points, try corrupt drawings and include a jump of length exactly six. The last command checks primality and both collars for the two long walks, along with a third walk from the calibration run.
 
 To repeat the longer calculations, add one of these options.
 

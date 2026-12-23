@@ -4,9 +4,9 @@ import TileOp.OctantCount
 /-!
 # A K32 scan from radius 101 to radius 2,823,061
 
-The shell starts at the smallest integer radius allowed by the sieve's
-small-prime safeguard. The outer radius is the first integer more than
-one jump beyond the endpoint reported by Tsuchimura. The geometric and
+The shell starts one unit above the sieve's minimum inner radius.
+The outer radius is the first integer more than one jump beyond the
+endpoint reported by Tsuchimura. The geometric and
 arithmetic statements are unconditional. Origin bounds use an explicit
 complete-scan premise. Point counts use separate ordinary-prime counts.
 -/

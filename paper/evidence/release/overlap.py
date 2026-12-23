@@ -76,11 +76,11 @@ def main():
         if case == GEOMETRY:
             compare(load(MAY, ORIGINAL, case), saved)
     require(sum(int(row['k_sq']) == 40 for row in table) == 1, "K40 control")
-    require((len(table), len(cases), count, len(positions)) == (29, 14, 14848, 10041),
+    require((len(table), len(cases), count, len(positions)) == (17, 5, 8704, 4791),
             "release sample counts")
-    require(runs == dict(MOAT=16, SPANNING=13) and len(paths) == 8, "release results")
-    print("December, 29 runs on 14 annuli. 14,848 reports at 10,041 distinct locations.")
-    print("13 positive runs, 8 different paths. 16 negative runs with sampled audits.")
+    require(runs == dict(MOAT=13, SPANNING=4) and len(paths) == 1, "release results")
+    print("December, 17 runs on 5 annuli. 8,704 reports at 4,791 distinct locations.")
+    print("4 positive runs, one identical path. 13 negative runs with sampled audits.")
 
 
 if __name__ == '__main__':

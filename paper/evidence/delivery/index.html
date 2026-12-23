@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Which column shall we send?</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#132f39;--teal:#006958;--pale:#e4f2ed;--rust:#94360f;--edge:#c8d7d5;--sub:#405965}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{background:#fcfdfa}
+main{max-width:965px;margin:0 auto;padding:24px 20px 55px}
+h1,h2{font:normal 34px/1.2 Georgia,serif;letter-spacing:-.02em}
+h1{margin:7px 0 8px}h2{font-size:23px}
+.small,.eyebrow,.tip{font-size:14px;color:var(--sub)}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);font-weight:600}
+header,.tools,.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.tools{justify-content:space-between}header{margin-bottom:10px}header>div:first-child{min-width:0}
+.tools{display:grid;grid-template-columns:188px 1fr 409px;margin-top:12px}
+.presets{display:grid;grid-template-columns:1.33fr 1fr}.presets+.presets{grid-column:3;grid-template-columns:1fr 1.66fr 1.15fr}
+.presets button{display:block;width:100%;padding-inline:6px;overflow-wrap:anywhere}h1{white-space:nowrap}
+button{height:auto;width:auto;min-width:0;appearance:none;cursor:pointer;color:inherit;background:white;border:1px solid #97acaf;border-radius:5px;font:600 14px/1.15 system-ui,sans-serif;padding:9px 14px;min-height:44px;touch-action:manipulation}
+button:disabled{cursor:default}
+button:enabled:hover{border-color:var(--teal);background:var(--pale)}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#133941;color:white;border-color:#133941}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+#undo:disabled{color:#73858b}
+.ring{white-space:nowrap;display:flex;align-items:center;gap:5px}.ring span{margin-right:3px}
+.cols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:18px 0 12px}
+.cols button{width:100%;font:normal 14px/1.25 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:9px 3px;gap:7px;border:1px solid var(--teal);color:var(--teal)}
+.cols b{font:normal 32px/1.05 Georgia,serif;color:inherit}
+.cols button[data-state=Read]{background:#edf2f2;border-color:#d9e4e4;color:#48616c}
+.cols button[data-state=Waiting]{background:#fff0df;border-color:#c18858;color:var(--rust)}
+.cols strong{font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0;border-block:1px solid var(--edge);margin:18px 0 11px}
+.facts div{padding-left:16px;border-left:1px solid var(--edge)}.facts div:first-child{border:0;padding-left:0}
+.facts span,.facts b{display:block}.facts span{color:var(--sub);font-size:14px}.facts b{font-size:23px}
+.box{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.box div{background:white;padding:14px 17px}
+.box div+div{background:#f1f8f5}.box h2{margin-bottom:5px}
+#verdict[data-known=true]{color:var(--teal)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;background:white}
+thead th{color:var(--sub);font-size:14px;font-weight:500}
+th,td{text-align:center;padding:6px 4px;border-bottom:1px solid var(--edge)}
+thead th:nth-child(3){width:30%}
+td:nth-child(3){position:relative;text-align:right}
+td b{font-weight:600;position:relative;background:white;padding:0 2px 0 6px}
+.track{position:absolute;left:0;right:30px;top:calc(50% - 2px)}.bar{height:5px;background:#06816f;display:block}
+.key{color:var(--rust);font-weight:650}.key .bar{background:#bc511e}
+#receipt,#game,details{margin-top:20px}
+#receipt h2{margin-bottom:7px}#note{color:var(--rust);margin-top:6px}
+#game{background:var(--pale);padding:13px 17px;border-radius:6px}#game h2{margin-bottom:4px}
+details{border-top:1px solid var(--edge);padding-top:11px}summary{font-weight:600;cursor:pointer}
+details p{max-width:78ch;margin-top:10px}
+@media(max-width:650px){
+ main{padding:15px 12px 36px}.cols{grid-template-columns:repeat(4,1fr);gap:5px}.cols button{padding:8px 0;font-size:11px;gap:5px}.cols b{font-size:25px}.cols strong{font-size:12px}
+ .cols button span{line-height:1.2}.facts{gap:0}.facts div{padding-left:6px}.facts b{font-size:18px}.facts span{font-size:12px;max-width:61px;min-height:34px}
+ .box{grid-template-columns:1fr}.box div{padding:10px 13px}.box p{font-size:15px}h1{font-size:28px;white-space:normal}h2{font-size:21px}
+ .tools{grid-template-columns:1fr}.presets+.presets{grid-column:1}.presets:first-child{width:180px}.presets{gap:5px}.presets button{font-size:13px;padding:8px 3px}th,td,thead th{font-size:12px;padding:5px 2px;overflow-wrap:anywhere}thead th:nth-child(3){width:24%}
+ .track{right:22px}
+}
+@media(max-width:370px){.tools .presets button{font-size:12px;padding:8px 5px}.cols button{font-size:11px}.cols strong{font-size:11px}.cols{gap:3px}.facts b{font-size:16px}.presets{gap:4px}}
+</style>
+</head>
+<body><main>
+<header><div><p class="eyebrow">Gaussian moat &nbsp; / &nbsp; §7.2 &nbsp; / &nbsp; THE COLLECTOR</p>
+<h1>Which column shall we send?</h1></div>
+<div class="ring"><span class="small">Outer radius</span><button id="r47">47</button><button id="r48">48</button></div></header>
+<p>Can the impala get across the ring? The farmers can finish in any order. The collector reads the columns in order, starting with 0. Send him a column by pressing its number.</p>
+<noscript><p>Enable JavaScript for the experiment. With radius 47, compare the orders 0 1 2 3 4 5 6 and 1 0 3 2 5 4 6. Columns 0 through 6 bring 4, 4, 4, 4, 5, 4 and 3 letters respectively. The answer is known after reading column 3.</p></noscript>
+<div class="cols" role="group" aria-label="Send a column"><button data-column="0"><b>0</b><span id="size0"></span><strong id="action0"></strong></button>
+<button data-column="1"><b>1</b><span id="size1"></span><strong id="action1"></strong></button>
+<button data-column="2"><b>2</b><span id="size2"></span><strong id="action2"></strong></button>
+<button data-column="3"><b>3</b><span id="size3"></span><strong id="action3"></strong></button>
+<button data-column="4"><b>4</b><span id="size4"></span><strong id="action4"></strong></button>
+<button data-column="5"><b>5</b><span id="size5"></span><strong id="action5"></strong></button>
+<button data-column="6"><b>6</b><span id="size6"></span><strong id="action6"></strong></button></div>
+<div class="tools"><div class="presets"><button id="start">Start over</button><button id="undo">Undo</button></div>
+<div class="presets"><button id="straight">In order</button><button id="pairs">In reversed pairs</button><button id="reverse">Backwards</button></div></div>
+<div class="facts">
+<div><span>Letters sent</span><b id="total"></b></div><div><span>Unread now</span><b id="unread"></b></div><div><span>Most unread</span><b id="peak"></b></div><div><span>Live classes</span><b id="live"></b></div>
+</div>
+<section class="box" aria-live="polite" aria-atomic="true">
+<div><h2>On the desk</h2><p id="report"></p></div>
+<div><h2 id="verdict"></h2><p id="decision"></p></div>
+</section>
+<section id="receipt">
+<h2>One row per delivery</h2>
+<table aria-label="Delivery and reading record">
+<thead><tr><th>Column sent</th><th>Sent so far</th><th>Unread before reading</th><th>Read now</th><th>Left over</th><th>Live classes</th></tr></thead>
+<tbody id="history"></tbody>
+</table><p class="tip" id="note">* This delivery first settled the question. We continue for comparison.</p></section>
+<section id="game"><h2>Try it</h2><p id="task"></p></section>
+<details><summary>What does the collector keep?</summary>
+<p>One letter per square. Every letter takes 256 bytes. As soon as he has the next column he opens the whole pile and joins it to the columns he has finished reading. He goes on until the next column is missing.</p>
+<p>Two quite different things take up room. On his desk are the letters he has yet to read. We count them the moment a pile arrives. After reading, he has a little list of groups leading to the right. These are the live classes. Two contacts may be in the same group by way of a square whose letter he has already thrown away.</p>
+<p>He remembers one more thing. Has any group already joined the two collars? Once the answer is yes, it stays yes. It does not matter if the group itself has gone.</p>
+<p>Here the inner radius is 35, the impala jumps up to two units and each square has side five. Every square surveys its own primes. The collector receives only the addresses and the letters. This is a small calculation you can repeat offline. It measures space in the inbox and on the frontier. It gives no timing for a GPU.</p></details>
+<details><summary>Why is 16 the least possible at radius 47?</summary>
+<p>First deliver columns 0, 1 and 2. Keep column 3 for the very end. Even if we deliver every other column before 3 the collector cannot read past the gap. As 3 arrives, columns 3, 4, 5 and 6 together put 4 + 5 + 4 + 3 letters on the desk.</p>
+<p>Could another order do better? The crossing appears when the collector reads column 3. If the last delivery is to settle the question, some column among 0 to 3 must still have been missing. This leaves 3 through 6 unread at that instant, whatever order we chose.</p>
+<p>We have fixed the reading rule. If the collector can open letters in any order, two particular letters already establish this crossing. That is a different game, described in §3.4.2.</p></details>
+</main><script>
+'use strict';
+// A complete small TileOp calculation. The only data shared between the two
+// halves below are the tile addresses and one 256-byte letter per tile.
+const side = 5, margin = 2;
+const faceNames = ['Bottom','Top','Left','Right'];
+const delta = [[0,-1],[0,1],[-1,0],[1,0]];
+const address = (i,j) => i+','+j;
+const norm = (x,y) => x*x + y*y;
+const earlierRow = (p,q) => p.y-q.y || p.x-q.x;
+function ordinary(n) {
+  if (n < 2) return false;
+  for (let d=2; d*d<=n; d++) if (n%d===0) return false;
+  return true;
+}
+function gaussian(x,y) {
+  return x===0 ? y%4===3 && ordinary(y) : ordinary(norm(x,y));
+}
+function eligible(x,y,r,R) {
+  return x>=0 && x<=y && norm(x,y)>=r*r && norm(x,y)<=R*R;
+}
+function active(i,j,r,R) {
+  for(let y=side*j; y<=side*(j+1); y++)
+    for(let x=side*i; x<=side*(i+1); x++)
+      if(eligible(x,y,r,R)) return true;
+  return false;
+}
+function linked(p,q) {
+  return p!==q && norm(p.x-q.x,p.y-q.y)<=4;
+}
+// First member in the supplied order names each component.
+function components(points) {
+  const unseen=new Set(points), parts=[];
+  for (const start of points) if (unseen.delete(start)) {
+    const block=[start];
+    for (const p of block) for (const q of unseen)
+      if (linked(p,q)) { block.push(q); unseen.delete(q); }
+    parts.push(block);
+  }
+  return parts;
+}
+function fence(tile,f) {
+  return {along:f<2?'x':'y', across:f<2?'y':'x',
+          at:side*((f<2?tile.j:tile.i)+(f%2))};
+}
+function survey(i,j,r,R,pin=null) {
+  const points=[];
+  // The end coordinates of the squares and margins are included.
+  for(let y=side*j-margin; y<=side*(j+1)+margin; y++) {
+    for(let x=side*i-margin; x<=side*(i+1)+margin; x++){
+      if (!eligible(x,y,r,R) || !gaussian(x,y)) continue;
+      // A pin forbids one landing on the second board in §7.4.
+      if (pin && x===pin[0] && y===pin[1]) continue;
+      const mark = norm(x,y)<=(r+2)**2 ? 1 : norm(x,y)>=(R-2)**2 ? 2 : 0;
+      points.push({x,y,mark});
+    }
+  }
+  // Five units on a side and a margin of two make every integer
+  // position a member of a strip. There are no hidden groups here.
+  const groups=components(points);
+  const letter=new Uint8Array(256);
+  if (groups.length>128) throw new Error('too many labels');
+  for (const [g,block] of groups.entries()) for (const p of block) {
+    p.label=g+1;
+    if (p.mark) letter[(p.mark===1?196:212)+(g>>3)] |= 1<<(g%8);
+  }
+  if (!points.length) letter[228]=2;
+  let slot=4;
+  const faces=faceNames.map((name,f)=>{
+    const {along,across,at}=fence({i,j},f);
+    const strip=points.filter(p=>Math.abs(p[across]-at)<=margin)
+      .sort((p,q)=>p[along]-q[along] || p[across]-q[across]);
+    const ports=components(strip);
+    if (slot+ports.length>196) throw new Error('too many ports');
+    letter[f]=ports.length;
+    for(const port of ports) letter[slot++]=port[0].label;
+    return ports;
+  });
+  return {i,j,points,groups,faces,letter};
+}
+function farms(r,R,pin=null) {
+  if (!Number.isInteger(r) || r<35 || r>46 || !(R===r+12 || (r===35&&R===48)))
+    throw new RangeError('choose one of the thirteen small rings');
+  const tiles=[];
+  for (let i=0; i*side<=R; i++) for (let j=0; j*side<=R; j++)
+    if (active(i,j,r,R)) tiles.push(survey(i,j,r,R,pin));
+  return tiles;
+}
+
+// The reader starts here. No point, norm or distance routines below.
+function decode(letter) {
+  if (!(letter instanceof Uint8Array) || letter.length!==256 ||
+      ![0,2].includes(letter[228])) throw new Error('invalid status or size');
+  let slot=4;
+  const lists=faceNames.map((_,f)=>{
+    const count=letter[f];
+    if (slot+count>196) throw new Error('too many ports');
+    const labels=Array.from(letter.slice(slot,slot+count));
+    if(labels.some(v=>v<1 || v>128)) throw new Error('bad label');
+    slot+=count;
+    return labels;
+  });
+  const mark=g=>{
+    const byte=(g-1)>>3, bit=1<<((g-1)%8);
+    return (letter[196+byte]&bit?1:0) + (letter[212+byte]&bit?2:0);
+  };
+  return {lists,mark};
+}
+function mail(tiles) {
+  return tiles.map(({i,j,letter})=>({i,j,letter:letter.slice()}));
+}
+function openColumn(old, batch) {
+  // Each live entry points to a class. Make one node per class, not
+  // one per reference to it. A class carries two bits.
+  const i=old.i+1, nodes=[];
+  function make(mark) {
+    const n={mark}; n.parent=n; nodes.push(n);
+    return n;
+  }
+  function root(n) {
+    while(n.parent!==n) n=n.parent;
+    return n;
+  }
+  function join(x,y) {
+    const a=root(x), b=root(y);
+    if (a!==b) { a.parent=b; b.mark|=a.mark; }
+  }
+  function seam(first,second) {
+    if (first.length!==second.length) throw new Error('unmatched lists');
+    first.forEach((p,k)=>join(p,second[k]));
+  }
+  const past=old.marks.map(make);
+  const rows=new Map();
+  for(const entry of batch){
+    const {j}=entry;
+    if (entry.i!==i || rows.has(j)) throw new Error('bad tile address');
+    const {lists,mark}=decode(entry.letter);
+    const labels=new Map();
+    const node=g=>{
+      if (!labels.has(g)) labels.set(g,make(mark(g)));
+      return labels.get(g);
+    };
+    const faces=lists.map(list=>list.map(node));
+    rows.set(j,{faces,labels});
+  }
+  for (const [j,{faces}] of rows){
+    if(rows.has(j-1)) seam(rows.get(j-1).faces[1],faces[0]);
+    if(old.right.has(j)) seam(old.right.get(j).map(k=>past[k-1]),faces[2]);
+  }
+  const connected=nodes.some(n=>root(n).mark===3);
+  const ids=new Map(), right=new Map(), marks=[];
+  for (const j of [...rows.keys()].sort((a,b)=>a-b)){
+    right.set(j,rows.get(j).faces[3].map(n=>{
+      const key=root(n);
+      if (!ids.has(key)) {
+        marks.push(key.mark); ids.set(key,marks.length);
+      }
+      return ids.get(key);
+    }));
+  }
+  // No local label, point, closed class or pointer survives.
+  return {i,right,marks,yes:old.yes||connected};
+}
+function sweep(inbox) {
+  const columns=[];
+  for (const entry of inbox) (columns[entry.i]??=[]).push(entry);
+  const states=[{i:-1,right:new Map(),marks:[],yes:false}];
+  for (const batch of columns) states.push(openColumn(states.at(-1),batch));
+  return states;
+}
+// Which subfamilies of the 28 letters already establish a crossing?
+// Only join matching ports on common sides. A missing letter says nothing.
+const quadrant=new Map([['3,7','A'],['3,6','B'],['2,7','C'],['2,6','D']]);
+function lettersOnly(run,chosen,alsoOthers) {
+  const subset=mail(run.tiles).filter(({i,j})=>{
+    const name=quadrant.get(i+','+j);
+    return name ? chosen.includes(name) : alsoOthers;
+  });
+  let s={i:-1,right:new Map(),marks:[],yes:false};
+  for(let i=0;i<=6;i++) s=openColumn(s,subset.filter(t=>t.i===i));
+  return {found:s.yes,count:subset.length};
+}
+
+// We choose the order of delivery. The collector has to start at column zero.
+// A job is represented here by its address and the 256 bytes of its letter.
+function piles(R) {
+  const boxes=[];
+  for(const job of mail(farms(35,R))) (boxes[job.i]??=[]).push(job);
+  return boxes;
+}
+function desk(boxes, sequence) {
+  const onDesk=new Set(), seen=new Set(), steps=[];
+  let f={i:-1,right:new Map(),marks:[],yes:false};
+  let delivered=0, waiting=0, peak=0, frontier=0, verdict=null;
+  for(const i of sequence) {
+    if(!Number.isInteger(i) || !boxes[i] || seen.has(i)) throw Error('bad delivery');
+    seen.add(i);
+    onDesk.add(i);
+    delivered+=boxes[i].length;
+    waiting+=boxes[i].length;
+    const before=waiting, start=f.i+1;
+    peak=Math.max(peak,before);
+    while(onDesk.delete(f.i+1)) {
+      const box=boxes[f.i+1];
+      f=openColumn(f,box);
+      waiting-=box.length;
+      frontier=Math.max(frontier,f.marks.length);
+      if(!verdict && (f.yes || f.i===boxes.length-1))
+        verdict={crossing:f.yes, after:delivered, trigger:i, column:f.i};
+    }
+    steps.push({i,delivered,before,waiting,start,end:f.i,live:f.marks.length,yes:f.yes});
+  }
+  return {steps,seen,onDesk,through:f.i,delivered,peak,frontier,waiting,verdict};
+}
+
+function postOffice(doc) {
+  const $=key=>doc.getElementById(key);
+  const put=(key,s)=>{$(key).textContent=String(s);};
+  const buttons=[...doc.querySelectorAll('[data-column]')];
+  const all=new Map([[47,piles(47)],[48,piles(48)]]);
+  let radius=47, seq=[1,0,3];
+  function show() {
+    const boxes=all.get(radius);
+    const d=desk(boxes,seq);
+    const last=d.steps.at(-1), v=d.verdict;
+    const total=boxes.reduce((n,x)=>n+x.length,0);
+    for(const [k,i] of [['r47',47],['r48',48]]) $(k).setAttribute('aria-pressed',String(radius===i));
+    buttons.forEach((b,i)=>{
+      const state=d.onDesk.has(i)?'Waiting':d.seen.has(i)?'Read':'Send';
+      b.dataset.state=state;
+      b.disabled=d.seen.has(i);
+      b.setAttribute('aria-label',state+' column '+i+', '+boxes[i].length+' letters');
+      put('action'+i,state);
+      put('size'+i,boxes[i].length+' letters');
+    });
+    $('undo').disabled=!seq.length;
+    put('total',d.delivered+' of '+total);
+    put('unread',d.waiting);
+    put('peak',d.peak);
+    put('live',last?.live??0);
+    put('verdict',v?((v.crossing?'Yes':'No')+' after '+v.after+' letters'):'Still open');
+    $('verdict').dataset.known=String(!!v);
+    const event=v?'Column '+v.trigger+' let us finish reading column '+v.column+'. ':'';
+    let note='';
+    if(!last) note='Send any column. The collector must read column 0 first.';
+    else if(last.end<last.start) note='Column '+last.i+' has arrived. We are waiting for column '+last.start+'.';
+    else {
+      const part=last.start===last.end?'column '+last.end:'columns '+last.start+' through '+last.end;
+      note='We had '+last.before+' letters on the desk. We read '+part+'.';
+    }
+    if(!v && d.onDesk.has(3) && d.through===1) note='Column 3 is on the desk. Can we read it before we have read column 2?';
+    if(v?.crossing && v.after===28 && d.peak===16) note+=' You have done it. We needed all 28 deliveries and room for just 16 letters.';
+    put('report',note);
+    put('decision',event+(v?(v.crossing?'The two marks have met.':'Every column has been read. The two marks never met.'):'We need more letters to decide.'));
+    put('task',radius===47?'Can you make the collector wait for all 28 letters and never have more than 16 on the desk?':
+        'We have moved the outer circle out by one unit. Can we now answer before reading all 30 letters?');
+    $('history').innerHTML=d.steps.map(s=>{
+      const decided=v && v.trigger===s.i;
+      const reading=s.end<s.start?'Wait':s.start===s.end?String(s.end):s.start+'–'+s.end;
+      return '<tr'+(decided?' class="key"':'')+'><th scope="row">'+s.i+(decided?' *':'')+
+        '</th><td>'+s.delivered+'</td><td><span class="track"><span class="bar" style="width:'+(s.before*100/total)+'%"></span></span><b>'+
+        s.before+'</b></td><td>'+reading+'</td><td>'+s.waiting+'</td><td>'+s.live+'</td></tr>';
+    }).join('');
+    $('receipt').hidden=!last;
+    $('note').hidden=!v;
+    return d;
+  }
+  function send(i) { if(!seq.includes(i)) seq.push(i); show(); }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>send(i)));
+  for(const [key,order] of [['start',[]],['pairs',[1,0,3,2,5,4,6]],['straight',[0,1,2,3,4,5,6]],['reverse',[6,5,4,3,2,1,0]]])
+    $(key).addEventListener('click',()=>{seq=order.slice();show();});
+  $('undo').addEventListener('click',()=>{seq.pop();show();});
+  for(const r of all.keys()) $('r'+r).addEventListener('click',()=>{radius=r;show();});
+  show();
+  return show;
+}
+
+postOffice(document);
+
+</script></body></html>

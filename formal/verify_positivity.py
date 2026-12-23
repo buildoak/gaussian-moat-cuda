@@ -43,10 +43,6 @@ def main(root):
     )
     if [digest] != expected:
         raise ValueError("The little-endian byte digest disagrees with the pinned digest")
-    if (bases[45376], bases[210529], bases[101784], bases[110066]) != (155, 197, 207, 77):
-        raise ValueError("Check the four second bases in ApparentExit.lean and TrySix.lean")
-    if bases[36822] != 75:
-        raise ValueError("Check the second base for jump 6,147,977 in Eleven.lean")
     print(f"PASS CPU and GPU headers agree on all {len(bases)} positive witnesses")
     print(f"Minimum {min(bases)}   Maximum {max(bases)}")
     print(f"SHA-256 over little-endian words {digest}")

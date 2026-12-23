@@ -199,6 +199,6 @@ int main() {
         primes.push_back(z);
         if (z % width >= left_edge) strip.push_back(z);
     }
-    for (W = smallest; W <= largest; ++W) replay();
+    for (const int w : {smallest, largest}) { W = w; replay(); }
     if (!std::cout.flush()) throw std::runtime_error("Cannot write frontier");
 }

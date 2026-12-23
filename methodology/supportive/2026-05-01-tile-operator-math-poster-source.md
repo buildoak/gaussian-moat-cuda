@@ -1,10 +1,10 @@
 # Poster 2 Source: Tile Operator Mathematical Spine
 
-> **December 2026 correction to this May source.** The implementation marks radial collars. Every jump across a circle has its annular endpoint in the corresponding collar. The converse fails even when both BZ intervals contain no Gaussian-prime norm. See the [two examples](../../paper/main-appendix/appendix-e-proof-details.md) and the [formal proof](../../formal/TileOp/Boundary.lean). The theorem numbers below refer to the original notes.
+> **Historical poster source, May 2026.** The local theorem numbers refer to the [TileOp notes](../tile-operator-definition-v-claude.md). For the assumptions and proofs see [Paper §4](../../paper/editions/04-correctness.md). The grid proof uses integer points in closed squares with zero offset and nonnegative indices. A jump across a circle has its annular endpoint in the corresponding radial collar. The converse fails even with both BZ intervals clear. See [the two examples](../../paper/editions/appendix-e-proof-details.md) and [the formal proof](../../formal/TileOp/Boundary.lean). A valid complete negative bounds origin reach. A crossing alone does not establish origin reachability.
 
 Source canon: `methodology/tile-operator-definition-v-claude.md`
 
-Backlog consulted only for open-status clarification: `methodology/BACKLOG.md` items B1, B2, B6, B11-B13, B16, B18-B19.
+Historical backlog references use the May numbering for items B1, B2, B6, B11-B13, B16, B18-B19.
 
 Purpose: supply poster-generation material for the step-by-step mathematical logic of the Tile Operator. This is not a replacement proof and does not introduce new math. It reorganizes the canon into visual blocks, equations, copy fragments, proof dependencies, assumptions, and failure modes.
 
@@ -30,14 +30,14 @@ The Gaussian-prime graph in a huge annulus is too large for one global union-fin
 
 Poster copy fragment:
 
-> A Gaussian moat exists exactly when no connected component of the stitched port graph carries both an inner-boundary flag and an outer-boundary flag.
+> The annulus has no radial crossing exactly when no connected component of the stitched port graph carries both an inner-boundary flag and an outer-boundary flag.
 
 Primary theorem target:
 
 ```text
 geo_I !~ geo_O over G_full
     iff
-no component of G_ports_grid contains both I_ports and O_ports.
+no component of G_ports_grid contains a vertex of I_ports and a vertex of O_ports.
 ```
 
 That equivalence is Theorem 11. Theorem 12 folds the octant verdict back to the full annulus by D4 symmetry.
@@ -53,7 +53,7 @@ Canon:
 ```text
 G_full = (V, E)
 V = Gaussian primes in the bounded region.
-E = { {p, q} : p, q in V and ||p - q||^2 <= K }.
+E = { {p, q} : p, q distinct in V and ||p - q||^2 <= K }.
 ```
 
 Problem frame:
@@ -94,7 +94,7 @@ I !~ O             iff  ufs_global(I) cap ufs_global(O) = empty
 Process P abstraction:
 
 - A set like `I` may be decomposed into local connectivity groups `P(I)`.
-- Each local group must be non-empty, cover exactly vertices from `I`, lose no vertices of `I`, and be one connected local component of some `G_local subset G_full`.
+- Each local group is nonempty and connected in a subgraph of `G_full`. Together they cover exactly `I`.
 - Edges may be dropped; vertices may appear in multiple local groups.
 
 Lemma ladder:
@@ -135,7 +135,7 @@ From the tower-tiling section onward:
 
 ```text
 V(G_full) = Gaussian primes in R
-E(G_full) = edges with both endpoints in R and ||p - q||^2 <= K
+E(G_full) = edges with distinct prime endpoints in R and ||p - q||^2 <= K
 ```
 
 Canonical norm-form boundary sets:
@@ -237,7 +237,7 @@ Assumptions:
 
 Open/backlog:
 
-- B1: active-tile definition at the axis boundary has a harmless closed-boundary edge case for canonical `o_x = 0`; poster should avoid claiming a unique `i_min = 0` unless the convention is tightened.
+- B1 is resolved by using `o_x = o_y = 0` and `i,j >= 0`. This gives `i_min = 0` even with closed boundaries.
 
 ---
 
@@ -259,15 +259,15 @@ The tile set is a staircase-shaped subset of the snapped `Z^2` index grid.
 
 Geometric invariants:
 
-- Cross-section Lemma: each vertical slice of `R` is empty or one closed interval.
+- Cross-section Lemma: at an integer abscissa the available heights form an integer interval or are empty.
 - I1: tower contiguity, no gaps inside a tower.
 - I2: adjacent tower endpoints shift by at most one tile.
-- I3: adjacent towers overlap in the bulk regime.
+- I3: adjacent active towers share a row, including at the diagonal tip.
 - I4: no diagonal orphans. Every diagonally-adjacent active pair has at least one active common face-neighbor.
 
 Open/backlog:
 
-- B12: the tower-closing margin corollary has a tracked discrete-to-continuous proof-hardening note. The methodology later states I4 is structurally proven and no runtime gate is required, but the poster should still surface the margin-corollary proof note if presenting the proof dependency.
+- B12 is superseded by §4.3. Adjacent columns share an integer line with a nonempty section. I1 and I3 give I4.
 - B13: Theorem 11 uses the valid but looser tile-diameter bound `S * sqrt(2)`; a tighter interior bound could strengthen the margin.
 
 Diagram block:
@@ -604,7 +604,7 @@ Reverse direction, prime path -> port graph walk:
 Open/backlog:
 
 - B11: the entry/exit hop relies on a small geometric sublemma about a port prime in `halo(T_u) cap halo(T_0)` being a face prime of the relevant shared/adjacent face. It follows from I0 and face-strip definitions, but should be named in a polished proof.
-- B14: reflection-axis duplicate vertices in Theorem 12 are harmless if paths are interpreted as walks or duplicates are removed.
+- B14: delete consecutive equal vertices after folding. A repeated vertex is not a graph edge.
 
 Diagram block:
 
@@ -699,7 +699,7 @@ If the port graph has a mixed component:
 4. Symmetrically choose `u' in geo_O` and face prime `w_O`.
 5. Theorem 9 gives `w_I ~ w_O` over `G_full`.
 6. Chain: `u ~ w_I ~ w_O ~ u'`.
-7. Therefore `geo_I ~ geo_O`; no moat.
+7. Therefore `geo_I ~ geo_O`. The annulus has a radial crossing.
 
 Completeness direction:
 
@@ -730,7 +730,7 @@ Poster copy fragment:
 
 Callout:
 
-> Theorem 11 is exact: no false moat and no missed moat, assuming the stated geometric and arithmetic obligations hold.
+> Under the stated assumptions Theorem 11 gives the exact annular crossing verdict.
 
 ---
 
@@ -773,65 +773,15 @@ Mechanism:
 
 - Any edge from `R` can reach only `R` or one of the two adjacent octants.
 - Reflecting an adjacent-octant endpoint back into `R` does not increase distance.
-- Therefore any full-annulus path can be folded into an octant path.
-
-Boundary consequence:
-
-- Side-exposed faces at `x = 0` and `y = x` are excluded from the tile-based moat verdict.
-- This is legitimate because paths exiting through adjacent octants fold back into `R`.
-
-Open/backlog:
-
-- B4: theorem text should eventually choose a deterministic tie-break rule on reflection axes.
-- B15: theorem text should state the polar-angle convention and origin exclusion explicitly.
-
-Poster copy fragment:
-
-> We compute one octant because symmetry lets every full-annulus path fold back without lengthening any step.
+- Delete consecutive repetitions to obtain an octant walk. The direct folding proof in §4.6 works without the extra restriction on the inner radius.
 
 ---
 
 ## Exposed Faces And Boundary Classification
 
-Canon:
+An exposed face has no active tile across it. Keep its ports, their within-tile connections and their group marks. Only the match to the absent neighbour is omitted. A final column's right face is vertical, whereas the octant boundary `y = x` passes diagonally through the grid. Reflection applies to prime paths and adds no bridge.
 
-An exposed face is an active tile face whose face-neighbor tile is not active.
-
-Outward normals:
-
-```text
-face_I: n = ( 0, -1)
-face_O: n = ( 0, +1)
-face_L: n = (-1,  0)
-face_R: n = (+1,  0)
-```
-
-Gradient sign:
-
-```text
-s(f) = sign( n_f . grad(x^2 + y^2) at face midpoint )
-     = sign( 2 * n_f . m_f )
-```
-
-Classification:
-
-- side-exposed: `face_L` at `i_min` or `face_R` at `i_max`, handled by Theorem 12.
-- outer-exposed: not side-exposed and `s(f) > 0`.
-- inner-exposed: not side-exposed and `s(f) < 0`.
-
-Important warning:
-
-Do not use exposed-face class as the definition of `I_ports` or `O_ports`. The canon uses `inner_flag` and `outer_flag` on local UF groups. Exposed faces explain geometry; flags drive verdict semantics.
-
-Diagram block:
-
-```text
-exposed face classification:
-
-outside increases radius  -> outer-exposed
-outside decreases radius  -> inner-exposed
-outside crosses octant    -> side-exposed, closed by D4 reflection
-```
+The flags `inner_flag` and `outer_flag` depend on primes anywhere in each halo group. The outward direction of a face cannot determine the flags.
 
 ---
 
@@ -893,7 +843,7 @@ Equations:
 
 ```text
 E = { {p, q} : ||p - q||^2 <= K }
-geo_I !~ geo_O means moat exists.
+geo_I !~ geo_O means no radial crossing.
 ```
 
 ### Panel B: "Snap the annulus into closed tiles"
@@ -976,12 +926,12 @@ Visual:
 
 Copy:
 
-> Disjoint labels mean moat. A mixed component expands to a true prime path.
+> Disjoint labels rule out a radial crossing. A mixed component gives a prime path between the collars.
 
 Verdict:
 
 ```text
-mixed I_ports/O_ports component -> SPANNING / no moat
+mixed I_ports/O_ports component -> SPANNING / radial crossing
 no mixed component              -> MOAT
 ```
 
@@ -993,7 +943,7 @@ Visual:
 
 Copy:
 
-> The known-answer gate validates the implementation route, not the proof.
+> The two calibration cases check individual executions.
 
 Gate from repo instructions:
 
@@ -1044,11 +994,12 @@ Canonical assumptions:
 
 - Gaussian-prime graph edges use squared bound `K`.
 - Collar is `C = floor(sqrt(K))`.
-- Snapped grid has uniform integer offset `(o_x, o_y)`.
+- Use zero offset and nonnegative indices for the active-grid proof.
 - Closed tile proper regions are intentional.
 - I0: `C < S/2`.
 - I1: tower contiguity.
 - I2: bounded boundary shift.
+- I3: adjacent towers share a row.
 - I4: grid face-connectivity, no diagonal orphans.
 - Annulus thickness:
 
@@ -1056,7 +1007,7 @@ Canonical assumptions:
 R_outer - R_inner > S * sqrt(2) + 2 * sqrt(K)
 ```
 
-- Reflection closure:
+- Additional assumption for the older adjacent-octant proof only:
 
 ```text
 R_inner > sqrt(2K)
@@ -1066,11 +1017,11 @@ R_inner > sqrt(2K)
 
 Open/backlog or proof-hardening status:
 
-- B1: active-tile axis-boundary wording should avoid overclaiming `i_min = 0` under closed-boundary convention.
+- B1 is resolved by the nonnegative index convention.
 - B2: Lemma 3 corollary may overstate `G_full` breadth relative to downstream use.
 - B6 records the integer intervals for each deployment.
 - B11: Theorem 9 entry/exit hop deserves a named geometric micro-lemma.
-- B12: tower-closing margin has a discrete-to-continuous proof-hardening note.
+- B12 is resolved by the exact integer sections in §4.3.
 - B13: Theorem 11 could use a tighter no-face-prime interior diameter, but current bound is valid under the stated annulus thickness.
 - B16: stitching should assert Lemma 4's uniform-offset prerequisite defensively.
 - B18: engineering caps are not math constraints.
@@ -1092,7 +1043,7 @@ Mathematical failure modes:
 - Boundary flags derived from exposed faces instead of UF groups: interior boundary-band primes can be lost.
 - Insufficient annulus thickness: Theorem 11's isolated-interior contradiction can fail.
 - Replacing radial marks by lattice witnesses can lose valid starts and ends of collar crossings.
-- Side-exposed faces treated as ordinary moat boundary: full-annulus closure logic is bypassed.
+- Excluding exposed ports can discard their marks and within-tile connections.
 
 Implementation-adjacent but math-relevant failure modes:
 
@@ -1106,7 +1057,7 @@ Implementation-adjacent but math-relevant failure modes:
 
 Short headline:
 
-> TileOp compresses an impossible global graph into exact boundary connectivity.
+> TileOp keeps the connections between shared contacts.
 
 Second headline:
 
@@ -1114,11 +1065,11 @@ Second headline:
 
 Verdict line:
 
-> Moat exists iff no stitched port component contains both an inner flag and an outer flag.
+> No radial crossing exists iff no stitched port component contains both an inner flag and an outer flag.
 
 Proof line:
 
-> Theorem 9 says port paths and prime paths agree for port primes; Theorem 11 adds boundary flags and rules out hidden interior crossings.
+> Theorem 9 says port paths and prime paths agree for port primes. Theorem 11 adds boundary flags and rules out hidden interior crossings.
 
 Boundary line:
 
@@ -1130,7 +1081,7 @@ Symmetry line:
 
 Gate line:
 
-> For the `K = 36` calibration at inner radius 80,000,000, `80,015,782` spans, `80,015,790` moats.
+> For the `K = 36` calibration at inner radius 80,000,000, `80,015,782` spans and `80,015,790` does not.
 
 Final caution:
 

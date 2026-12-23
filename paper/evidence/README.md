@@ -1,77 +1,105 @@
-# Can you check the crossing on your laptop?
+# Checking the Gaussian moat computations
 
-Yes. Take the annulus starting at 80,000,000. With a step of at most 6 and a width of 15,782 I can give you all [10,332 points of a crossing](witnesses/k36-r80000000-w15782.json). Start with the first point. Is it in the inner collar? Is it a Gaussian prime? Is the next prime close enough? Repeat until you get to the outer collar. You can throw away the whole CUDA program for this part.
+In the annulus from radius 80,000,000 to 80,015,782 we have [a path of 10,332 Gaussian primes](witnesses/k36-r80000000-w15782.json). We can check every prime and all 10,331 jumps without a GPU. Each point must lie in the annulus, the two ends must lie in the respective collars and each squared jump length must be at most 36. The walk starts in the inner collar. It leaves open how to get there from zero.
 
-Now move the outer circle out by **eight**. The program reports `MOAT`. What would I have to give you to check that *every* possible crossing fails? This is where the two answers become very different to verify.
+Move the outer circle out by eight units. The answer in the run record changes. To check a negative we have to rule out *every* crossing. Correct reports from a sample of tiles cannot do that. A [separate CPU calculation](../../verification/direct-annulus/) allows extra landing sites. Even in this larger graph it found no crossing.
 
-For a smaller question, use [just two farms and a pencil](handover/). We can try all ten places where the two farmers could meet. The best answer is 4. Why can we do it with a shorter jump?
+## Follow a result in §6
 
-Here are the two paths, the saved tile reports and the numbers behind Sections 5–6 and Appendices C–D. The independent CPU code checks both paths and rebuilds the sampled reports. An unsampled tile or a mistake while joining tiles could still change a negative answer. The full scans remain computations with the execution assumptions in Section 4.
+| Section | Claims and evidence |
+|---|---|
+| 6.1 | [Search and stopping conditions](search-cost/) · [reruns and samples](release/) · [Table 6.2 sources](tested-source/) |
+| 6.2 | [Counts at K = 32](source32/) · [earlier answers, our searches and independent checks](../../verification/) |
+| 6.3 | [Two K = 34 frontiers and the detour](connectivity/) · [control calculations](source34/) |
+| 6.4 | [Communication and timing](reports/) · [weighted and path experiments](connectivity/) |
+| 6.5 | [Widths, mergers, deletions and compulsory jumps](connectivity/) · [two whole components](components/) |
+| 6.6 | [Recorded walks](supplement/) · [island boundary and population](../../verification/island/) |
 
-For the December experiments you can [check longer walks](../../verification/direct-walk/), [find the one compulsory jump near the last prime](exit/), [check a boundary around an island of primes](../../verification/island/) or [repeat the complete CPU sweeps](../../verification/direct-annulus/). The two paths below belong to the earlier selection of runs.
-
-If you have two minutes, try [inventing a road between two isolated primes](witness-table/). You can settle this one on 256 lattice sites. Now ask what happens when we meet the *same integer* somewhere else in the octant. [Try to tell the two sets of letters apart](witness-table/letters/). You can also replay the test on all 31,894,014 entries in a published list of composites.
-
-Here is a smaller example. [Cross out the multiples of 409](sieve/). This catches a real mistake on a proposed [walk from one and one](../../verification/origin-walk/). We kept the starting point fixed when we repeated the search with full primality tests.
-
-Or [lift the left farm by one unit](slide/). Have we done anything to the primes? How on earth have we managed to get across?
-
-Give the two farmers in Figure 17 a meeting place. How much does the appointment cost? [Cross out two lines](release/thirty/#where-shall-we-meet) on each of 56 itineraries. Then find out how I can spare 28 of the 30 primes in the port.
-
-How short could a walk be? [Try just four jumps](five/). I pay you one for going right and three for going up. Can you make 70?
-
-The next time we jumped on a composite, I tried keeping the primes on either side of it. [Choose one of the 4,245,696,000 shortest ways round](bypass/). It takes 123 jumps.
-
-A little later a proof failed on a prime which was perfectly all right. I had asked for the wrong column in [this table](twelve/). How many factors can you find by looking one or two columns to the left?
-
-Give me two circles. [Can I predict your starting prime?](bet/) At a width of 575,162 I can. Try changing it by one unit in either direction.
-
-Can a single jump take you from a component of 215 million primes to a component of four? [Try picking a middle square.](split/) The [little proof](../../formal/island/shore/Pebble.lean) of the only way into the four needs no large computation.
-
-What if you want to start on one of the primes that didn't make it? [Try saving a jump.](runner/) I know how far you can go, to the last decimal place. I think I know how many jumps you need. Try charging me for one more.
-
-How many primes can we get to? At [32](source32/) we have two computations of the entire component. At [34](source34/) we have a measurement and a check on 512 tiles.
-
-For §6.17 I used [John Tinsman's certificates](https://doi.org/10.5281/zenodo.24600452). Run `python3 -B paper/evidence/endpoints.py` from the root to match the two endpoints for each jump limit, reassemble the counts and compare them with the table in the manuscript. This reads the saved results. To repeat the calculations on the files themselves see [the walks](../../verification/compare-paths/) and [the curves](../../verification/compare-curves/).
-
-There is also [one small file with nine experiments](../experiments/). You can print the lot. If you have a pencil, try these in order.
-
-1. [Move both circles, keeping their separation at twelve.](four/) We can get across at 35 and at 46. Can we throw away all the cases in between?
-2. [Give me another twelve units of land.](turn/) It takes seventeen units of margin to see the connection in one square. How do two reports manage with five?
-3. [Give me another two bits.](../../verification/source32/wrap/) I want to know which of two primes is farther out. One is immediately above and to the right of the other. I still managed to come up with a way of getting the answer wrong.
-
-## Try it
-
-[How far to the right do we need to go?](columns/) One pair of timings in Table 6.2 has no saved walks. The new check takes the same ring and constructs two. The [interactive drawing](columns/index.html) also lets you follow any of the 307,200 shortest detours after erasing one prime.
-
-Or [pick one of the 77,568 original walks between A and B](columns/reunion/). I erase the same prime. Who said you had to go all the way to the break before changing course?
-
-From the repository root, with Python 3.9 or later, run
+To identify the program behind a recorded result without building it, start from the root.
 
 ```sh
-python3 -B paper/evidence/replay.py --inventory
+python3 -B paper/evidence/tested-source/verify.py --case spread/k36-span --records-only
 ```
 
-This checks the data hashes, the two witness tables used for primality testing, the profile summaries, the sample files and the exact boundary intervals. For the actual path and tile checks, use CMake 3.22 or later and a C++20 compiler with 128-bit integer support. The build fetches nlohmann/json v3.11.3 using Git. For an offline build, give CMake `-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON=/path/to/json` pointing to that version's source tree.
+This checks the records, arguments and saved payloads. For the measured source files, restore the [external input](../../distribution/) and omit `--records-only`.
+
+## Four things to try
+
+* [Why does 71 become 100?](periodic/) Make a periodic sieve, then put back the 24 exceptional primes.
+* [Inspect the only report with 113 entries in the December scan at K = 40](reports/). The same check reconstructs the one-unit change of radius, the search costs, and the timing and storage figures in §6.
+* [Cut the annulus in two](bands/). We can compare what arrived at the far side before we commit to a search from zero.
+* [Check the two halves of an endpoint claim](../../verification/compare-paths/). Each walk reaches its endpoint. A [separate calculation](../../verification/compare-curves/) checks whether any walk could go farther.
+
+The [AI usage records](usage/) distinguish token counts, worker session lengths and the author's own estimate of time spent on the project.
+
+## Run the checks
+
+Start with the [witness table](../../distribution/README.md). The first check needs the restored CPU and CUDA headers to reconstruct the measured program.
+
+Run these commands from the repository root on macOS or Linux. [The driver](../check.py) prints each command so that you can run the parts separately.
+
+```sh
+python3 -B paper/check.py
+python3 -B paper/check.py --pictures
+```
+
+Use Python 3.12 or later with assertions enabled to include the new connectivity checks. Python 3.10 and 3.11 skip those checks. It uses only the standard library. It checks the program sources, data inventories, boundary arithmetic, small examples, tables and summaries from the K = 32 disk. The second adds the illustrated experiments with Node.js 20 or later. It also reads the lists of points in the Lean sources. Compiling the proofs is a [separate check](../../formal/).
+
+### Which program produced a measurement?
+
+The [December source archive](tested-source/) covers five builds and 19 run records, including all of Table 6.2, the last two rows of Table D.3 and the two series of Table D.6. The first check above applies two text patches in memory and verifies 57 files for the ordinary program and 63 for the census. It needs no compiler or external `patch` command. To inspect one run, use
+
+```sh
+python3 -B paper/evidence/tested-source/verify.py --case spread/k36-span
+```
+
+This prints the source revision, the recorded executable digest and the command used for the scan. The program sources can be recovered byte for byte. A new build may produce a different binary.
+
+### Repeating the independent CPU checks
+
+For the two coordinate certificates, independent tile calculations and CPU controls, use CMake 3.22 or later, a C++20 compiler with unsigned 128-bit integers and a POSIX shell. The separate reconstruction of the CPU program for K = 36 uses the `patch` command. The last command below also runs the Node.js checks. CMake fetches nlohmann/json 3.11.3. For an offline build set `JSON_SOURCE` to the absolute path of that version's source directory and add `-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON="$JSON_SOURCE"` to the first command.
 
 ```sh
 cmake -S verification -B build/verify -DCMAKE_BUILD_TYPE=Release
-cmake --build build/verify --parallel 2 --target span_cert_check tile_sample_check
-python3 -B paper/evidence/replay.py --build build/verify --grids
+cmake --build build/verify --parallel 2
+cmake --build build/verify --target source32_check
+ctest --test-dir build/verify --output-on-failure
+python3 -B paper/check.py --native build/verify --pictures
 ```
 
-To check just the crossing in the opening paragraph after the build, run
+This checks counts and stopping columns against reconstructed grids, hashes the newer tower descriptions, recomputes sampled reports, checks the saved paths and rejoins all 64 pieces of each of the three negative tests at K = 36 and K = 40. It also reruns the four small weighted controls and recomputes the sum of Gaussian norms over the full disk by a separate arithmetic method. It does not repeat any large search or measure CUDA performance.
+
+To check just the first crossing after building, run
 
 ```sh
 build/verify/span_cert_check paper/evidence/witnesses/k36-r80000000-w15782.json
 ```
 
-The longer replay uses the CPU tools in [verification](../../verification) without a GPU or a campaign executable. `--grids` reconstructs the integer sections from Lemma 4.2, checks the tile counts and stopping columns, and compares the newer tower hashes. Replace it with `--legacy-grids` to check the 19 older hashes too. That streams 2,200,593,523 coordinate pairs into SHA-256 and takes longer.
+### Additional checks
 
-For a small independent test of the two integer formulas, run `python3 -B paper/evidence/test_replay.py`. It compares the grid with a point-by-point enumeration and the boundary intervals with exact inequalities.
+* `python3 -B paper/evidence/replay.py --build build/verify --legacy-grids` also streams 2,200,593,523 coordinate pairs through SHA-256 for the 19 older grid hashes.
+* `sh paper/evidence/k32-coverage/check.sh build/verify/tile_sample_check` repeats the [prime counts and six earlier sample checks](k32-coverage/) with Node.js and C++.
+* `python3 -B verification/direct-annulus/cuts.py --python` checks the K = 40 joins a second way. For the two K = 36 repeats add `--case high` and then `--case lower` in separate invocations. The [receipts](../../verification/direct-annulus/CUTS.md) cover the cuts between pieces. They depend on the calculations inside each piece.
+* To rejoin the [64 original K = 32 strips](../../verification/whole32/), extract the separate `tileop-k32-cuts.tar.xz` archive. If the extracted directory is `tileop-k32-cuts` at the repository root, run `python3 -B verification/whole32/replay.py --cuts tileop-k32-cuts`. The archive's SHA-256 is `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a`. The same directory can be supplied to `paper/check.py` with `--cuts32`.
+* The [witness-table test](witness-table/) checks the included factors and both implementations' tables. To repeat the full check on 31,894,014 composites, supply the separate Feitsma–Galway list. Its completeness remains an external input.
 
-## What survived the runs
+## Where the numbers come from
 
+| Question | Data and instructions |
+|---|---|
+| Would three bits be enough at a cut with two contacts? | [Try all 4,096 pairs of graphs](interface/) and compare the [proof](../../formal/TileOp/TwoContacts.lean). |
+| What if we have sixteen contacts, or four lists in a report? | [Send five bytes](messages/). Try losing a crossing by numbering each face afresh and getting it back with one extra comparison. See §§4.8 and E.5. |
+| Which reports suffice to join two tiles? | [Small rings](four/), [one wrong jump](errors/), [two reports](letters/), [a shifted tile](slide/), [changing hands](handover/) and [repeated labels](release/ports/) |
+| Where can a primality filter fail? | [Divisors](sieve/), [a lost crossing](lost-crossing/) and [a false connection](witness-table/) |
+| What reaches the next column? | [Two first columns](frontier/), checked against the prime graph |
+| How were the annuli selected? | [The two searches at K = 36](search-cost/), [the historical rows](runs.csv) and [the two incomplete records at K = 40](summaries/sources.json) |
+| What changed in the repeats? | [Sampler, comparison and device changes](release/) and [diagnostic failures](release/HARDWARE.md) |
+| Why do we need to allow a return to the same piece? | [Seven changes of side](seven/) and [the proof](../../formal/seven/). |
+| How many reports might have to wait? | [Try every order](delivery/) on a seven-column grid. |
+| Do the reports give us a shortest path? | [Cover a landing](pin/) and compare all 8,704 bytes. |
+| What did counting cost? | [The weighted GPU reports](source32/), [independent prime totals](k32-coverage/) and [a direct disk search](../../verification/whole32/) |
+
+## Historical runs
 Start with [runs.csv](runs.csv). Its 38 rows cover 25 annuli, 33 complete scans and five early exits. One calibration row doubles as the first point of the width series. An empty cell means the value is unavailable. Engine time includes any sample or path construction inside the run. Setup and the independent CPU checks are outside it. RSS is host memory in KiB.
 
 | Saved check | Rows | What you can recover |
@@ -83,7 +111,7 @@ Start with [runs.csv](runs.csv). Its 38 rows cover 25 annuli, 33 complete scans 
 
 Of the 28 sampled runs, four share the same calibration file. The May discovery at 72,739,560 and four later runs share another file. Repeating the same 512 tiles on several machines tells us about agreement across machines. It gives us exactly 512 tiles of coverage. In all there are **21 distinct files and 10,752 local reports**. The sample plan deliberately includes special places such as the axis and the diagonal.
 
-The [other crossing](witnesses/k36-r73339843-w32768.json) is the 30,340-point example from Appendix C. Its [record](summaries/k36-path.json) is separate from the 38 rows. Both paths begin on an inner collar. Reaching either starting point from the origin is a further question.
+The [other crossing](witnesses/k36-r73339843-w32768.json) is the 30,340-point example from the verification examples. Its [record](summaries/k36-path.json) is separate from the 38 rows. Both paths begin on an inner collar. Reaching either starting point from the origin is a further question.
 
 Two K40 attempts starting at 840,000,000 have [summary records](summaries/sources.json) only.
 
@@ -107,3 +135,7 @@ The two intervals each contain one integer, 731025012524989651 and 7314733258516
 ## File identities
 
 [SHA256SUMS](SHA256SUMS) covers the historical runs, records, samples, summaries and witnesses. The `source_sha256` fields identify historical originals, including files represented here only by a summary. The original profiles and full run directories are outside this package. Sample JSON Lines files are gzip-compressed without changing the uncompressed bytes. Their manifests retain the original sampling data and use local file names. Read the seeds as unsigned 64-bit integers. The summaries also carry them as decimal strings to avoid rounding.
+
+## How many jumps did we save?
+
+[Three walks](bridge/) between the same two primes in §F.4 take 19, 20 and 21 jumps. The independent check works with the 97 primes and 2,609 excluded sites needed to solve this little problem on the entire Gaussian prime graph.

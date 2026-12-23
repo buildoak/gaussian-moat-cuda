@@ -22,14 +22,6 @@
 
 namespace {
 
-constexpr std::string_view kOracleId = "tileop_port_graph_v1";
-constexpr std::string_view kSupportEnvelopeId =
-    "gaussian_octant_tileop_port_support_v1";
-constexpr std::string_view kBoundaryOwnershipPolicy =
-    "closed_tile_boundaries_s_plus_1_v1";
-constexpr std::string_view kPortOverhangPolicy =
-    "coordinate_carry_bridge_then_port_overhang_diagnostic_v1";
-
 struct Config {
   std::uint64_t k_sq = 26;
   std::uint64_t r_final = 64;
@@ -619,21 +611,15 @@ std::size_t write_prefix_witness_or_die(
 lb_source::LiveHandoffV1 make_live_handoff(
     std::uint64_t k_sq,
     std::uint64_t cut_radius,
-    std::uint64_t band_index,
     const lb_source::SeparatorState& separator) {
   lb_source::LiveHandoffV1 handoff;
   handoff.k_sq = k_sq;
   handoff.cut_radius = cut_radius;
   handoff.carry_width = lb_source::ceil_sqrt(k_sq);
-  handoff.band_index = band_index;
   handoff.source_mode = "ORIGIN_SOURCE";
   handoff.source_id = "omega";
   handoff.geometry_id = "canonical_octant_coordinate_prefix_v1";
-  handoff.oracle_id = std::string(kOracleId);
   handoff.build_id = "local_sidecar_build";
-  handoff.support_envelope_id = std::string(kSupportEnvelopeId);
-  handoff.boundary_ownership_policy = std::string(kBoundaryOwnershipPolicy);
-  handoff.port_overhang_policy = std::string(kPortOverhangPolicy);
   handoff.schedule_digest_algorithm =
       "sha256:lb_source_origin_cpu_runner_schedule_v1";
   handoff.schedule_digest_hex =
@@ -856,7 +842,6 @@ int main(int argc, char** argv) {
     }
     lb_source::write_live_handoff(
         manifest, make_live_handoff(config.k_sq, config.r_final,
-                                    bands_processed - 1,
                                     last.outgoing));
     live_manifest_written = true;
   }

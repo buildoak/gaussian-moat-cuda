@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Can we save one change of side?</title>
+<style>
+:root{font:16px/1.47 system-ui,sans-serif;color:#111111;background:white;--rule:#CCCCCC;--accent:#315978;--band:#E7EBEF;--dark:#1D1D1D;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}
+main{max-width:990px;padding:23px 22px 50px;margin:0 auto}
+h1,h2{font:normal 34px/1.18 Georgia,serif;letter-spacing:-.02em;margin:7px 0}
+h2{font-size:25px}h3{font-size:18px}
+.top{font-size:12px;letter-spacing:.09em;font-weight:600;text-transform:uppercase}
+header p{max-width:910px}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{display:block;width:100%;border:1px solid #787878;background:white;border-radius:5px;min-height:44px;min-width:0;font:600 15px/1.22 system-ui,sans-serif;padding:6px 2px;color:inherit}
+button:hover{background:var(--band);border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#turns,.options{display:grid;gap:7px}
+#turns{grid-template-columns:repeat(7,1fr);margin:16px 0}
+.options{grid-template-columns:repeat(3,1fr);margin-top:14px}.options button{font-size:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.split>*{min-width:0}
+.field{max-width:447px;margin:auto}
+#diagram{position:relative;border-block:1px solid var(--rule);padding:5px 0;background:white}
+#board{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:0}
+#board button,#board i,#board b{min-height:0;align-self:center;justify-self:center;padding:0;width:100%;height:auto;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+#board button{border:0;border-radius:50%;font-size:18px;font-weight:550;background:#F4F4F4;color:#111111;box-shadow:inset 0 0 0 2px white}
+#board b{font-size:19px;background:var(--dark);color:white;border-radius:50%;outline:2px solid white;z-index:1}
+#board [data-kind=pass]{color:white;background:var(--accent);font-weight:700}
+#board [data-kind=stop]{color:#111111;background:var(--band);border:1px dashed #787878}
+#board button:hover{color:#111111;background:#DADADA}
+#board [aria-pressed=true],#board button[aria-pressed=true]:hover{color:white;background:var(--dark);font-weight:700;box-shadow:inset 0 0 0 2px white;outline:2px solid var(--dark);z-index:2}
+#board button:focus-visible{outline-offset:-2px;box-shadow:inset 0 0 0 3px white}
+#board [aria-pressed=true]:focus-visible{outline:3px solid var(--dark)}
+#cut{position:absolute;pointer-events:none;border-left:2px dashed #787878;top:0;bottom:0;margin-left:-1px}
+.head{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;font-weight:600;font-size:14px;padding-bottom:5px}
+.key{font-size:14px;margin-top:10px}
+#result{padding:17px 19px;background:var(--band);border-radius:7px;margin-top:15px;border:1px solid var(--rule)}
+#result[data-kind=hole]{background:#F4F4F4;border-color:#CCCCCC}
+#result p{margin-top:7px}#value{font-size:15px}
+#explanation{min-height:70px}.story{margin-top:20px}
+details{padding:13px 0;border-top:1px solid var(--rule)}summary{font-weight:650;cursor:pointer}
+details p{max-width:840px;margin:10px 0}
+#walk{width:100%;max-width:855px;display:block;margin:15px auto 2px}
+@supports not (aspect-ratio:1/1){#board button,#board i,#board b{height:29px}}
+@media(max-width:720px){
+ main{padding:15px 12px 30px}h1{font-size:26px}h2{font-size:22px}body{font-size:15px}
+ #turns{grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
+ .split{grid-template-columns:1fr;gap:12px}.field{width:100%}.head,.key{font-size:13px}
+ #board button,#board b{font-size:14px}#result{margin-top:9px;padding:11px 13px}
+ .options{gap:5px;margin-top:9px}.options button{font-size:13px}#explanation{min-height:0}
+ #value{font-size:14px}.split{margin-top:12px}}
+</style></head>
+<body><main>
+<header><p class="top">Gaussian moat &nbsp; / &nbsp; §D.4.1 &nbsp; / &nbsp; Seven changes of side</p>
+<h1>Can we give the pencil back a little earlier?</h1>
+<p>We have a walk of 2,075 jumps. Seven of them take the impala across the dashed line. Choose one of those jumps and try a landing near the place where it ends. Can we reach the same destination with just six changes of side?</p></header>
+<noscript><p>The walk crosses the line at jumps 378, 430, 437, 440, 520, 753 and 1,996. At landing 437 a jump six units left would put us at (53,927,528, 59,093,251), whose norm is divisible by 5. Enable JavaScript to try the other jumps.</p></noscript>
+<div id="turns" role="group" aria-label="Jump across the cut"><!--TURNS--></div>
+<div class="split">
+<div><div class="field">
+<div class="head"><span>Piece 60 &nbsp;·&nbsp; Left</span><span>Piece 61 &nbsp;·&nbsp; Right</span></div>
+<div id="diagram"><div id="board" role="group" aria-label="Choose a landing within six units. Arrow keys move one square."><!--LATTICE--></div><div id="cut"></div></div>
+<p class="key">The centre is the present landing. <strong>Numbers</strong> are set indices. A cross means we can exhibit a divisor. The ring marks your choice. <span id="extra"></span></p>
+</div></div>
+<div>
+<p class="top" id="ordinal"></p><h2 id="where"></h2>
+<p id="explanation"></p>
+<div class="options"><button id="back">Step back</button><button id="forward">Step ahead</button><button id="six">Six to the left</button></div>
+<div id="result" aria-live="polite" aria-atomic="true"><h3 id="answer"></h3>
+<p id="choice"></p><p id="value"></p><p id="why"></p></div>
+<p class="key" id="summary"></p>
+</div></div>
+<div class="story">
+<details><summary>Why would we count backwards?</summary>
+<p>We want to rule out every shorter way of getting to one particular point Q, however often the impala turns round. So begin there. Give Q a zero. On its side of the line we may make any number of jumps without spending a single change of side. The first jump across the line costs one. Coming back costs another.</p>
+<p>We drew seven sets numbered 0 through 6. Even sets are on the right, odd ones on the left. A jump which stays on one side must stay in its set. A jump across the cut may raise or lower the number by one. Once we are in set 6 the next jump across would already cost us the seventh change. We can stop checking there.</p>
+<p>After six changes of side we must still be in one of the seven sets. No set comes within six units of the inner circle of radius 80,000,000. We cannot have got to any of the possible starts. Reversing the walk gives the same bound in the original direction.</p>
+</details>
+<details><summary>Where do all the numbers come from?</summary>
+<p>Look at the middle drawing. After jump 437 we are on the right. We stay there for two more jumps. Jump 440 takes us back to the left. Try instead to get to V by going six units to the left from landing 437. Look at the last digit of the norm.</p>
+<img id="walk" src="data:image/svg+xml;base64,FIGURE" alt="All seven changes of side, the short stretch round landing 437 and the numbers of jumps made on each side.">
+</details>
+<details><summary>Does a site in one of the seven sets have to be a prime?</summary>
+<p>No. To rule out a path we may allow the impala extra landings. We only need to explain why it cannot get away from the sets we have given it. Every forbidden landing is off both axes. An ordinary divisor strictly between one and its norm will do.</p>
+<p>This page gives the 112 possible displacements at each of seven landings. The whole certificate in the repository has 426,644 exclusions, checked in 180 jobs of 30 rows each. Separate primality proofs check the actual walk to Q. This walk begins on the inner collar. It tells us nothing about a path from the origin to that collar.</p>
+</details></div>
+</main><script>/*CODE*/</script></body></html>

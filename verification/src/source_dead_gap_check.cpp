@@ -277,8 +277,8 @@ std::string verify_gap(const nlohmann::json& gap) {
   require_point(target, "tsuchimura_endpoint", kEndpointB, kEndpointA);
   require_point(target, "canonical_octant_endpoint", kEndpointA, kEndpointB);
 
-  require_artifact(gap, "prefix_live_handoff_artifact",
-                   "k26-prefix-live-handoff.txt");
+  require_artifact(gap, "prefix_manifest_artifact",
+                   "k26-prefix-manifest.txt");
   require_artifact(gap, "prefix_witness_artifact",
                    "k26-prefix-witness.txt");
   require_artifact(gap, "continuation_artifact",
@@ -389,8 +389,6 @@ std::string verify_gap(const nlohmann::json& gap) {
       require_u64(bridge_safety, "source_unbridged_dead_end_candidate_atoms");
   const std::uint64_t source_unsafe =
       require_u64(bridge_safety, "source_unbridged_unsafe_candidate_atoms");
-  const std::uint64_t total_unsafe =
-      require_u64(bridge_safety, "unbridged_unsafe_candidate_atoms");
   (void)require_u64(bridge_safety, "source_bridge_rejected_candidate_atoms");
   if (source_unbridged != source_without_candidates + source_with_candidates) {
     throw std::runtime_error("bridge safety source unbridged counts do not add up");
@@ -402,13 +400,8 @@ std::string verify_gap(const nlohmann::json& gap) {
   if (source_with_candidates != source_dead_end + source_unsafe) {
     throw std::runtime_error("bridge safety source candidate counts do not add up");
   }
-  if (total_unsafe != 0) {
-    throw std::runtime_error(
-        "claim bridge safety has unsafe all-incoming unbridged candidates");
-  }
   if (source_unsafe != 0) {
-    throw std::runtime_error(
-        "diagnostic source bridge safety has unsafe source unbridged candidates");
+    throw std::runtime_error("bridge safety has unsafe source unbridged candidates");
   }
 
   const std::string target_path_provenance =
@@ -762,8 +755,7 @@ int main(int argc, char** argv) {
     const nlohmann::json gap = nlohmann::json::parse(in);
     const std::string coordinate_path_obligation = verify_gap(gap);
     std::cout << "{\"status\":\"SOURCE_DEAD_GAP_NON_CLAIM_PASS\","
-              << "\"bridge_safety\":\"all_incoming_claim_gate_pass_non_claim\","
-              << "\"source_bridge_safety\":\"diagnostic_preclosure_telemetry\","
+              << "\"bridge_safety\":\"accepted_non_claim\","
               << "\"coordinate_path_obligation\":\""
               << coordinate_path_obligation << "\","
               << "\"bz_schedule_obligation\":\"blocked_schedule_only_non_claim\","

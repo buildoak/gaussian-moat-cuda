@@ -85,7 +85,7 @@ static void run(bool write_norms) {
     std::cin.tie(nullptr);
     std::array<Word,262144> hits{};
     std::array<Word,65> lengths{};
-    std::array<Interval,6> bands{{{101,2823061}, {66869528,66935064},
+    std::array<Interval,5> bands{{{101,2823061},
         {72739560,72772328}, {73339843,73372611}, {80000000,80015790},
         {855000001,855262145}}};
     U previous=0;

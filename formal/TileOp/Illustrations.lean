@@ -8,7 +8,7 @@ In §1.5 it is enough to find *one* pair separated by a squared
 distance of eight, and to check that the picture contains no closer
 pair. This includes the origin itself and every symmetry in the plane.
 
-In §2.2 a vertical line and the outer edge of the computed set play
+In §2.3 a vertical line and the outer edge of the computed set play
 different roles. Two primes witness the distinction.
 -/
 

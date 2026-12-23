@@ -50,7 +50,12 @@ def check_files():
 def check_tables(repo):
     for name in ("cpp-campaign-v2/include/campaign/fj64_table.h",
                  "cuda-campaign-v2-sqrt-36/include/cuda_campaign/fj64_table.cuh"):
-        src = (repo / "tiles-maxxing" / name).read_text()
+        source = repo / "tiles-maxxing" / name
+        if not source.is_file():
+            raise SystemExit(f"Missing {name}. Restore FJ64 per distribution/README.md. "
+                             "To inspect only the recorded runs, use python3 -B "
+                             "paper/evidence/tested-source/verify.py --records-only from the root.")
+        src = source.read_text()
         body = src.split("kFj64Table[262144] = {", 1)[1].split("}", 1)[0]
         values = [int(x) for x in body.split(",") if x.strip()]
         require(digest(struct.pack("<262144H", *values)) == FJ64, f"FJ64 mismatch in {name}")

@@ -1,4 +1,4 @@
-# One jump. One dot.
+# How a single jump or landing changes a crossing
 
 Open [index.html](index.html) offline. Press the map or the button below it to change the graph. The same control undoes the edit. Switch rings to begin again with every real jump and every real prime. [comparison.svg](comparison.svg) shows both edits on one page.
 

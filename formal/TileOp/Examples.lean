@@ -389,7 +389,7 @@ theorem boundary_contacts :
     have w := pair ⟨t.col, col⟩ ⟨t.row, bounds.1⟩ bounds.2
     exact ⟨_, _, _, _, w.1, w.2, Nat.ne_of_lt (Nat.lt_succ_self _)⟩
 
-/-! ## Two proof illustrations (§§4.2 and 4.6) -/
+/-! ## Two proof illustrations (§§4.4 and 4.7) -/
 
 namespace Geometry
 

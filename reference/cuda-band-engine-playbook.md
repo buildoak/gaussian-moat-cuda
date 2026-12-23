@@ -2,8 +2,6 @@
 
 Updated: 2026-05-26.
 
-**December paper.** Start with the [small example](../README.md#run-something) and [the explanation of the sieve's lower limit](../paper/evidence/lost-crossing/). The current executable rejects inner radii below 100. In an earlier build the sieve could remove all 40 starts from a ring that admits a 75-jump crossing. For a run you want to compare with the paper, keep the build revision, geometry, sample seed, stopping rule and the [inputs to the independent checks](../paper/evidence/release/).
-
 This is the operator playbook for the battle-tested CUDA band engine. It is a
 reference surface, not a proof specification. Math authority remains in
 `../methodology/tile-operator-definition-v-claude.md`; repo routing and claim

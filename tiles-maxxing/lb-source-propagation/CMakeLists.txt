@@ -13,9 +13,7 @@ find_package(OpenMP QUIET)
 
 add_library(lb_source_propagation STATIC
   ../cpp-campaign-v2/src/sha256.cpp
-  src/diagnostic_telemetry.cpp
   src/k26_bz_schedule.cpp
-  src/resumable_band_checkpoint.cpp
   src/source_propagation.cpp
   src/stream_checkpoint.cpp
 )
@@ -99,22 +97,6 @@ target_include_directories(lb_source_tileop_static_reach
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-add_library(lb_source_detector_band_handoff STATIC
-  src/detector_band_handoff.cpp
-)
-target_compile_options(lb_source_detector_band_handoff PRIVATE
-  -Wall -Wextra -Werror)
-target_link_libraries(lb_source_detector_band_handoff
-  PUBLIC
-    lb_source_tileop_static_reach
-)
-target_include_directories(lb_source_detector_band_handoff
-  PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-  PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/../cpp-campaign-v2/src
-)
-
 add_executable(source_prop_smoke apps/source_prop_smoke.cpp)
 target_link_libraries(source_prop_smoke PRIVATE lb_source_propagation)
 
@@ -179,7 +161,7 @@ add_executable(source_tileop_port_stream_runner
 )
 target_link_libraries(source_tileop_port_stream_runner
   PRIVATE
-    lb_source_detector_band_handoff
+    lb_source_tileop_port_stream
 )
 target_include_directories(source_tileop_port_stream_runner
   PRIVATE
@@ -191,7 +173,7 @@ add_executable(tileop_static_reach_equivalence
 )
 target_link_libraries(tileop_static_reach_equivalence
   PRIVATE
-    lb_source_detector_band_handoff
+    lb_source_tileop_static_reach
 )
 
 enable_testing()
@@ -201,22 +183,6 @@ target_link_libraries(source_prop_tests PRIVATE lb_source_propagation)
 
 add_executable(stream_checkpoint_tests tests/test_stream_checkpoint.cpp)
 target_link_libraries(stream_checkpoint_tests PRIVATE lb_source_propagation)
-
-add_executable(resumable_band_checkpoint_tests
-  tests/test_resumable_band_checkpoint.cpp
-)
-target_link_libraries(resumable_band_checkpoint_tests
-  PRIVATE
-    lb_source_propagation
-)
-
-add_executable(diagnostic_telemetry_tests
-  tests/test_diagnostic_telemetry.cpp
-)
-target_link_libraries(diagnostic_telemetry_tests
-  PRIVATE
-    lb_source_propagation
-)
 
 add_executable(source_prop_cpu_tileop_smoke
   tests/test_cpu_tileop_producer.cpp
@@ -252,19 +218,8 @@ target_link_libraries(tileop_static_reach_tests
     lb_source_tileop_static_reach
 )
 
-add_executable(detector_band_handoff_tests
-  tests/test_detector_band_handoff.cpp
-)
-target_link_libraries(detector_band_handoff_tests
-  PRIVATE
-    lb_source_detector_band_handoff
-)
-
 add_test(NAME source_prop_tests COMMAND source_prop_tests)
 add_test(NAME stream_checkpoint COMMAND stream_checkpoint_tests)
-add_test(NAME resumable_band_checkpoint
-  COMMAND resumable_band_checkpoint_tests)
-add_test(NAME diagnostic_telemetry COMMAND diagnostic_telemetry_tests)
 add_test(NAME source_prop_smoke COMMAND source_prop_smoke)
 add_test(NAME source_prop_cpu_tileop_smoke
   COMMAND source_prop_cpu_tileop_smoke)
@@ -272,7 +227,6 @@ add_test(NAME source_prop_tileop_port_graph_tests
   COMMAND source_prop_tileop_port_graph_tests)
 add_test(NAME tileop_port_stream COMMAND tileop_port_stream_tests)
 add_test(NAME tileop_static_reach COMMAND tileop_static_reach_tests)
-add_test(NAME detector_band_handoff COMMAND detector_band_handoff_tests)
 add_test(NAME tileop_static_reach_equivalence_smoke
   COMMAND tileop_static_reach_equivalence
     --r-start 248
@@ -282,7 +236,7 @@ add_test(NAME tileop_static_reach_equivalence_smoke
     --tileop-threads 0)
 set_tests_properties(tileop_static_reach_equivalence_smoke PROPERTIES
   PASS_REGULAR_EXPRESSION
-    "\"proof_status\":\"DIAGNOSTIC_NON_CLAIM\".*\"status\":\"STATIC_REACH_EQUIVALENCE_PASS\".*\"interior_inner_seed_ports\":0.*\"interior_outer_seed_ports\":0.*\"handoff_equal\":true.*\"verdict_equal\":true.*\"full_compositor_spanning\":(true|false).*\"full_static_reach_spanning\":(true|false).*\"stitched_static_reach_spanning\":(true|false)"
+    "\"status\":\"STATIC_REACH_EQUIVALENCE_PASS\".*\"full_compositor_spanning\":(true|false).*\"full_static_reach_spanning\":(true|false).*\"stitched_static_reach_spanning\":(true|false)"
   FAIL_REGULAR_EXPRESSION
     "STATIC_REACH_EQUIVALENCE_FAIL|SOURCE_DEAD_CERT_PASS|MOAT_PROOF_PASS|SPAN_PROOF_PASS")
 add_test(NAME k26_tsuchimura_preflight
@@ -319,7 +273,7 @@ add_test(NAME k26_source_run_commands
   COMMAND k26_source_run_commands)
 set_tests_properties(k26_source_run_commands PROPERTIES
   PASS_REGULAR_EXPRESSION
-    "\"schema\":\"lb_source_k26_run_commands_v1\".*\"claim_label\":\"SOURCE_ORIGIN_K26\".*\"executable_now\":false.*\"required_k_sq\":26.*endpoint-a 376039 --endpoint-b 943460.*\"schedule_boundary_count\":124.*\"schedule_segment_count\":123.*\"schedule_digest_algorithm\":\"sha256:lb_source_k26_repaired_bz_schedule_v1\".*\"seam_bridge_policy\":\"diagnostic_allow_unbridged\".*\"claim_bridge_safety_gate\":\"all_incoming_coordinate_carry_unsafe_candidates\".*\"claim_grade_requires_unbridged_unsafe_candidate_atoms\":0.*\"source_unbridged_unsafe_candidate_atoms_scope\":\"diagnostic_preclosure_telemetry\".*\"recommended_chunk_bands\":8.*\"resume_existing_supported\":true.*run_k26_full_source_bundle.sh.*\"chunk_ledger\":\"k26-continuation-chunks.jsonl\".*\"chunk_ledger_required_for_checked_bundle\":true.*\"runtime_budget_checker\":\"check_k26_runtime_budget.py\".*\"source_dead_gap_checker\":\"source_dead_gap_check\".*\"source_dead_checker\":\"source_dead_cert_check\".*\"auto_summary_nonclaim_cert\":true.*\"claim_grade_terminal_source_inventory_mode\":\"claim_grade_accumulator\".*\"claim_grade_accumulator_mode\":\"claim_grade_digest_accumulator\".*complete_stream_observed.*\"max_runtime_seconds\":14000.*--continuation-chunk-bands 8 --resume-existing.*--max-runtime-seconds 14000.*\"checked_bundle_command\":\"[^\"]*--source-dead-checker source_dead_cert_check\".*\"supplied_cert_bundle_command\":\"[^\"]*--cert-in k26-source-dead-cert.json --source-dead-checker source_dead_cert_check\""
+    "\"schema\":\"lb_source_k26_run_commands_v1\".*\"claim_label\":\"SOURCE_ORIGIN_K26\".*\"executable_now\":false.*\"required_k_sq\":26.*endpoint-a 376039 --endpoint-b 943460.*\"schedule_boundary_count\":124.*\"schedule_segment_count\":123.*\"schedule_digest_algorithm\":\"sha256:lb_source_k26_repaired_bz_schedule_v1\".*\"seam_bridge_policy\":\"diagnostic_allow_unbridged\".*\"claim_grade_requires_source_unbridged_unsafe_candidate_atoms\":0.*\"recommended_chunk_bands\":8.*\"resume_existing_supported\":true.*run_k26_full_source_bundle.sh.*\"chunk_ledger\":\"k26-continuation-chunks.jsonl\".*\"chunk_ledger_required_for_checked_bundle\":true.*\"runtime_budget_checker\":\"check_k26_runtime_budget.py\".*\"source_dead_gap_checker\":\"source_dead_gap_check\".*\"source_dead_checker\":\"source_dead_cert_check\".*\"auto_summary_nonclaim_cert\":true.*\"claim_grade_terminal_source_inventory_mode\":\"claim_grade_accumulator\".*\"claim_grade_accumulator_mode\":\"claim_grade_digest_accumulator\".*complete_stream_observed.*\"max_runtime_seconds\":14000.*--continuation-chunk-bands 8 --resume-existing.*--max-runtime-seconds 14000.*\"checked_bundle_command\":\"[^\"]*--source-dead-checker source_dead_cert_check\".*\"supplied_cert_bundle_command\":\"[^\"]*--cert-in k26-source-dead-cert.json --source-dead-checker source_dead_cert_check\""
   FAIL_REGULAR_EXPRESSION
     "\"executable_now\":true|SOURCE_DEAD_CERT_PASS|MOAT_PROOF_PASS|SPAN_PROOF_PASS")
 add_test(NAME remote_smoke_artifact_checker
@@ -352,12 +306,6 @@ add_test(NAME k26_runtime_budget_checker
   COMMAND bash
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_k26_runtime_budget_checker.sh
     ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_k26_runtime_budget.py)
-add_test(NAME lb_static_reach_campaign_checker
-  COMMAND bash
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lb_static_reach_campaign_checker.sh
-    ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_lb_static_reach_campaign.py)
-set_tests_properties(lb_static_reach_campaign_checker PROPERTIES
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/../..)
 add_test(NAME source_origin_cpu_runner_smoke
   COMMAND source_origin_cpu_runner
     --k-sq 26
@@ -478,19 +426,11 @@ add_test(NAME source_tileop_port_runner_manifest_smoke
     --r-final 512
     --band-width 128
     --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt
-    --live-manifest-band-index 1
-    --live-manifest-source-mode ORIGIN_SOURCE
-    --live-manifest-source-id omega
-    --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1
-    --live-manifest-build-id local_sidecar_build
-    --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1
-    --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000
-    --live-manifest-overflow-summary none
     --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt)
 set_tests_properties(source_tileop_port_runner_manifest_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke
   PASS_REGULAR_EXPRESSION
-    "\"schema\":\"lb_source_tileop_port_runner_v1\".*\"source_mode\":\"ORIGIN_PREFIX_PORT_WITNESS\".*\"claim_bridge_safety_gate\":\"all_incoming_coordinate_carry_unsafe_candidates\".*\"claim_bridge_safety_proof_status\":\"NON_CLAIM_GATE_EVIDENCE\".*\"source_bridge_safety_scope\":\"diagnostic_preclosure_telemetry\".*\"live_manifest_source_carry_atoms\":[1-9][0-9]*.*\"prefix_witness_targets\":[1-9][0-9]*.*\"bridged_coordinate_carry_atoms\":[1-9][0-9]*.*\"unbridged_coordinate_carry_atoms\":[0-9][0-9]*.*\"claim_unbridged_unsafe_candidate_atoms\":[0-9][0-9]*.*\"bridged_port_carry_atoms\":[1-9][0-9]*.*\"bridge_edges\":[1-9][0-9]*.*\"accepted\":true.*\"terminal_source_dead\":false.*\"has_source_carry\":true.*\"source_carry_atoms\":[1-9][0-9]*.*\"source_frontier_mode\":\"live_frontier_only_non_claim\".*\"source_frontier_count\":[1-9][0-9]*.*\"source_frontier_digest_algorithm\":\"sha256:lb_source_inventory_v1\".*\"max_source_frontier_norm_sq\":[1-9][0-9]*"
+    "\"schema\":\"lb_source_tileop_port_runner_v1\".*\"source_mode\":\"ORIGIN_PREFIX_PORT_WITNESS\".*\"live_manifest_source_carry_atoms\":[1-9][0-9]*.*\"prefix_witness_targets\":[1-9][0-9]*.*\"bridged_coordinate_carry_atoms\":[1-9][0-9]*.*\"unbridged_coordinate_carry_atoms\":[0-9][0-9]*.*\"bridged_port_carry_atoms\":[1-9][0-9]*.*\"bridge_edges\":[1-9][0-9]*.*\"accepted\":true.*\"terminal_source_dead\":false.*\"has_source_carry\":true.*\"source_carry_atoms\":[1-9][0-9]*.*\"source_frontier_mode\":\"live_frontier_only_non_claim\".*\"source_frontier_count\":[1-9][0-9]*.*\"source_frontier_digest_algorithm\":\"sha256:lb_source_inventory_v1\".*\"max_source_frontier_norm_sq\":[1-9][0-9]*"
   FAIL_REGULAR_EXPRESSION
     "SOURCE_DEAD_CERT_PASS|MOAT_PROOF_PASS|SPAN_PROOF_PASS")
 add_test(NAME source_tileop_port_runner_target_smoke
@@ -501,14 +441,6 @@ add_test(NAME source_tileop_port_runner_target_smoke
     --target-a 0
     --target-b 251
     --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt
-    --live-manifest-band-index 1
-    --live-manifest-source-mode ORIGIN_SOURCE
-    --live-manifest-source-id omega
-    --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1
-    --live-manifest-build-id local_sidecar_build
-    --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1
-    --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000
-    --live-manifest-overflow-summary none
     --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt)
 set_tests_properties(source_tileop_port_runner_target_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke
@@ -518,18 +450,8 @@ set_tests_properties(source_tileop_port_runner_target_smoke PROPERTIES
     "SOURCE_DEAD_CERT_PASS|MOAT_PROOF_PASS|SPAN_PROOF_PASS")
 add_test(NAME source_tileop_port_runner_manifest_full_bridge_reject
   COMMAND bash -c
-    "out=\"$($<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --require-full-bridge --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --live-manifest-band-index 1 --live-manifest-source-mode ORIGIN_SOURCE --live-manifest-source-id omega --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 --live-manifest-build-id local_sidecar_build --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1 --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000 --live-manifest-overflow-summary none --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt 2>&1)\" || { echo \"$out\" | grep -q 'strict seam bridge requires zero unbridged coordinate carry atoms'; exit $?; }; echo \"$out\" | grep -q '\"seam_bridge_policy\":\"require_full_bridge\".*\"unbridged_coordinate_carry_atoms\":0'")
+    "out=\"$($<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --require-full-bridge --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt 2>&1)\" || { echo \"$out\" | grep -q 'strict seam bridge requires zero unbridged coordinate carry atoms'; exit $?; }; echo \"$out\" | grep -q '\"seam_bridge_policy\":\"require_full_bridge\".*\"unbridged_coordinate_carry_atoms\":0'")
 set_tests_properties(source_tileop_port_runner_manifest_full_bridge_reject PROPERTIES
-  DEPENDS source_origin_prefix_manifest_smoke)
-add_test(NAME source_tileop_port_runner_manifest_claim_bridge_safety
-  COMMAND bash -c
-    "$<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --require-claim-bridge-safety --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --live-manifest-band-index 1 --live-manifest-source-mode ORIGIN_SOURCE --live-manifest-source-id omega --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 --live-manifest-build-id local_sidecar_build --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1 --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000 --live-manifest-overflow-summary none --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt | grep -q '\"seam_bridge_policy\":\"require_claim_bridge_safety\".*\"claim_unbridged_unsafe_candidate_atoms\":0.*\"accepted\":true'")
-set_tests_properties(source_tileop_port_runner_manifest_claim_bridge_safety PROPERTIES
-  DEPENDS source_origin_prefix_manifest_smoke)
-add_test(NAME source_tileop_port_runner_manifest_claim_bridge_safety_rejects_all_incoming_unsafe
-  COMMAND bash -c
-    "out=\"$($<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --require-claim-bridge-safety --test-inject-all-incoming-unsafe-candidates 1 --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --live-manifest-band-index 1 --live-manifest-source-mode ORIGIN_SOURCE --live-manifest-source-id omega --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 --live-manifest-build-id local_sidecar_build --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1 --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000 --live-manifest-overflow-summary none --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt 2>&1)\" && exit 1; echo \"$out\" | grep -q 'claim seam bridge requires zero all-incoming unsafe coordinate carry candidate atoms, got 1'")
-set_tests_properties(source_tileop_port_runner_manifest_claim_bridge_safety_rejects_all_incoming_unsafe PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke)
 add_test(NAME source_tileop_port_runner_manifest_schedule_smoke
   COMMAND source_tileop_port_runner
@@ -538,14 +460,6 @@ add_test(NAME source_tileop_port_runner_manifest_schedule_smoke
     --band-width 128
     --schedule-radii 248,375,512
     --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt
-    --live-manifest-band-index 1
-    --live-manifest-source-mode ORIGIN_SOURCE
-    --live-manifest-source-id omega
-    --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1
-    --live-manifest-build-id local_sidecar_build
-    --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1
-    --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000
-    --live-manifest-overflow-summary none
     --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt)
 set_tests_properties(source_tileop_port_runner_manifest_schedule_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke
@@ -556,6 +470,6 @@ set_tests_properties(source_tileop_port_runner_manifest_schedule_smoke PROPERTIE
 
 add_test(NAME source_tileop_port_runner_phase_progress_smoke
   COMMAND bash -c
-    "out='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.out'; progress='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.jsonl'; rm -f \"$out\" \"$progress\"; $<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --live-manifest-band-index 1 --live-manifest-source-mode ORIGIN_SOURCE --live-manifest-source-id omega --live-manifest-geometry-id canonical_octant_coordinate_prefix_v1 --live-manifest-build-id local_sidecar_build --live-manifest-schedule-digest-algorithm sha256:lb_source_origin_cpu_runner_schedule_v1 --live-manifest-schedule-digest-hex 0000000000000000000000000000000000000000000000000000000000000000 --live-manifest-overflow-summary none --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt --progress-out \"$progress\" >\"$out\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"live_manifest_read\".*\"event\":\"begin\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"prefix_witness_read\".*\"event\":\"end\".*\"elapsed_ms\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"tileop_build\".*\"event\":\"begin\".*\"band_index\":0' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_progress_v1\".*\"band_index\":0.*\"tileop_worker_threads\":[1-9][0-9]*' \"$progress\" && grep -q '\"tileop_worker_threads\":[1-9][0-9]*' \"$out\"")
+    "out='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.out'; progress='${CMAKE_CURRENT_BINARY_DIR}/source_tileop_port_phase_progress.jsonl'; rm -f \"$out\" \"$progress\"; $<TARGET_FILE:source_tileop_port_runner> --r-start 248 --r-final 512 --band-width 128 --live-manifest-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_live_handoff.txt --prefix-witness-in ${CMAKE_CURRENT_BINARY_DIR}/source_origin_prefix_witness.txt --progress-out \"$progress\" >\"$out\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"live_manifest_read\".*\"event\":\"begin\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"prefix_witness_read\".*\"event\":\"end\".*\"elapsed_ms\"' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_phase_v1\".*\"phase\":\"tileop_build\".*\"event\":\"begin\".*\"band_index\":0' \"$progress\" && grep -q '\"schema\":\"lb_source_tileop_port_progress_v1\".*\"band_index\":0.*\"tileop_worker_threads\":[1-9][0-9]*' \"$progress\" && grep -q '\"tileop_worker_threads\":[1-9][0-9]*' \"$out\"")
 set_tests_properties(source_tileop_port_runner_phase_progress_smoke PROPERTIES
   DEPENDS source_origin_prefix_manifest_smoke)

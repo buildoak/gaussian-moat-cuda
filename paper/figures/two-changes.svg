@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1000" height="334" viewBox="0 0 1000 334">
+<title>Two ways to lose a crossing component</title>
+<desc>The finishing collar shifts one unit right in both panels. Two paths can now join through M. At the later width the path ending at z fails to reach the new collar.</desc>
+<rect x="0" y="0" width="1000" height="334" fill="#ffffff" stroke="none" stroke-width="1"/>
+<path d="M500,10 500,328" stroke="#bec8d0" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<text x="250" y="29" font-size="25" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Two groups join</text>
+<text x="250" y="61" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Width 6,162  →  6,163</text>
+<rect x="153" y="78" width="258" height="25" fill="#e6ebef" stroke="none" stroke-width="1"/>
+<text x="282" y="98" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Old collar</text>
+<rect x="196" y="106" width="258" height="25" fill="#c6d7e2" stroke="none" stroke-width="1"/>
+<text x="325" y="126" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">New collar</text>
+<path d="M153,103 153,246" stroke="#595f64" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M196,132 196,246" stroke="#285777" fill="none" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="127" y="168" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">60 starts</text>
+<path d="M136,161 281.546,161" stroke="#17191c" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="281.546" cy="161" r="6.5" fill="#17191c" stroke="none" stroke-width="1"/>
+<text x="281.546" y="150" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">P</text>
+<text x="127" y="228" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">119 starts</text>
+<path d="M136,221 356.265,221" stroke="#17191c" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="356.265" cy="221" r="6.5" fill="#17191c" stroke="none" stroke-width="1"/>
+<text x="356.265" y="248" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Q</text>
+<path d="M281.546,161 439.56,191 356.265,221" stroke="#285777" fill="none" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="439.56" cy="191" r="7.5" fill="#285777" stroke="none" stroke-width="1"/>
+<text x="453.56" y="199" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">M</text>
+<path d="M25,258 475,258" stroke="#bec8d0" fill="none" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="25" y="287" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">Successful starts</text>
+<text x="472" y="287" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">50,592  →  50,592</text>
+<text x="25" y="322" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">Crossing components</text>
+<text x="472" y="322" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">520  →  519</text>
+<text x="750" y="29" font-size="25" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">One group falls short</text>
+<text x="750" y="61" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Width 15,636  →  15,637</text>
+<rect x="653" y="78" width="258" height="25" fill="#e6ebef" stroke="none" stroke-width="1"/>
+<text x="782" y="98" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Old collar</text>
+<rect x="696" y="106" width="258" height="25" fill="#c6d7e2" stroke="none" stroke-width="1"/>
+<text x="825" y="126" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">New collar</text>
+<path d="M653,103 653,246" stroke="#595f64" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M696,132 696,246" stroke="#285777" fill="none" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="627" y="168" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">152 starts</text>
+<path d="M636,161 689.38,161" stroke="#17191c" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="689.38" cy="161" r="4.0" fill="#17191c" stroke="none" stroke-width="1"/>
+<text x="710" y="168" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">z falls 0.154 short</text>
+<text x="627" y="228" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">51 starts</text>
+<path d="M636,221 784.564,221" stroke="#17191c" fill="none" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="784.564" cy="221" r="6.5" fill="#17191c" stroke="none" stroke-width="1"/>
+<path d="M525,258 975,258" stroke="#bec8d0" fill="none" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="525" y="287" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">Successful starts</text>
+<text x="972" y="287" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">203  →  51</text>
+<text x="525" y="322" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">Crossing components</text>
+<text x="972" y="322" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">2  →  1</text>
+</svg>

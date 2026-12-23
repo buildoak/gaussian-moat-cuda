@@ -13,7 +13,7 @@
     "k_sq",
     "terminal_radius",
     "target",
-    "prefix_live_handoff_artifact",
+    "prefix_manifest_artifact",
     "prefix_witness_artifact",
     "continuation_artifact",
     "bz_evidence",
@@ -59,12 +59,12 @@
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     },
-    "prefix_live_handoff_artifact": {
+    "prefix_manifest_artifact": {
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "sha256"],
       "properties": {
-        "name": { "const": "k26-prefix-live-handoff.txt" },
+        "name": { "const": "k26-prefix-manifest.txt" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     },
@@ -148,14 +148,6 @@
       "additionalProperties": false,
       "required": [
         "seam_bridge_policy",
-        "coordinate_carry_atoms_with_next_band_candidates",
-        "bridged_coordinate_carry_atoms",
-        "unbridged_coordinate_carry_atoms",
-        "unbridged_without_next_band_candidates",
-        "unbridged_with_next_band_candidates",
-        "unbridged_dead_end_candidate_atoms",
-        "unbridged_unsafe_candidate_atoms",
-        "bridge_rejected_candidate_atoms",
         "source_coordinate_carry_atoms_with_next_band_candidates",
         "source_bridged_coordinate_carry_atoms",
         "source_unbridged_coordinate_carry_atoms",
@@ -167,38 +159,6 @@
       ],
       "properties": {
         "seam_bridge_policy": { "const": "diagnostic_allow_unbridged" },
-        "coordinate_carry_atoms_with_next_band_candidates": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "bridged_coordinate_carry_atoms": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "unbridged_coordinate_carry_atoms": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "unbridged_without_next_band_candidates": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "unbridged_with_next_band_candidates": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "unbridged_dead_end_candidate_atoms": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "unbridged_unsafe_candidate_atoms": {
-          "description": "Claim-facing all-incoming coordinate carry unsafe candidate gate; neutral carry is included because it can later weld to source.",
-          "const": 0
-        },
-        "bridge_rejected_candidate_atoms": {
-          "type": "integer",
-          "minimum": 0
-        },
         "source_coordinate_carry_atoms_with_next_band_candidates": {
           "type": "integer",
           "minimum": 0
@@ -223,10 +183,7 @@
           "type": "integer",
           "minimum": 0
         },
-        "source_unbridged_unsafe_candidate_atoms": {
-          "description": "Source-only preclosure diagnostic telemetry; not the claim-facing bridge safety gate.",
-          "const": 0
-        },
+        "source_unbridged_unsafe_candidate_atoms": { "const": 0 },
         "source_bridge_rejected_candidate_atoms": {
           "type": "integer",
           "minimum": 0

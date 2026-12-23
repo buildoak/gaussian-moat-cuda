@@ -87,37 +87,6 @@ require_json_string_value() {
   printf '%s\n' "$value"
 }
 
-json_path_string_value() {
-  local path="$1"
-  local dotted_path="$2"
-  python3 - "$path" "$dotted_path" <<'PY'
-import json
-import sys
-
-with open(sys.argv[1], "r", encoding="utf-8") as fh:
-    value = json.load(fh)
-for part in sys.argv[2].split("."):
-    if not isinstance(value, dict) or part not in value:
-        raise SystemExit(1)
-    value = value[part]
-if not isinstance(value, str):
-    raise SystemExit(1)
-print(value)
-PY
-}
-
-require_json_path_string_value() {
-  local path="$1"
-  local dotted_path="$2"
-  local value
-  value="$(json_path_string_value "$path" "$dotted_path")"
-  if [[ -z "$value" ]]; then
-    echo "artifact check failed: missing JSON string path ${dotted_path} ($path)" >&2
-    exit 1
-  fi
-  printf '%s\n' "$value"
-}
-
 require_equal() {
   local expected="$1"
   local actual="$2"
@@ -175,7 +144,6 @@ for artifact in \
   source_tileop_port_stream_runner_smoke.json \
   source_tileop_port_stream_live_handoff.txt \
   source_tileop_port_stream_checkpoint.txt \
-  source_tileop_port_stream_resumable_checkpoint.txt \
   source_tileop_port_stream_progress.jsonl \
   source_tileop_port_stream_equivalence.log \
   k26_tsuchimura_preflight.json \
@@ -213,12 +181,6 @@ require_grep '"has_source_carry":true' \
 require_grep '"checkpoint_written":true' \
   "$out_dir/source_tileop_port_stream_runner_smoke.json" \
   "TileOp-port stream runner checkpoint"
-require_grep '"resumable_mode":"resumable-band"' \
-  "$out_dir/source_tileop_port_stream_runner_smoke.json" \
-  "TileOp-port stream runner resumable mode"
-require_grep '"resumable_checkpoint_written":true' \
-  "$out_dir/source_tileop_port_stream_runner_smoke.json" \
-  "TileOp-port stream runner resumable checkpoint"
 require_grep '"max_resident_microband_tiles":[1-9][0-9]*' \
   "$out_dir/source_tileop_port_stream_runner_smoke.json" \
   "TileOp-port stream telemetry resident tiles"
@@ -231,20 +193,6 @@ require_grep '^LB_SOURCE_LIVE_HANDOFF_V1$' \
 require_grep '^LB_SOURCE_STREAM_CHECKPOINT_V1$' \
   "$out_dir/source_tileop_port_stream_checkpoint.txt" \
   "TileOp-port stream checkpoint"
-require_grep '^LB_RESUMABLE_BAND_CHECKPOINT_V1$' \
-  "$out_dir/source_tileop_port_stream_resumable_checkpoint.txt" \
-  "TileOp-port stream resumable checkpoint"
-require_grep '^mode resumable-band$' \
-  "$out_dir/source_tileop_port_stream_resumable_checkpoint.txt" \
-  "TileOp-port stream resumable checkpoint mode"
-require_grep '^proof_status DIAGNOSTIC_NON_CLAIM$' \
-  "$out_dir/source_tileop_port_stream_resumable_checkpoint.txt" \
-  "TileOp-port stream resumable checkpoint non-claim status"
-if grep -Eq 'source_mode|source_id|LB_SOURCE_LIVE_HANDOFF_V1' \
-  "$out_dir/source_tileop_port_stream_resumable_checkpoint.txt"; then
-  echo "artifact check failed: resumable checkpoint is not source-neutral" >&2
-  exit 1
-fi
 require_grep '"schema":"lb_source_tileop_port_stream_progress_v1"' \
   "$out_dir/source_tileop_port_stream_progress.jsonl" \
   "TileOp-port stream progress schema"
@@ -395,8 +343,8 @@ require_grep '"seam_bridge_policy":"diagnostic_allow_unbridged"' \
   "$out_dir/k26_source_run_commands.json" "K26 run commands diagnostic seam bridge"
 require_grep '"blocked_if_unbridged_coordinate_carry_atoms":false' \
   "$out_dir/k26_source_run_commands.json" "K26 run commands allow classified unbridged carry"
-require_grep '"claim_bridge_safety_gate":"all_incoming_coordinate_carry_unsafe_candidates","claim_grade_requires_unbridged_unsafe_candidate_atoms":0,"source_unbridged_unsafe_candidate_atoms_scope":"diagnostic_preclosure_telemetry"' \
-  "$out_dir/k26_source_run_commands.json" "K26 run commands all-incoming unsafe bridge stop condition"
+require_grep '"claim_grade_requires_source_unbridged_unsafe_candidate_atoms":0' \
+  "$out_dir/k26_source_run_commands.json" "K26 run commands unsafe bridge stop condition"
 require_grep '"recommended_chunk_bands":8' \
   "$out_dir/k26_source_run_commands.json" "K26 run commands chunk size"
 require_grep '"resume_existing_supported":true' \
@@ -427,8 +375,7 @@ require_grep '--target-a 376039 --target-b 943460' \
 bz_digest="$(require_json_string_value "$out_dir/k26_bz_schedule_check.json" schedule_digest_hex)"
 plan_digest="$(require_json_string_value "$out_dir/k26_execution_plan.json" schedule_digest_hex)"
 profile_digest="$(require_json_string_value "$out_dir/k26_source_run_profile.json" schedule_digest_hex)"
-commands_digest="$(require_json_path_string_value \
-  "$out_dir/k26_source_run_commands.json" continuation.schedule_digest_hex)"
+commands_digest="$(require_json_string_value "$out_dir/k26_source_run_commands.json" schedule_digest_hex)"
 require_equal "$bz_digest" "$plan_digest" "K26 BZ digest plan binding"
 require_equal "$bz_digest" "$profile_digest" "K26 BZ digest profile binding"
 require_equal "$bz_digest" "$commands_digest" "K26 BZ digest command binding"

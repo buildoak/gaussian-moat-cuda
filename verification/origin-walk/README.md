@@ -11,7 +11,7 @@ I took this destination and a second one from [John Tinsman, Table 3](https://do
 
 ## Do the answers meet?
 
-Try `python3 -B meeting.py`. We have given the impala a very generous head start. It can begin on **any** prime in the inner collar. We have even allowed it a few composite landing sites. The [search at 34](../direct-annulus/evidence/tip34.json) and the [one at 36](../direct-annulus/evidence/wide36.json) still report the very same last primes as the walks.
+In this directory, try `python3 -B meeting.py` with Python 3.10 or later. We have given the impala a very generous head start. It can begin on **any** prime in the inner collar. We have even allowed it a few composite landing sites. The [search at 34](../../paper/evidence/supplement/sweeps/tip34.json) and the [one at 36](../../paper/evidence/supplement/sweeps/wide36.json) still report the very same last primes as the walks.
 
 | K | Width | Largest norm reported from the inner collar | First norm in the outer collar |
 |---:|---:|---:|---:|
@@ -20,7 +20,7 @@ Try `python3 -B meeting.py`. We have given the impala a very generous head start
 
 Try using width 262,144 twice. In the second row we would have to put 4,471,534,577,369,269 in the third column. The inequality goes the wrong way. [Here is the walk which spoils the argument.](../direct-walk/guest.py)
 
-The comparison reads the maximum, checks the first mark with an integer square root and identifies the two jump files. To verify the lower bounds, use the walks below. For the upper bounds see [the checks and the full searches](../direct-annulus/). In particular, rejoining the 24 pieces at six checks what happened at their boundaries. We still rely on the computations in their interiors.
+The comparison reads the maximum, checks the first mark with an integer square root and identifies the two jump files. To verify the lower bounds, use the walks below. For the upper bounds see [the archived sweeps and replay instructions](../../paper/evidence/supplement/README.md#historical-checks). In particular, rejoining the 24 pieces at six checks what happened at their boundaries. We still rely on the computations in their interiors.
 
 ## Read the first jump
 
@@ -77,7 +77,7 @@ c++ -std=c++17 -O3 origin.cpp -o /tmp/from-one
 
 Look for `Rejected at 250`. The proposed jump from $(42,1115)$ to $(45,1118)$ costs us 18 in squared distance. The second point has norm $1\,251\,949$. The small trial divisors all miss it. Raise two to the power 312,987 and take the remainder. It is 755,566. Square it and we get $-1$ modulo the proposed norm. Quite a convincing prime. Try dividing by **409**.
 
-There is a second composite at jump 5,899. We end up throwing away the whole proposal of 145,675 jumps. The replacement we actually write to disk has 145,677 jumps. [The test](test_origin.py) checks the refusal and the digest of the replacement. [The proof](../../formal/TileOp/FromOne.lean) checks the arithmetic at jump 250.
+There is a second composite at jump 5,899. We end up throwing away the whole proposal of 145,675 jumps. The replacement we actually write to disk has 145,677 jumps. [The test](test_origin.py) checks the refusal and the digest of the replacement. [The archived proof in `FromOne.lean`](../../paper/evidence/supplement/README.md#historical-checks) checks the arithmetic at jump 250.
 
 Would the residue sieve on our GPU have let it through? It goes all the way to 10,000. Take the row for 409. One square root of $-1$ is 143. Start at $45\times143$, subtract 409 thirteen times, and here we are at 1,118.
 
@@ -100,9 +100,9 @@ Here the first line occupies exactly four bytes, `1 1` and a line feed. For each
 | (410, 813) | 185 | (410, 819) | (412, 823) | 195 |
 | (409, 814) | 178 | (410, 819) | (412, 823) | 188 |
 
-![Seven possible stops. Only the green one works.](../../paper/figures/twice.svg)
+![Seven possible stops. Only the green one works.](../../paper/evidence/supplement/figures/twice.svg)
 
-The innocent looking number $410^2+819^2$ is $(4^{11}+1)/5$. Replace eleven by any prime greater than five. The number is still composite and still passes the strong test to base two. See [Crandall and Pomerance, Theorem 3.5.10](https://doi.org/10.1007/0-387-28979-8) and [the proof in Lean](../../formal/TileOp/Eleven.lean). The only prime we could have used for both intermediate stops was $(413,818)$. Both searches choose it on the second attempt. The [test](test_origin.py) repeats both failures and checks both replacements.
+The innocent looking number $410^2+819^2$ is $(4^{11}+1)/5$. Replace eleven by any prime greater than five. The number is still composite and still passes the strong test to base two. See [Crandall and Pomerance, Theorem 3.5.10](https://doi.org/10.1007/0-387-28979-8) and [the archived proof in `Eleven.lean`](../../paper/evidence/supplement/README.md#historical-checks). The only prime we could have used for both intermediate stops was $(413,818)$. Both searches choose it on the second attempt. The [test](test_origin.py) repeats both failures and checks both replacements.
 
 The short example uses the same two takeoffs and rejected site as the long calculation. The byte files written to disk by the search contain **only** the corrected walks.
 
@@ -110,17 +110,17 @@ The short example uses the same two takeoffs and rejected site as the long calcu
 
 Jump 6,147,977 of the shorter proposal at six was to $(10\,618\,165,18\,503\,182)$. The norm has factors 8,709,317 and 52,255,897. How many jumps would it take to get from the takeoff to the very next prime, if we insisted on keeping both?
 
-![The start has only one way out. Every shortest route to either destination has to go through M.](../../paper/figures/bypass.svg)
+![The start has only one way out. Every shortest route to either destination has to go through M.](../../paper/evidence/supplement/figures/bypass.svg)
 
 Try `python3 -B bypass.py`. Use the whole plane and all 112 possible displacements. From the takeoff mark everything within 56 jumps. From each of the other primes within six of the rejected dot mark everything within 67. There is only one meeting, and neither side can afford to lose a jump. Compare that answer with a third search out to 123 jumps.
 
-For a fixed destination 85 of the 124 dots are compulsory, counting both ends. Between them there are sixteen stretches where we have a choice. [Choose a walk.](../../paper/evidence/bypass/) The numbers in [bypass.json](bypass.json) are enough to draw any one of the shortest walks. They can be checked without either large file.
+For a fixed destination 85 of the 124 dots are compulsory, counting both ends. Between them there are sixteen stretches where we have a choice. [Choose a walk.](../../paper/evidence/supplement/exercises/bypass.html) The numbers in [bypass.json](bypass.json) are enough to draw any one of the shortest walks. They can be checked without either large file.
 
 ## One more
 
 Try `python3 -B change.py`. Pick the primes after jumps 6,147,924 and 6,148,038 of [our corrected walk](k36.steps.gz). Allow one extra landing, on the composite X. The shortest route now takes 113 jumps. In the middle we find the two jumps of the last exercise. Remove X and the answer goes up by exactly one.
 
-![All 136,249,344 shortest ways from U to V go through X. Without X it takes one jump more.](../../paper/figures/change.svg)
+![All 136,249,344 shortest ways from U to V go through X. Without X it takes one jump more.](../../paper/evidence/supplement/figures/change.svg)
 
 Walk from both ends towards the middle, counting the shortest routes. Try the following budgets in jumps. The two searches should find just one common dot, with both budgets exhausted.
 
@@ -135,7 +135,7 @@ The script also tries every jump from U out to the full distance in each case, t
 
 `change.py` gives the 115 bytes to put back. It checks the two stretches, then compares the SHA-256 of all 29,341,097 bytes with `92033d15a74ee7e463b9b4984846a9467abd25a09b09ce491254a2f9c21315a1`. This is the digest to look for in the log. Only the corrected walk goes to standard output. Use `verify.py` to check every landing in that file.
 
-[The drawing](../../paper/figures/build-change.mjs) reads the [layer lists](change.json) and repeats the addition along every edge between consecutive layers. [The Lean proof](../../formal/bypass/) checks the lengths, counts and compulsory meetings for both exercises. The comparison of the two byte strings is a separate check.
+[The archived drawing script](../../paper/evidence/supplement/README.md#historical-checks) reads the [layer lists](change.json) and repeats the addition along every edge between consecutive layers. [The archived Lean proof](../../paper/evidence/supplement/README.md#historical-checks) checks the lengths, counts and compulsory meetings for both exercises. The comparison of the two byte strings is a separate check.
 
 ## Find it again
 
@@ -156,6 +156,6 @@ Use a fresh directory for each trip. To continue the same calculation after an i
 
 Intermediate `.jumps` files have a first line giving the inner coordinates. The `.steps` files are just the bytes. `verify.py` also takes a file of your own, raw or with a `.gz` extension. Without the metadata it still insists on the specified endpoint.
 
-[FromOne.lean](../../formal/TileOp/FromOne.lean) proves the decoding argument and lower bounds on the length of **any** walk from $1+i$. The decompression, execution of the checks and primality tests on the millions of actual landings remain outside Lean.
+[The archived `FromOne.lean`](../../paper/evidence/supplement/README.md#historical-checks) proves the decoding argument and lower bounds on the length of **any** walk from $1+i$. The decompression, execution of the checks and primality tests on the millions of actual landings remain outside Lean.
 
 This gives us a way in. For the other half of the argument go back to [the two inequalities](#do-the-answers-meet).

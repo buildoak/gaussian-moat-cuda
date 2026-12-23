@@ -30,8 +30,8 @@ struct Result {
   U one, three, axis, octant;
 };
 Result count(U n) {
-  if (n > 589977769933764ULL)
-    throw std::out_of_range("outside the disk of radius 24289458");
+  if (n > 7999999999999ULL)
+    throw std::out_of_range("squared radius must be less than 8000000000000");
   if (n < 2) return {0, 0, 0, 0};
   const U s = isqrt(n), hi = n / (s + 1);
   // Values needed are x = 1..s plus floor(n/i) for 1 <= i <= hi.

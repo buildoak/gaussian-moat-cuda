@@ -17,32 +17,31 @@ using Id = std::int32_t;
 using U64 = std::uint64_t;
 
 constexpr U64 inner = 101;
-constexpr U64 seeds = k_sq_value == 32 ? 59 : 60;
-constexpr U64 largest_radius = k_sq_value == 32 ? 2823061 : 24289458;
+constexpr U64 seeds = 59;
+constexpr U64 largest_radius = 2823061;
 constexpr U64 rows = largest_radius / S + 1;
 constexpr U64 max_owned = 8192;  // CUDA compacted-prime capacity
-static_assert((k_sq_value == 32 || k_sq_value == 34) &&
-              S == 256 && OFFSET_X == 0 && OFFSET_Y == 0);
+static_assert(k_sq_value == 32 && S == 256 && OFFSET_X == 0 && OFFSET_Y == 0);
 static_assert(MAX_GROUPS_PER_TILE == 128 && MAX_PORTS_PER_TILE == 192);
 
 // At most two columns of nodes exist at any time. An owned point contributes
 // to one initial node, hence to at most one root at every step. Even the
 // all-tiles upper bound on the count fits in the summary's integer type.
 static_assert(2 * rows * MAX_GROUPS_PER_TILE < std::numeric_limits<Id>::max());
+static_assert(rows * rows < std::numeric_limits<std::uint32_t>::max());
 static_assert(rows * rows * max_owned < std::numeric_limits<U64>::max());
-static_assert(largest_radius * largest_radius < (U64{1} << (k_sq_value == 32 ? 48 : 50)));
-static_assert(144 * largest_radius * largest_radius < std::numeric_limits<U64>::max());
+static_assert(largest_radius * largest_radius < (U64{1} << 48));
 
 void require(bool ok, const char* what) {
   if (!ok) throw std::runtime_error(what);
 }
 
 Grid check_grid(const Grid& g) {
-  require(g.K_SQ_value == k_sq_value && g.R_inner == inner && g.R_outer > inner + 376 &&
+  require(g.K_SQ_value == 32 && g.R_inner == inner && g.R_outer > inner + 376 &&
               g.R_outer <= largest_radius && !g.is_sparse() && g.o_x == 0 &&
               g.o_y == 0 && g.S_value == S && g.C_value == C,
           "source32: unsupported geometry");
-  Grid expected = Grid::build(inner, g.R_outer, k_sq_value);
+  Grid expected = Grid::build(inner, g.R_outer, 32);
   require(g.R_inner_sq == expected.R_inner_sq && g.R_outer_sq == expected.R_outer_sq &&
               g.i_min == expected.i_min && g.i_max == expected.i_max &&
               g.j_low == expected.j_low && g.j_high == expected.j_high &&
@@ -57,7 +56,7 @@ constexpr U64 cross_term(U64 r) {
   U64 lo = 11 * r, hi = 12 * r;
   while (hi - lo > 1) {
     const U64 mid = (hi + lo) / 2;
-    if (mid * mid <= 4 * k_sq_value * r * r) lo = mid;
+    if (mid * mid <= 128 * r * r) lo = mid;
     else hi = mid;
   }
   return lo;
@@ -101,7 +100,7 @@ struct Frontier {
 struct Source32Reduce::State {
   explicit State(const Grid& g)
       : grid(check_grid(g)),
-        outer_begin(grid.R_outer_sq + k_sq_value - cross_term(grid.R_outer)) {}
+        outer_begin(grid.R_outer_sq + 32 - cross_term(grid.R_outer)) {}
 
   Grid grid;
   U64 outer_begin;
@@ -112,7 +111,7 @@ struct Source32Reduce::State {
   Frontier left, right;
   // Stamp each possible within-tile maximum with a one-based tile number.
   // Two disjoint local groups cannot own the same maximizing point.
-  std::array<U64, S * S> seen{};
+  std::array<std::uint32_t, S * S> seen{};
 
   Id root(Id id) {
     while (nodes[id].parent >= 0) {
@@ -146,10 +145,10 @@ struct Source32Reduce::State {
   Peak decode(U64 key, std::uint32_t i, std::uint32_t j) {
     const std::uint32_t pos = key & 0xffff;
     require(seen[pos] != total.tiles, "source32: duplicate owned maximum");
-    seen[pos] = total.tiles;
+    seen[pos] = static_cast<std::uint32_t>(total.tiles);
     const std::uint32_t a = i * S + (pos >> 8);
     const std::uint32_t b = j * S + (pos & 255);
-    const U64 n = source32_max_norm(key);
+    const U64 n = key >> 16;
     require(a <= b && U64{a} * a + U64{b} * b == n &&
                 n >= grid.R_inner_sq && n <= grid.R_outer_sq,
             "source32: invalid owned maximum");
@@ -208,7 +207,7 @@ struct Source32Reduce::State {
         ++source_groups;
       }
       if (count) {
-        constexpr U64 inner_end = inner * inner + k_sq_value + cross_term(inner);
+        constexpr U64 inner_end = inner * inner + 32 + cross_term(inner);
         require((source || peak.norm > inner_end) && (outer || peak.norm < outer_begin),
                 "source32: unmarked collar point");
       }

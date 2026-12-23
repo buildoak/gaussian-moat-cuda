@@ -18,8 +18,8 @@
       "norm_sq": 1031522101121
     }
   },
-  "prefix_live_handoff_artifact": {
-    "name": "k26-prefix-live-handoff.txt",
+  "prefix_manifest_artifact": {
+    "name": "k26-prefix-manifest.txt",
     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
   "prefix_witness_artifact": {
@@ -54,14 +54,6 @@
   ],
   "bridge_safety": {
     "seam_bridge_policy": "diagnostic_allow_unbridged",
-    "coordinate_carry_atoms_with_next_band_candidates": 1426,
-    "bridged_coordinate_carry_atoms": 1369,
-    "unbridged_coordinate_carry_atoms": 1211,
-    "unbridged_without_next_band_candidates": 1154,
-    "unbridged_with_next_band_candidates": 57,
-    "unbridged_dead_end_candidate_atoms": 57,
-    "unbridged_unsafe_candidate_atoms": 0,
-    "bridge_rejected_candidate_atoms": 72,
     "source_coordinate_carry_atoms_with_next_band_candidates": 1426,
     "source_bridged_coordinate_carry_atoms": 1369,
     "source_unbridged_coordinate_carry_atoms": 1211,

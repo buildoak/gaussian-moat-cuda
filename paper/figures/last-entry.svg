@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1000" height="370" viewBox="0 0 1000 370">
+<title>Where to begin and where to stop</title>
+<desc>Radius along a schematic walk. After its final visit below the inner circle the walk enters at T. The first landing in the outer collar is B. Only the dark part is needed.</desc>
+<rect x="0" y="0" width="1000" height="370" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="165" y="73" width="815" height="46" fill="#e6ebef" stroke="none" stroke-width="1"/>
+<text x="145" y="103.0" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">Outer collar</text>
+<path d="M165,73 980,73" stroke="#595f64" fill="none" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M165,119 980,119" stroke="#595f64" fill="none" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="165" y="220" width="815" height="46" fill="#e6ebef" stroke="none" stroke-width="1"/>
+<text x="145" y="250.0" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">Inner collar</text>
+<path d="M165,220 980,220" stroke="#595f64" fill="none" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M165,266 980,266" stroke="#595f64" fill="none" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="146" y="33" font-size="21" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">Radius</text>
+<text x="858" y="349" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">Order of visits</text>
+<path d="M739,342 770,342" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M943,342 976,342 966,336" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M976,342 966,348" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M194,339 244,302" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M244,302 294,259" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M294,259 344,238" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M344,238 394,277" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M394,277 444,254" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M444,254 494,212" stroke="#285777" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M494,212 544,173" stroke="#285777" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M544,173 594,197" stroke="#285777" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M594,197 644,161" stroke="#285777" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M644,161 694,126" stroke="#285777" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M694,126 744,102" stroke="#285777" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M744,102 794,134" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M794,134 844,98" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M844,98 894,57" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M894,57 944,39" stroke="#595f64" fill="none" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<circle cx="194" cy="339" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="244" cy="302" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="294" cy="259" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="344" cy="238" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="394" cy="277" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="444" cy="254" r="9" fill="#285777" stroke="none" stroke-width="1"/>
+<circle cx="494" cy="212" r="6.5" fill="#285777" stroke="none" stroke-width="1"/>
+<circle cx="544" cy="173" r="6.5" fill="#285777" stroke="none" stroke-width="1"/>
+<circle cx="594" cy="197" r="6.5" fill="#285777" stroke="none" stroke-width="1"/>
+<circle cx="644" cy="161" r="6.5" fill="#285777" stroke="none" stroke-width="1"/>
+<circle cx="694" cy="126" r="6.5" fill="#285777" stroke="none" stroke-width="1"/>
+<circle cx="744" cy="102" r="9" fill="#285777" stroke="none" stroke-width="1"/>
+<circle cx="794" cy="134" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="844" cy="98" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="894" cy="57" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<circle cx="944" cy="39" r="6" fill="#ffffff" stroke="#595f64" stroke-width="2.4"/>
+<text x="176" y="347" font-size="22" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="end" fill="#17191c">m</text>
+<text x="959" y="45" font-size="22" font-weight="600" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">M</text>
+<text x="415" y="245" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#285777">T</text>
+<text x="718" y="102" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#285777">B</text>
+<text x="395" y="325" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">Last visit below the inner circle</text>
+<path d="M394,290 394,303" stroke="#595f64" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="744" y="40" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">First arrival in the outer collar</text>
+<path d="M744,51 744,65" stroke="#595f64" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>

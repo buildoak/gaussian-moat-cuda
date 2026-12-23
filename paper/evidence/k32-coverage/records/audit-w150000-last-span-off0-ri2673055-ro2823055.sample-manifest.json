@@ -1,6 +1,6 @@
 {
   "artifacts": {
-    "tile_sample_path": "/workspace/runs/k32-tsuchimura-style-widew-20260507/sampled-audits/audit-w150000-last-span-off0-ri2673055-ro2823055.samples.jsonl"
+    "tile_sample_path": "audit-w150000-last-span-off0-ri2673055-ro2823055.samples.jsonl"
   },
   "claim_id": "k32-r2673055-w150000",
   "class_counts": {

@@ -82,7 +82,7 @@ check_k26_full_run_bundle.sh OUT_DIR \
 ```
 
 It expects `k26-prefix-result.json`, `k26-continuation-result.json`, the K26
-command/profile/BZ evidence JSON, prefix live handoff/witness, the
+command/profile/BZ evidence JSON, prefix manifest/witness, the
 `k26-source-dead-gap.json` diagnostic, the
 `k26-full-run-artifacts.sha256` hash manifest, and
 `k26-source-dead-cert.json`. It rejects the bundle if any required artifact
@@ -167,7 +167,7 @@ with `K26_FULL_RUN_BUNDLE_BLOCKED_SOURCE_DEAD_CERT_MISSING`. If the
 continuation finishes with live source carry instead of terminal death, the
 harness stops with `K26_FULL_RUN_BUNDLE_BLOCKED_SOURCE_STILL_LIVE` because
 there is no source-dead gap to certify. The gap artifact binds the continuation artifact
-plus the prefix live handoff and prefix witness, and records the exact remaining
+plus the prefix manifest and prefix witness, and records the exact remaining
 certificate obligations: bridge safety, target/coordinate path, terminal
 inventory, and repaired K26 BZ schedule evidence. `bz_schedule_obligation`
 binds the repaired K26 BZ digest as schedule-accepted but source-claim
@@ -257,7 +257,7 @@ manifest, and make the final chunk result byte-identical to
 If a paid attempt times out after producing complete prefix or chunk artifacts,
 rerun the same command with `--resume-existing`. The harness skips the prefix
 only when `k26-prefix-result.json`, `k26-prefix-progress.jsonl`,
-`k26-prefix-live-handoff.txt`, and `k26-prefix-witness.txt` are all present. It
+`k26-prefix-manifest.txt`, and `k26-prefix-witness.txt` are all present. It
 skips a non-final continuation chunk only when the chunk JSON/progress/manifest
 are present and the chunk result proves live source carry remains for resume.
 With a supplied cert, the manifest binds the cert with the

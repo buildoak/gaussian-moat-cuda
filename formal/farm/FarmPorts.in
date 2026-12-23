@@ -3,7 +3,7 @@ import @M@Table
 /-!
 # The @SEATS@ ports of tile @TILE@
 
-The letter carries no coordinates. Which primes does a slot stand for?
+The report carries no coordinates. Which primes does a slot stand for?
 Take a prime in the corner. It belongs to both strips, even when it
 lies outside the proper square.
 -/

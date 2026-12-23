@@ -3,7 +3,7 @@ import TileOp.Folding
 /-!
 # From a negative annulus to the strict origin bound
 
-The prefix invariant below is the first-hit / last-entry argument in §4.6.
+The prefix invariant below is the first-hit / last-entry argument in §4.7.
 At each step, either the current point is below the inner circle or the
 annulus contains a walk from the inner collar to that point. The second
 alternative starts over whenever a route returns from below the inner circle.
@@ -100,22 +100,28 @@ private theorem extend_prefix (hk : 0 ≤ K) (hi : 0 < ri) (hio : ri < ro)
   obtain ⟨x, hx, path⟩ := joined
   exact hn ⟨x, q, hx, ⟨hq, houter⟩, path⟩
 
-/-- Lemma 4.13. Every vertex reached by a finite origin walk stays strictly
+/-- The barrier works from any point strictly inside the inner circle.
+    The walk may even use the auxiliary vertex at the origin. -/
+theorem strict_barrier_from (hk : 0 ≤ K) (hi : 0 < ri) (hio : ri < ro)
+    (hw : 4 * K < (ro - ri) ^ 2) (hn : ¬ Crosses P K ri ro)
+    (low : normSq p < ri ^ 2) (path : Reach (Edge (fun z => z = (0, 0) ∨ P z) K) p q) :
+    ¬ SqrtSumLE (ro ^ 2) (normSq q) K := by
+  have safe : SafePrefix P K ri ro q := by
+    induction path with
+    | refl => exact below_inner hk hi hio hw low
+    | step _ he ih => exact extend_prefix hk hi hio hw hn ih he
+  exact safe.1
+
+/-- Lemma 13. Every vertex reached by a finite origin walk stays strictly
     below the outer collar of a non-crossing annulus. -/
 theorem strict_barrier (hk : 0 ≤ K) (hi : 0 < ri) (hio : ri < ro)
     (hw : 4 * K < (ro - ri) ^ 2) (hn : ¬ Crosses P K ri ro)
     (hp : OriginReach P K p) : ¬ SqrtSumLE (ro ^ 2) (normSq p) K := by
-  have safe : SafePrefix P K ri ro p := by
-    induction hp with
-    | refl =>
-      apply below_inner hk hi hio hw
-      have hpos := sq_strict (Int.le_refl 0) hi
-      rw [show normSq (0, 0) = 0 by decide]
-      omega
-    | step _ he ih => exact extend_prefix hk hi hio hw hn ih he
-  exact safe.1
+  apply strict_barrier_from hk hi hio hw hn _ hp
+  rw [show normSq (0, 0) = 0 by decide]
+  exact sq_strict (Int.le_refl 0) hi
 
-/-- Theorem 4.14, radial consequence of an exact octant negative. -/
+/-- Theorem 14, radial consequence of an exact octant negative. -/
 theorem gaussian_barrier (hk : 0 ≤ K) (hi : 0 < ri) (hio : ri < ro)
     (hw : 4 * K < (ro - ri) ^ 2) (hn : ¬ Crosses (Oct GPrime) K ri ro)
     (hp : OriginReach GPrime K p) : ¬ SqrtSumLE (ro ^ 2) (normSq p) K :=

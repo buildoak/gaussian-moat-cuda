@@ -45,6 +45,26 @@
         "cpu_s": 20679.9,
         "peak_mib": 31.656
       }
+    },
+    {
+      "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+      "record_sha256": "d043886a8db6f4451319adc042e9a08c3f65084748022e57138c190acd9c605b",
+      "log_sha256": "1243b061a5c6df74f8f00e7e32578a987bd7187be1b0e414ea8b986c566e1cda",
+      "host": {
+        "machine": "m4-pro",
+        "jobs": 4,
+        "slab": 64,
+        "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+        "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+        "started_utc": "2026-12-20T19:50:32Z",
+        "finished_utc": "2026-12-20T21:17:33Z"
+      },
+      "resources": {
+        "slabs": 804029,
+        "elapsed_s": 5220.481,
+        "cpu_s": 19843.106,
+        "peak_mib": 22.922
+      }
     }
   ]
 }

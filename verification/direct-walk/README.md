@@ -26,7 +26,7 @@ The first command checks every point, every jump and both collars. It checks for
 | [To T](k40.json) | 40 | 855,000,001 | 855,184,848 | 162,856 | 58,061 |
 | [To J](far40.json) | 40 | 855,000,001 | 855,208,013 | 184,313 | 67,136 |
 
-For the two $K=36$ rows we also check that the last prime attains the maximum reported by the full sweeps out to [80,015,790](../direct-annulus/evidence/high.json) and [72,772,328](../direct-annulus/evidence/lower.json). The [earlier calibration walk](../../paper/evidence/witnesses/k36-r80000000-w15782.json) is still there, with its original outer radius of 80,015,782.
+For the two $K=36$ rows we also check that the last prime attains the maximum reported by the full sweeps out to [80,015,790](../direct-annulus/evidence/high.json) and [72,772,328](../direct-annulus/evidence/lower.json). The [earlier calibration walk](../../paper/evidence/witnesses/k36-r80000000-w15782.json) is still there, with its original outer radius of 80,015,782. The [separate GPU probe](../../paper/evidence/supplement/) at width 15,787 used 10,333 points. Compare that with the 9,093 above.
 
 For $K=40$ you can check the positive result on its own.
 
@@ -201,11 +201,11 @@ I'll tell you the last prime in my walk. Its coordinates are $(599595644,6097755
 
 Give me any starting prime in the first $\sqrt{40}$ units of an annulus starting at radius 855,000,001. I'll take as many detours as I like. If I manage to get to $T$, is there a particular jump you can be sure I made?
 
-[Try to find it here.](../../paper/evidence/exit/) The whole argument fits in [274 lines of data](exit.csv). Count how many ways there are of entering the group containing $T$.
+[Try to find it here.](../../paper/evidence/supplement/exercises/exit.html) The whole argument fits in [274 lines of data](exit.csv). Count how many ways there are of entering the group containing $T$.
 
 Now take that jump away. I am still going to cross the ring.
 
-![The paths split at F and again at G. Each can cross at width 184847.](../../paper/figures/last-metre.svg)
+![The paths split at F and again at G. Each can cross at width 184847.](../../paper/evidence/supplement/figures/last-metre.svg)
 
 Keep the first 162,835 jumps of [the original walk](k40.json). That gets us to $F$. The drawing shows each remaining prime on the way to $T$, $U$ or $V$. Use the [extra coordinates](last-metre.json) to follow the other branch through $G$. Each pair in that file is an offset from $T$.
 
@@ -224,7 +224,7 @@ python3 -B last_metre.py --search
 
 This finds the three branches again by breadth-first search inside a small box. It joins each to the common beginning and checks the resulting prime-by-prime walks. They have no repeated vertices. The walks to $U,V,D$ never even visit $P$. Each fails at the next integer width. To keep the four complete files for another program, give a new directory with `--out DIR`. To run the independent C++ checker too, add `--span-checker /path/to/span_cert_check`.
 
-[Move the outer circle a fraction of a unit.](../../paper/evidence/finish/) The first three walks stop working at three distinct widths. The fourth row answers another question. How far could we get if we allowed ourselves to jump on all three primes but insisted on finishing somewhere else? This walk gives a lower bound. [Finding an upper bound](../direct-annulus/) takes more work.
+[Move the outer circle a fraction of a unit.](../../paper/evidence/supplement/exercises/finish.html) The first three walks stop working at three distinct widths. The fourth row answers another question. How far could we get if we allowed ourselves to jump on all three primes but insisted on finishing somewhere else? This walk gives a lower bound. [Finding an upper bound](../../paper/evidence/supplement/sweeps/one-jump.json) takes more work.
 
 ## Suppose I let you finish anywhere
 
@@ -232,7 +232,7 @@ There is a catch in the question about the fourth row. I have asked you to finis
 
 Now go to a completely different part of the ring. [Walk to J](far40.json) at $(98\,423\,873,849\,525\,442)$. Seven hundred and thirty-one quadrillion is rather a lot to write down every time, so on the right we just show you the last few primes relative to J.
 
-![The 64 local maxima. Near J we have a choice of three endings.](../../paper/figures/ends.svg)
+![The 64 local maxima. Near J we have a choice of three endings.](../../paper/evidence/supplement/figures/ends.svg)
 
 Stop three jumps before J. You are at $(2,-14)$ in the picture. Go right five and up three, then right four and up four. Where would you like to go next?
 
@@ -249,13 +249,13 @@ python3 -B verify.py --case far40 --match-k40-sweep
 python3 -B three_jumps.py --match-sweep
 ~~~
 
-For three files containing every coordinate, give `three_jumps.py` a new directory with `--out DIR`. These are witnesses. The [other computation](../direct-annulus/) asks whether any fourth destination, after folding, could get us across at width 208,011. Give the impala every landing in the larger graph and ask it to finish anywhere except J or L. The highest it can get is H, subject to the large scans.
+For three files containing every coordinate, give `three_jumps.py` a new directory with `--out DIR`. These are witnesses. The [modified computation](../../paper/evidence/supplement/sweeps/except-two.json) asks whether any fourth destination, after folding, could get us across at width 208,011. Give the impala every landing in the larger graph and ask it to finish anywhere except J or L. The highest it can get is H, subject to the large scans.
 
-There is a rather good objection to this. I can show you [a prime only eight units away from J](../../formal/neighbor/) that gets into the outer collar and lies farther out than H. Try getting to it.
+There is a rather good objection to this. I can show you [a prime only eight units away from J in the archived example](../../paper/evidence/supplement/README.md#historical-checks) that gets into the outer collar and lies farther out than H. Try getting to it.
 
 ## How can the answer change if we get no new jumps?
 
-[Try the second experiment.](../../paper/evidence/finish/) Fix the outer radius at 855,184,849. Move the inner radius in by one unit, to 855,000,000. The first prime in the file is still in the inner collar even at $K=40$. Increase $K$ through 49. All 68 jump vectors stay the same. The end of the original walk first comes within reach of the circle at 42. At 48 we can finish at $U$ and avoid $P$ altogether.
+[Try the second experiment.](../../paper/evidence/supplement/exercises/finish.html) Fix the outer radius at 855,184,849. Move the inner radius in by one unit, to 855,000,000. The first prime in the file is still in the inner collar even at $K=40$. Increase $K$ through 49. All 68 jump vectors stay the same. The end of the original walk first comes within reach of the circle at 42. At 48 we can finish at $U$ and avoid $P$ altogether.
 
 `python3 -B moving_collar.py --match-sweep` checks both collars and all four routes, and repeats the calculation with an inner radius one unit smaller still. The comparisons use integer square roots. With the large scans, the answers above cover every finish in the last piece.
 
@@ -272,7 +272,7 @@ is about 66,869,527.457 units from zero.
 
 For the first 280,807 jumps we stay within that distance. Let it make the next one.
 
-![Distance to the outer circle on the last four primes](../../paper/figures/guest.svg)
+![Distance to the outer circle on the last four primes](../../paper/evidence/supplement/figures/guest.svg)
 
 ```sh
 python3 -B guest.py --match
@@ -281,14 +281,14 @@ python3 -B guest.py --replay
 
 The first command reads [the walk](guest36.json.gz), checks its primes,
 both collars, every jump and the extra five units of width. It compares
-the result with the [short sweep](../direct-annulus/tips.py). Omit
+the result with the [short sweep](../../paper/evidence/supplement/sweeps/tip36.json). Omit
 `--match` if all you want is the walk. The other command repeats the
 search from the far end. It needs a C++17 compiler and about 2 GiB.
 
 There is a small puzzle in the drawing. The jump from $B$ to $C$ costs
 34. Put the inner circle at 66,869,521 and the outer one at 66,869,534.
 Why does it take **36** to cross in that particular jump?
-See [Guest.lean](../../formal/TileOp/Guest.lean). You can throw away
+See the archived [Guest.lean](../../paper/evidence/supplement/README.md#historical-checks). You can throw away
 the other 280,808 jumps to answer this one.
 
 ## What gets checked
@@ -314,7 +314,7 @@ Try the first jump.
 (39,436,262, 53,289,077)  →  (39,436,265, 53,289,076)
 ~~~
 
-With the inner circle at 66,294,372 I can start on the left. With the inner circle at 66,294,373 I can start on either. Put it at 66,294,371 and neither will do. How do we know somebody else cannot get there from a better starting point? There are [two rather different checks](../compare-curves/#outside).
+With the inner circle at 66,294,372 I can start on the left. With the inner circle at 66,294,373 I can start on either. Put it at 66,294,371 and neither will do. How do we know somebody else cannot get there from a better starting point? There are [two rather different checks in the archive](../../paper/evidence/supplement/README.md#historical-checks).
 
 ~~~sh
 python3 -B inlet.py --match
@@ -323,4 +323,4 @@ python3 -B test_inlet.py
 
 The first command decompresses the file and tests every landing, every jump and both marks. It checks that the first prime has the least norm on the walk. Hence the whole route also fits in the second annulus. It then requires rejection of the first prime on moving the inner radius down by one. For a second checker add `--span-checker /path/to/span_cert_check`. With `--replay` it compiles [the search](reverse36.cpp) and reproduces the uncompressed file byte for byte. This uses more memory and time than just reading the walk.
 
-With `--match` it compares the first prime to the minimum reported by [the complete scan](../direct-annulus/#inwards). The ordinary check only needs the [two recorded coordinates](../compare-curves/below.json) from the other computation. Matching either file does not verify how that computation found its bound.
+With `--match` it compares the first prime to the minimum reported by [the completed join](../../paper/evidence/supplement/sweeps/wide36.ends.json). The ordinary check only needs the [two recorded coordinates](../../paper/evidence/supplement/sweeps/below.json) from the other computation. Matching either file does not verify how that computation found its bound.

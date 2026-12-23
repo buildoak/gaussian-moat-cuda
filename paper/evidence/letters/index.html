@@ -3,29 +3,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>What would you put in the letter?</title>
+<title>What does a tile report contain?</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{font:16px/1.5 system-ui,sans-serif;color:#132f39;--ink:#132f39;--teal:#006958;--blue:#225ba1;--border:#c3d2d1;--rust:#a23415;--sub:#425e65;background:white;font-variant-numeric:tabular-nums}
+:root{font:16px/1.5 system-ui,sans-serif;color:var(--ink);--ink:#111111;--dark:#1D1D1D;--blue:#315978;--border:#CCCCCC;--band:#E7EBEF;background:white;font-variant-numeric:tabular-nums}
 body,h1,h2,h3,p{margin:0}
 main{max-width:1000px;margin:auto;padding:15px}
 header,.modes,.chooser,.footer,.row,.choice{display:flex;align-items:center;gap:10px}
 header{justify-content:space-between;flex-wrap:wrap;align-items:baseline}
-header p{font-size:14px;color:var(--sub)}
+header p{font-size:14px;color:var(--ink)}
 h1,h2{font:normal 30px/1.2 Georgia,serif;letter-spacing:-.02em}
 h2{font-size:25px;margin-bottom:10px}
 h3{font-size:16px}
 p+p{margin-top:10px}
-button{background:white;color:var(--ink);min-height:44px;border:1px solid #8fa6a8;border-radius:5px;cursor:pointer;font:600 15px/1.2 system-ui,sans-serif;touch-action:manipulation;padding:6px 12px}
-button:hover:enabled:not([aria-pressed=true]){background:#e4f0ed}
-button[aria-pressed=true],button.next,button.next:hover:enabled{background:#153f43;color:white;border-color:#153f43}
-button.next:hover:enabled{background:#006658}
-:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+button{background:white;color:var(--ink);min-height:44px;border:1px solid #787878;border-radius:5px;cursor:pointer;font:600 15px/1.2 system-ui,sans-serif;touch-action:manipulation;padding:6px 12px}
+button:hover:enabled:not([aria-pressed=true]){background:var(--band)}
+button[aria-pressed=true],button.next,button.next:hover:enabled{background:var(--blue);color:white;border-color:var(--blue)}
+button.next:hover:enabled{background:var(--dark)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 button:disabled{opacity:.55;cursor:default}
-.modes{gap:4px;background:#edf3f2;border-radius:8px;padding:4px;margin:16px 0 12px}
+.modes{gap:4px;background:#F4F4F4;border-radius:8px;padding:4px;margin:16px 0 12px}
 .modes button{flex:1;background:transparent;border:0}
-.modes button[aria-pressed=true]{background:#153f43}
+.modes button[aria-pressed=true]{background:var(--blue)}
 .modes b{padding-right:5px;font-weight:500}
 .choice{justify-content:space-between;flex-wrap:wrap;min-height:46px}
 .choice strong{font-size:15px}
@@ -39,7 +39,7 @@ svg{width:100%;height:auto;display:block}
 #map{margin:auto;width:100%;max-width:628px}
 #panel{font-size:16px}
 #panel p{margin:9px 0}
-#panel .callout{border-left:3px solid var(--rust);padding:4px 0 4px 12px}
+#panel .callout{border-left:3px solid var(--blue);padding:4px 0 4px 12px}
 table{border-collapse:collapse;width:100%;text-align:left;margin:10px 0;font-size:15px}
 th,td{border-bottom:1px solid var(--border);padding:5px;text-align:center;vertical-align:middle}
 th:first-child,td:first-child{text-align:left}
@@ -47,24 +47,25 @@ td{font-weight:520}
 th{font-weight:650;font-size:14px}
 th[scope=row]{font-weight:500}
 td:nth-child(2){font-variant-numeric:tabular-nums}
-.tag{display:inline-block;min-width:27px;line-height:27px;text-align:center;border-radius:4px;background:#edf3f1;margin-right:3px;font-weight:650}
+.tag{display:inline-block;min-width:27px;padding:0 4px;line-height:27px;text-align:center;border-radius:4px;background:#F4F4F4;margin-right:3px;font-weight:650}
 .tag:last-child{margin:0}
-.c1{color:#005547;background:#d7efe7}
-.c2{color:#164a88;background:#e3eefc}
-.c3,.hot{color:#972f14;background:#fee6d9}
+.c1,.c2{background:white;line-height:23px;border:2px solid var(--blue)}
+.c2{border:2px dashed var(--dark)}
+.c3,.hot{color:white;background:var(--dark)}
+.repeat{background:var(--band)}
 .letter{font-family:ui-monospace,monospace;font-weight:600}
 .bits{font-family:ui-monospace,monospace;letter-spacing:.05em}
-.sub{font-size:14px;color:var(--sub)}
+.sub{font-size:14px;color:var(--ink)}
 #credits{padding:14px 0;border-top:1px solid var(--border)}
 #note{font-size:15px}
-#answer{font:bold 18px/1.35 Georgia,serif;margin:10px 0 0;color:var(--teal)}
+#answer{font:bold 18px/1.35 Georgia,serif;margin:10px 0 0;color:var(--ink)}
 .footer{justify-content:space-between;gap:16px;border-top:1px solid var(--border);padding:14px 0;align-items:flex-start}
 .footer button{flex:0 0 auto}
 .footer p{max-width:69ch}
 details{padding:3px 0;border-top:1px solid var(--border)}
-summary{font-weight:650;color:var(--teal);cursor:pointer;padding:10px 0}
+summary{font-weight:650;color:var(--ink);cursor:pointer;padding:10px 0}
 .records{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-pre{background:#f4f7f6;color:#38565e;padding:9px 12px;overflow:auto;font:13px/1.5 ui-monospace,monospace;border-radius:5px}
+pre{background:#F4F4F4;color:var(--ink);padding:9px 12px;overflow:auto;font:13px/1.5 ui-monospace,monospace;border-radius:5px}
 pre b{color:var(--ink)}
 pre .hot{font-weight:700;text-decoration:underline}
 #plain{display:none}
@@ -74,14 +75,14 @@ pre .hot{font-weight:700;text-decoration:underline}
 #desk .farms button{display:grid;align-content:center;gap:8px;padding:14px 6px;min-height:130px;font-size:14px}
 #desk .farms b{font:normal 29px/1 Georgia,serif}
 #desk .farms small{font-size:13px;font-weight:400}
-#desk button[aria-pressed=false]{border:1px dashed #7b969a;background:#f2f6f5;color:#38565e}
-#desk button[aria-pressed=false]:hover{border-color:var(--teal);color:var(--teal);background:#e4f0ed}
-#desk button[aria-pressed=true]:hover{background:#006958}
+#desk button[aria-pressed=false]{border:1px dashed #787878;background:#F4F4F4;color:var(--ink)}
+#desk button[aria-pressed=false]:hover{border-color:var(--ink);color:var(--ink);background:var(--band)}
+#desk button[aria-pressed=true]:hover{background:var(--dark)}
 #desk .stack{display:block;width:100%;margin-bottom:12px}
 #desk .sample{display:flex;gap:6px;flex-wrap:wrap}
 #desk .sample button{padding:6px 11px;font-size:14px}
 #desk p{max-width:34em}
-#desk #mailCount{font-size:15px;color:var(--teal);font-weight:bold;margin-bottom:6px}
+#desk #mailCount{font-size:15px;color:var(--ink);font-weight:bold;margin-bottom:6px}
 #desk details{margin:1em 0 .4em;border-top:1px solid var(--border);padding-top:.6em}
 #desk details p{font-size:15px}
 #desk summary{margin-bottom:10px}
@@ -93,11 +94,11 @@ pre .hot{font-weight:700;text-decoration:underline}
 </style>
 <noscript><style>.live{display:none}#plain{display:block}</style></noscript>
 <main>
-<header><h1>What would you put in the letter?</h1><p>Jump limit 2 &nbsp; · &nbsp; Square side 5 &nbsp; · &nbsp; Margin 2</p></header>
+<header><h1>What does a tile report contain?</h1><p>Jump limit 2 &nbsp; · &nbsp; Square side 5 &nbsp; · &nbsp; Margin 2</p></header>
 <div class="live">
-<nav class="modes" aria-label="Read the two letters">
+<nav class="modes" aria-label="Read the two reports">
 <button data-step="0"><b>1</b> Strip</button><button data-step="1"><b>2</b> Detour</button>
-<button data-step="2"><b>3</b> Letters</button><button data-step="3"><b>4</b> Sweep</button>
+<button data-step="2"><b>3</b> Reports</button><button data-step="3"><b>4</b> Sweep</button>
 <button data-step="4"><b>5</b> Pick</button>
 </nav>
 <div class="choice"><strong id="ask"></strong>
@@ -114,9 +115,9 @@ pre .hot{font-weight:700;text-decoration:underline}
 <div id="move" hidden><div class="row"><button id="back" aria-label="Previous column">←</button><strong id="col"></strong><button id="forth" aria-label="Next column">→</button><button id="reset">First</button></div></div>
 <div id="panel" aria-live="polite" aria-atomic="true"></div>
 </div></section>
-<section id="desk" hidden aria-label="Choose the letters to open">
+<section id="desk" hidden aria-label="Choose the reports to open">
 <div>
-<div class="farms" role="group" aria-label="Toggle individual letters">
+<div class="farms" role="group" aria-label="Toggle individual reports">
 <button data-tile="C"><b>C</b><span>(2, 7) · group 2</span><small></small></button>
 <button data-tile="A"><b>A</b><span>(3, 7) · group 2</span><small></small></button>
 <button data-tile="D"><b>D</b><span>(2, 6) · group 1</span><small></small></button>
@@ -136,24 +137,24 @@ pre .hot{font-weight:700;text-decoration:underline}
 <h2 id="mailTitle"></h2>
 <p id="mailText"></p>
 </div>
-<p>Four farmers can see (15, 34). Each button names the group containing this prime on that farm. The reader gets the entire letter, including all the other groups.</p>
-<details><summary>Which letters do I need?</summary>
-<p>At 47, B tells A how to get to the inner band. D has the same information, but can only pass it to A through a neighbour. If B is missing, give D a hand by opening C.</p>
-<p>Try taking away A. Read every other letter. Even C can see the finish at (17, 42). But on C that prime is in group 3. We need the detour on A to connect it to (15, 34).</p>
+<p>All four halos contain (15, 34). Each button names the corresponding local group. Selecting a tile includes the entire report, with all its other groups.</p>
+<details><summary>Which reports do I need?</summary>
+<p>At 47, matching B with A suffices to reach the inner band. D also has the inner mark. To pass it to A without B, include C.</p>
+<p>Try taking away A. Read every other report. The halo of C contains the finish at (17, 42). But on C that prime is in group 3. We need the detour on A to connect it to (15, 34).</p>
 <p>In short, A with B, or A with both C and D. Try moving the circle out by one unit.</p>
 </details>
 </div>
 </section>
-<details id="bytes" hidden><summary>Open both envelopes. All 256 bytes, in hexadecimal.</summary>
+<details id="bytes" hidden><summary>Inspect both reports, 256 bytes each, in hexadecimal.</summary>
 <div id="hex"></div>
 </details>
-<div class="footer"><p id="note"></p><button class="next" id="next">Let us out →</button></div>
-<p class="sub" id="credits">Only land on Gaussian primes. The inner band runs from 35 to 37. The outer band is the last two units before the outer circle. Endpoints count. Our two farmers are at (2, 7) and (3, 7), numbering from zero.</p>
+<div class="footer"><p id="note"></p><button class="next" id="next">Follow the detour →</button></div>
+<p class="sub" id="credits">Only land on Gaussian primes. The inner band runs from 35 to 37. The outer band is the last two units before the outer circle. Endpoints count. The two tile indices are (2, 7) and (3, 7), numbering from zero.</p>
 </div>
 <section id="plain">
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The three ports and the two letters" width="1000" height="478" viewBox="0 0 1000 478"><title>The three ports and the two letters</title><rect x="0" y="0" width="1000" height="478" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Columns 8 to 22, rows 33 to 42. Ten primes in the green strip make three ports. The right square joins ports 1 and 2 outside the strip." width="628" height="478" viewBox="0 0 628 478"><title>Columns 8 to 22, rows 33 to 42. Ten primes in the green strip make three ports. The right square joins ports 1 and 2 outside the strip.</title><rect x="0" y="0" width="628" height="478" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/><rect x="37" y="62" width="566" height="376" rx="0" fill="#f7f9f9" stroke="none" stroke-width="1"/><rect x="227" y="62" width="186" height="376" rx="0" fill="#e0efec" stroke="none" stroke-width="1"/><text x="130" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="21" fill="#132f39" text-anchor="middle">Left square</text><text x="320" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="21" fill="#0d5151" text-anchor="middle">Common strip</text><text x="510" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="21" fill="#132f39" text-anchor="middle">Right square</text><line x1="227" y1="44" x2="413" y2="44" stroke="#0d5151" stroke-width="2.3" stroke-linecap="round"/><line x1="227" y1="44" x2="227" y2="53" stroke="#0d5151" stroke-width="2.3" stroke-linecap="round"/><line x1="413" y1="44" x2="413" y2="53" stroke="#0d5151" stroke-width="2.3" stroke-linecap="round"/><text x="54" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">8</text><circle cx="54" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="54" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="92" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">9</text><circle cx="92" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="92" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="130" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">10</text><circle cx="130" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="130" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="168" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">11</text><circle cx="168" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="168" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="206" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">12</text><circle cx="206" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="206" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="244" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#0d5151" text-anchor="middle">13</text><circle cx="244" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="244" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="282" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">14</text><circle cx="282" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="282" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="320" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#0d5151" text-anchor="middle">15</text><circle cx="320" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="320" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="358" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">16</text><circle cx="358" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="358" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="396" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#0d5151" text-anchor="middle">17</text><circle cx="396" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="396" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="434" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">18</text><circle cx="434" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="434" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="472" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">19</text><circle cx="472" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="472" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="510" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">20</text><circle cx="510" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="510" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="548" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">21</text><circle cx="548" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="548" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="586" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">22</text><circle cx="586" cy="421" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="383" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="345" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="307" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="269" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="231" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="193" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="155" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="117" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><circle cx="586" cy="79" r="1.65" fill="#bacacb" stroke="none" stroke-width="2"/><text x="16" y="427" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">33</text><text x="16" y="389" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">34</text><text x="16" y="351" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">35</text><text x="16" y="313" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">36</text><text x="16" y="275" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">37</text><text x="16" y="237" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">38</text><text x="16" y="199" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">39</text><text x="16" y="161" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">40</text><text x="16" y="123" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">41</text><text x="16" y="85" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#546c74" text-anchor="middle">42</text><rect x="130" y="155" width="380" height="190" rx="0" fill="none" stroke="#6d8588" stroke-width="2"/><line x1="320" y1="155" x2="320" y2="345" stroke="#132f39" stroke-width="3" stroke-linecap="round"/><line x1="168" y1="383" x2="92" y2="383" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><line x1="320" y1="383" x2="358" y2="345" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="383" x2="358" y2="345" stroke="#643685" stroke-width="4" stroke-linecap="round"/><line x1="54" y1="345" x2="92" y2="383" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><line x1="54" y1="345" x2="54" y2="269" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><line x1="358" y1="345" x2="434" y2="345" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="358" y1="345" x2="434" y2="345" stroke="#ae3716" stroke-width="5" stroke-linecap="round"/><line x1="244" y1="231" x2="320" y2="231" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="244" y1="231" x2="320" y2="231" stroke="#086858" stroke-width="4" stroke-linecap="round"/><line x1="320" y1="231" x2="396" y2="231" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="231" x2="396" y2="231" stroke="#086858" stroke-width="4" stroke-linecap="round"/><line x1="320" y1="231" x2="358" y2="193" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="231" x2="358" y2="193" stroke="#086858" stroke-width="4" stroke-linecap="round"/><line x1="396" y1="231" x2="396" y2="155" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="396" y1="231" x2="396" y2="155" stroke="#086858" stroke-width="4" stroke-linecap="round"/><line x1="396" y1="231" x2="434" y2="269" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="396" y1="231" x2="434" y2="269" stroke="#ae3716" stroke-width="5" stroke-linecap="round"/><line x1="130" y1="193" x2="168" y2="155" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="231" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="231" stroke="#086858" stroke-width="4" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="155" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="155" stroke="#086858" stroke-width="4" stroke-linecap="round"/><line x1="396" y1="155" x2="396" y2="79" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="396" y1="155" x2="396" y2="79" stroke="#086858" stroke-width="4" stroke-linecap="round"/><line x1="244" y1="79" x2="282" y2="117" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="244" y1="79" x2="282" y2="117" stroke="#985916" stroke-width="4" stroke-linecap="round"/><line x1="510" y1="421" x2="548" y2="383" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><line x1="548" y1="383" x2="586" y2="345" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><line x1="434" y1="345" x2="472" y2="307" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><line x1="434" y1="345" x2="434" y2="269" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><line x1="434" y1="345" x2="434" y2="269" stroke="#ae3716" stroke-width="5" stroke-linecap="round"/><line x1="434" y1="269" x2="472" y2="307" stroke="#b6c5c7" stroke-width="2.35" stroke-linecap="round"/><circle cx="92" cy="383" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="168" cy="383" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="320" cy="383" r="14" fill="#643685" stroke="#ffffff" stroke-width="2"/><text x="320" y="389.3" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="18" fill="#ffffff" text-anchor="middle">1</text><circle cx="54" cy="345" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="358" cy="345" r="8" fill="#643685" stroke="#ffffff" stroke-width="2"/><circle cx="54" cy="269" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="244" cy="231" r="14" fill="#086858" stroke="#ffffff" stroke-width="2"/><text x="244" y="237.3" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="18" fill="#ffffff" text-anchor="middle">2</text><circle cx="320" cy="231" r="8" fill="#086858" stroke="#ffffff" stroke-width="2"/><circle cx="396" cy="231" r="8" fill="#086858" stroke="#ffffff" stroke-width="2"/><circle cx="130" cy="193" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="358" cy="193" r="8" fill="#086858" stroke="#ffffff" stroke-width="2"/><circle cx="168" cy="155" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="396" cy="155" r="8" fill="#086858" stroke="#ffffff" stroke-width="2"/><circle cx="282" cy="117" r="14" fill="#985916" stroke="#ffffff" stroke-width="2"/><text x="282" y="123.3" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="18" fill="#ffffff" text-anchor="middle">3</text><circle cx="244" cy="79" r="8" fill="#985916" stroke="#ffffff" stroke-width="2"/><circle cx="396" cy="79" r="8" fill="#086858" stroke="#ffffff" stroke-width="2"/><circle cx="510" cy="421" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="548" cy="383" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="434" cy="345" r="8" fill="#ae3716" stroke="#ffffff" stroke-width="2"/><circle cx="586" cy="345" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="472" cy="307" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/><circle cx="434" cy="269" r="8" fill="#ae3716" stroke="#ffffff" stroke-width="2"/><circle cx="510" cy="117" r="6.7" fill="#536971" stroke="#ffffff" stroke-width="2"/></svg><svg x="636" y="0" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three ports. The neighbours report groups 2 3 5 and 2 2 3." width="364" height="478" viewBox="0 0 364 478"><title>Three ports. The neighbours report groups 2 3 5 and 2 2 3.</title><rect x="0" y="0" width="364" height="478" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/><text x="22" y="36" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="23" fill="#132f39" text-anchor="start">Port</text><text x="165" y="36" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="23" fill="#132f39" text-anchor="middle">Left</text><text x="297" y="36" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="23" fill="#132f39" text-anchor="middle">Right</text><line x1="18" y1="54" x2="341" y2="54" stroke="#132f39" stroke-width="1.75" stroke-linecap="round"/><rect x="260" y="67" width="74" height="42" rx="6" fill="#fbe5d9" stroke="none" stroke-width="0"/><circle cx="46" cy="88" r="17" fill="#643685" stroke="none" stroke-width="2"/><text x="46" y="95" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" fill="#ffffff" text-anchor="middle">1</text><text x="165" y="97" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#132f39" text-anchor="middle">2</text><text x="297" y="97" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#ae3716" text-anchor="middle">2</text><rect x="260" y="121" width="74" height="42" rx="6" fill="#fbe5d9" stroke="none" stroke-width="0"/><circle cx="46" cy="142" r="17" fill="#086858" stroke="none" stroke-width="2"/><text x="46" y="149" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" fill="#ffffff" text-anchor="middle">2</text><text x="165" y="151" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#132f39" text-anchor="middle">3</text><text x="297" y="151" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#ae3716" text-anchor="middle">2</text><circle cx="46" cy="196" r="17" fill="#985916" stroke="none" stroke-width="2"/><text x="46" y="203" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" fill="#ffffff" text-anchor="middle">3</text><text x="165" y="205" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#132f39" text-anchor="middle">5</text><text x="297" y="205" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#132f39" text-anchor="middle">3</text><line x1="18" y1="236" x2="341" y2="236" stroke="#132f39" stroke-width="1.75" stroke-linecap="round"/><text x="18" y="279" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="24" fill="#132f39" text-anchor="start">Why the two 2s?</text><text x="18" y="313" font-family="Arial, Helvetica, sans-serif" font-weight="460" font-size="22" fill="#132f39" text-anchor="start">Jump two units right,</text><text x="18" y="343" font-family="Arial, Helvetica, sans-serif" font-weight="460" font-size="22" fill="#132f39" text-anchor="start">two up and diagonally</text><text x="18" y="373" font-family="Arial, Helvetica, sans-serif" font-weight="460" font-size="22" fill="#132f39" text-anchor="start">back into the strip.</text><text x="18" y="426" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="23" fill="#ae3716" text-anchor="start">(16,35)  →  (18,35)</text><text x="18" y="459" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="23" fill="#ae3716" text-anchor="start">→  (18,37)  →  (17,38)</text></svg></svg>
-<p>Each farmer independently numbers the same three ports. The right farmer can get from the first port to the second. He writes down the same label twice.</p>
-<p>The letters in the picture have just one byte apiece that changes when the outer radius moves from 47 to 48. All their local connections survive. The marks for the outer band disappear. Other farms change too.</p>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three shared ports and two tile reports" width="1000" height="478" viewBox="0 0 1000 478"><title>Three shared ports and two tile reports</title><rect x="0" y="0" width="1000" height="478" rx="0" fill="white" stroke="none" stroke-width="1"/><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Columns 8 to 22, rows 33 to 42. Ten primes in the common strip make three ports. The path from port 1 to port 2 leaves the strip in the right halo." width="628" height="478" viewBox="0 0 628 478"><title>Columns 8 to 22, rows 33 to 42. Ten primes in the common strip make three ports. The path from port 1 to port 2 leaves the strip in the right halo.</title><rect x="0" y="0" width="628" height="478" rx="0" fill="white" stroke="none" stroke-width="1"/><rect x="37" y="62" width="566" height="376" rx="0" fill="white" stroke="none" stroke-width="1"/><rect x="227" y="62" width="186" height="376" rx="0" fill="#E7EBEF" stroke="none" stroke-width="1"/><text x="130" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="21" fill="#111111" text-anchor="middle">Left tile</text><text x="320" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="21" fill="#111111" text-anchor="middle">Common strip</text><text x="510" y="28" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="21" fill="#111111" text-anchor="middle">Right tile</text><line x1="227" y1="44" x2="413" y2="44" stroke="#1D1D1D" stroke-width="2.3" stroke-linecap="round"/><line x1="227" y1="44" x2="227" y2="53" stroke="#1D1D1D" stroke-width="2.3" stroke-linecap="round"/><line x1="413" y1="44" x2="413" y2="53" stroke="#1D1D1D" stroke-width="2.3" stroke-linecap="round"/><text x="54" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">8</text><circle cx="54" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="54" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="92" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">9</text><circle cx="92" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="92" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="130" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">10</text><circle cx="130" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="130" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="168" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">11</text><circle cx="168" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="168" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="206" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">12</text><circle cx="206" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="206" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="244" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#111111" text-anchor="middle">13</text><circle cx="244" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="244" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="282" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">14</text><circle cx="282" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="282" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="320" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#111111" text-anchor="middle">15</text><circle cx="320" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="320" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="358" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">16</text><circle cx="358" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="358" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="396" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" fill="#111111" text-anchor="middle">17</text><circle cx="396" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="396" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="434" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">18</text><circle cx="434" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="434" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="472" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">19</text><circle cx="472" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="472" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="510" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">20</text><circle cx="510" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="510" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="548" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">21</text><circle cx="548" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="548" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="586" y="465" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">22</text><circle cx="586" cy="421" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="383" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="345" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="307" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="269" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="231" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="193" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="155" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="117" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><circle cx="586" cy="79" r="1.65" fill="#BFBFBF" stroke="none" stroke-width="2"/><text x="16" y="427" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">33</text><text x="16" y="389" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">34</text><text x="16" y="351" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">35</text><text x="16" y="313" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">36</text><text x="16" y="275" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">37</text><text x="16" y="237" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">38</text><text x="16" y="199" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">39</text><text x="16" y="161" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">40</text><text x="16" y="123" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">41</text><text x="16" y="85" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#111111" text-anchor="middle">42</text><rect x="130" y="155" width="380" height="190" rx="0" fill="none" stroke="#787878" stroke-width="2"/><line x1="320" y1="155" x2="320" y2="345" stroke="#1D1D1D" stroke-width="3" stroke-linecap="round"/><line x1="168" y1="383" x2="92" y2="383" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><line x1="320" y1="383" x2="358" y2="345" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="383" x2="358" y2="345" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="54" y1="345" x2="92" y2="383" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><line x1="54" y1="345" x2="54" y2="269" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><line x1="358" y1="345" x2="434" y2="345" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="358" y1="345" x2="434" y2="345" stroke="#315978" stroke-width="5" stroke-linecap="round"/><line x1="244" y1="231" x2="320" y2="231" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="244" y1="231" x2="320" y2="231" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="320" y1="231" x2="396" y2="231" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="231" x2="396" y2="231" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="320" y1="231" x2="358" y2="193" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="320" y1="231" x2="358" y2="193" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="396" y1="231" x2="396" y2="155" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="396" y1="231" x2="396" y2="155" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="396" y1="231" x2="434" y2="269" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="396" y1="231" x2="434" y2="269" stroke="#315978" stroke-width="5" stroke-linecap="round"/><line x1="130" y1="193" x2="168" y2="155" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="231" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="231" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="155" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="358" y1="193" x2="396" y2="155" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="396" y1="155" x2="396" y2="79" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="396" y1="155" x2="396" y2="79" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="244" y1="79" x2="282" y2="117" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="244" y1="79" x2="282" y2="117" stroke="#787878" stroke-width="4" stroke-linecap="round"/><line x1="510" y1="421" x2="548" y2="383" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><line x1="548" y1="383" x2="586" y2="345" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><line x1="434" y1="345" x2="472" y2="307" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><line x1="434" y1="345" x2="434" y2="269" stroke="white" stroke-width="8" stroke-linecap="round"/><line x1="434" y1="345" x2="434" y2="269" stroke="#315978" stroke-width="5" stroke-linecap="round"/><line x1="434" y1="269" x2="472" y2="307" stroke="#B7B7B7" stroke-width="2.35" stroke-linecap="round"/><circle cx="92" cy="383" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="168" cy="383" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="320" cy="383" r="14" fill="#1D1D1D" stroke="white" stroke-width="2"/><text x="320" y="389.3" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="18" fill="white" text-anchor="middle">1</text><circle cx="54" cy="345" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="358" cy="345" r="8" fill="#1D1D1D" stroke="white" stroke-width="2"/><circle cx="54" cy="269" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="244" cy="231" r="14" fill="#1D1D1D" stroke="white" stroke-width="2"/><text x="244" y="237.3" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="18" fill="white" text-anchor="middle">2</text><circle cx="320" cy="231" r="8" fill="#1D1D1D" stroke="white" stroke-width="2"/><circle cx="396" cy="231" r="8" fill="#1D1D1D" stroke="white" stroke-width="2"/><circle cx="130" cy="193" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="358" cy="193" r="8" fill="#1D1D1D" stroke="white" stroke-width="2"/><circle cx="168" cy="155" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="396" cy="155" r="8" fill="#1D1D1D" stroke="white" stroke-width="2"/><circle cx="282" cy="117" r="14" fill="#1D1D1D" stroke="white" stroke-width="2"/><text x="282" y="123.3" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="18" fill="white" text-anchor="middle">3</text><circle cx="244" cy="79" r="8" fill="#1D1D1D" stroke="white" stroke-width="2"/><circle cx="396" cy="79" r="8" fill="#1D1D1D" stroke="white" stroke-width="2"/><circle cx="510" cy="421" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="548" cy="383" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="434" cy="345" r="8" fill="#315978" stroke="white" stroke-width="2"/><circle cx="586" cy="345" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="472" cy="307" r="6.7" fill="#787878" stroke="white" stroke-width="2"/><circle cx="434" cy="269" r="8" fill="#315978" stroke="white" stroke-width="2"/><circle cx="510" cy="117" r="6.7" fill="#787878" stroke="white" stroke-width="2"/></svg><svg x="636" y="0" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three ports. The neighbours report groups 2 3 5 and 2 2 3." width="364" height="478" viewBox="0 0 364 478"><title>Three ports. The neighbours report groups 2 3 5 and 2 2 3.</title><rect x="0" y="0" width="364" height="478" rx="0" fill="white" stroke="none" stroke-width="1"/><text x="22" y="36" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="23" fill="#111111" text-anchor="start">Port</text><text x="165" y="36" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="23" fill="#111111" text-anchor="middle">Left</text><text x="297" y="36" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="23" fill="#111111" text-anchor="middle">Right</text><line x1="18" y1="54" x2="341" y2="54" stroke="#1D1D1D" stroke-width="1.75" stroke-linecap="round"/><rect x="260" y="67" width="74" height="42" rx="6" fill="#E7EBEF" stroke="none" stroke-width="0"/><circle cx="46" cy="88" r="17" fill="#1D1D1D" stroke="none" stroke-width="2"/><text x="46" y="95" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" fill="white" text-anchor="middle">1</text><text x="165" y="97" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#111111" text-anchor="middle">L2</text><text x="297" y="97" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#111111" text-anchor="middle">R2</text><rect x="260" y="121" width="74" height="42" rx="6" fill="#E7EBEF" stroke="none" stroke-width="0"/><circle cx="46" cy="142" r="17" fill="#1D1D1D" stroke="none" stroke-width="2"/><text x="46" y="149" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" fill="white" text-anchor="middle">2</text><text x="165" y="151" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#111111" text-anchor="middle">L3</text><text x="297" y="151" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#111111" text-anchor="middle">R2</text><circle cx="46" cy="196" r="17" fill="#1D1D1D" stroke="none" stroke-width="2"/><text x="46" y="203" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" fill="white" text-anchor="middle">3</text><text x="165" y="205" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#111111" text-anchor="middle">L5</text><text x="297" y="205" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="28" fill="#111111" text-anchor="middle">R3</text><line x1="18" y1="236" x2="341" y2="236" stroke="#1D1D1D" stroke-width="1.75" stroke-linecap="round"/><text x="180" y="272" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="22" fill="#111111" text-anchor="middle">After the three joins</text><path d="M116 306 L236 333 L116 360 M116 430 H236" fill="none" stroke="#285777" stroke-width="4" stroke-linejoin="round"/><text x="87" y="315" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="26" fill="#111111" text-anchor="middle">L2</text><text x="87" y="369" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="26" fill="#111111" text-anchor="middle">L3</text><text x="269" y="342" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="26" fill="#111111" text-anchor="middle">R2</text><text x="87" y="439" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="26" fill="#111111" text-anchor="middle">L5</text><text x="269" y="439" font-family="Arial, Helvetica, sans-serif" font-weight="650" font-size="26" fill="#111111" text-anchor="middle">R3</text></svg></svg>
+<p>Both tiles independently number the same three ports. A path in the right halo joins the first port to the second. The right report therefore lists the same label twice.</p>
+<p>The reports in the picture have just one byte apiece that changes when the outer radius moves from 47 to 48. All their local connections survive. The marks for the outer band disappear. Other reports change too.</p>
 </section>
 </main>
 <script>
@@ -201,12 +202,14 @@ function fence(tile,f) {
   return {along:f<2?'x':'y', across:f<2?'y':'x',
           at:side*((f<2?tile.j:tile.i)+(f%2))};
 }
-function survey(i,j,r,R) {
+function survey(i,j,r,R,pin=null) {
   const points=[];
   // The end coordinates of the squares and margins are included.
   for(let y=side*j-margin; y<=side*(j+1)+margin; y++) {
     for(let x=side*i-margin; x<=side*(i+1)+margin; x++){
       if (!eligible(x,y,r,R) || !gaussian(x,y)) continue;
+      // A pin forbids one landing on the second board in §7.4.
+      if (pin && x===pin[0] && y===pin[1]) continue;
       const mark = norm(x,y)<=(r+2)**2 ? 1 : norm(x,y)>=(R-2)**2 ? 2 : 0;
       points.push({x,y,mark});
     }
@@ -234,12 +237,12 @@ function survey(i,j,r,R) {
   });
   return {i,j,points,groups,faces,letter};
 }
-function farms(r,R) {
+function farms(r,R,pin=null) {
   if (!Number.isInteger(r) || r<35 || r>46 || !(R===r+12 || (r===35&&R===48)))
     throw new RangeError('choose one of the thirteen small rings');
   const tiles=[];
   for (let i=0; i*side<=R; i++) for (let j=0; j*side<=R; j++)
-    if (active(i,j,r,R)) tiles.push(survey(i,j,r,R));
+    if (active(i,j,r,R)) tiles.push(survey(i,j,r,R,pin));
   return tiles;
 }
 
@@ -338,15 +341,16 @@ function lettersOnly(run,chosen,alsoOthers) {
 }
 
 'use strict';
-const ink='#132f39', dark='#0d5151', teal='#006958', blue='#225ba1', rust='#ae3716',
-      pale='#dde5e4', shade='#546c74', paper='#ffffff', hot='#fbe5d9';
-const portInk=['#643685','#086858','#985916'];
+// The paper and the experiment share one palette. Port numbers identify
+// the components. The two collars use solid and dashed rings.
+const ink='#111111', dark='#1D1D1D', gray='#787878', blue='#315978',
+      band='#E7EBEF', paper='white';
 const svgText=(x,y,t,size=20,color=ink,weight=460,pos='start',font='Arial, Helvetica, sans-serif')=>
   `<text x="${x}" y="${y}" font-family="${font}" font-weight="${weight}" font-size="${size}" fill="${color}" text-anchor="${pos}">${t}</text>`;
 const mid=(x,y,t,size,color,weight)=>svgText(x,y,t,size,color,weight,'middle');
 const box=(x,y,w,h,fill,stroke='none',th=1,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${th}"/>`;
 const seg=(x,y,u,v,color=ink,th=2,dash='')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${color}" stroke-width="${th}" stroke-linecap="round"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
-const dot=(x,y,r,fill,stroke=paper,th=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${th}"/>`;
+const dot=(x,y,r,fill,stroke=paper,th=2,dash='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${th}"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
 function panel(width,height,label,content) {
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${label}</title>${box(0,0,width,height,paper)}${content}</svg>`;
 }
@@ -360,18 +364,18 @@ function pairMap(tiles,stage=1,focus=0) {
   const id=new Map();
   a.faces[3].forEach((pts,k)=>pts.forEach(p=>id.set(address(p.x,p.y),k+1)));
   const anchor=a.faces[3].map(pts=>address(pts[0].x,pts[0].y));
-  let s=box(X(8)-17,Y(42)-17,14*step+34,9*step+34,'#f7f9f9');
-  s+=box(X(13)-17,Y(42)-17,4*step+34,9*step+34,'#e0efec');
-  const label=(x,y,t,sz=20,c=shade,bold=500)=>mid(X(x),y,t,sz,c,bold);
-  s+=label(10,28,'Left square',21,ink,650)+label(15,28,'Common strip',21,dark,650)+label(20,28,'Right square',21,ink,650);
+  let s=box(X(8)-17,Y(42)-17,14*step+34,9*step+34,paper);
+  s+=box(X(13)-17,Y(42)-17,4*step+34,9*step+34,band);
+  const label=(x,y,t,sz=20,c=ink,bold=500)=>mid(X(x),y,t,sz,c,bold);
+  s+=label(10,28,'Left tile',21,ink,650)+label(15,28,'Common strip',21,ink,650)+label(20,28,'Right tile',21,ink,650);
   s+=seg(X(13)-17,44,X(17)+17,44,dark,2.3)+seg(X(13)-17,44,X(13)-17,53,dark,2.3)+seg(X(17)+17,44,X(17)+17,53,dark,2.3);
   for (let x=8;x<=22;x++) {
-    s+=label(x,465,x,19,[13,15,17].includes(x)?dark:shade,[13,15,17].includes(x)?700:400);
-    for (let y=33;y<=42;y++) s+=dot(X(x),Y(y),1.65,'#bacacb','none');
+    s+=label(x,465,x,19,ink,[13,15,17].includes(x)?700:400);
+    for (let y=33;y<=42;y++) s+=dot(X(x),Y(y),1.65,'#BFBFBF','none');
   }
-  for (let y=33;y<=42;y++) s+=mid(16,Y(y)+6,y,19,shade,400);
-  s+=box(X(10),Y(40),10*step,5*step,'none','#6d8588',2);
-  s+=seg(X(15),Y(40),X(15),Y(35),ink,3);
+  for (let y=33;y<=42;y++) s+=mid(16,Y(y)+6,y,19,ink,400);
+  s+=box(X(10),Y(40),10*step,5*step,'none',gray,2);
+  s+=seg(X(15),Y(40),X(15),Y(35),dark,3);
   const route=['16,35','18,35','18,37','17,38'];
   const remember=(k)=>stage!==0&&route.includes(k);
   const allowed=(n)=>!focus||n===focus;
@@ -380,7 +384,7 @@ function pairMap(tiles,stage=1,focus=0) {
     const a=id.get(k), b=id.get(l);
     const port=a&&a===b&&allowed(a);
     const useful=remember(k)&&remember(l)&&Math.abs(route.indexOf(k)-route.indexOf(l))===1;
-    const color=useful?rust:port?portInk[a-1]:'#b6c5c7';
+    const color=useful?blue:port?gray:'#B7B7B7';
     if(stage===0&&!port) continue;
     if (useful||port) s+=seg(X(p.x),Y(p.y),X(q.x),Y(q.y),paper,8);
     s+=seg(X(p.x),Y(p.y),X(q.x),Y(q.y),color,useful?5:port?4:2.35);
@@ -389,62 +393,62 @@ function pairMap(tiles,stage=1,focus=0) {
     const n=id.get(k);
     const pin=n&&anchor[n-1]===k;
     const light=!allowed(n)&&!remember(k);
-    const color=light?'#c0cccd':n?portInk[n-1]:remember(k)?rust:stage===0?'#c3ccce':'#536971';
-    if(stage===2 && p.mark) s+=dot(X(p.x),Y(p.y),14.5,'none',p.mark===1?teal:blue,3.5);
+    const color=light?'#C8C8C8':n?dark:remember(k)?blue:stage===0?'#C8C8C8':gray;
+    if(stage===2 && p.mark) s+=dot(X(p.x),Y(p.y),14.5,'none',p.mark===1?blue:dark,3.5,p.mark===2?'7 4':'');
     s+=dot(X(p.x),Y(p.y),pin?14:remember(k)||n?8:6.7,color,paper,2);
     if(pin) s+=mid(X(p.x),Y(p.y)+6.3,n,18,light?ink:paper,700);
   }
-  return panel(628,478,'Columns 8 to 22, rows 33 to 42. Ten primes in the green strip make three ports. '+(stage===0?'Only strip edges are shown.':'The right square joins ports 1 and 2 outside the strip.'),s);
+  return panel(628,478,'Columns 8 to 22, rows 33 to 42. Ten primes in the common strip make three ports. '+(stage===0?'Only strip edges are shown.':'The path from port 1 to port 2 leaves the strip in the right halo.'),s);
 }
 
 function letterMap(tiles) {
   const [a,b]=selectedPair(tiles);
   let t=svgText(22,36,'Port',23,ink,650)+mid(165,36,'Left',23,ink,650)+mid(297,36,'Right',23,ink,650);
-  t+=seg(18,54,341,54,ink,1.75);
+  t+=seg(18,54,341,54,dark,1.75);
   [0,1,2].forEach(k=>{
     const y=88+54*k;
-    if(k!==2) t+=box(260,y-21,74,42,hot,'none',0,6);
-    t+=dot(46,y,17,portInk[k],'none')+mid(46,y+7,k+1,21,paper,700);
+    if(k!==2) t+=box(260,y-21,74,42,band,'none',0,6);
+    t+=dot(46,y,17,dark,'none')+mid(46,y+7,k+1,21,paper,700);
     [a,b].forEach((tile,j)=>{
       const group=decode(tile.letter).lists[3-j][k];
-      t+=mid(j?297:165,y+9,group,28,j&&k!==2?rust:ink,700);
+      t+=mid(j?297:165,y+9,group,28,ink,700);
     });
   });
-  t+=seg(18,236,341,236,ink,1.75);
+  t+=seg(18,236,341,236,dark,1.75);
   t+=svgText(18,279,'Why the two 2s?',24,ink,650);
   t+=svgText(18,313,'Jump two units right,',22);
   t+=svgText(18,343,'two up and diagonally',22);
   t+=svgText(18,373,'back into the strip.',22);
-  t+=svgText(18,426,'(16,35)  →  (18,35)',23,rust,600);
-  t+=svgText(18,459,'→  (18,37)  →  (17,38)',23,rust,600);
+  t+=svgText(18,426,'(16,35)  →  (18,35)',23,ink,600);
+  t+=svgText(18,459,'→  (18,37)  →  (17,38)',23,ink,600);
   return panel(364,478,'Three ports. The neighbours report groups 2 3 5 and 2 2 3.',t);
 }
 function plate(tiles) {
-  return panel(1000,478,'The three ports and the two letters',pairMap(tiles)+letterMap(tiles).replace('<svg ','<svg x="636" y="0" '));
+  return panel(1000,478,'Three shared ports and two tile reports',pairMap(tiles)+letterMap(tiles).replace('<svg ','<svg x="636" y="0" '));
 }
 function sweepMap(tiles,s,R) {
-  // Show only addresses. Dots inside the farms have been discarded.
+  // Show only addresses. Dots inside the tiles have been discarded.
   const step=56;
   const X=i=>40+step*i,Y=j=>75+(9-j)*step;
-  let t=svgText(10,27,'Columns of squares',22,ink,650)+svgText(436,27,'r = 35, R = '+R,18,shade,500,'end');
-  for(let i=0;i<=6;i++) t+=mid(X(i)+28,61,i,18,i===s.i?dark:shade,i===s.i?700:500);
-  for(let j=4;j<=9;j++) t+=mid(18,Y(j)+34,j,18,shade);
+  let t=svgText(10,27,'Columns of squares',22,ink,650)+svgText(436,27,'r = 35, R = '+R,18,ink,500,'end');
+  for(let i=0;i<=6;i++) t+=mid(X(i)+28,61,i,18,ink,i===s.i?700:500);
+  for(let j=4;j<=9;j++) t+=mid(18,Y(j)+34,j,18,ink);
   for (const {i,j} of tiles) {
     const here=i===s.i, done=i<s.i;
-    t+=box(X(i)+1,Y(j)+1,54,54,here?dark:done?'#e5eeed':paper,here?'none':done?'#e5eeed':'#97abaf',1.3,2);
+    t+=box(X(i)+1,Y(j)+1,54,54,here?dark:done?band:paper,here?'none':done?band:gray,1.3,2);
     if (j===7&&(i===2||i===3))
       t+=mid(X(i)+28,Y(j)+35,i===2?'L':'R',20,here?paper:ink,700);
   }
-  t+=seg(X(s.i+1),Y(9),X(s.i+1),Y(4)+56,rust,3.5);
+  t+=seg(X(s.i+1),Y(9),X(s.i+1),Y(4)+56,blue,3.5);
   for (const [j,ids] of s.right) {
     for(const [k,id] of ids.entries()) {
       const y=Y(j)+56-(k+1)*56/(ids.length+1);
-      t+=dot(X(s.i+1),y,4.8,rust,paper,1.65);
+      t+=dot(X(s.i+1),y,4.8,blue,paper,1.65);
     }
   }
-  t+=box(40,442,16,16,'#e5eeed','#97abaf')+svgText(65,457,'Done',18);
+  t+=box(40,442,16,16,band,gray)+svgText(65,457,'Done',18);
   t+=box(152,442,16,16,dark)+svgText(177,457,'Just read',18);
-  t+=dot(305,450,6,rust)+svgText(318,457,'Right port',18);
+  t+=dot(305,450,6,blue)+svgText(318,457,'Right port',18);
   return panel(460,477,'Seven columns. Column '+s.i+' just read, with '+[...s.right.values()].flat().length+' right ports. Dots indicate list positions.',t);
 }
 
@@ -456,7 +460,7 @@ const pairOfRings=new Map([47,48].map(r=>{
   return [r,{tiles,states}];
 }));
 const markName=['Neither','Inner','Outer','Both'];
-const cell=(v,m=0)=>`<span class="tag c${m}">${v}</span>`;
+const cell=(v,m=0)=>`<span class="tag c${m}" title="${markName[m]}">${v}</span>`;
 const bits=n=>n.toString(2).padStart(8,'0');
 const hex=n=>n.toString(16).toUpperCase().padStart(2,'0');
 function table(head,rows) {
@@ -471,10 +475,10 @@ function dump(bytes,other) {
   return '<pre tabindex="0">'+lines.join('\n')+'</pre>';
 }
 function inspectLetters(pair,other) {
-  const cards=pair.map(({i,j,letter},idx)=>'<div><h3>'+(idx?'Right':'Left')+' square ('+i+', '+j+')</h3>'+
+  const cards=pair.map(({i,j,letter},idx)=>'<div><h3>'+(idx?'Right':'Left')+' tile ('+i+', '+j+')</h3>'+
     dump(letter,other[idx].letter)+'</div>');
   el('hex').innerHTML='<p>Offsets on the left are decimal, starting at zero. The first four bytes are list lengths. The lists themselves start at 4. The inner marks start at 196 and the outer marks at 212. Bit zero belongs to group one. Status is at 228. The last 27 bytes are padding.</p>'+
-    '<p>Underlined in red is the only byte in each letter that changes when we move the outer circle.</p>'+
+    '<p>We have underlined the only byte in each report that changes when we move the outer circle.</p>'+
     '<div class="records">'+cards.join('')+'</div>';
 }
 function choose(key,want) {
@@ -483,28 +487,28 @@ function choose(key,want) {
 function readPair(tiles) {
   const pair=selectedPair(tiles), [l,r]=pair.map(t=>decode(t.letter));
   const ports=pair[0].faces[3];
-  const show=(val,cls)=>'<strong style="color:'+cls+'">'+val+'</strong>';
+  const show=val=>'<strong>'+val+'</strong>';
   if(stage===0) {
     const block=ports[focus-1];
     const h=block?'Port '+focus+' has '+block.length+' primes.':'Three ways of meeting';
     const list=block?'They are '+block.map(p=>'('+p.x+', '+p.y+')').join(', ')+'.':
-      'For the moment you may land only in the green strip. How many groups do the ten primes form?';
-    const rows=ports.map((ps,k)=>[show(k+1,portInk[k]),ps.length,'('+ps[0].x+', '+ps[0].y+')']);
+      'For the moment you may land only in the common strip. How many groups do the ten primes form?';
+    const rows=ports.map((ps,k)=>[show(k+1),ps.length,'('+ps[0].x+', '+ps[0].y+')']);
     return '<h2>'+h+'</h2><p>'+list+'</p>'+table(['Port','Primes','First prime'],rows)+
-      '<p>Go up the strip. On the same row, go left to right. Give a group its number when you see it for the first time. Both farmers do this on their own.</p>';
+      '<p>Go up the strip. On the same row, go left to right. Give a group its number when you see it for the first time. Each tile does this independently.</p>';
   }
   if(stage===1) {
-    const rows=ports.map((ps,k)=>[show(k+1,portInk[k]),l.lists[3][k],cell(r.lists[2][k],k<2?3:0)]);
-    return '<h2>Why the two 2s?</h2><p>The right farmer has land outside the strip. Follow the red path through (18, 35) and (18, 37).</p>'+
-      table(['Port','Left farmer','Right farmer'],rows)+
-      '<p>The first two ports both lead to <b>his group 2</b>. He has just told us how to connect two groups on the left, without telling us where a single prime is.</p>';
+    const rows=ports.map((ps,k)=>[show(k+1),l.lists[3][k],'<span class="tag '+(k<2?'repeat':'')+'">'+r.lists[2][k]+'</span>']);
+    return '<h2>Why the two 2s?</h2><p>The path in the right halo can leave the strip. Follow the heavy line through (18, 35) and (18, 37).</p>'+
+      table(['Port','Left tile','Right tile'],rows)+
+      '<p>The first two ports both lead to <b>group 2 on the right</b>. We can now join two groups on the left without knowing the coordinates of a single prime.</p>';
   }
   const lists=faceNames.map((n,k)=>[n,...[l,r].map(b=>b.lists[k].map(g=>cell(g,b.mark(g))).join(''))]);
   lists.push(['Byte 212',...pair.map(t=>'<span class="bits">'+bits(t.letter[212])+'</span>')]);
-  return '<h2>One byte changes in each letter</h2>'+table(['Face','Left farmer','Right farmer'],lists)+
-    '<p>'+cell('Inner',1)+' '+cell('Outer',2)+' The rings mark individual primes. The letters give the mark to the entire group.</p>'+
-    (R===47?'<p>The left farmer sees (17, 42) in group 3. The right one sees it in group 2. He also sees (20, 41) in group 4. Hence the two masks, 4 and 2 + 8 = 10.</p>':
-      '<p>The outer band now starts at 46. Both primes fall short. Check the other bytes. In these two letters every single one has stayed put.</p>');
+  return '<h2>One byte changes in each report</h2>'+table(['Face','Left tile','Right tile'],lists)+
+    '<p>'+cell('Inner',1)+' '+cell('Outer',2)+' Solid rings mark primes in the inner band. Dashed rings mark primes in the outer band. The reports give the mark to the entire group.</p>'+
+    (R===47?'<p>On the left, (17, 42) belongs to group 3. On the right, it belongs to group 2 and (20, 41) belongs to group 4. Hence the two masks, 4 and 2 + 8 = 10.</p>':
+      '<p>The outer band now starts at 46. Both primes fall short. Check the other bytes. In these two reports every single one has stayed put.</p>');
 }
 function readColumn(states) {
   const s=states[col+1];
@@ -515,7 +519,7 @@ function readColumn(states) {
   const intro=`<p>${total} right ports. ${n} live ${n===1?'class':'classes'}. Number them afresh in order of first appearance from the bottom up.</p>`;
   const legend=[1,2,3,0].map(k=>cell(markName[k],k)).join(' ');
   const result='<p id="answer">'+msg+'</p>';
-  const extra=col===4?'<p class="callout">Switch rings. The numbers and colours here stay exactly the same. Look at the answer below them.</p>':
+  const extra=col===4?'<p class="callout">Switch rings. The numbers and marks here stay exactly the same. Look at the answer below them.</p>':
     col===6?'<p>The last right edge is empty in both runs. If I keep only the list, what answer can I give you?</p>':
     col===3&&R===47?'<p class="callout">Class 2 has both marks. Please remember that for one more column.</p>':'';
   return intro+table(['Row','Classes at the right edge'],rows)+'<div class="sub">'+legend+'</div>'+extra+result;
@@ -531,21 +535,21 @@ function pickLetters(run) {
     const m=decode(t.letter).mark(b.dataset.tile==='D'?1:2);
     b.querySelector('small').textContent=['No band','Inner band','Outer band','Both bands'][m];
   });
-  el('pile').textContent=(pile?'Close':'Open')+' the other '+others+' letters';
-  el('mailCount').textContent=count+' of '+n+' letters open';
+  el('pile').textContent=(pile?'Close':'Open')+' the other '+others+' reports';
+  el('mailCount').textContent=count+' of '+n+' reports open';
   const all=count===n;
   el('mailTitle').textContent=found?'Across.':all?'A moat.':'No crossing in hand.';
   const has=x=>opened.has(x);
   el('mailText').textContent=found ? (has('B')?
-    'B can get to the inner band. A can get to the outer one. Match the first entries on their common side. You can put every other letter away.':
+    'B can get to the inner band. A can get to the outer one. Match the first entries on their common side. You can put every other report away.':
     'D passes its inner mark to C through their second port. C passes it to A through their first port. A has the outer mark.') :
-    all?'This time we have read every letter. We may answer no.':
-    !count?'Open two letters. See if you can make that enough.':
-    R===48?'A has lost its outer mark. We have more letters to read before we may say no.':
+    all?'This time we have read every report. We may answer no.':
+    !count?'Open two reports. See if you can make that enough.':
+    R===48?'A has lost its outer mark. We have more reports to read before we may say no.':
     has('A')&&has('D')&&!has('C')?
-    'Both farmers see the very same prime. But I have thrown the coordinates away. Which pair of sides can I match?':
-    !has('A')&&count===n-1?'One letter to go. What could possibly be in it?':
-    'So far I cannot put the two marks together. I am still missing letters.';
+    'Both halos contain the same prime. Once we discard the coordinates, which pair of faces can we match?':
+    !has('A')&&count===n-1?'One report to go. What could possibly be in it?':
+    'So far I cannot put the two marks together. I am still missing reports.';
 }
 function render(){
   choose('step',stage); choose('port',focus); choose('radius',R);
@@ -556,8 +560,8 @@ function render(){
   el('work').hidden=stage===4;
   el('desk').hidden=stage!==4;
   if(stage===4) {
-    el('ask').textContent='How many letters do I really need?';
-    el('note').textContent='Open and close the four letters. Try getting across with two. Now close one of them and try every other letter.';
+    el('ask').textContent='How many reports do I really need?';
+    el('note').textContent='Open and close the four reports. Try getting across with two. Now close one of them and try every other report.';
     el('next').textContent='Back to the strip';
     pickLetters(pairOfRings.get(R));
     return;
@@ -565,7 +569,7 @@ function render(){
   el('work').classList.toggle('run',stage===3);
   const {tiles,states}=pairOfRings.get(R);
   const other=pairOfRings.get(R===47?48:47);
-  el('ask').textContent=['The two squares share columns 13 to 17.','Now let the impala leave the strip.', 'Move the outer circle by one unit.', tiles.length+' letters. The coordinates are gone.'][stage];
+  el('ask').textContent=['The two halos share columns 13 to 17.','Now allow the path to leave the strip.', 'Move the outer circle by one unit.', tiles.length+' reports. The coordinates are gone.'][stage];
   el('map').innerHTML=stage===3?sweepMap(tiles,states[col+1],R):pairMap(tiles,stage,focus);
   el('panel').innerHTML=stage===3?readColumn(states):readPair(tiles);
   if(stage===2)inspectLetters(selectedPair(tiles),selectedPair(other.tiles));
@@ -573,11 +577,11 @@ function render(){
   el('col').textContent='Column '+col;
   el('note').textContent=[
     'A port is one group connected entirely inside the shared strip. Can we get from port 1 to port 2?',
-    'The two numbers in a row need not agree. What matters is whose numbers we are comparing. Now ask which groups can get to a coloured band.',
-    'These two farmers have had their say. Other letters change too. Let us give all the letters to somebody who has never seen a prime.',
-    'The red dots are list entries. We no longer have their coordinates. Match entries by row and position, pass on the connections and remember if we have ever joined the two bands.'
+    'The two numbers in a row need not agree. What matters is whose numbers we are comparing. Now ask which groups can get to either band.',
+    'Other reports change too. Can we decide whether there is a crossing using only the reports?',
+    'The dots on the right edge are list entries. We no longer have their coordinates. Match entries by row and position, pass on the connections and remember if we have ever joined the two bands.'
   ][stage];
-  el('next').textContent=['Let us out →','Read the letters →','Join the letters →','Pick your letters →'][stage];
+  el('next').textContent=['Follow the detour →','Read the reports →','Join the reports →','Pick your reports →'][stage];
 }
 function go(k){
   stage=k;focus=0;

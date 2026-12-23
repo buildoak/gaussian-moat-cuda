@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="307" viewBox="0 0 990 307" role="img" aria-labelledby="title desc">
+<title id="title">Walk lengths with and without the port representative</title>
+<desc id="desc">Three walks from X to Y in a portion of the two halos. The drawn walk uses four jumps, a shortcut uses three, and visiting the representative R takes five. Add the same ten jumps before X and six after Y.</desc>
+<rect width="990" height="307" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="165" y="25" text-anchor="middle" fill="#111111" font-size="22" font-weight="600">The walk in the drawing</text>
+<rect x="99" y="41" width="192" height="211" fill="#E7EBEF"/>
+<path d="M195,41 L195,252" stroke="#CCCCCC" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/>
+<path d="M99,41 L99,252" stroke="#787878" stroke-width="1.5" fill="none"/>
+<circle cx="211" cy="210" r="4" fill="#C3C3C3" stroke="#787878" stroke-width="1"/>
+<circle cx="259" cy="194" r="4" fill="#C3C3C3" stroke="#787878" stroke-width="1"/>
+<path d="M67,98 L99,130" stroke="white" stroke-width="8" fill="none"/>
+<path d="M67,98 L99,130" stroke="#111111" stroke-width="4.5" fill="none"/>
+<path d="M99,130 L131,66" stroke="white" stroke-width="8" fill="none"/>
+<path d="M99,130 L131,66" stroke="#315978" stroke-width="4.5" fill="none"/>
+<path d="M131,66 L211,114" stroke="white" stroke-width="8" fill="none"/>
+<path d="M131,66 L211,114" stroke="#315978" stroke-width="4.5" fill="none"/>
+<path d="M211,114 L291,130" stroke="white" stroke-width="8" fill="none"/>
+<path d="M211,114 L291,130" stroke="#315978" stroke-width="4.5" fill="none"/>
+<circle cx="67" cy="98" r="6.6" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+<circle cx="99" cy="130" r="6" fill="white" stroke="#315978" stroke-width="2.5"/>
+<circle cx="131" cy="66" r="6" fill="white" stroke="#315978" stroke-width="2.5"/>
+<circle cx="211" cy="114" r="6" fill="white" stroke="#315978" stroke-width="2.5"/>
+<circle cx="291" cy="130" r="6.6" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+<circle cx="211" cy="210" r="10" fill="none" stroke="#787878" stroke-width="2.2"/>
+<path d="M190,125 L200,135" stroke="#1D1D1D" stroke-width="3" fill="none"/>
+<path d="M200,125 L190,135" stroke="#1D1D1D" stroke-width="3" fill="none"/>
+<text x="184" y="155" text-anchor="middle" fill="#111111" font-size="18" font-weight="600">M</text>
+<text x="51" y="104" text-anchor="end" fill="#111111" font-size="19" font-weight="700">X</text>
+<text x="305" y="136" text-anchor="start" fill="#111111" font-size="19" font-weight="700">Y</text>
+<text x="85" y="152" text-anchor="middle" fill="#111111" font-size="18" font-weight="600">A</text>
+<text x="211" y="243" text-anchor="middle" fill="#111111" font-size="19" font-weight="600">R</text>
+<text x="165" y="289" text-anchor="middle" fill="#111111" font-size="20" font-weight="600">Total   10 + 4 + 6 = 20 jumps</text>
+<text x="495" y="25" text-anchor="middle" fill="#111111" font-size="22" font-weight="600">Omit one landing</text>
+<path d="M330,0 L330,302" stroke="#CCCCCC" stroke-width="1.5" fill="none"/>
+<rect x="429" y="41" width="192" height="211" fill="#E7EBEF"/>
+<path d="M525,41 L525,252" stroke="#CCCCCC" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/>
+<path d="M429,41 L429,252" stroke="#787878" stroke-width="1.5" fill="none"/>
+<circle cx="429" cy="130" r="4" fill="#C3C3C3" stroke="#787878" stroke-width="1"/>
+<circle cx="541" cy="210" r="4" fill="#C3C3C3" stroke="#787878" stroke-width="1"/>
+<circle cx="589" cy="194" r="4" fill="#C3C3C3" stroke="#787878" stroke-width="1"/>
+<circle cx="429" cy="130" r="5" fill="white" stroke="#787878" stroke-width="1.8"/>
+<path d="M397,98 L461,66" stroke="white" stroke-width="8" fill="none"/>
+<path d="M397,98 L461,66" stroke="#1D1D1D" stroke-width="4.5" fill="none"/>
+<path d="M461,66 L541,114" stroke="white" stroke-width="8" fill="none"/>
+<path d="M461,66 L541,114" stroke="#1D1D1D" stroke-width="4.5" fill="none"/>
+<path d="M541,114 L621,130" stroke="white" stroke-width="8" fill="none"/>
+<path d="M541,114 L621,130" stroke="#1D1D1D" stroke-width="4.5" fill="none"/>
+<circle cx="397" cy="98" r="6.6" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+<circle cx="461" cy="66" r="6" fill="white" stroke="#1D1D1D" stroke-width="2.5"/>
+<circle cx="541" cy="114" r="6" fill="white" stroke="#1D1D1D" stroke-width="2.5"/>
+<circle cx="621" cy="130" r="6.6" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+<circle cx="541" cy="210" r="10" fill="none" stroke="#787878" stroke-width="2.2"/>
+<text x="381" y="104" text-anchor="end" fill="#111111" font-size="19" font-weight="700">X</text>
+<text x="635" y="136" text-anchor="start" fill="#111111" font-size="19" font-weight="700">Y</text>
+<text x="415" y="152" text-anchor="middle" fill="#111111" font-size="18" font-weight="600">A</text>
+<text x="541" y="243" text-anchor="middle" fill="#111111" font-size="19" font-weight="600">R</text>
+<text x="495" y="289" text-anchor="middle" fill="#111111" font-size="20" font-weight="600">Total   10 + 3 + 6 = 19 jumps</text>
+<text x="825" y="25" text-anchor="middle" fill="#111111" font-size="22" font-weight="600">Visit the representative</text>
+<path d="M660,0 L660,302" stroke="#CCCCCC" stroke-width="1.5" fill="none"/>
+<rect x="759" y="41" width="192" height="211" fill="#E7EBEF"/>
+<path d="M855,41 L855,252" stroke="#CCCCCC" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/>
+<path d="M759,41 L759,252" stroke="#787878" stroke-width="1.5" fill="none"/>
+<circle cx="759" cy="130" r="4" fill="#C3C3C3" stroke="#787878" stroke-width="1"/>
+<circle cx="759" cy="130" r="5" fill="white" stroke="#787878" stroke-width="1.8"/>
+<path d="M727,98 L791,66" stroke="white" stroke-width="8" fill="none"/>
+<path d="M727,98 L791,66" stroke="#315978" stroke-width="4.5" fill="none"/>
+<path d="M791,66 L871,114" stroke="white" stroke-width="8" fill="none"/>
+<path d="M791,66 L871,114" stroke="#315978" stroke-width="4.5" fill="none"/>
+<path d="M871,114 L871,210" stroke="white" stroke-width="8" fill="none"/>
+<path d="M871,114 L871,210" stroke="#315978" stroke-width="4.5" fill="none"/>
+<path d="M871,210 L919,194" stroke="white" stroke-width="8" fill="none"/>
+<path d="M871,210 L919,194" stroke="#315978" stroke-width="4.5" fill="none"/>
+<path d="M919,194 L951,130" stroke="white" stroke-width="8" fill="none"/>
+<path d="M919,194 L951,130" stroke="#315978" stroke-width="4.5" fill="none"/>
+<circle cx="727" cy="98" r="6.6" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+<circle cx="791" cy="66" r="6" fill="white" stroke="#315978" stroke-width="2.5"/>
+<circle cx="871" cy="114" r="6" fill="white" stroke="#315978" stroke-width="2.5"/>
+<circle cx="871" cy="210" r="6" fill="white" stroke="#315978" stroke-width="2.5"/>
+<circle cx="919" cy="194" r="6" fill="white" stroke="#315978" stroke-width="2.5"/>
+<circle cx="951" cy="130" r="6.6" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+<circle cx="871" cy="210" r="10" fill="none" stroke="#315978" stroke-width="2.2"/>
+<text x="711" y="104" text-anchor="end" fill="#111111" font-size="19" font-weight="700">X</text>
+<text x="965" y="136" text-anchor="start" fill="#111111" font-size="19" font-weight="700">Y</text>
+<text x="745" y="152" text-anchor="middle" fill="#111111" font-size="18" font-weight="600">A</text>
+<text x="871" y="243" text-anchor="middle" fill="#111111" font-size="19" font-weight="600">R</text>
+<text x="825" y="289" text-anchor="middle" fill="#111111" font-size="20" font-weight="600">Total   10 + 5 + 6 = 21 jumps</text>
+</g></svg>

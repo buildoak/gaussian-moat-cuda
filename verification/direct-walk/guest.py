@@ -1,4 +1,4 @@
-"""Which two primes gave the extra start away? Check the K=36 walk of §6.16."""
+"""Which two primes gave the extra start away? Check the short K=36 annulus."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from verify import (HERE, EVIDENCE, bound_bytes, check_external, check_one_more, check_path,
+from verify import (HERE, SUPPLEMENT, bound_bytes, check_external, check_one_more, check_path,
                     checksums, cutoff, norm, outer_threshold, point, require, unique)
 
 
@@ -73,8 +73,8 @@ def main():
           "in squared norm. Other walks remain possible.")
     if opt.match:
         name = "tip36.json"
-        value = checksums(EVIDENCE/"SHA256SUMS")[name]
-        job = json.loads(bound_bytes(EVIDENCE/name, value), object_pairs_hook=unique)
+        value = checksums(SUPPLEMENT/"SHA256SUMS")[name]
+        job = json.loads(bound_bytes(SUPPLEMENT/name, value), object_pairs_hook=unique)
         require(tuple(job["proposal"]) == TIP, "wrong proposal")
         print("Additional squared distance in the enlarged graph", match(job["record"], peak))
 

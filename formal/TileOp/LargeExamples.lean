@@ -1,8 +1,7 @@
 import TileOp.PrimeCertificate
-import TileOp.Boundary
 
 /-!
-# Exact arithmetic for the large examples
+# Lucas certificates for the two worked halos
 
 Each certificate gives the integer, a Lucas witness and the already certified
 prime factors of its predecessor, including multiplicities. The last
@@ -116,7 +115,6 @@ private def p787 := certify 787 2 [p2, p3, p131] rfl
 private def p821 := certify 821 2 [p2, p2, p5, p41] rfl
 private def p839 := certify 839 11 [p2, p419] rfl
 private def p853 := certify 853 2 [p2, p2, p3, p71] rfl
-private def p911 := certify 911 17 [p2, p5, p7, p13] rfl
 private def p937 := certify 937 5 [p2, p2, p2, p3, p3, p13] rfl
 private def p953 := certify 953 3 [p2, p2, p2, p7, p17] rfl
 private def p967 := certify 967 5 [p2, p3, p7, p23] rfl
@@ -146,7 +144,6 @@ private def p1669 := certify 1669 2 [p2, p2, p3, p139] rfl
 private def p1733 := certify 1733 2 [p2, p2, p433] rfl
 private def p1741 := certify 1741 2 [p2, p2, p3, p5, p29] rfl
 private def p1801 := certify 1801 11 [p2, p2, p2, p3, p3, p5, p5] rfl
-private def p1823 := certify 1823 5 [p2, p911] rfl
 private def p1867 := certify 1867 2 [p2, p3, p311] rfl
 private def p1889 := certify 1889 3 [p2, p2, p2, p2, p2, p59] rfl
 private def p1973 := certify 1973 2 [p2, p2, p17, p29] rfl
@@ -167,7 +164,6 @@ private def p2819 := certify 2819 2 [p2, p1409] rfl
 private def p2897 := certify 2897 3 [p2, p2, p2, p2, p181] rfl
 private def p2953 := certify 2953 13 [p2, p2, p2, p3, p3, p41] rfl
 private def p3011 := certify 3011 2 [p2, p5, p7, p43] rfl
-private def p3019 := certify 3019 2 [p2, p3, p503] rfl
 private def p3037 := certify 3037 2 [p2, p2, p3, p11, p23] rfl
 private def p3109 := certify 3109 6 [p2, p2, p3, p7, p37] rfl
 private def p3271 := certify 3271 3 [p2, p3, p5, p109] rfl
@@ -191,7 +187,6 @@ private def p5009 := certify 5009 3 [p2, p2, p2, p2, p313] rfl
 private def p5639 := certify 5639 7 [p2, p2819] rfl
 private def p5783 := certify 5783 7 [p2, p7, p7, p59] rfl
 private def p6079 := certify 6079 17 [p2, p3, p1013] rfl
-private def p6089 := certify 6089 3 [p2, p2, p2, p761] rfl
 private def p6263 := certify 6263 5 [p2, p31, p101] rfl
 private def p6607 := certify 6607 3 [p2, p3, p3, p367] rfl
 private def p6761 := certify 6761 3 [p2, p2, p2, p5, p13, p13] rfl
@@ -218,7 +213,6 @@ private def p10061 := certify 10061 3 [p2, p2, p5, p503] rfl
 private def p10093 := certify 10093 2 [p2, p2, p3, p29, p29] rfl
 private def p10457 := certify 10457 3 [p2, p2, p2, p1307] rfl
 private def p10601 := certify 10601 3 [p2, p2, p2, p5, p5, p53] rfl
-private def p10939 := certify 10939 3 [p2, p3, p1823] rfl
 private def p11279 := certify 11279 7 [p2, p5639] rfl
 private def p12437 := certify 12437 2 [p2, p2, p3109] rfl
 private def p12527 := certify 12527 5 [p2, p6263] rfl
@@ -244,7 +238,6 @@ private def p25471 := certify 25471 6 [p2, p3, p3, p5, p283] rfl
 private def p26681 := certify 26681 6 [p2, p2, p2, p5, p23, p29] rfl
 private def p29789 := certify 29789 2 [p2, p2, p11, p677] rfl
 private def p30403 := certify 30403 5 [p2, p3, p3, p3, p563] rfl
-private def p30713 := certify 30713 3 [p2, p2, p2, p11, p349] rfl
 private def p30809 := certify 30809 3 [p2, p2, p2, p3851] rfl
 private def p32371 := certify 32371 2 [p2, p3, p5, p13, p83] rfl
 private def p33013 := certify 33013 5 [p2, p2, p3, p3, p7, p131] rfl
@@ -430,7 +423,6 @@ private def p4419773 := certify 4419773 2 [p2, p2, p7, p23, p6863] rfl
 private def p4420613 := certify 4420613 2 [p2, p2, p7, p17, p37, p251] rfl
 private def p4421213 := certify 4421213 2 [p2, p2, p163, p6781] rfl
 private def p4716847 := certify 4716847 17 [p2, p3, p3, p3, p113, p773] rfl
-private def p5030593 := certify 5030593 10 [p2, p2, p2, p2, p2, p2, p3, p7, p19, p197] rfl
 private def p5068757 := certify 5068757 5 [p2, p2, p7, p7, p11, p2351] rfl
 private def p5282443 := certify 5282443 2 [p2, p3, p3, p3, p11, p8893] rfl
 private def p7590659 := certify 7590659 2 [p2, p41, p92569] rfl
@@ -440,7 +432,6 @@ private def p11967139 := certify 11967139 2 [p2, p3, p3, p67, p9923] rfl
 private def p13581457 := certify 13581457 5 [p2, p2, p2, p2, p3, p7, p83, p487] rfl
 private def p19431101 := certify 19431101 2 [p2, p2, p5, p5, p13, p14947] rfl
 private def p23422799 := certify 23422799 11 [p2, p7, p67, p24971] rfl
-private def p23852971 := certify 23852971 7 [p2, p3, p3, p5, p47, p5639] rfl
 private def p31694659 := certify 31694659 3 [p2, p3, p5282443] rfl
 private def p36359797 := certify 36359797 2 [p2, p2, p3, p11, p275453] rfl
 private def p46845599 := certify 46845599 11 [p2, p23422799] rfl
@@ -526,15 +517,8 @@ private def p1000077881921 := certify 1000077881921 3
 private def p1000079848093 := certify 1000079848093 2 [p2, p2, p3, p13, p761, p8424137] rfl
 private def p1000079857769 := certify 1000079857769 3 [p2, p2, p2, p125009982221] rfl
 private def p1000079906269 := certify 1000079906269 2 [p2, p2, p3, p4289, p19431101] rfl
-private def p74525561706157 := certify 74525561706157 2 [p2, p2, p3, p11, p3019, p6089, p30713] rfl
-private def p589977476476321 := certify 589977476476321 7
-    [p2, p2, p2, p2, p2, p3, p5, p227, p227, p23852971] rfl
-private def p4471533702369421 := certify 4471533702369421 2 [p2, p2, p3, p5, p74525561706157] rfl
-private def p34847200007756789 := certify 34847200007756789 2
-    [p2, p2, p29, p53, p103, p10939, p5030593] rfl
-private def p696944000155135781 := certify 696944000155135781 2 [p2, p2, p5, p34847200007756789] rfl
 
-/-- Norms in the order of Figure 11. -/
+/-- Norms in the order of Fifty.points. -/
 def haloPrimes : List Prime :=
   [p1000019750453, p1000019760049, p1000019895233, p1000023779297, p1000023904981,
    p1000025813021, p1000027856521, p1000029774553, p1000029842033, p1000029880769,
@@ -547,7 +531,7 @@ def haloPrimes : List Prime :=
    p1000071847813, p1000075742041, p1000075867309, p1000075886701, p1000075896409,
    p1000077756497, p1000077881921, p1000079848093, p1000079857769, p1000079906269]
 
-/-- Norms in the left halo of Figure 12. -/
+/-- Norms in the order of OneFourteen.points. -/
 def contactPrimes : List Prime :=
   [p4268981, p4269877, p4270957, p4272973, p4274989, p4277849, p4278649, p4279433,
    p4281337, p4283261, p4285861, p4286749, p4289617, p4289717, p4290337, p4290641,
@@ -564,146 +548,5 @@ def contactPrimes : List Prime :=
    p4395817, p4397893, p4406201, p4406477, p4406957, p4407401, p4407917, p4408301,
    p4410841, p4410961, p4411369, p4414601, p4414777, p4415357, p4415497, p4419773,
    p4420613, p4421213]
-
-/- Table 3 of Tinsman, DOI 10.20944/preprints202612.0779.v1.
-   For the displayed radius r in thousandths, the bounds r ± 1/2
-   on 1000√n give the two strict inequalities after squaring and
-   clearing denominators.
-   These facts concern the points themselves. They make no assertion
-   about a path from the origin or the largest reachable norm. -/
-
-theorem k34 : GPrime (24023000, 3587889) ∧
-    normSq (24023000, 3587889) = 589977476476321 ∧
-    ((2 * 24289451959 - 1 : Nat) ^ 2 < 4000000 * 589977476476321 ∧
-      4000000 * 589977476476321 < (2 * 24289451959 + 1 : Nat) ^ 2) :=
-  ⟨Or.inl ⟨by decide, by decide, p589977476476321.certified⟩, by decide, by decide⟩
-
-theorem k36 : GPrime (58086090, 33129139) ∧
-    normSq (58086090, 33129139) = 4471533702369421 ∧
-    ((2 * 66869527457 - 1 : Nat) ^ 2 < 4000000 * 4471533702369421 ∧
-      4000000 * 4471533702369421 < (2 * 66869527457 + 1 : Nat) ^ 2) :=
-  ⟨Or.inl ⟨by decide, by decide, p4471533702369421.certified⟩, by decide, by decide⟩
-
-theorem k40 : GPrime (825296609, 125815370) ∧
-    normSq (825296609, 125815370) = 696944000155135781 ∧
-    ((2 * 834831719663 - 1 : Nat) ^ 2 < 4000000 * 696944000155135781 ∧
-      4000000 * 696944000155135781 < (2 * 834831719663 + 1 : Nat) ^ 2) :=
-  ⟨Or.inl ⟨by decide, by decide, p696944000155135781.certified⟩, by decide, by decide⟩
-
-open Boundary
-
-/-- A one-step property in the full Gaussian lattice. -/
-def LocalMaximum (K : Int) (p : Point) : Prop :=
-  ∀ q, GPrime q → distSq p q ≤ K → normSq q ≤ normSq p
-
-/-- Displacements to strictly larger norms. The box with margin 6
-    contains every displacement under consideration, including at K = 40. -/
-def outwardMoves (K : Int) (p : Point) : List Point :=
-  (moves 6 K).filter fun v => decide (normSq p < normSq (move p v))
-
-theorem outward_nodup (K : Int) (p : Point) : (outwardMoves K p).Nodup :=
-  List.Pairwise.filter _ (moves_nodup _ _)
-
-theorem mem_outward {K : Int} (hk : K ≤ 40) (p v : Point) :
-    v ∈ outwardMoves K p ↔ normSq v ≤ K ∧ normSq p < normSq (move p v) := by
-  rw [outwardMoves, List.mem_filter, decide_eq_true_eq, mem_moves_iff (by omega)]
-
-/- Pair each outward displacement with a proper divisor of the new norm.
-   A missing or extra divisor fails the check. We also verify that the
-   destination is off both axes. -/
-private def composite (q : Point) (d : Nat) : Bool :=
-  let n := (normSq q).toNat
-  decide (q.1 ≠ 0 ∧ q.2 ≠ 0 ∧ 2 ≤ d ∧ d < n ∧ n % d = 0)
-
-private def checkMoves (p : Point) : List Point → List Nat → Bool
-  | [], [] => true
-  | v :: vs, d :: ds => composite (move p v) d && checkMoves p vs ds
-  | _, _ => false
-
-private theorem excludes {p v : Point} {vs : List Point} {ds : List Nat}
-    (h : checkMoves p vs ds = true) (hv : v ∈ vs) : ¬ GPrime (move p v) := by
-  induction vs generalizing ds with
-  | nil => contradiction
-  | cons w ws ih =>
-    cases ds with
-    | nil => contradiction
-    | cons d ds =>
-      rw [checkMoves, Bool.and_eq_true] at h
-      rcases List.mem_cons.mp hv with eq | tail
-      · subst w
-        obtain ⟨hx, hy, lo, hi, hd⟩ := of_decide_eq_true h.1
-        rintro (hp | hp | hp)
-        · rcases hp.2.2.2 d (Nat.dvd_of_mod_eq_zero hd) with he | he <;> omega
-        · exact hx hp.1
-        · exact hy hp.1
-      · exact ih h.2 tail
-
-private theorem local_of_divisors {K : Int} {p : Point} (hk : K ≤ 40) (ds : List Nat)
-    (ok : checkMoves p (outwardMoves K p) ds = true) : LocalMaximum K p := by
-  intro q hq hd
-  apply Int.le_of_not_gt
-  intro ho
-  let v : Point := (q.1 - p.1, q.2 - p.2)
-  have he : move p v = q := by apply Prod.ext <;> dsimp [move, v] <;> omega
-  have hv : v ∈ outwardMoves K p := by
-    rw [mem_outward hk, he]
-    rw [distSq_symm] at hd
-    exact ⟨hd, ho⟩
-  exact excludes ok hv (he.symm ▸ hq)
-
-theorem k34_local : (outwardMoves 34 (24023000, 3587889)).length = 54 ∧
-    LocalMaximum 34 (24023000, 3587889) :=
-  ⟨by decide +kernel, local_of_divisors (by decide)
-    [2, 13, 2, 173, 2, 29, 2, 3, 2, 5, 2, 202109, 2, 3, 2, 50789, 2, 13,
-     2, 137, 2, 5, 2, 5, 2, 29, 2, 5, 2, 5, 2, 409, 2, 13, 2, 8053,
-     2, 5, 4733, 2, 5, 2, 3, 2, 29, 2, 5, 29, 2, 17, 2, 5, 2, 13] rfl⟩
-
-theorem k36_local : (outwardMoves 36 (58086090, 33129139)).length = 56 ∧
-    LocalMaximum 36 (58086090, 33129139) :=
-  ⟨by decide +kernel, local_of_divisors (by decide)
-    [233, 2, 2, 5, 2, 41, 2, 3, 2, 41, 2, 5, 5, 2, 29, 2, 5, 2,
-     137, 2, 17, 2, 5, 2, 5, 2, 13, 2, 5, 2, 5, 2, 3, 2, 1021561, 2,
-     433, 2, 3, 233, 2, 5, 2, 29, 2, 53, 2, 5, 137, 2, 13, 2, 5, 2,
-     31, 1277] rfl⟩
-
-theorem k40_local : (outwardMoves 40 (825296609, 125815370)).length = 64 ∧
-    LocalMaximum 40 (825296609, 125815370) :=
-  ⟨by decide +kernel, local_of_divisors (by decide)
-    [2, 5, 2, 13, 2, 977, 2, 3, 2, 41, 2, 109, 2, 3, 2, 1429, 2, 5,
-     2, 569, 2, 17, 2, 5, 2, 17, 2, 5, 2, 1181329, 2, 41, 269, 2, 13, 2,
-     5, 2, 5, 2, 1786613, 2, 7, 5, 2, 3, 2, 89, 2, 109, 2, 3, 5, 2,
-     97, 2, 26645369, 2, 5, 135637, 2, 5, 2, 269441] rfl⟩
-
-theorem k4_local : (outwardMoves 4 (10, 9)).length = 6 ∧
-    LocalMaximum 4 (10, 9) :=
-  ⟨by decide +kernel, local_of_divisors (by decide)
-    [2, 13, 5, 2, 13, 3] rfl⟩
-
-private theorem advance {p : Point} (h : Reach (Edge GPrime 4) (1, 1) p ∧ GPrime p)
-    (q : Point) (c : Lucas.Prime)
-    (ok : q.1 ≠ 0 ∧ q.2 ≠ 0 ∧ (normSq q).toNat = c.value ∧ p ≠ q ∧ distSq p q ≤ 4) :
-    Reach (Edge GPrime 4) (1, 1) q ∧ GPrime q := by
-  obtain ⟨hx, hy, he, ne, hd⟩ := ok
-  have hq : GPrime q := .inl ⟨hx, hy, he.symm ▸ c.certified⟩
-  exact ⟨h.1.step ⟨h.2, hq, ne, hd⟩, hq⟩
-
-/-- The limitation is real even when a path to the proposed point is known.
-    At K = 4, one walk reaches 10 + 9i and cannot step farther out from
-    there. Another walk from the same seed reaches 12 + 7i, farther out. -/
-theorem local_not_global :
-    Reach (Edge GPrime 4) (1, 1) (10, 9) ∧ LocalMaximum 4 (10, 9) ∧
-    Reach (Edge GPrime 4) (1, 1) (12, 7) ∧ normSq (10, 9) < normSq (12, 7) := by
-  have h0 : Reach (Edge GPrime 4) (1, 1) (1, 1) ∧ GPrime (1, 1) :=
-    ⟨.refl, .inl ⟨by decide, by decide, p2.certified⟩⟩
-  have h1 := advance h0 (2, 1) p5 (by decide)
-  have h2 := advance h1 (3, 2) p13 (by decide)
-  have h3 := advance h2 (5, 2) p29 (by decide)
-  have h4 := advance h3 (5, 4) p41 (by decide)
-  have h5 := advance h4 (6, 5) p61 (by decide)
-  have h6 := advance h5 (8, 5) p89 (by decide)
-  have h7 := advance h6 (8, 7) p113 (by decide)
-  have h8 := advance h7 (10, 7) p149 (by decide)
-  exact ⟨(advance h8 (10, 9) p181 (by decide)).1, k4_local.2,
-    (advance h8 (12, 7) p193 (by decide)).1, by decide⟩
 
 end TileOp.LargeExamples

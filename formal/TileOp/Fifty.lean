@@ -1,7 +1,7 @@
 import TileOp.LargeExamples
 
 /-!
-# The worked halos in Figures 11 and 12
+# Two worked halos with side 24
 
 Each proper square has side 24 and halo margin 6. Its closed halo contains
 37 × 37 possible lattice sites. To verify a list we check both directions.
@@ -100,7 +100,7 @@ private theorem distinct_of_ordered {xs : List Point} (ordered : xs.Pairwise Row
 
 namespace Fifty
 
-/-- Figure 11. The proper square starts at (2400, 1000008).
+/-- The proper square starts at (2400, 1000008).
     Points are ordered first by row, then by column. -/
 def points : List Point :=
   [(2398, 1000007), (2400, 1000007), (2428, 1000007), (2404, 1000009), (2430, 1000009),
@@ -208,7 +208,7 @@ end Fifty
 
 namespace OneFourteen
 
-/-- Figure 12. The left proper square starts at (24, 2072).
+/-- The left proper square starts at (24, 2072).
     Points are ordered first by row, then by column. -/
 def points : List Point :=
   [(25, 2066), (39, 2066), (51, 2066), (22, 2067), (50, 2067), (35, 2068), (45, 2068),

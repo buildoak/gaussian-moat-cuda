@@ -10,13 +10,8 @@
 #include <vector>
 using Num = std::int64_t;
 using Bits = std::uint64_t;
-#ifdef LARGE_DISK
-constexpr Num limit = 7100000000LL, maxNorm = 589977769933764LL;
-constexpr int breakAt = 84000, sieveThrough = 24300000;
-#else
 constexpr Num limit = 400000000, maxNorm = 7999999999999LL;
 constexpr int breakAt = 20000, sieveThrough = 2900000;
-#endif
 static_assert(maxNorm < Num(breakAt) * breakAt * breakAt);
 static_assert(maxNorm / breakAt <= limit && maxNorm < Num(sieveThrough) * sieveThrough);
 constexpr int base = 5, wheel = 60060, tiny = 30000, levels = 42;

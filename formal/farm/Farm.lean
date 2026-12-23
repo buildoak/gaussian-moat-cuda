@@ -1,9 +1,11 @@
+import TileOp.Numbering
 import FarmLetter
 import EastLetter
 import FarmCorner
+import Bridge
 
 /-!
-# Read Figure 17 and Appendix A.5 with the two actual letters
+# Compare the two neighbouring reports at the shared face of T and U
 
 The indices of the prime records start at zero, as do the byte
 offsets. The text numbers ports starting with 1.
@@ -58,8 +60,8 @@ theorem sieve_survivor :
   have h := List.all_eq_true.mp test (d-2) (List.mem_range.mpr (by omega))
   simpa only [Nat.sub_add_cancel lo,decide_eq_true_eq] using h
 
-/-- The two bottom representatives tied at abscissa 133 in §A.5.
-    Order is broken by depth. 12 and 13 are zero-based slot indices. -/
+/-- The two bottom representatives tied at abscissa 133.
+    Order is broken by depth. Positions 13 and 14 have zero-based indices 12 and 13. -/
 theorem tie :
     rep .bottom 13 = 28 ∧ rep .bottom 14 = 97 ∧
     key .bottom (point 28) = (133,-4) ∧ key .bottom (point 97) = (133,4) ∧
@@ -135,8 +137,8 @@ theorem via_six :
         (by decide +kernel) (by decide +kernel)]
     decide +kernel
 
-/-- Neither farmer can do the whole job. Equal labels within each letter
-    and equal *positions* between letters give a path in the union. -/
+/-- Neither halo supplies the whole path. Equal labels within each report
+    and equal *positions* across reports give a path in the union. -/
 theorem combined :
     ¬ Reach (Edge inside 36) (west 5) (west 7) ∧
     ¬ Reach (Edge East.inside 36) (west 5) (west 7) ∧
@@ -154,5 +156,42 @@ theorem combined :
     apply a.trans
     rw [together (k := 6) (by decide) (by decide), together (k := 7) (by decide) (by decide)]
     exact onU.mono fun _ _ e => ⟨.inr e.1,.inr e.2.1,e.2.2⟩
+
+/-! Read only the sixteen ports on the common face. No other face can
+    receive a future edge in this exercise. Each report has two zero masks.
+    We reserve 0 and 1 for the terminals and shift each raw byte up by two. -/
+
+def neutral (bytes : List Nat) (offset : Nat) : List Nat :=
+  ((bytes.drop offset).take 16).map (· + 2)
+
+def entry (xs : List Nat) (i : Fin 18) : Nat := (0::1::xs)[i.val]?.getD 0
+
+def block (xs : List Nat) : Interface.Messages.Graph 16 :=
+  fun i j => entry xs i = entry xs j
+
+set_option maxHeartbeats 4000000
+
+/-- Compare all 18 by 18 pairs in each of the two reports. -/
+theorem five_bytes :
+    block (neutral wire 63) = block (Interface.Messages.recover 16 2 0x7fb9ed1d23) ∧
+    block (neutral East.wire 44) = block (Interface.Messages.recover 16 2 0x8b20bddc05) := by
+  rw [Interface.Messages.pair.2.2.1,Interface.Messages.pair.2.2.2]
+  have a : ∀ i j,
+      entry (neutral wire 63) i = entry (neutral wire 63) j ↔
+      entry Interface.Messages.west i = entry Interface.Messages.west j := by decide +kernel
+  have b : ∀ i j,
+      entry (neutral East.wire 44) i = entry (neutral East.wire 44) j ↔
+      entry Interface.Messages.east i = entry Interface.Messages.east j := by decide +kernel
+  exact ⟨funext (fun i => funext (fun j => propext (a i j))),
+    funext (fun i => funext (fun j => propext (b i j)))⟩
+
+theorem all_joins (w : Interface.Messages.Graph 16) :
+    let bit := fun xs => Interface.answer (block xs) w
+      (Interface.Messages.source 16) (Interface.Messages.sink 16)
+    (bit (neutral wire 63) ↔ bit (Interface.Messages.recover 16 2 0x7fb9ed1d23)) ∧
+    (bit (neutral East.wire 44) ↔ bit (Interface.Messages.recover 16 2 0x8b20bddc05)) := by
+  dsimp only
+  rw [five_bytes.1,five_bytes.2]
+  exact ⟨Iff.rfl,Iff.rfl⟩
 
 end TileOp.Farm

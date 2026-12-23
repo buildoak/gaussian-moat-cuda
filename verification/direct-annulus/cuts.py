@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Replay the 64 original receipts, optionally also by independent pairwise joins."""
+"""Replay a complete set of 64 receipts, optionally also by independent pairwise joins."""
 from __future__ import annotations
 
 import argparse
@@ -21,8 +21,6 @@ from receipts import header, verify_execution
 from records import (CASES, EVIDENCE, HERE, MAXIMUM, SHARED, build, checksums, compile_one,
                      digest, exact, parse, read_timing, require)
 
-CASE = CASES["k40"]
-ARCHIVE = "k40-cuts.tar.xz"
 MIB = 1024**2
 PROGRESS = re.compile(rb"slabs=\d+ next_x=\d+ sites=\d+ vertices=\d+ max_norm2=\d+ "
                       rb"elapsed_s=\d+\.\d{3} million_sites_s=\d+\.\d{3} "
@@ -154,7 +152,7 @@ def compare(cuts, manifest, merged):
     return top
 
 
-def describe(cuts, top):
+def describe(cuts, top, case):
     for key in ("contact_sites", "contact_groups"):
         print(key, sum(sum(c[key]) for c in cuts))
     for key in ("seam_edges", "seam_unions"):
@@ -163,41 +161,68 @@ def describe(cuts, top):
           sum(c["improved"] for c in cuts))
     print("Seams whose reached groups fall short of both adjacent piece maxima",
           sum(c["below_both"] for c in cuts))
-    gains = [(width(c["max_reached_at_seam"], CASE)-width(c["prior"], CASE), i)
+    gains = [(width(c["max_reached_at_seam"], case)-width(c["prior"], case), i)
              for i, c in enumerate(cuts) if c["improved"] and c["prior"]]
     if gains:
         gain, i = max(gains)
         a, b = cuts[i]["prior"], cuts[i]["max_reached_at_seam"]
         print(f"Largest increase in integer width at cut {i:03d}/{i+1:03d}",
-              gain, "from", a, width(a, CASE), "to", b, width(b, CASE))
+              gain, "from", a, width(a, case), "to", b, width(b, case))
     if top:
         i = next(i for i, c in enumerate(cuts) if c["max_reached_at_seam"] == top)
         print(f"Farthest point of a reached seam group at cut {i:03d}/{i+1:03d}",
-              top, "norm", norm(top), "width", width(top, CASE))
+              top, "norm", norm(top), "width", width(top, case))
 
 
 def run(opt, folder):
-    raw = read(opt.evidence/"k40.json", MIB)
-    index = read(opt.evidence/"k40.manifest.json", 2*MIB)
+    name, case = opt.case, CASES[opt.case]
+    archive = f"{name}-cuts.tar.xz"
+    # The K36 single-run manifests and results retain their original filenames.
+    # The repeat used different cuts. It must still produce the same result file.
+    public = opt.evidence.resolve() == EVIDENCE.resolve()
+    cuts_file = f"{name}.cuts.json"
+    filename = (cuts_file if case.k == 36 and (public or (opt.evidence/cuts_file).exists())
+                else f"{name}.manifest.json")
+    raw = read(opt.evidence/f"{name}.json", MIB)
+    index = read(opt.evidence/filename, 2*MIB)
     manifest = parse(index)
     require(manifest["mode"] == "chunks" and len(manifest["pieces"]) == 64, "need 64 receipts")
     geo = compile_one(HERE/"geometry.cpp", folder/"geometry")
-    verify_execution("k40", CASE, raw, manifest, geo)
-    path = opt.archive or opt.evidence/ARCHIVE
+    verify_execution(name, case, raw, manifest, geo)
+    path = opt.archive or opt.evidence/archive
     data = bundle(opt.pack, 64) if opt.pack else read(path, 64*MIB)
-    if opt.evidence.resolve() == EVIDENCE.resolve():
+    if public:
         hashes = checksums(EVIDENCE/"SHA256SUMS")
-        exact(digest(index), hashes["k40.manifest.json"], "manifest hash")
-        exact(digest(raw), hashes["k40.json"], "record hash")
+        exact(digest(index), hashes[filename], "manifest hash")
+        exact(digest(raw), hashes[f"{name}.json"], "record hash")
         if not opt.archive:
-            exact(digest(data), hashes[ARCHIVE], "archive hash")
-    receipts = unpack(data, CASE, manifest["pieces"])
-    print("PASS 64 receipts and logs", len(data), "bytes", digest(data), flush=True)
-    native(build(folder, 40), CASE, receipts, raw, folder)
+            exact(digest(data), hashes[archive], "archive hash")
+    receipts = unpack(data, case, manifest["pieces"])
+    print(f"PASS {name} · 64 receipts and logs", len(data), "bytes", digest(data), flush=True)
+    native(build(folder, case.k), case, receipts, raw, folder)
     print("PASS native merge", digest(raw), flush=True)
     if opt.python:
-        cuts = strips(CASE, manifest["pieces"], receipts, opt.verbose)
-        describe(cuts, compare(cuts, manifest, parse(raw)))
+        cuts = strips(case, manifest["pieces"], receipts, opt.verbose)
+        describe(cuts, compare(cuts, manifest, parse(raw)), case)
+        if public:
+            # These comparisons concern one cut at a time, and the sites
+            # of all the groups touching it. The global maximum can stay put.
+            counts = {
+                "high": (461967, 78784, 206925, 52875, 28, 61),
+                "lower": (964964, 158238, 430794, 107012, 26, 62),
+                "k40": (6809658, 1147330, 3319251, 797934, 26, 63),
+            }
+            sites, groups, edges, unions, grew, below = counts[name]
+            exact(sum(sum(c["contact_sites"]) for c in cuts), sites, "contact sites")
+            exact(sum(sum(c["contact_groups"]) for c in cuts), groups, "contact groups")
+            exact(sum(c["seam_edges"] for c in cuts), edges, "edges across cuts")
+            exact(sum(c["seam_unions"] for c in cuts), unions, "unions across cuts")
+            exact(sum(c["improved"] for c in cuts), grew, "joins extending reach")
+            exact(sum(c["below_both"] for c in cuts), below, "local maxima")
+            if name == "high":
+                exact(manifest["pieces"][61]["record"]["x_begin"], 53927534, "line in D.4.1")
+                exact(cuts[60]["prior"], [53927389, 59093356], "before joining pieces 60 and 61")
+                exact(cuts[60]["max_reached_at_seam"], [53927703, 59097070], "target in D.4.1")
         print("PASS 63 independent joins")
     if opt.pack:
         with path.open("xb") as out:
@@ -207,6 +232,7 @@ def run(opt, folder):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--case", choices=("high", "lower", "k40"), default="k40")
     p.add_argument("--evidence", type=Path, default=EVIDENCE, help="record and manifest directory")
     p.add_argument("--archive", type=Path, help="alternate input or, with --pack, new output file")
     p.add_argument("--pack", type=Path, help="make the archive from the original receipt directory")

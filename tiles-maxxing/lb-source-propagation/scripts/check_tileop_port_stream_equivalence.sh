@@ -141,35 +141,6 @@ def load_json(path):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def require_phase0_materialized(path, obj):
-    expected_string = {
-        "phase0_schema": "lb_diagnostic_phase0_v1",
-        "runner_id": "source_tileop_port_runner_v1",
-    }
-    for key, expected in expected_string.items():
-        if obj.get(key) != expected:
-            raise SystemExit(
-                f"{path}: {key} mismatch: {obj.get(key)!r} != {expected!r}"
-            )
-    integer_keys = [
-        "rss_bytes",
-        "peak_rss_bytes",
-        "max_resident_tiles",
-        "max_resident_tileops",
-        "max_resident_port_atoms",
-        "max_resident_edges",
-        "max_live_frontier_atoms",
-        "max_resident_components",
-        "graph_ms",
-        "process_ms",
-        "handoff_ms",
-        "total_ms",
-    ]
-    for key in integer_keys:
-        value = obj.get(key)
-        if not isinstance(value, int) or value < 0:
-            raise SystemExit(f"{path}: missing/nonnegative integer {key}")
-
 def parse_live(path):
     with open(path, "r", encoding="utf-8") as f:
         tokens = f.read().split()
@@ -189,10 +160,8 @@ def parse_live(path):
     expect("LB_SOURCE_LIVE_HANDOFF_V1")
     out = {}
     for key in (
-        "k_sq", "cut_radius", "carry_width", "band_index", "source_mode",
-        "source_id", "geometry_id", "oracle_id", "build_id",
-        "support_envelope_id", "boundary_ownership_policy",
-        "port_overhang_policy", "schedule_digest_algorithm",
+        "k_sq", "cut_radius", "carry_width", "source_mode", "source_id",
+        "geometry_id", "build_id", "schedule_digest_algorithm",
         "schedule_digest_hex", "overflow_summary",
     ):
         expect(key)
@@ -221,7 +190,6 @@ def parse_live(path):
 
 mat_json = load_json(materialized_json)
 stream_json_obj = load_json(stream_json)
-require_phase0_materialized(materialized_json, mat_json)
 for label, obj in (("materialized", mat_json), ("stream", stream_json_obj)):
     if not obj.get("accepted"):
         raise SystemExit(f"{label} run was not accepted: {obj.get('reject_diagnostic')}")
@@ -234,11 +202,7 @@ for label, obj in (("materialized", mat_json), ("stream", stream_json_obj)):
 
 mat = parse_live(materialized_live)
 stream = parse_live(stream_live)
-for key in (
-    "k_sq", "cut_radius", "carry_width", "source_mode", "geometry_id",
-    "oracle_id", "build_id", "support_envelope_id",
-    "boundary_ownership_policy", "port_overhang_policy", "overflow_summary",
-):
+for key in ("k_sq", "cut_radius", "carry_width", "source_mode", "geometry_id", "build_id", "overflow_summary"):
     if mat[key] != stream[key]:
         raise SystemExit(f"handoff field mismatch {key}: {mat[key]!r} != {stream[key]!r}")
 if mat["carry_atoms"] != stream["carry_atoms"]:

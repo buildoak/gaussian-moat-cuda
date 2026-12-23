@@ -9,7 +9,7 @@ from pathlib import Path
 import tempfile
 
 from last_metre import SCALE, floor_width, strict_interval
-from verify import (HERE, EVIDENCE, J, bound_bytes, check_external, check_one_more,
+from verify import (HERE, EVIDENCE, SUPPLEMENT, J, bound_bytes, check_external, check_one_more,
                     check_path, checksums, load_sweep, match_far40, match_sweep,
                     match_tip, norm, point, require, unique)
 
@@ -39,7 +39,7 @@ def endings(walk):
 
 
 def stage(jump, p):
-    """The little example in Twelve.lean."""
+    """The factor chain for jump 3,210."""
     require(jump == 3210 and p == (98289106, 849338855), "wrong position for 410041")
     n = norm(p)
     require(n == 731037238970990261 and n-1 == 4*5*3631*10066610286023 and
@@ -49,17 +49,18 @@ def stage(jump, p):
 
 def check_binding(walk, maxima):
     match_sweep("far40", walk, maxima["J"], load_sweep("far40"))
-    table = checksums(EVIDENCE/"SHA256SUMS")
+    table = checksums(SUPPLEMENT/"SHA256SUMS")
     key = "except-two.json"
-    report = json.loads(bound_bytes(EVIDENCE/key, table[key]), object_pairs_hook=unique)
-    require(report["schema"] == "two-ends-v1" and report["original_sha256"] == table["k40.json"]
+    report = json.loads(bound_bytes(SUPPLEMENT/key, table[key]), object_pairs_hook=unique)
+    original = checksums(EVIDENCE/"SHA256SUMS")["k40.json"]
+    require(report["schema"] == "two-ends-v1" and report["original_sha256"] == original
             and report["index"] == 10 and
             list(map(tuple, report["ignored"])) == [J, translate(TAILS["L"][-1])],
             "expected the second run of piece 10")
     row = report["record"]
     require(tuple(row["farthest"]) == translate(TAILS["H"][-1]) and
             row["max_inner_connected_norm_sq"] == maxima["H"], "wrong residual maximum")
-    print("Compared with the two records. Run except_two.py for the contact checks.")
+    print("Compared with the two records. See the supplement for the contact checks.")
 
 
 def main():

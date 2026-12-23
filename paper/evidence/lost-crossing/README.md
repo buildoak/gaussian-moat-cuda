@@ -1,4 +1,4 @@
-# Where did the crossing go?
+# How the sieve can remove every starting point
 
 Take a jump of length at most 6. Put the inner circle at 48 and the outer one at 450. There is a crossing in 75 jumps. Now apply the same small-prime sieve that lets us do the large searches quickly. Every single starting point disappears.
 
@@ -44,15 +44,15 @@ This exercise asks whether the two collars are connected. It makes no claim that
 
 ## Did the actual GPU get it wrong?
 
-I took the two commits on either side of the fix, built both and tried three annuli on the same RTX 4090. The independent CPU program finds a crossing in all three.
+We tested builds from either side of the fix on three annuli on the same RTX 4090. The independent CPU program finds a crossing in all three.
 
-| Inner to outer | Before the guard, `b44a789` | After the guard, `319801e` |
+| Inner to outer | Before the guard | After the guard |
 | --- | --- | --- |
 | 48 to 450 | `MOAT`. Tile (0,0) fails comparison. | Refused |
 | 99 to 478 | `SPANNING`. All four reports agree. | Refused |
 | 100 to 478 | `SPANNING`. All four reports agree. | `SPANNING`. All four reports agree. |
 
-The middle row is my favourite. We know the name of a prime that went missing. We can even point to it. Yet if you ask whether the four tiles give the right answers at their boundaries, they all do. See [the reports](observations.json). The guard checks the premise of the sieve before the run. Comparing a report with a correct one afterwards can miss a change inside the tile.
+We know the name of a prime that went missing. We can even point to it. Yet if you ask whether the four tiles give the right answers at their boundaries, they all do. See [the reports](observations.json). The guard checks the premise of the sieve before the run. Comparing a report with a correct one afterwards can miss a change inside the tile.
 
 To repeat the comparison with the saved reports, run these commands from the repository root.
 
@@ -61,5 +61,3 @@ cmake -S verification -B build/verify -DCMAKE_BUILD_TYPE=Release
 cmake --build build/verify --parallel 2 --target exact_global_uf tile_sample_check
 python3 -B paper/evidence/lost-crossing/gpu.py --checks build/verify
 ```
-
-For a fresh run on CUDA, build `campaign_main_cuda` with `K_SQ=36` in separate worktrees at the two commits. Use the [campaign build instructions](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/). Pass the two executable paths to the same command with `--before PATH --after PATH --out NEW.json`. The script expects both out-of-range calls to be refused by the second build. The GPU records alone cannot establish where a missing vertex was. The direct calculation above does that.

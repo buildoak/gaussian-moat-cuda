@@ -59,7 +59,7 @@ def geometry(points: list[Point]) -> None:
 
 
 def route(digest: str, size: int, width: int) -> list[Point]:
-    file = REPO / "paper/evidence/release/measurements" / (digest + ".path.gz")
+    file = REPO / "paper/evidence/supplement/measurements" / (digest + ".path.gz")
     raw = gzip.decompress(file.read_bytes())
     require(sha256(raw).hexdigest() == digest, "route differs from checked walk")
     obj = json.loads(raw)
@@ -246,7 +246,13 @@ def replay(rebuild: bool) -> None:
     require(all(contains(columns, p) for walk in (short, long, side) for p in walk), "point outside")
     print("PASS both recorded walks and the axis branch lie inside the cut.")
     print("PASS 91 jumps to the axis and 125,453 distinct sites after reflection.")
-    print("Primality of the two recorded walks is checked separately under formal/paths.")
+    sites = set(long).union(side)
+    require(short[:-30] == long[:len(short)-30] and not sites.intersection(short[-30:]),
+            "expected exactly thirty new sites on the shorter route")
+    sites.update(short)
+    require(len(sites | {(-x, y) for x, y in sites}) == 125513, "combined reflected count")
+    print("PASS adding the shorter walk gives 125,513 distinct sites after reflection.")
+    print("Check primality of both recorded walks with paper/evidence/supplement/verify.py --walks.")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Try dividing by five
+# Sieving by five
 
 [Open the experiment](index.html) in your browser. Each button tries one prime on the same 169 points. The little circle stays in the same place.
 
@@ -8,7 +8,7 @@ In column 42 we start with 42 times two, because two squared gives $-1$ modulo f
 
 For three, the sum of two squares can be divisible by three only if both coordinates are. Try columns 42 and 43.
 
-Finally try 409. I chose this little piece of land because on one attempt at [a very long walk](../../../verification/origin-walk/) I had trouble at $(45,1118)$. The norm survived the quick test. The residue sieve with the longer list would have caught it. [Lean checks the arithmetic](../../../formal/TileOp/FromOne.lean) in `rejected250` and `marked250`.
+Finally try 409. At $(45,1118)$ the norm is $1,251,949=409\cdot3061$. The test up to 250 misses that divisor.
 
 This illustration runs one divisor at a time. Every point in it lies off the axes and has norm greater than the trial divisors. [Here](../lost-crossing/) is what happens if we ignore the second condition.
 

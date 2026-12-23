@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Can the impala save a jump? · TileOp</title>
+<style>
+:root{--ink:#172f40;--muted:#445b68;--blue:#204e9c;--green:#006e61;--orange:#b13805;--rule:#c5d1d4;--warm:#fbf9f3;--haze:#e6f0f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--warm);color:var(--ink);font:18px/1.44 Georgia,'Times New Roman',serif}
+main,header,footer{max-width:1060px;width:93%;margin:auto}
+header{padding:23px 0 17px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+header,.tag,button,figcaption,.formula,.jump,summary{font:600 15px/1.35 system-ui,'Helvetica Neue',Arial,sans-serif}
+header,.tag{font-size:13px;color:var(--green);letter-spacing:.065em;text-transform:uppercase}
+header span:last-child{color:var(--muted)}
+h1,h2,p,figure{margin:0}
+h1{font-size:44px;line-height:1.1;margin:21px 0 9px;font-weight:500;letter-spacing:-.025em}
+h2{font-size:28px;font-weight:500;line-height:1.13;margin:11px 0 9px}
+.lead{font-size:20px;max-width:44em}
+article{display:grid;grid-template-columns:1.09fr 1fr;gap:4.6%;align-items:start;margin:22px 0 25px}
+figure{background:#fff;border:1px solid var(--rule)}
+svg{display:block;width:100%;height:auto}
+figcaption{padding:11px 14px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted);font-weight:500}
+button,input{cursor:pointer;accent-color:var(--green)}
+button{background:white;color:var(--ink);padding:9px 12px;border:1px solid #83969d;border-radius:4px;touch-action:manipulation;min-height:43px}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button:disabled{cursor:default;color:#73828a;border-color:var(--rule);background:transparent}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+button:not([disabled]):hover{box-shadow:0 0 0 2px #72b3aa}
+button:hover:not([aria-pressed=true]):not([disabled]){color:var(--green)}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.row button{flex:1;padding:8px 6px}
+#switch{border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:13px}
+#switch button{font-size:16px}
+#switch button[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+fieldset{margin:0;border:0;padding:0;min-width:0}
+#below{border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
+.formula{color:var(--green);margin-top:13px;font-size:21px;font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:8px;align-items:center;margin:10px 0}
+.steps button{font-size:21px;padding:4px;min-width:43px}
+.steps input{min-width:0;flex:1;margin:0 3px;width:100%;height:34px}
+.jump{color:var(--blue);line-height:1.43;font-variant-numeric:tabular-nums}
+#detail{font-size:17px;color:var(--muted);margin-top:6px}
+#reset{margin-top:12px}
+footer{padding-bottom:2em}
+footer p{max-width:50em;margin:9px 0}
+details{border-top:1px solid var(--rule);padding:12px 0 9px}
+summary{cursor:pointer;color:var(--green);padding:4px 0}
+code{font-size:.86em;overflow-wrap:anywhere}
+#status{font-size:15px;color:var(--muted);margin:16px 0 0}
+#status.alert{color:var(--orange);font-weight:bold}
+@media(max-width:760px){
+body{font-size:17px}header{font-size:11px;padding:15px 0 12px}h1{font-size:33px;margin-top:15px}.lead{font-size:17px}
+article{display:flex;gap:0;flex-direction:column;align-items:stretch;margin-top:16px}
+section{display:contents}#switch{order:1;padding-bottom:8px;margin-bottom:9px}#select{order:2;margin-bottom:9px}
+figure{order:3}#copy{order:4}#below{order:5}button,#switch button{font-size:14px}
+.row{gap:5px}h2{font-size:24px}.formula{font-size:19px}
+svg{max-height:46vh}
+}
+@media print{body{background:white}#switch,#select,.steps,#reset,details{display:none}article{grid-template-columns:1fr 1fr;gap:3%}}
+</style>
+</head>
+<body>
+<header><span>TileOp &nbsp; / &nbsp; The two farmers</span><span>§3.2.3 &nbsp;·&nbsp; §F.4</span></header>
+<main>
+<h1>Can the impala save a jump?</h1>
+<p class="lead">The first farmer connects ports five and six. The second connects six and seven. They agree on the prime <i>R</i> which identifies the sixth port. Must the impala ever land on it?</p>
+<noscript>Enable JavaScript to compare the walks. Figure 43 in §F.4 shows the three routes.</noscript>
+<article>
+<figure>
+<svg id="chart" role="img" viewBox="0 0 480 480" aria-label="The two paths and their common strip" xmlns="http://www.w3.org/2000/svg"></svg>
+<figcaption id="note">Each jump has length at most six.</figcaption>
+</figure>
+<section aria-label="Compare the walks and the proof">
+<div class="row" role="group" id="switch" aria-label="What to show">
+<button type="button" id="walk" aria-pressed="true">Try the walk</button>
+<button type="button" id="proof" aria-pressed="false">Prove the minimum</button>
+</div>
+<div id="select" class="row" role="group" aria-label="Choose a walk">
+<button type="button" id="one">Figure 17</button>
+<button type="button" id="two">Skip A</button>
+<button type="button" id="three">Visit R</button>
+</div>
+<div id="copy" aria-live="polite" aria-atomic="true">
+<h2 id="heading"></h2>
+<p id="why"></p>
+<p id="total" class="formula"></p>
+</div>
+<div id="below">
+<label class="tag" id="where" for="step">Follow one jump</label>
+<div class="steps">
+<button type="button" id="prev" aria-label="One step back">−</button>
+<input type="range" min="0" max="20" value="11" id="step">
+<button type="button" id="next" aria-label="One step forward">+</button>
+</div>
+<div aria-live="polite" aria-atomic="true"><p class="jump" id="stats"></p><p id="detail"></p></div>
+<button type="button" id="reset">Return to X</button>
+</div>
+</section>
+</article>
+</main>
+<footer>
+<details>
+<summary>Why can we omit A if the three green jumps were necessary?</summary>
+<p>Fix A and Y. They are twelve units apart. With two jumps of length at most six, the only possible landing is the midpoint M. In the original coordinates it is (20,000,000, 70,207,035). Both coordinates are divisible by five. It is no Gaussian prime.</p>
+<p>Now take one step back to X. We are free to enter the shared group at a different prime. From X we can get straight to the first green landing. Three jumps were necessary <em>between A and Y</em>. We need only the last two once we choose a different place to enter.</p>
+</details>
+<details>
+<summary>How can we know the impala has no shorter route elsewhere?</summary>
+<p>Let one impala start at five and another at seven. Allow each up to nine jumps, in any direction. On a walk of eighteen jumps or fewer they could meet. But among the 52 places the first can reach and the 45 the second can reach there is no common prime. One more jump joins the two lists. Try the same test separately from five to R and from R to seven.</p>
+<p>For each point from which a jump remains, we test all 112 possible nonzero displacements. The search has no fence, tile boundary or annular cutoff. The 97 primes and 2,609 excluded sites are enough for all three tests. The distance claims concern these particular representatives at <i>K</i> = 36.</p>
+</details>
+<details>
+<summary>Where are we in the actual calculation?</summary>
+<p>Add 20,000,000 and 70,206,976 to the two coordinates shown. The start is (−1, 38), the finish (3, 74) and R is (1, 54) in this drawing. We are using two adjacent tiles of side 256 near radius 73 million. The 256-byte letters establish the connection. To count the jumps we have gone back to the primes.</p>
+<p>The page checks the arithmetic in its own copy of the data. An independent calculation in <code>paper/evidence/bridge/check.py</code> uses the same small certificate. The Lean proof in <code>formal/farm/Bridge.lean</code> works from the two full surveys.</p>
+</details>
+<p id="status" role="status">Checking the landings…</p>
+</footer>
+<script>'use strict';
+// §F.4. Recover all possible landings from three starting points.
+// Coordinates in the drawing are small. Norms and powers use BigInt.
+const P=[-1,38], Q=[3,74], R=[1,54], X=[-8,61], A=[-6,59], Y=[6,59];
+const first=[P,[-5,40],[-11,40],[-15,42],[-19,44],[-19,48],[-23,52],[-22,57],[-18,59],[-13,62],X];
+const last=[Y,[7,64],[12,67],[12,71],[10,73],[7,76],Q];
+const middle=[[-4,63],[1,60]];
+const paths=[
+  [...first,A,...middle,...last],
+  [...first,...middle,...last],
+  [...first,...middle,R,[4,55],...last]
+];
+const key=p=>p.join(',');
+function norm([d,h]){
+  const a=20000000n+BigInt(d), b=70206976n+BigInt(h);
+  ensure(0n<a&&a<b,'Point outside the open octant');
+  return a*a+b*b;
+}
+const sq=([x,y],[u,v])=>(x-u)**2+(y-v)**2;
+function ensure(ok, why){if(!ok)throw new Error(why)}
+function power(a,k,n){
+  let z=1n;
+  while(k>0n){
+    if(k%2n)z=(z*a)%n;
+    a=(a*a)%n;
+    k/=2n;
+  }
+  return z;
+}
+function graph(source){
+  const primes=new Set(), sites=new Map(), absent=new Map();
+  for(const [value,base,factors] of source.lucas){
+    ensure([value,base,...factors].every(Number.isSafeInteger),'Nonintegral data');
+    const n=BigInt(value),a=BigInt(base),fs=factors.map(BigInt);
+    ensure(!primes.has(n),'Duplicate certificate');
+    ensure(fs.every(q=>primes.has(q))&&fs.reduce((p,q)=>p*q,1n)===n-1n,'Incomplete factorisation');
+    ensure(0n<a&&a<n&&power(a,n-1n,n)===1n,'Failed power test');
+    for(const q of fs)ensure(power(a,(n-1n)/q,n)!==1n,'Order is too small');
+    primes.add(n);
+  }
+  for(const p of source.primes){
+    ensure(p.length===2&&p.every(Number.isSafeInteger)&&primes.has(norm(p)),'Unproved prime');
+    ensure(!sites.has(key(p)),'Repeated prime');
+    sites.set(key(p),p);
+  }
+  for(const [x,y,d] of source.omitted){
+    const n=norm([x,y]), f=BigInt(d);
+    ensure([x,y,d].every(Number.isSafeInteger)&&f>1n&&f<n&&n%f===0n,'Bad divisor');
+    ensure(!absent.has(key([x,y])),'Repeated exclusion');
+    ensure(!sites.has(key([x,y])),'Inconsistent classification');
+    absent.set(key([x,y]),d);
+  }
+  ensure(sites.size===97&&absent.size===2609&&primes.size===578,'Incomplete inventory');
+  const used=new Set();
+  function ball(p,r){
+    const steps=new Map([[key(p),0]]);
+    for(const [v,j] of steps){
+      if(j===r)continue;
+      const [x,y]=sites.get(v);
+      for(let i=-6;i<=6;i++)for(let h=-6;h<=6;h++){
+        if(i*i+h*h>36)continue;
+        const k=key([x+i,y+h]);
+        used.add(k);
+        ensure(sites.has(k)||absent.has(k),'Missing neighbour');
+        if(!steps.has(k)&&sites.has(k))steps.set(k,j+1);
+      }
+    }
+    return steps;
+  }
+  for(const path of paths){
+    ensure(path.every(p=>sites.has(key(p)))&&path.slice(1).every((q,i)=>sq(path[i],q)<=36),'Bad route');
+    ensure(new Set(path.map(key)).size===path.length,'Repeated point');
+  }
+  const tables=[[P,9,Q,9],[P,9,R,3],[R,3,Q,4]].map(([p,r,q,s])=>{
+    const a=ball(p,r), b=ball(q,s);
+    for(const k of a.keys())ensure(!b.has(k),'A shorter walk may exist');
+    const edges=[];
+    for(const [v,j] of a)for(const [w,k] of b)
+      if(j===r&&k===s&&sq(sites.get(v),sites.get(w))<=36)edges.push([sites.get(v),sites.get(w)]);
+    ensure(edges.length,'No joining jump');
+    return {p,q,r,s,a,b,edges};
+  });
+  ensure(used.size===sites.size+absent.size,'Extra sites');
+  return {sites,absent,tables};
+}
+
+// The two drawings are made from the same lists as the distance calculation.
+function experiment(doc, source) {
+  const el = id => doc.getElementById(id);
+  const put = (id,text) => { el(id).textContent = text; };
+  const click = (id,fn) => el(id).addEventListener('click',fn);
+  const attr = (id,k,v) => el(id).setAttribute(k,String(v));
+  const ink='#172f40', grey='#7a929e', light='#c1cdd4', teal='#006e61', orange='#b13805', blue='#204e9c';
+  const choices=['one','two','three'], colours=[teal,orange,blue];
+  const words = i=>String(i).replace('-','−');
+  const coord = p=>'('+p.map(words).join(', ')+')';
+  const edgeName = ([p,q])=>coord(p)+' → '+coord(q);
+  const plural = (n,s) => n+' '+s+(n===1?'':'s');
+  const M=[0,59];
+  let chart;
+  try {
+    chart=graph(source);
+    ensure(chart.absent.get(key(M))===5,'Missing midpoint');
+    put('status','Checked here using integer arithmetic. 97 Gaussian primes, 2,609 excluded sites and 578 primality certificates, including those for smaller factors.');
+  } catch(err) {
+    put('status','The landing data failed verification. '+err.message+'.');
+    el('status').className='alert';
+    throw err;
+  }
+  const {sites,tables}=chart;
+  const labels = ['Figure 17','Skip A','Visit R'];
+  const pairs = ['5 to 7','5 to R','R to 7'];
+  const mark = p=>key(p)===key(P)?'5':key(p)===key(Q)?'7':'R';
+  let proving=false, which=0, at=11;
+
+  function board(x0,y0,scale) {
+    const x=p=>Math.round(100*(240+scale*(p[0]-x0)))/100;
+    const y=p=>Math.round(100*(240-scale*(p[1]-y0)))/100;
+    let body='';
+    const rect=(a,b,w,h,c)=>{body+='<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';};
+    const join=(a,b,c,w=2,dash='')=>{
+      body+='<path d="M'+x(a)+','+y(a)+' L'+x(b)+','+y(b)+'" fill="none" stroke="'+c+'" stroke-linecap="round" stroke-width="'+w+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+    };
+    const dot=(p,c,r=4,fill='white',w=2)=>{
+      body+='<circle cx="'+x(p)+'" cy="'+y(p)+'" r="'+r+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'"/>';
+    };
+    const label=(p,text,dx,dy,c=ink)=>{
+      body+='<circle cx="'+(x(p)+dx)+'" cy="'+(y(p)+dy-6)+'" r="9.5" fill="white"/>';
+      body+='<text x="'+(x(p)+dx)+'" y="'+(y(p)+dy)+'" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="'+c+'">'+text+'</text>';
+    };
+    function draw(alt) {
+      attr('chart','aria-label',alt);
+      el('chart').innerHTML=body;
+    }
+    return {x,y,rect,join,dot,label,draw};
+  }
+
+  function walkView() {
+    const path=paths[which], n=path.length-1, end=n-6;
+    const c=colours[which], b=board(-5.5,57,10.55);
+    const {x,rect,join,dot,label,draw}=b;
+    rect(x(A),0,x(Y)-x(A),480,'#e7f0f4');
+    for(const d of [-6,6])join([d,33],[d,81],light,1.2);
+    join([0,33],[0,81],'#99b5bf',1,'4 6');
+    join(A,Y,grey,1.5,'3 5');
+    const hue = i=>i>10&&i<=end?c:ink;
+    for(let i=1;i<=n;i++)join(path[i-1],path[i],hue(i),i>10&&i<=end?4.5:3);
+    for(const p of [R,A,[4,55]])if(!path.some(v=>key(v)===key(p)))dot(p,grey,3.4);
+    dot(R,which===2?blue:grey,8,'none',1.7);
+    for(const [i,p] of path.entries())dot(p,hue(i),i===0||i===n?6:4.1,i===0||i===n?ink:'white');
+    for(const d of [-1,1])join([-.36,59+d*.36],[.36,59-d*.36],orange,2.8);
+    if(at>0)join(path[at-1],path[at],orange,5.3);
+    dot(path[at],orange,9.5,'none',2.4);
+    dot(path[at],orange,4,orange);
+    label(P,'5',18,6);label(Q,'7',-19,5);label(R,'R',0,26,blue);
+    label(X,'X',-3,-12);label(A,'A',-3,24);
+    label(Y,'Y',19,6);label(M,'M',-4,23,orange);
+    draw(labels[which]+'. Ten jumps to X, '+(n-16)+' from X to Y and six more to port seven. Current landing '+coord(path[at])+'.');
+    put('note','Near radius 73 million. The farmers share the shaded strip. The orange ring follows the impala. The distance from A to Y is twelve.');
+    put('heading',['Where can we cut a jump?','A different first landing','What does a visit cost?'][which]);
+    put('why',[
+      'From X we go to A. With two jumps of at most six units we could then get to Y only by landing at the midpoint M. Both its original coordinates are divisible by five. Try leaving out A.',
+      'From X we can land straight at (−4, 63). We have changed where we enter the shared group. The two farmers can still call it port six.',
+      'From (1, 60) we can jump down six units to R. We now need two jumps to reach Y. We have added two jumps to the shortest possible walk.'
+    ][which]);
+    put('total','10 + '+(n-16)+' + 6 = '+n+' jumps');
+    put('where',at?'Jump '+at+' of '+n:'At the start');
+    put('stats',at?edgeName([path[at-1],path[at]]):'Start at '+coord(P));
+    const p=path[at], a=path[Math.max(at-1,0)];
+    const dx=Math.abs(p[0]-a[0]),dy=Math.abs(p[1]-a[1]);
+    const hint=at===10?' We are at X. Try the next jump.':at===end?' The last six jumps are the same in all three walks.':
+      key(p)===key(R)?' This is the representative.':at===n?' We have reached the representative of port seven.':'';
+    put('detail',at?'Squared length '+dx+'² + '+dy+'² = '+sq(a,p)+' ≤ 36.'+hint:
+      'The representatives of ports five and seven are the same in all three walks.');
+    put('reset',at===10?'Finish the walk':'Return to X');
+    return n;
+  }
+
+  function proofView() {
+    const {p,q,r,s,a,b,edges}=tables[which];
+    const t=Math.max(r,s), left=Math.min(r,at), right=Math.min(s,at);
+    const leftPoints=[],rightPoints=[];
+    for(const [k,n] of a)if(n<=left)leftPoints.push(sites.get(k));
+    for(const [k,n] of b)if(n<=right)rightPoints.push(sites.get(k));
+    const g=board(-3.5,46.5,5.9);
+    const {x,y,rect,join,dot,label,draw}=g;
+    function show(v,c,shape) {
+      for(const [i,u] of v.entries())for(const w of v.slice(i+1))if(sq(u,w)<=36)join(u,w,light,1.3);
+      for(const u of v) {
+        if(shape==='circle')dot(u,c,3.7,c,0);
+        else rect(x(u)-3.5,y(u)-3.5,7,7,c);
+      }
+    }
+    show(leftPoints,teal,'circle');show(rightPoints,blue,'square');
+    if(at===t+1){
+      for(const [u,v] of edges)join(u,v,orange,3.4);
+      const marked=new Map(edges.flat().map(u=>[key(u),u]));
+      for(const u of marked.values())dot(u,orange,4,orange,0);
+    }
+    for(const [u,c] of [[p,teal],[q,blue]]){
+      dot(u,c,8,'none',2);
+      label(u,mark(u),u===P?-10:-20,u===P?24:6,c);
+    }
+    const summary=leftPoints.length+' from '+mark(p)+'  ·  '+rightPoints.length+' from '+mark(q)+'  ·  0 in common';
+    draw('The two searches. '+summary+'. '+(at===t+1?plural(edges.length,'connecting jump')+'.':''));
+    put('note','Green dots start at '+mark(p)+'. Blue squares start at '+mark(q)+'. Each ring marks a starting prime. All possible landings are included at each step.');
+    put('heading',['Could eighteen jumps suffice?','How far is the detour?','And how far from R to seven?'][which]);
+    put('why','Give one impala '+plural(r,'jump')+' from '+mark(p)+' and the other '+plural(s,'jump')+' from '+mark(q)+'. If we could do it in '+(r+s)+' jumps or fewer, they could meet. Their lists have no common prime.');
+    put('total',r+' + '+s+' + 1 = '+(r+s+1)+' jumps');
+    put('where',at===t+1?'Join the two searches':'Allow up to '+plural(left,'jump')+' and '+plural(right,'jump'));
+    put('stats',summary);
+    put('detail',at===t+1
+      ?'In orange we see '+plural(edges.length,'possible joining jump')+'. For example, '+edgeName(edges[0])+' has squared length '+sq(...edges[0])+'.'
+      :at===t?'The lists are disjoint. Allow just one further jump to get from one list to the other.'
+      :'Each step adds every prime within six units of a prime already reached. Both starting points count.');
+    put('reset',at===t+1?'Start both searches':'Show the joining jumps');
+    return t+1;
+  }
+
+  function render(){
+    attr('walk','aria-pressed',!proving);
+    attr('proof','aria-pressed',proving);
+    attr('select','aria-label',proving?'Choose two starting primes':'Choose a walk');
+    for(const [i,id] of choices.entries()){
+      put(id,(proving?pairs:labels)[i]);
+      attr(id,'aria-pressed',i===which);
+    }
+    const limit=proving?proofView():walkView();
+    el('step').max=String(limit);
+    el('step').value=String(at);
+    attr('step','aria-valuetext',el('where').textContent);
+    el('prev').disabled=at===0;
+    el('next').disabled=at===limit;
+  }
+
+  function select(proof,choice) {
+    which=choice; proving=proof;
+    const entry=tables[which];
+    at=proving?Math.max(entry.r,entry.s):[11,11,13][which];
+    render();
+  }
+  function adjust(position) {
+    const n=Math.round(position);
+    if(Number.isFinite(n))at=Math.max(0,Math.min(n,Number(el('step').max)));
+    render();
+  }
+  click('walk',()=>select(false,0));
+  click('proof',()=>select(true,0));
+  for(const [i,id] of choices.entries())click(id,()=>select(proving,i));
+  click('prev',()=>adjust(at-1));
+  click('next',()=>adjust(at+1));
+  click('reset',()=>{
+    const end=Number(el('step').max);
+    adjust(proving?(at===end?0:end):(at===10?end:10));
+  });
+  el('step').addEventListener('input',()=>adjust(el('step').value));
+  render();
+  return ()=>({proving,which,at});
+}
+
+experiment(document,{"primes":[[-32,21],[-30,21],[-30,23],[-30,47],[-28,21],[-27,24],[-26,25],[-26,49],[-25,26],[-25,28],[-25,38],[-24,33],[-24,43],[-24,59],[-24,65],[-23,22],[-23,34],[-23,52],[-22,11],[-22,17],[-22,57],[-21,38],[-19,24],[-19,44],[-19,48],[-18,37],[-18,59],[-17,34],[-16,23],[-16,35],[-15,42],[-14,25],[-13,62],[-13,64],[-12,29],[-12,39],[-11,34],[-11,40],[-10,37],[-10,43],[-10,67],[-9,38],[-8,61],[-7,64],[-6,43],[-6,59],[-5,40],[-5,70],[-5,76],[-4,63],[-3,66],[-2,39],[-1,38],[1,54],[1,60],[2,67],[3,62],[3,66],[3,74],[4,55],[4,63],[5,38],[5,68],[6,59],[7,64],[7,76],[8,29],[8,31],[8,37],[9,60],[9,64],[10,31],[10,33],[10,73],[10,81],[11,40],[11,74],[12,59],[12,67],[12,71],[12,81],[13,34],[13,72],[13,82],[14,59],[14,63],[14,75],[17,62],[17,74],[18,61],[20,63],[20,77],[21,64],[21,70],[23,66],[24,63],[25,72]],"omitted":[[-36,47,5],[-35,44,3],[-35,45,2],[-35,46,149],[-35,47,2],[-35,48,593],[-35,49,2],[-35,50,3],[-34,21,5],[-34,43,17],[-34,44,2],[-34,45,257],[-34,46,2],[-34,47,5],[-34,48,2],[-34,49,7],[-34,50,2],[-34,51,5],[-33,18,5],[-33,19,2],[-33,20,5],[-33,21,2],[-33,22,17],[-33,23,2],[-33,24,61],[-33,42,17],[-33,43,2],[-33,44,13],[-33,45,2],[-33,46,109],[-33,47,2],[-33,48,5],[-33,49,2],[-33,50,5],[-33,51,2],[-33,52,137],[-32,17,3],[-32,18,2],[-32,19,281],[-32,20,2],[-32,22,2],[-32,23,3],[-32,24,2],[-32,25,5],[-32,26,2],[-32,27,419317],[-32,42,2],[-32,43,5],[-32,44,2],[-32,45,5],[-32,46,2],[-32,47,3],[-32,48,2],[-32,49,13],[-32,50,2],[-32,51,97],[-32,52,2],[-31,16,5],[-31,17,2],[-31,18,11],[-31,19,2],[-31,20,11486933],[-31,21,2],[-31,22,5],[-31,23,2],[-31,24,3388849],[-31,25,2],[-31,26,5],[-31,27,2],[-31,28,13],[-31,38,101],[-31,42,5],[-31,43,2],[-31,44,36069797],[-31,45,2],[-31,46,5],[-31,47,2],[-31,48,17],[-31,49,2],[-31,50,17],[-31,51,2],[-31,52,5],[-30,16,2],[-30,17,41],[-30,18,2],[-30,19,5],[-30,20,2],[-30,22,2],[-30,24,2],[-30,25,20021],[-30,26,2],[-30,27,17],[-30,28,2],[-30,29,5],[-30,30,2],[-30,31,73],[-30,33,13],[-30,35,2853737],[-30,36,2],[-30,37,17],[-30,38,2],[-30,39,5],[-30,40,2],[-30,41,1069],[-30,42,2],[-30,43,41],[-30,44,2],[-30,45,11821],[-30,46,2],[-30,48,2],[-30,49,5],[-30,50,2],[-30,51,617],[-30,52,2],[-30,53,89],[-30,59,5],[-29,16,5],[-29,17,2],[-29,18,5689],[-29,19,2],[-29,20,3],[-29,21,2],[-29,22,5],[-29,23,2],[-29,24,13],[-29,25,2],[-29,26,3],[-29,27,2],[-29,28,101],[-29,29,2],[-29,30,1606981],[-29,31,2],[-29,32,3],[-29,33,2],[-29,34,4969],[-29,35,2],[-29,36,5],[-29,37,2],[-29,38,3],[-29,39,2],[-29,40,17],[-29,41,2],[-29,42,5],[-29,43,2],[-29,44,3],[-29,45,2],[-29,46,5],[-29,47,2],[-29,48,1249],[-29,49,2],[-29,50,3],[-29,51,2],[-29,52,5],[-29,53,2],[-29,54,29],[-29,56,3],[-29,57,2],[-29,58,17],[-29,59,2],[-29,60,37],[-29,61,2],[-29,62,3],[-28,15,5],[-28,16,2],[-28,17,13],[-28,18,2],[-28,19,13],[-28,20,2],[-28,22,2],[-28,23,5],[-28,24,2],[-28,25,5],[-28,26,2],[-28,27,1697],[-28,28,2],[-28,29,653],[-28,30,2],[-28,31,277],[-28,32,2],[-28,33,5],[-28,34,2],[-28,35,5],[-28,36,2],[-28,37,29],[-28,38,2],[-28,39,61],[-28,40,2],[-28,41,23],[-28,42,2],[-28,43,5],[-28,44,2],[-28,45,5],[-28,46,2],[-28,47,2749],[-28,48,2],[-28,49,64717],[-28,50,2],[-28,51,173],[-28,52,2],[-28,53,5],[-28,54,2],[-28,55,5],[-28,56,2],[-28,57,56053],[-28,58,2],[-28,59,397],[-28,60,2],[-28,61,41],[-28,62,2],[-28,63,5],[-27,14,7],[-27,15,2],[-27,16,2767241],[-27,17,2],[-27,18,5],[-27,19,2],[-27,20,5],[-27,21,2],[-27,22,13],[-27,23,2],[-27,25,2],[-27,26,29],[-27,27,2],[-27,28,5],[-27,29,2],[-27,30,5],[-27,31,2],[-27,32,17],[-27,33,2],[-27,34,53],[-27,35,2],[-27,36,3553877],[-27,37,2],[-27,38,5],[-27,39,2],[-27,40,5],[-27,41,2],[-27,42,7],[-27,43,2],[-27,44,349],[-27,45,2],[-27,46,48324917],[-27,47,2],[-27,48,5],[-27,49,2],[-27,50,5],[-27,51,2],[-27,52,577],[-27,53,2],[-27,54,1013],[-27,55,2],[-27,56,7],[-27,57,2],[-27,58,5],[-27,59,2],[-27,60,5],[-27,61,2],[-27,62,89],[-27,63,2],[-27,64,317],[-26,13,2584229],[-26,14,2],[-26,15,113],[-26,16,2],[-26,17,3],[-26,18,2],[-26,19,17],[-26,20,2],[-26,21,5],[-26,22,2],[-26,23,3],[-26,24,2],[-26,26,2],[-26,27,5],[-26,28,2],[-26,29,3],[-26,30,2],[-26,31,5],[-26,32,2],[-26,33,109],[-26,34,2],[-26,35,3],[-26,36,2],[-26,37,5],[-26,38,2],[-26,39,241],[-26,40,2],[-26,41,3],[-26,42,2],[-26,43,29],[-26,44,2],[-26,45,17],[-26,46,2],[-26,47,3],[-26,48,2],[-26,50,2],[-26,51,5],[-26,52,2],[-26,53,3],[-26,54,2],[-26,55,121357],[-26,56,2],[-26,57,5],[-26,58,2],[-26,59,3],[-26,60,2],[-26,61,5],[-26,62,2],[-26,63,41],[-26,64,2],[-25,12,6733],[-25,13,2],[-25,14,5],[-25,15,2],[-25,16,241],[-25,17,2],[-25,18,233],[-25,19,2],[-25,20,153841],[-25,21,2],[-25,22,20549],[-25,23,2],[-25,24,5],[-25,25,2],[-25,27,2],[-25,29,2],[-25,30,13],[-25,31,2],[-25,32,13],[-25,33,2],[-25,34,5],[-25,35,2],[-25,36,37],[-25,37,2],[-25,39,2],[-25,40,17],[-25,41,2],[-25,42,73],[-25,43,2],[-25,44,5],[-25,45,2],[-25,46,73],[-25,47,2],[-25,48,181],[-25,49,2],[-25,50,37],[-25,51,2],[-25,52,157],[-25,53,2],[-25,54,5],[-25,55,2],[-25,56,13],[-25,57,2],[-25,58,13],[-25,59,2],[-25,60,29],[-25,61,2],[-25,62,71329],[-25,63,2],[-25,64,5],[-24,12,2],[-24,13,421],[-24,14,2],[-24,15,41],[-24,16,2],[-24,17,5],[-24,18,2],[-24,19,29],[-24,20,2],[-24,21,5],[-24,22,2],[-24,23,2713],[-24,24,2],[-24,25,13],[-24,26,2],[-24,27,5],[-24,28,2],[-24,29,113],[-24,30,2],[-24,31,5],[-24,32,2],[-24,34,2],[-24,35,292849],[-24,36,2],[-24,37,5],[-24,38,2],[-24,39,657589],[-24,40,2],[-24,41,5],[-24,42,2],[-24,44,2],[-24,45,41],[-24,46,2],[-24,47,5],[-24,48,2],[-24,49,2861],[-24,50,2],[-24,51,5],[-24,52,2],[-24,53,2713],[-24,54,2],[-24,55,673],[-24,56,2],[-24,57,5],[-24,58,2],[-24,60,2],[-24,61,5],[-24,62,2],[-24,63,13],[-24,64,2],[-23,12,61],[-23,13,2],[-23,14,3],[-23,15,2],[-23,16,13],[-23,17,2],[-23,18,5],[-23,19,2],[-23,20,3],[-23,21,2],[-23,23,2],[-23,24,37],[-23,25,2],[-23,26,3],[-23,27,2],[-23,28,5],[-23,29,2],[-23,30,5],[-23,31,2],[-23,32,3],[-23,33,2],[-23,35,2],[-23,36,29],[-23,37,2],[-23,38,3],[-23,39,2],[-23,40,5],[-23,41,2],[-23,42,13],[-23,43,2],[-23,44,3],[-23,45,2],[-23,46,13],[-23,47,2],[-23,48,5],[-23,49,2],[-23,50,3],[-23,51,2],[-23,53,2],[-23,54,277],[-23,55,2],[-23,56,3],[-23,57,2],[-23,58,5],[-23,59,2],[-23,60,5],[-23,61,2],[-23,62,3],[-23,63,2],[-23,64,277],[-22,12,2],[-22,13,5],[-22,14,2],[-22,15,5],[-22,16,2],[-22,18,2],[-22,19,233],[-22,20,2],[-22,21,13],[-22,22,2],[-22,23,5],[-22,24,2],[-22,25,5],[-22,26,2],[-22,27,41],[-22,28,2],[-22,29,17],[-22,30,2],[-22,31,37],[-22,32,2],[-22,33,5],[-22,34,2],[-22,35,5],[-22,36,2],[-22,37,5653],[-22,38,2],[-22,39,9837809],[-22,40,2],[-22,41,13],[-22,42,2],[-22,43,5],[-22,44,2],[-22,45,5],[-22,46,2],[-22,47,13],[-22,48,2],[-22,49,401],[-22,50,2],[-22,51,29],[-22,52,2],[-22,53,5],[-22,54,2],[-22,55,5],[-22,56,2],[-22,58,2],[-22,59,101],[-22,60,2],[-22,61,2309],[-22,62,2],[-22,63,5],[-22,64,2],[-21,12,5],[-21,13,2],[-21,14,89],[-21,15,2],[-21,16,5],[-21,17,2],[-21,18,41],[-21,19,2],[-21,20,12084929],[-21,21,2],[-21,22,5],[-21,23,2],[-21,24,7537],[-21,25,2],[-21,26,5],[-21,27,2],[-21,28,4799393],[-21,29,2],[-21,30,733],[-21,31,2],[-21,32,5],[-21,33,2],[-21,34,29],[-21,35,2],[-21,36,5],[-21,37,2],[-21,39,2],[-21,40,281],[-21,41,2],[-21,42,5],[-21,43,2],[-21,44,97],[-21,45,2],[-21,46,5],[-21,47,2],[-21,48,53],[-21,49,2],[-21,50,6361],[-21,51,2],[-21,52,5],[-21,53,2],[-21,54,13469],[-21,55,2],[-21,56,5],[-21,57,2],[-21,58,257],[-21,59,2],[-21,60,576881],[-21,61,2],[-21,62,5],[-21,63,2],[-21,64,47837],[-20,12,2],[-20,13,109],[-20,14,2],[-20,15,4289],[-20,16,2],[-20,17,3],[-20,18,2],[-20,19,5],[-20,20,2],[-20,21,7],[-20,22,2],[-20,23,3],[-20,24,2],[-20,25,53],[-20,26,2],[-20,27,433],[-20,28,2],[-20,29,3],[-20,30,2],[-20,31,13],[-20,32,2],[-20,33,89],[-20,34,2],[-20,35,3],[-20,36,2],[-20,37,1721],[-20,38,2],[-20,39,5],[-20,40,2],[-20,41,3],[-20,42,2],[-20,43,17],[-20,44,2],[-20,45,61],[-20,46,2],[-20,47,3],[-20,48,2],[-20,49,5],[-20,50,2],[-20,51,11],[-20,52,2],[-20,53,3],[-20,54,2],[-20,55,17],[-20,56,2],[-20,57,13],[-20,58,2],[-20,59,3],[-20,60,2],[-20,61,3917],[-20,62,2],[-20,63,7],[-20,64,2],[-19,12,5],[-19,13,2],[-19,14,757],[-19,15,2],[-19,16,5],[-19,17,2],[-19,18,11353],[-19,19,2],[-19,20,109],[-19,21,2],[-19,22,5],[-19,23,2],[-19,25,2],[-19,26,5],[-19,27,2],[-19,28,257],[-19,29,2],[-19,30,17],[-19,31,2],[-19,32,5],[-19,33,2],[-19,34,17],[-19,35,2],[-19,36,5],[-19,37,2],[-19,38,1771481],[-19,39,2],[-19,40,17789],[-19,41,2],[-19,42,5],[-19,43,2],[-19,45,2],[-19,46,5],[-19,47,2],[-19,49,2],[-19,50,21434953],[-19,51,2],[-19,52,5],[-19,53,2],[-19,54,1877],[-19,55,2],[-19,56,5],[-19,57,2],[-19,58,29],[-19,59,2],[-19,60,41],[-19,61,2],[-19,62,5],[-19,63,2],[-19,64,17],[-18,13,5],[-18,14,2],[-18,15,5],[-18,16,2],[-18,17,17],[-18,18,2],[-18,19,101],[-18,20,2],[-18,21,13],[-18,22,2],[-18,23,5],[-18,24,2],[-18,25,5],[-18,26,2],[-18,27,179393],[-18,28,2],[-18,29,53],[-18,30,2],[-18,31,37],[-18,32,2],[-18,33,5],[-18,34,2],[-18,35,5],[-18,36,2],[-18,38,2],[-18,39,6329],[-18,40,2],[-18,41,13],[-18,42,2],[-18,43,5],[-18,44,2],[-18,45,5],[-18,46,2],[-18,47,13],[-18,48,2],[-18,49,349],[-18,50,2],[-18,51,17],[-18,52,2],[-18,53,5],[-18,54,2],[-18,55,5],[-18,56,2],[-18,57,391661],[-18,58,2],[-18,60,2],[-18,61,601],[-18,62,2],[-18,63,5],[-18,64,2],[-18,65,5],[-17,14,3],[-17,15,2],[-17,16,13],[-17,17,2],[-17,18,5],[-17,19,2],[-17,20,3],[-17,21,2],[-17,22,29],[-17,23,2],[-17,24,29],[-17,25,2],[-17,26,3],[-17,27,2],[-17,28,5],[-17,29,2],[-17,30,5],[-17,31,2],[-17,32,3],[-17,33,2],[-17,35,2],[-17,36,109141],[-17,37,2],[-17,38,3],[-17,39,2],[-17,40,5],[-17,41,2],[-17,42,13],[-17,43,2],[-17,44,3],[-17,45,2],[-17,46,13],[-17,47,2],[-17,48,5],[-17,49,2],[-17,50,3],[-17,51,2],[-17,52,53],[-17,53,2],[-17,54,2393],[-17,55,2],[-17,56,3],[-17,57,2],[-17,58,5],[-17,59,2],[-17,60,5],[-17,61,2],[-17,62,3],[-17,63,2],[-17,64,41],[-16,17,5],[-16,18,2],[-16,19,37],[-16,20,2],[-16,21,5],[-16,22,2],[-16,24,2],[-16,25,13],[-16,26,2],[-16,27,5],[-16,28,2],[-16,29,61],[-16,30,2],[-16,31,5],[-16,32,2],[-16,33,13333273],[-16,34,2],[-16,36,2],[-16,37,5],[-16,38,2],[-16,39,17],[-16,40,2],[-16,41,5],[-16,42,2],[-16,43,262321],[-16,44,2],[-16,45,196541],[-16,46,2],[-16,47,5],[-16,48,2],[-16,49,215329],[-16,50,2],[-16,51,5],[-16,52,2],[-16,53,457],[-16,54,2],[-16,55,41],[-16,56,2],[-16,57,5],[-16,58,2],[-16,59,17],[-16,60,2],[-16,61,5],[-16,62,2],[-16,63,13],[-16,64,2],[-15,18,17],[-15,19,2],[-15,20,241],[-15,21,2],[-15,22,14449],[-15,23,2],[-15,24,5],[-15,25,2],[-15,26,937],[-15,27,2],[-15,28,197],[-15,29,2],[-15,30,13],[-15,31,2],[-15,32,13],[-15,33,2],[-15,34,5],[-15,35,2],[-15,36,37],[-15,37,2],[-15,38,193],[-15,39,2],[-15,40,34301],[-15,41,2],[-15,43,2],[-15,44,5],[-15,45,2],[-15,46,17],[-15,47,2],[-15,48,29],[-15,49,2],[-15,50,37],[-15,51,2],[-15,52,17],[-15,54,5],[-15,55,2],[-15,56,13],[-15,57,2],[-15,58,13],[-15,59,2],[-15,60,149],[-15,61,2],[-15,62,829],[-15,63,2],[-15,64,5],[-14,18,2],[-14,19,133993],[-14,20,2],[-14,21,5],[-14,22,2],[-14,23,3],[-14,24,2],[-14,26,2],[-14,27,5],[-14,28,2],[-14,29,3],[-14,30,2],[-14,31,5],[-14,32,2],[-14,33,17],[-14,34,2],[-14,35,3],[-14,36,2],[-14,37,5],[-14,38,2],[-14,39,30809],[-14,40,2],[-14,41,3],[-14,42,2],[-14,43,89],[-14,44,2],[-14,45,709],[-14,46,2],[-14,47,3],[-14,48,2],[-14,49,667837],[-14,50,2],[-14,51,5],[-14,55,373],[-14,56,2],[-14,57,5],[-14,58,2],[-14,59,3],[-14,60,2],[-14,61,5],[-14,62,2],[-14,63,8206729],[-13,18,5],[-13,19,2],[-13,20,5],[-13,21,2],[-13,22,13],[-13,23,2],[-13,24,1433],[-13,25,2],[-13,26,97],[-13,27,2],[-13,28,5],[-13,29,2],[-13,30,5],[-13,31,2],[-13,32,29],[-13,33,2],[-13,34,19273],[-13,35,2],[-13,36,28493],[-13,37,2],[-13,38,5],[-13,39,2],[-13,40,5],[-13,41,2],[-13,42,7],[-13,43,2],[-13,44,17],[-13,45,2],[-13,46,255217],[-13,47,2],[-13,48,5],[-13,56,7],[-13,57,2],[-13,58,5],[-13,59,2],[-13,60,5],[-13,61,2],[-12,19,13],[-12,20,2],[-12,21,24697],[-12,22,2],[-12,23,5],[-12,24,2],[-12,25,5],[-12,26,2],[-12,27,43],[-12,28,2],[-12,30,2],[-12,31,3253],[-12,32,2],[-12,33,5],[-12,34,2],[-12,35,5],[-12,36,2],[-12,37,12638453],[-12,38,2],[-12,40,2],[-12,41,17],[-12,42,2],[-12,43,5],[-12,44,2],[-12,45,5],[-12,46,2],[-12,47,3361],[-12,48,2],[-12,59,109],[-12,61,53],[-12,62,2],[-12,63,5],[-12,64,2],[-12,65,5],[-12,66,2],[-12,67,59904349],[-11,20,3],[-11,21,2],[-11,22,5],[-11,23,2],[-11,24,13],[-11,25,2],[-11,26,3],[-11,27,2],[-11,28,17],[-11,29,2],[-11,30,53],[-11,31,2],[-11,32,3],[-11,33,2],[-11,35,2],[-11,36,5],[-11,37,2],[-11,38,3],[-11,39,2],[-11,41,2],[-11,42,5],[-11,43,2],[-11,44,3],[-11,45,2],[-11,46,5],[-11,47,2],[-11,48,198937],[-11,60,37],[-11,61,2],[-11,62,3],[-11,63,2],[-11,64,13],[-11,65,2],[-11,66,5],[-11,67,2],[-11,68,3],[-11,70,17],[-10,21,29],[-10,22,2],[-10,23,137],[-10,24,2],[-10,25,29],[-10,26,2],[-10,27,1613],[-10,28,2],[-10,29,5],[-10,30,2],[-10,31,337],[-10,32,2],[-10,33,13],[-10,34,2],[-10,35,44201],[-10,36,2],[-10,38,2],[-10,39,5],[-10,40,2],[-10,41,87293],[-10,42,2],[-10,44,2],[-10,45,113],[-10,46,2],[-10,47,5237],[-10,48,2],[-10,49,5],[-10,59,5],[-10,60,2],[-10,61,281],[-10,62,2],[-10,63,2775517],[-10,64,2],[-10,65,137],[-10,66,2],[-10,68,2],[-10,69,5],[-10,70,2],[-10,71,40129],[-10,72,2],[-10,73,2969],[-9,22,5],[-9,23,2],[-9,24,53],[-9,25,2],[-9,26,5],[-9,27,2],[-9,28,13],[-9,29,2],[-9,30,97],[-9,31,2],[-9,32,5],[-9,33,2],[-9,34,13],[-9,35,2],[-9,36,5],[-9,37,2],[-9,39,2],[-9,40,11],[-9,41,2],[-9,42,5],[-9,43,2],[-9,44,61],[-9,45,2],[-9,46,5],[-9,47,2],[-9,48,73],[-9,59,2],[-9,60,13],[-9,61,2],[-9,62,5],[-9,63,2],[-9,64,229],[-9,65,2],[-9,66,5],[-9,67,2],[-9,68,41],[-9,69,2],[-9,70,17],[-9,71,2],[-9,72,5],[-9,73,2],[-9,74,41],[-8,25,5],[-8,26,2],[-8,27,2777],[-8,28,2],[-8,29,3],[-8,30,2],[-8,31,4065013],[-8,32,2],[-8,33,5],[-8,34,2],[-8,35,3],[-8,36,2],[-8,37,2341],[-8,38,2],[-8,39,13],[-8,40,2],[-8,41,3],[-8,42,2],[-8,43,5],[-8,44,2],[-8,45,5],[-8,46,2],[-8,47,3],[-8,48,2],[-8,59,3],[-8,60,2],[-8,62,2],[-8,63,5],[-8,64,2],[-8,65,3],[-8,66,2],[-8,67,53],[-8,68,2],[-8,69,1129],[-8,70,2],[-8,71,3],[-8,72,2],[-8,73,5],[-8,74,2],[-8,75,5],[-7,26,2488709],[-7,27,2],[-7,28,5],[-7,29,2],[-7,30,5],[-7,31,2],[-7,32,56554237],[-7,33,2],[-7,34,4002209],[-7,35,2],[-7,36,483377],[-7,37,2],[-7,38,5],[-7,39,2],[-7,40,5],[-7,41,2],[-7,42,733],[-7,43,2],[-7,44,13],[-7,45,2],[-7,46,541],[-7,47,2],[-7,48,5],[-7,58,5],[-7,59,2],[-7,60,5],[-7,61,2],[-7,62,2161],[-7,63,2],[-7,65,2],[-7,66,61],[-7,67,2],[-7,68,5],[-7,69,2],[-7,70,5],[-7,71,2],[-7,72,89],[-7,73,2],[-7,74,113],[-7,75,2],[-6,29,193],[-6,31,5],[-6,32,2],[-6,33,17],[-6,34,2],[-6,35,7],[-6,36,2],[-6,37,5],[-6,38,2],[-6,39,13],[-6,40,2],[-6,41,5],[-6,42,2],[-6,44,2],[-6,45,233],[-6,46,2],[-6,47,5],[-6,48,2],[-6,49,7],[-6,58,2],[-6,60,2],[-6,61,5],[-6,62,2],[-6,63,7],[-6,64,2],[-6,65,13],[-6,66,2],[-6,67,5],[-6,68,2],[-6,69,29],[-6,70,2],[-6,71,5],[-6,72,2],[-6,73,4421],[-6,74,2],[-6,75,13],[-5,34,5],[-5,35,2],[-5,36,317],[-5,37,2],[-5,38,3],[-5,39,2],[-5,41,2],[-5,42,18097393],[-5,43,2],[-5,44,3],[-5,45,2],[-5,46,17],[-5,47,2],[-5,48,1021],[-5,54,5],[-5,58,5273],[-5,59,2],[-5,60,13],[-5,61,2],[-5,62,3],[-5,63,2],[-5,64,5],[-5,65,2],[-5,66,353],[-5,67,2],[-5,68,3],[-5,69,2],[-5,71,2],[-5,72,109],[-5,73,2],[-5,74,3],[-5,75,2],[-4,33,13],[-4,34,2],[-4,35,29],[-4,36,2],[-4,37,5],[-4,38,2],[-4,39,17],[-4,40,2],[-4,41,5],[-4,42,2],[-4,43,89],[-4,44,2],[-4,45,181],[-4,46,2],[-4,47,5],[-4,48,2],[-4,51,5],[-4,52,2],[-4,53,2682497],[-4,54,2],[-4,55,13],[-4,56,2],[-4,57,5],[-4,58,2],[-4,59,13],[-4,60,2],[-4,61,5],[-4,62,2],[-4,64,2],[-4,65,37],[-4,66,2],[-4,67,5],[-4,68,2],[-4,69,29],[-4,70,2],[-4,71,5],[-4,72,2],[-4,73,17],[-4,74,2],[-4,75,137],[-3,33,2],[-3,34,37],[-3,35,2],[-3,36,821],[-3,37,2],[-3,38,5],[-3,39,2],[-3,40,5],[-3,41,2],[-3,42,35221],[-3,43,2],[-3,44,269],[-3,45,2],[-3,46,323273],[-3,47,2],[-3,48,5],[-3,50,5],[-3,51,2],[-3,52,37],[-3,53,2],[-3,54,241],[-3,55,2],[-3,56,53],[-3,57,2],[-3,58,5],[-3,59,2],[-3,60,5],[-3,61,2],[-3,62,1237],[-3,63,2],[-3,64,13],[-3,65,2],[-3,67,2],[-3,68,5],[-3,69,2],[-3,70,5],[-3,71,2],[-3,72,17],[-3,73,2],[-3,74,59],[-3,75,2],[-2,33,5],[-2,34,2],[-2,35,3],[-2,36,2],[-2,37,1121689],[-2,38,2],[-2,40,2],[-2,41,3],[-2,42,2],[-2,43,5],[-2,44,2],[-2,45,5],[-2,46,2],[-2,47,3],[-2,49,41],[-2,50,2],[-2,51,17],[-2,52,2],[-2,53,3],[-2,54,2],[-2,55,5],[-2,56,2],[-2,57,409],[-2,58,2],[-2,59,3],[-2,60,2],[-2,61,101],[-2,62,2],[-2,63,5],[-2,64,2],[-2,65,3],[-2,66,2],[-2,67,59377],[-2,68,2],[-2,69,13],[-2,70,2],[-2,71,3],[-2,72,2],[-2,73,5],[-2,74,2],[-2,75,5],[-2,76,2],[-2,77,3],[-1,32,5],[-1,33,2],[-1,34,17],[-1,35,2],[-1,36,5],[-1,37,2],[-1,39,2],[-1,40,13],[-1,41,2],[-1,42,5],[-1,43,2],[-1,44,3181],[-1,45,2],[-1,46,5],[-1,49,2],[-1,50,3557],[-1,51,2],[-1,52,5],[-1,53,2],[-1,54,2069],[-1,55,2],[-1,56,5],[-1,57,2],[-1,58,41],[-1,59,2],[-1,60,71180869],[-1,61,2],[-1,62,5],[-1,63,2],[-1,64,17],[-1,65,2],[-1,66,5],[-1,67,2],[-1,68,17],[-1,69,2],[-1,70,7507517],[-1,71,2],[-1,72,5],[-1,73,2],[-1,74,13],[-1,75,2],[-1,76,5],[-1,77,2],[-1,78,709],[0,33,281],[0,34,2],[0,35,13],[0,36,2],[0,37,229261],[0,38,2],[0,39,5],[0,40,2],[0,41,101],[0,42,2],[0,43,17],[0,44,2],[0,49,5],[0,50,2],[0,51,1277],[0,52,2],[0,53,13],[0,54,2],[0,55,17],[0,56,2],[0,57,1237037],[0,58,2],[0,59,5],[0,60,2],[0,61,13],[0,62,2],[0,63,857],[0,64,2],[0,65,9359281],[0,66,2],[0,67,41],[0,68,2],[0,69,5],[0,70,2],[0,71,37],[0,72,2],[0,73,773],[0,74,2],[0,75,41],[0,76,2],[0,77,17],[0,78,2],[0,79,5],[1,33,2],[1,34,233],[1,35,2],[1,36,5],[1,37,2],[1,38,3],[1,39,2],[1,40,53849],[1,41,2],[1,42,5],[1,43,2],[1,44,3],[1,48,3388753],[1,49,2],[1,50,3],[1,51,2],[1,52,5],[1,53,2],[1,55,2],[1,56,3],[1,57,2],[1,58,13],[1,59,2],[1,61,2],[1,62,3],[1,63,2],[1,64,83101],[1,65,2],[1,66,5],[1,67,2],[1,68,3],[1,69,2],[1,70,7],[1,71,2],[1,72,5],[1,73,2],[1,74,3],[1,75,2],[1,76,5],[1,77,2],[1,78,457],[1,79,2],[2,29,11],[2,31,761],[2,33,5],[2,34,2],[2,35,5],[2,36,2],[2,37,13],[2,38,2],[2,39,3677],[2,40,2],[2,41,133153],[2,42,2],[2,43,5],[2,49,29],[2,50,2],[2,51,11],[2,52,2],[2,53,5],[2,54,2],[2,55,5],[2,56,2],[2,57,41],[2,58,2],[2,59,37],[2,60,2],[2,61,4373],[2,62,2],[2,63,5],[2,64,2],[2,65,5],[2,66,2],[2,68,2],[2,69,17],[2,70,2],[2,71,7457],[2,72,2],[2,73,5],[2,74,2],[2,75,5],[2,76,2],[2,77,13],[2,78,2],[2,79,97],[3,26,53],[3,27,2],[3,28,5],[3,29,2],[3,30,5],[3,31,2],[3,32,29],[3,33,2],[3,34,68734933],[3,35,2],[3,36,1433],[3,37,2],[3,38,5],[3,39,2],[3,40,5],[3,41,2],[3,42,13],[3,43,2],[3,49,2],[3,50,5],[3,51,2],[3,52,19373],[3,53,2],[3,54,61],[3,55,2],[3,56,4021],[3,57,2],[3,58,5],[3,59,2],[3,60,5],[3,61,2],[3,63,2],[3,64,61],[3,65,2],[3,67,2],[3,68,5],[3,69,2],[3,70,5],[3,71,2],[3,72,13],[3,73,2],[3,75,2],[3,76,113],[3,77,2],[3,78,5],[3,79,2],[3,80,5],[4,25,1873],[4,26,2],[4,27,5],[4,28,2],[4,29,3],[4,30,2],[4,31,5],[4,32,2],[4,33,953],[4,34,2],[4,35,3],[4,36,2],[4,37,5],[4,38,2],[4,39,37],[4,40,2],[4,41,3],[4,42,2],[4,43,193],[4,49,535697],[4,50,2],[4,51,5],[4,52,2],[4,53,3],[4,54,2],[4,56,2],[4,57,5],[4,58,2],[4,59,3],[4,60,2],[4,61,5],[4,62,2],[4,64,2],[4,65,3],[4,66,2],[4,67,5],[4,68,2],[4,69,455461],[4,70,2],[4,71,3],[4,72,2],[4,73,13],[4,74,2],[4,75,2089],[4,76,2],[4,77,3],[4,78,2],[4,79,157],[4,80,2],[4,81,5],[5,24,5],[5,25,2],[5,26,13],[5,27,2],[5,28,53],[5,29,2],[5,30,41],[5,31,2],[5,32,7309],[5,33,2],[5,34,5],[5,35,2],[5,36,13],[5,37,2],[5,39,2],[5,40,17],[5,41,2],[5,42,61],[5,43,2],[5,44,5],[5,50,293],[5,51,2],[5,52,13],[5,53,2],[5,54,5],[5,55,2],[5,56,29],[5,57,2],[5,58,17],[5,59,2],[5,60,826673],[5,61,2],[5,62,13],[5,63,2],[5,64,5],[5,65,2],[5,66,3833],[5,67,2],[5,69,2],[5,70,4241],[5,71,2],[5,72,137],[5,73,2],[5,74,5],[5,75,2],[5,76,61],[5,77,2],[5,78,13],[5,79,2],[5,80,12718933],[5,81,2],[5,82,37],[5,83,2],[5,84,5],[6,24,2],[6,25,157901],[6,26,2],[6,27,5],[6,28,2],[6,29,1579321],[6,30,2],[6,31,5],[6,32,2],[6,33,230873],[6,34,2],[6,35,37],[6,36,2],[6,37,5],[6,38,2],[6,39,29],[6,40,2],[6,41,5],[6,42,2],[6,43,113],[6,50,2],[6,51,5],[6,52,2],[6,53,17],[6,54,2],[6,55,233],[6,56,2],[6,57,5],[6,58,2],[6,60,2],[6,61,5],[6,62,2],[6,63,53],[6,64,2],[6,65,29],[6,66,2],[6,67,5],[6,68,2],[6,69,4093],[6,70,2],[6,71,5],[6,72,2],[6,73,929],[6,74,2],[6,75,89],[6,76,2],[6,77,5],[6,78,2],[6,79,17],[6,80,2],[6,81,5],[6,82,2],[6,83,13],[6,84,2],[6,85,220721],[7,24,29],[7,25,2],[7,26,3],[7,27,2],[7,28,5],[7,29,2],[7,30,5],[7,31,2],[7,32,3],[7,33,2],[7,34,73],[7,35,2],[7,36,13],[7,37,2],[7,38,3],[7,39,2],[7,40,5],[7,41,2],[7,42,384589],[7,43,2],[7,44,3],[7,50,3],[7,51,2],[7,52,13],[7,53,2],[7,54,73],[7,55,2],[7,56,3],[7,57,2],[7,58,5],[7,59,2],[7,60,5],[7,61,2],[7,62,3],[7,63,2],[7,65,2],[7,66,17],[7,67,2],[7,68,3],[7,69,2],[7,70,5],[7,71,2],[7,72,101],[7,73,2],[7,74,3],[7,75,2],[7,77,2],[7,78,5],[7,79,2],[7,80,3],[7,81,2],[7,82,29],[7,83,2],[7,84,14401],[7,85,2],[7,86,3],[8,23,5],[8,24,2],[8,25,5],[8,26,2],[8,27,73],[8,28,2],[8,30,2],[8,32,2],[8,33,5],[8,34,2],[8,35,5],[8,36,2],[8,38,2],[8,39,821],[8,40,2],[8,41,13],[8,42,2],[8,43,5],[8,44,2],[8,45,5],[8,51,229],[8,52,2],[8,53,5],[8,54,2],[8,55,5],[8,56,2],[8,57,19],[8,58,2],[8,59,18784973],[8,60,2],[8,61,73],[8,62,2],[8,63,5],[8,64,2],[8,65,5],[8,66,2],[8,67,13],[8,68,2],[8,69,1901],[8,70,2],[8,71,13217],[8,72,2],[8,73,5],[8,74,2],[8,75,5],[8,76,2],[8,77,7],[8,78,2],[8,79,17],[8,80,2],[8,81,6673],[8,82,2],[8,83,5],[8,84,2],[8,85,5],[8,86,2],[9,24,17],[9,25,2],[9,26,5],[9,27,2],[9,28,2389],[9,29,2],[9,30,929],[9,31,2],[9,32,5],[9,33,2],[9,34,101],[9,35,2],[9,36,5],[9,37,2],[9,38,1453],[9,39,2],[9,40,17],[9,41,2],[9,42,5],[9,43,2],[9,44,173],[9,45,2],[9,52,5],[9,53,2],[9,54,37],[9,55,2],[9,56,5],[9,57,2],[9,58,17],[9,59,2],[9,61,2],[9,62,5],[9,63,2],[9,65,2],[9,66,5],[9,67,2],[9,68,13],[9,69,2],[9,70,173],[9,71,2],[9,72,5],[9,73,2],[9,74,17],[9,75,2],[9,76,5],[9,77,2],[9,78,1657],[9,79,2],[9,80,19157],[9,81,2],[9,82,5],[9,83,2],[9,84,293],[9,85,2],[9,86,5],[10,24,2],[10,25,13],[10,26,2],[10,27,17],[10,28,2],[10,29,3],[10,30,2],[10,32,2],[10,34,2],[10,35,3],[10,36,2],[10,37,13],[10,38,2],[10,39,5],[10,40,2],[10,41,3],[10,42,2],[10,43,25373],[10,44,2],[10,45,1933],[10,54,2],[10,55,1225061],[10,56,2],[10,57,33005633],[10,58,2],[10,59,3],[10,60,2],[10,61,17],[10,62,2],[10,63,13],[10,64,2],[10,65,3],[10,66,2],[10,67,41],[10,68,2],[10,69,5],[10,70,2],[10,71,3],[10,72,2],[10,74,2],[10,75,29],[10,76,2],[10,77,3],[10,78,2],[10,79,5],[10,80,2],[10,82,2],[10,83,3],[10,84,2],[10,85,37],[10,86,2],[10,87,29],[11,24,3673],[11,25,2],[11,26,5],[11,27,2],[11,28,1601],[11,29,2],[11,30,13],[11,31,2],[11,32,5],[11,33,2],[11,34,29],[11,35,2],[11,36,5],[11,37,2],[11,38,2710441],[11,39,2],[11,41,2],[11,42,5],[11,43,2],[11,44,37],[11,45,2],[11,46,5],[11,54,53],[11,55,2],[11,56,5],[11,57,2],[11,58,13],[11,59,2],[11,60,53],[11,61,2],[11,62,5],[11,63,2],[11,64,593],[11,65,2],[11,66,5],[11,67,2],[11,68,137],[11,69,2],[11,70,29],[11,71,2],[11,72,5],[11,73,2],[11,75,2],[11,76,5],[11,77,2],[11,78,182041],[11,79,2],[11,80,601],[11,81,2],[11,82,5],[11,83,2],[11,84,13],[11,85,2],[11,86,5],[11,87,2],[12,25,5],[12,26,2],[12,27,13],[12,28,2],[12,29,17],[12,30,2],[12,31,53],[12,32,2],[12,33,5],[12,34,2],[12,35,5],[12,36,2],[12,37,401],[12,38,2],[12,39,653],[12,40,2],[12,41,10513],[12,42,2],[12,43,5],[12,44,2],[12,45,5],[12,53,5],[12,54,2],[12,55,5],[12,56,2],[12,57,137],[12,58,2],[12,60,2],[12,61,13],[12,62,2],[12,63,5],[12,64,2],[12,65,5],[12,66,2],[12,68,2],[12,69,17],[12,70,2],[12,72,2],[12,73,5],[12,74,2],[12,75,5],[12,76,2],[12,77,154181],[12,78,2],[12,79,13],[12,80,2],[12,82,2],[12,83,5],[12,84,2],[12,85,5],[12,86,2],[12,87,13],[13,26,3],[13,27,2],[13,28,5],[13,29,2],[13,30,5],[13,31,2],[13,32,3],[13,33,2],[13,35,2],[13,36,29],[13,37,2],[13,38,3],[13,39,2],[13,40,5],[13,41,2],[13,42,17],[13,43,2],[13,44,3],[13,45,2],[13,54,109],[13,55,2],[13,56,3],[13,57,2],[13,58,5],[13,59,2],[13,60,5],[13,61,2],[13,62,3],[13,63,2],[13,64,2857],[13,65,2],[13,66,13],[13,67,2],[13,68,3],[13,69,2],[13,70,5],[13,71,2],[13,73,2],[13,74,3],[13,75,2],[13,76,17],[13,77,2],[13,78,5],[13,79,2],[13,80,3],[13,81,2],[13,83,2],[13,84,11],[13,85,2],[13,86,3],[13,87,2],[13,88,5],[14,27,5],[14,28,2],[14,29,41],[14,30,2],[14,31,5],[14,32,2],[14,33,2749],[14,34,2],[14,35,16661],[14,36,2],[14,37,5],[14,38,2],[14,39,797],[14,40,2],[14,41,5],[14,42,2],[14,43,13],[14,44,2],[14,45,13],[14,53,61],[14,54,2],[14,55,17],[14,56,2],[14,57,5],[14,58,2],[14,60,2],[14,61,5],[14,62,2],[14,64,2],[14,65,61],[14,66,2],[14,67,5],[14,68,2],[14,69,13],[14,70,2],[14,71,5],[14,72,2],[14,73,20315401],[14,74,2],[14,76,2],[14,77,5],[14,78,2],[14,79,773],[14,80,2],[14,81,5],[14,82,2],[14,83,3697],[14,84,2],[14,85,29],[14,86,2],[14,87,5],[15,28,7],[15,29,2],[15,30,17],[15,31,2],[15,32,5614333],[15,33,2],[15,34,5],[15,35,2],[15,36,89],[15,37,2],[15,38,13],[15,39,2],[15,40,1301],[15,41,2],[15,42,7],[15,43,2],[15,44,5],[15,54,5],[15,55,2],[15,56,7],[15,57,2],[15,58,257],[15,59,2],[15,60,29],[15,61,2],[15,62,13469],[15,63,2],[15,64,5],[15,65,2],[15,66,89],[15,67,2],[15,68,17],[15,69,2],[15,70,7],[15,71,2],[15,72,1497997],[15,73,2],[15,74,5],[15,75,2],[15,76,13],[15,77,2],[15,78,109],[15,79,2],[15,80,1153241],[15,81,2],[15,82,1109],[15,83,2],[15,84,5],[15,85,2],[15,86,313],[15,87,2],[16,29,3],[16,30,2],[16,31,5],[16,32,2],[16,33,13],[16,34,2],[16,35,3],[16,36,2],[16,37,5],[16,38,2],[16,39,17053],[16,40,2],[16,41,3],[16,42,2],[16,43,29],[16,54,2],[16,55,13],[16,56,2],[16,57,5],[16,58,2],[16,59,3],[16,60,2],[16,61,5],[16,62,2],[16,63,181],[16,64,2],[16,65,3],[16,66,2],[16,67,5],[16,68,2],[16,69,53],[16,70,2],[16,71,3],[16,72,2],[16,73,2441],[16,74,2],[16,75,61],[16,76,2],[16,77,3],[16,78,2],[16,79,66430193],[16,80,2],[16,81,5],[16,82,2],[16,83,3],[16,84,2],[16,85,13],[16,86,2],[16,87,5],[17,30,5],[17,31,2],[17,32,61],[17,33,2],[17,34,13],[17,35,2],[17,36,313],[17,37,2],[17,38,5],[17,40,5],[17,54,13],[17,55,2],[17,56,41],[17,57,2],[17,58,5],[17,59,2],[17,60,5],[17,61,2],[17,63,2],[17,64,1697],[17,65,2],[17,66,167597],[17,67,2],[17,68,5],[17,69,2],[17,70,5],[17,71,2],[17,72,17],[17,73,2],[17,75,2],[17,76,73],[17,77,2],[17,78,5],[17,79,2],[17,80,5],[17,81,2],[17,82,181],[17,83,2],[17,84,29],[17,85,2],[17,86,13],[18,31,1249],[18,32,2],[18,33,5],[18,34,2],[18,35,5],[18,36,2],[18,37,29],[18,55,5],[18,56,2],[18,57,1004981],[18,58,2],[18,59,17],[18,60,2],[18,62,2],[18,63,5],[18,64,2],[18,65,5],[18,66,2],[18,67,29],[18,68,2],[18,69,14811553],[18,70,2],[18,71,733],[18,72,2],[18,73,5],[18,74,2],[18,75,5],[18,76,2],[18,77,41],[18,78,2],[18,79,89],[18,80,2],[18,81,56773],[18,82,2],[18,83,5],[18,84,2],[18,85,5],[19,34,1896421],[19,56,3],[19,57,2],[19,58,9629],[19,59,2],[19,60,28915897],[19,61,2],[19,62,3],[19,63,2],[19,64,4073],[19,65,2],[19,66,5],[19,67,2],[19,68,3],[19,69,2],[19,70,13],[19,71,2],[19,72,5],[19,73,2],[19,74,3],[19,75,2],[19,76,5],[19,77,2],[19,78,89],[19,79,2],[19,80,3],[19,81,2],[19,82,5],[20,56,2],[20,57,353],[20,58,2],[20,59,5],[20,60,2],[20,61,37],[20,62,2],[20,64,2],[20,65,13],[20,66,2],[20,67,17],[20,68,2],[20,69,5],[20,70,2],[20,71,29],[20,72,2],[20,73,97],[20,74,2],[20,75,13],[20,76,2],[20,78,2],[20,79,5],[20,80,2],[20,81,1301],[20,82,2],[20,83,41],[21,56,5],[21,57,2],[21,58,109],[21,59,2],[21,60,13],[21,61,2],[21,62,5],[21,63,2],[21,65,2],[21,66,5],[21,67,2],[21,68,229],[21,69,2],[21,71,2],[21,72,5],[21,73,2],[21,74,29],[21,75,2],[21,76,5],[21,77,2],[21,78,17],[21,79,2],[21,80,13],[21,81,2],[21,82,5],[22,57,17],[22,58,2],[22,59,3],[22,60,2],[22,61,18257],[22,62,2],[22,63,5],[22,64,2],[22,65,3],[22,66,2],[22,67,13097333],[22,68,2],[22,69,373],[22,70,2],[22,71,3],[22,72,2],[22,73,5],[22,74,2],[22,75,5],[22,76,2],[22,77,3],[22,78,2],[22,79,673],[22,80,2],[22,81,13],[22,82,2],[23,58,5],[23,59,2],[23,60,5],[23,61,2],[23,62,17],[23,63,2],[23,64,13],[23,65,2],[23,67,2],[23,68,5],[23,69,2],[23,70,5],[23,71,2],[23,72,113],[23,73,2],[23,74,277],[23,75,2],[23,76,13],[23,77,2],[23,78,5],[23,79,2],[23,80,5],[23,81,2],[23,82,809],[24,57,5],[24,58,2],[24,59,173],[24,60,2],[24,61,5],[24,62,2],[24,64,2],[24,65,293],[24,66,2],[24,67,5],[24,68,2],[24,69,13],[24,70,2],[24,71,5],[24,72,2],[24,73,11],[24,74,2],[24,75,37],[24,76,2],[24,77,5],[24,78,2],[24,79,8268517],[24,80,2],[24,81,5],[25,58,97],[25,59,2],[25,60,8501],[25,61,2],[25,62,3],[25,63,2],[25,64,5],[25,65,2],[25,66,13],[25,67,2],[25,68,3],[25,69,2],[25,70,17],[25,71,2],[25,73,2],[25,74,3],[25,75,2],[25,76,11057],[25,77,2],[25,78,2713],[25,79,2],[25,80,3],[26,58,2],[26,59,1973],[26,60,2],[26,61,5],[26,62,2],[26,63,37],[26,64,2],[26,65,1721],[26,66,2],[26,67,5],[26,68,2],[26,69,21221],[26,70,2],[26,71,5],[26,72,2],[26,73,8081],[26,74,2],[26,75,17],[26,76,2],[26,77,5],[27,58,5],[27,59,2],[27,60,5],[27,61,2],[27,62,241],[27,63,2],[27,64,41],[27,65,2],[27,66,37],[27,67,2],[27,68,5],[27,69,2],[27,70,5],[27,71,2],[27,72,149],[27,73,2],[27,74,29],[27,75,2],[27,76,19],[27,77,2],[28,59,3],[28,60,2],[28,61,5537713],[28,62,2],[28,63,5],[28,64,2],[28,65,3],[28,66,2],[28,67,17],[28,68,2],[28,69,41],[28,70,2],[28,71,3],[28,72,2],[28,73,5],[28,74,2],[28,75,5],[28,76,2],[28,77,3],[29,60,41],[29,61,2],[29,62,5],[29,63,2],[29,64,53],[29,65,2],[29,66,5],[29,68,13],[29,69,2],[29,70,7],[29,71,2],[29,72,5],[29,73,2],[29,74,337],[29,75,2],[29,76,5],[30,63,80989],[30,69,5],[30,70,2],[30,71,73],[30,72,2],[30,73,13],[30,74,2],[30,75,157],[31,72,5]],"lucas":[[2,1,[]],[3,2,[2]],[5,2,[2,2]],[7,3,[2,3]],[11,2,[2,5]],[13,2,[2,2,3]],[17,3,[2,2,2,2]],[19,2,[2,3,3]],[23,5,[2,11]],[29,2,[2,2,7]],[31,3,[2,3,5]],[37,2,[2,2,3,3]],[41,6,[2,2,2,5]],[43,3,[2,3,7]],[47,5,[2,23]],[53,2,[2,2,13]],[59,2,[2,29]],[61,2,[2,2,3,5]],[67,2,[2,3,11]],[71,7,[2,5,7]],[73,5,[2,2,2,3,3]],[79,3,[2,3,13]],[83,2,[2,41]],[89,3,[2,2,2,11]],[97,5,[2,2,2,2,2,3]],[101,2,[2,2,5,5]],[103,5,[2,3,17]],[107,2,[2,53]],[109,6,[2,2,3,3,3]],[113,3,[2,2,2,2,7]],[127,3,[2,3,3,7]],[131,2,[2,5,13]],[137,3,[2,2,2,17]],[139,2,[2,3,23]],[149,2,[2,2,37]],[151,6,[2,3,5,5]],[157,5,[2,2,3,13]],[163,2,[2,3,3,3,3]],[167,5,[2,83]],[173,2,[2,2,43]],[179,2,[2,89]],[181,2,[2,2,3,3,5]],[193,5,[2,2,2,2,2,2,3]],[199,3,[2,3,3,11]],[211,2,[2,3,5,7]],[223,3,[2,3,37]],[227,2,[2,113]],[229,6,[2,2,3,19]],[233,3,[2,2,2,29]],[239,7,[2,7,17]],[241,7,[2,2,2,2,3,5]],[251,6,[2,5,5,5]],[257,3,[2,2,2,2,2,2,2,2]],[263,5,[2,131]],[269,2,[2,2,67]],[271,6,[2,3,3,3,5]],[277,5,[2,2,3,23]],[281,3,[2,2,2,5,7]],[283,3,[2,3,47]],[293,2,[2,2,73]],[307,5,[2,3,3,17]],[311,17,[2,5,31]],[313,10,[2,2,2,3,13]],[331,3,[2,3,5,11]],[337,10,[2,2,2,2,3,7]],[347,2,[2,173]],[359,7,[2,179]],[373,2,[2,2,3,31]],[379,2,[2,3,3,3,7]],[397,5,[2,2,3,3,11]],[409,21,[2,2,2,3,17]],[419,2,[2,11,19]],[421,2,[2,2,3,5,7]],[433,5,[2,2,2,2,3,3,3]],[443,2,[2,13,17]],[449,3,[2,2,2,2,2,2,7]],[457,13,[2,2,2,3,19]],[461,2,[2,2,5,23]],[467,2,[2,233]],[479,13,[2,239]],[509,2,[2,2,127]],[521,3,[2,2,2,5,13]],[523,2,[2,3,3,29]],[541,2,[2,2,3,3,3,5]],[547,2,[2,3,7,13]],[563,2,[2,281]],[577,5,[2,2,2,2,2,2,3,3]],[587,2,[2,293]],[593,3,[2,2,2,2,37]],[607,3,[2,3,101]],[613,2,[2,2,3,3,17]],[617,3,[2,2,2,7,11]],[641,3,[2,2,2,2,2,2,2,5]],[643,11,[2,3,107]],[653,2,[2,2,163]],[659,2,[2,7,47]],[661,2,[2,2,3,5,11]],[683,5,[2,11,31]],[701,2,[2,2,5,5,7]],[709,2,[2,2,3,59]],[719,11,[2,359]],[727,5,[2,3,11,11]],[733,6,[2,2,3,61]],[757,2,[2,2,3,3,3,7]],[761,6,[2,2,2,5,19]],[769,11,[2,2,2,2,2,2,2,2,3]],[797,2,[2,2,199]],[809,3,[2,2,2,101]],[877,2,[2,2,3,73]],[881,3,[2,2,2,2,5,11]],[887,5,[2,443]],[911,17,[2,5,7,13]],[929,3,[2,2,2,2,2,29]],[937,5,[2,2,2,3,3,13]],[967,5,[2,3,7,23]],[977,3,[2,2,2,2,61]],[991,6,[2,3,3,5,11]],[1031,14,[2,5,103]],[1039,3,[2,3,173]],[1051,7,[2,3,5,5,7]],[1069,6,[2,2,3,89]],[1087,3,[2,3,181]],[1093,5,[2,2,3,7,13]],[1187,2,[2,593]],[1223,5,[2,13,47]],[1277,2,[2,2,11,29]],[1301,2,[2,2,5,5,13]],[1307,2,[2,653]],[1319,13,[2,659]],[1327,3,[2,3,13,17]],[1373,2,[2,2,7,7,7]],[1427,2,[2,23,31]],[1447,3,[2,3,241]],[1451,2,[2,5,5,29]],[1471,6,[2,3,5,7,7]],[1481,3,[2,2,2,5,37]],[1489,14,[2,2,2,2,3,31]],[1499,2,[2,7,107]],[1531,2,[2,3,3,5,17]],[1571,2,[2,5,157]],[1657,11,[2,2,2,3,3,23]],[1777,5,[2,2,2,2,3,37]],[1789,6,[2,2,3,149]],[1831,3,[2,3,5,61]],[1867,2,[2,3,311]],[1873,10,[2,2,2,2,3,3,13]],[2083,2,[2,3,347]],[2089,7,[2,2,2,3,3,29]],[2137,10,[2,2,2,3,89]],[2389,2,[2,2,3,199]],[2417,3,[2,2,2,2,151]],[2593,7,[2,2,2,2,2,3,3,3,3]],[2647,3,[2,3,3,3,7,7]],[2663,5,[2,11,11,11]],[2677,2,[2,2,3,223]],[2683,2,[2,3,3,149]],[2689,19,[2,2,2,2,2,2,2,3,7]],[2699,2,[2,19,71]],[2713,5,[2,2,2,3,113]],[2789,2,[2,2,17,41]],[2803,2,[2,3,467]],[2857,11,[2,2,2,3,7,17]],[2903,5,[2,1451]],[2909,2,[2,2,727]],[2953,13,[2,2,2,3,3,41]],[2963,2,[2,1481]],[2969,3,[2,2,2,7,53]],[2999,17,[2,1499]],[3067,2,[2,3,7,73]],[3079,6,[2,3,3,3,3,19]],[3089,3,[2,2,2,2,193]],[3163,3,[2,3,17,31]],[3217,5,[2,2,2,2,3,67]],[3253,2,[2,2,3,271]],[3329,3,[2,2,2,2,2,2,2,2,13]],[3331,3,[2,3,3,5,37]],[3433,5,[2,2,2,3,11,13]],[3559,3,[2,3,593]],[3583,3,[2,3,3,199]],[3847,5,[2,3,641]],[3911,13,[2,5,17,23]],[3919,3,[2,3,653]],[4049,3,[2,2,2,2,11,23]],[4099,2,[2,3,683]],[4217,3,[2,2,2,17,31]],[4373,2,[2,2,1093]],[4549,6,[2,2,3,379]],[4567,3,[2,3,761]],[4933,2,[2,2,3,3,137]],[5021,3,[2,2,5,251]],[5479,3,[2,3,11,83]],[5501,2,[2,2,5,5,5,11]],[5743,10,[2,3,3,11,29]],[6007,3,[2,3,7,11,13]],[6323,2,[2,29,109]],[6329,3,[2,2,2,7,113]],[6571,3,[2,3,3,5,73]],[6803,2,[2,19,179]],[6991,6,[2,3,5,233]],[7109,2,[2,2,1777]],[7243,2,[2,3,17,71]],[7603,2,[2,3,7,181]],[7823,5,[2,3911]],[7867,3,[2,3,3,19,23]],[7919,7,[2,37,107]],[8369,3,[2,2,2,2,523]],[8747,2,[2,4373]],[8863,3,[2,3,7,211]],[9041,3,[2,2,2,2,5,113]],[9151,3,[2,3,5,5,61]],[9187,3,[2,3,1531]],[9311,7,[2,5,7,7,19]],[9371,2,[2,5,937]],[9397,2,[2,2,3,3,3,3,29]],[9419,2,[2,17,277]],[9811,3,[2,3,3,5,109]],[10589,2,[2,2,2647]],[10729,7,[2,2,2,3,3,149]],[10733,2,[2,2,2683]],[10753,11,[2,2,2,2,2,2,2,2,2,3,7]],[11149,10,[2,2,3,929]],[11353,7,[2,2,2,3,11,43]],[11927,5,[2,67,89]],[12101,3,[2,2,5,5,11,11]],[12541,14,[2,2,3,5,11,19]],[12659,2,[2,6329]],[14479,3,[2,3,19,127]],[15199,6,[2,3,17,149]],[15647,5,[2,7823]],[15731,2,[2,5,11,11,13]],[17257,5,[2,2,2,3,719]],[17341,6,[2,2,3,5,17,17]],[17579,2,[2,11,17,47]],[18773,2,[2,2,13,19,19]],[18839,7,[2,9419]],[19391,11,[2,5,7,277]],[19417,5,[2,2,2,3,809]],[19709,2,[2,2,13,379]],[20431,3,[2,3,3,5,227]],[20593,5,[2,2,2,2,3,3,11,13]],[21019,2,[2,3,31,113]],[21179,2,[2,10589]],[21803,2,[2,11,991]],[23081,3,[2,2,2,5,577]],[23327,5,[2,107,109]],[24109,2,[2,2,3,7,7,41]],[24481,11,[2,2,2,2,2,3,3,5,17]],[25657,5,[2,2,2,3,1069]],[29531,2,[2,5,2953]],[30133,5,[2,2,3,3,3,3,3,31]],[30169,7,[2,2,2,3,3,419]],[32531,2,[2,5,3253]],[34693,6,[2,2,3,7,7,59]],[34961,3,[2,2,2,2,5,19,23]],[36947,2,[2,7,7,13,29]],[37589,2,[2,2,9397]],[39047,5,[2,7,2789]],[39419,2,[2,19709]],[41947,5,[2,3,6991]],[42359,7,[2,21179]],[42709,6,[2,2,3,3559]],[43013,2,[2,2,10753]],[43103,5,[2,23,937]],[43607,5,[2,21803]],[44131,2,[2,3,5,1471]],[48589,10,[2,2,3,4049]],[50461,7,[2,2,3,5,29,29]],[51481,17,[2,2,2,3,3,5,11,13]],[54907,2,[2,3,9151]],[57917,2,[2,2,14479]],[61651,2,[2,3,3,5,5,137]],[64661,2,[2,2,5,53,61]],[67033,5,[2,2,2,3,3,7,7,19]],[67157,2,[2,2,103,163]],[78839,13,[2,39419]],[78929,3,[2,2,2,2,4933]],[81919,3,[2,3,3,3,37,41]],[82207,3,[2,3,3,4567]],[86027,2,[2,43013]],[88523,2,[2,7,6323]],[89519,11,[2,11,13,313]],[89689,7,[2,2,2,3,37,101]],[100393,5,[2,2,2,3,47,89]],[101323,2,[2,3,3,13,433]],[106669,19,[2,2,3,3,2963]],[107599,3,[2,3,79,227]],[108187,5,[2,3,13,19,73]],[113149,10,[2,2,3,3,7,449]],[114467,2,[2,11,11,11,43]],[117167,5,[2,7,8369]],[120677,2,[2,2,30169]],[131497,5,[2,2,2,3,5479]],[135929,3,[2,2,2,13,1307]],[162901,10,[2,2,3,3,5,5,181]],[175523,2,[2,19,31,149]],[182389,6,[2,2,3,15199]],[214237,2,[2,2,3,3,11,541]],[219629,2,[2,2,54907]],[234499,10,[2,3,11,11,17,19]],[249911,7,[2,5,67,373]],[252913,5,[2,2,2,2,3,11,479]],[260461,2,[2,2,3,3,5,1447]],[296237,2,[2,2,31,2389]],[310237,2,[2,2,3,103,251]],[315409,11,[2,2,2,2,3,6571]],[361337,3,[2,2,2,31,31,47]],[368083,3,[2,3,3,11,11,13,13]],[425501,3,[2,2,5,5,5,23,37]],[450829,2,[2,2,3,3,7,1789]],[502597,2,[2,2,3,3,23,607]],[509239,12,[2,3,3,19,1489]],[510449,3,[2,2,2,2,61,523]],[517711,15,[2,3,5,17257]],[556229,2,[2,2,241,577]],[572069,2,[2,2,7,20431]],[582511,3,[2,3,5,19417]],[596707,2,[2,3,11,9041]],[605051,2,[2,5,5,12101]],[612713,3,[2,2,2,19,29,139]],[616951,3,[2,3,3,3,5,5,457]],[624277,2,[2,2,3,3,17341]],[635057,3,[2,2,2,2,19,2089]],[665047,3,[2,3,3,36947]],[673403,2,[2,109,3089]],[691979,2,[2,7,7,23,307]],[703789,2,[2,2,3,223,263]],[814423,5,[2,3,7,19391]],[868529,3,[2,2,2,2,19,2857]],[995567,5,[2,11,13,59,59]],[1166527,5,[2,3,3,229,283]],[1293199,3,[2,3,23,9371]],[1301887,3,[2,3,3,3,24109]],[1383959,11,[2,691979]],[1387871,7,[2,5,11,11,31,37]],[1425271,11,[2,3,5,7,11,617]],[1596251,6,[2,5,5,5,5,1277]],[1606289,3,[2,2,2,2,100393]],[1751947,2,[2,3,7,7,59,101]],[1757033,3,[2,2,2,219629]],[1803317,2,[2,2,450829]],[1830613,5,[2,2,3,7,19,31,37]],[2013457,5,[2,2,2,2,3,41947]],[2088721,14,[2,2,2,2,3,3,3,5,967]],[2180351,29,[2,5,5,43607]],[2206669,6,[2,2,3,17,29,373]],[2286047,5,[2,7,7,23327]],[2367179,2,[2,11,107599]],[2367289,13,[2,2,2,3,3,7,7,11,61]],[2424613,2,[2,2,3,97,2083]],[2604611,2,[2,5,260461]],[2815157,2,[2,2,703789]],[2876443,3,[2,3,43,11149]],[2924791,7,[2,3,5,11,8863]],[3156887,5,[2,587,2689]],[3218009,3,[2,2,2,41,9811]],[3350729,3,[2,2,2,31,59,229]],[3373729,11,[2,2,2,2,2,3,113,311]],[3427793,3,[2,2,2,2,214237]],[3492283,2,[2,3,37,15731]],[3676327,5,[2,3,199,3079]],[3701707,2,[2,3,616951]],[4215427,2,[2,3,97,7243]],[5564651,2,[2,5,5,7,13,1223]],[5825111,17,[2,5,582511]],[6039797,3,[2,2,7,19,11353]],[6259727,5,[2,11,23,89,139]],[6336917,2,[2,2,37,47,911]],[6701459,2,[2,3350729]],[7573733,2,[2,2,449,4217]],[8046751,3,[2,3,5,5,5,10729]],[9577507,3,[2,3,1596251]],[11071673,3,[2,2,2,1383959]],[12063893,2,[2,2,281,10733]],[14547679,3,[2,3,2424613]],[14632621,2,[2,2,3,5,31,7867]],[16191041,6,[2,2,2,2,2,2,5,19,2663]],[17519471,7,[2,5,1751947]],[18070301,2,[2,2,5,5,137,1319]],[18941323,2,[2,3,3156887]],[20836889,3,[2,2,2,2604611]],[24127787,2,[2,12063893]],[26093933,2,[2,2,2417,2699]],[28083067,2,[2,3,11,425501]],[31036777,10,[2,2,2,3,1293199]],[33000389,2,[2,2,337,24481]],[35038943,5,[2,17519471]],[36323893,2,[2,2,3,3,11,29,3163]],[42481729,7,[2,2,2,2,2,2,3,3,131,563]],[43893103,3,[2,3,11,665047]],[45418897,5,[2,2,2,2,3,3,315409]],[62492359,21,[2,3,1531,6803]],[64698847,3,[2,3,2803,3847]],[73224521,7,[2,2,2,5,1830613]],[106895441,3,[2,2,2,2,5,31,43103]],[110289811,2,[2,3,5,3676327]],[125431981,2,[2,2,3,5,239,8747]],[135944773,2,[2,2,3,19,179,3331]],[161508863,5,[2,797,101323]],[164759843,2,[2,13,6336917]],[171526679,7,[2,233,368083]],[197441581,18,[2,2,3,5,7,7,67157]],[210233659,2,[2,3,35038943]],[217943359,3,[2,3,36323893]],[248183503,3,[2,3,7,61,73,1327]],[263358619,2,[2,3,43893103]],[473024821,2,[2,2,3,5,661,11927]],[741718027,2,[2,3,3,3,7,1051,1867]],[842339809,7,[2,2,2,2,2,3,3,2924791]],[947005993,5,[2,2,2,3,3,3,3,3,3,3,113,479]],[969053179,3,[2,3,161508863]],[988559059,11,[2,3,164759843]],[1116339713,3,[2,2,2,2,2,2,2,2,2,2180351]],[1324976137,5,[2,2,2,3,11,11,467,977]],[1359447731,2,[2,5,135944773]],[1437608299,2,[2,3,7,17,2013457]],[1495438261,6,[2,2,3,5,4549,5479]],[1685243501,3,[2,2,5,5,5,41,82207]],[1872831001,7,[2,2,2,3,5,5,5,624277]],[1893764291,2,[2,5,11,43,43,9311]],[2032436447,5,[2,23,31,1425271]],[2044580821,7,[2,2,3,5,17,31,64661]],[2718895463,5,[2,1359447731]],[3075429883,5,[2,3,7,73224521]],[3282134633,3,[2,2,2,7,19,79,39047]],[3788023973,2,[2,2,947005993]],[5757378247,3,[2,3,3,1031,310237]],[5987564477,2,[2,2,269,5564651]],[6538300771,2,[2,3,5,217943359]],[7618113007,10,[2,3,7,7,7,3701707]],[8410871171,2,[2,5,13,19,479,7109]],[8711662721,3,[2,2,2,2,2,2,2,5,661,20593]],[10524176651,2,[2,5,5,13,16191041]],[11501427601,7,[2,2,2,2,3,3,3,5,5,13,81919]],[15901853441,3,[2,2,2,2,2,2,2,2,5,11,1039,1087]],[21026792573,2,[2,2,48589,108187]],[22544690963,2,[2,101,3217,34693]],[27078388229,2,[2,2,51481,131497]],[49237095931,3,[2,3,5,11,53,2815157]],[56771436781,18,[2,2,3,3,5,151,2088721]],[57573782471,7,[2,5,5757378247]],[70669174991,7,[2,5,223,1373,23081]],[89726295661,6,[2,2,3,5,1495438261]],[98663843461,2,[2,2,3,5,7,13,18070301]],[115147564943,5,[2,57573782471]],[127026777313,5,[2,2,2,2,2,3,3,3,257,572069]],[141338349983,5,[2,70669174991]],[155238327539,2,[2,7,37,193,523,2969]],[166199785693,2,[2,2,3,71,7603,25657]],[167453132389,10,[2,2,3,31,47,9577507]],[170605123837,2,[2,2,3,7,19,106895441]],[216627105833,3,[2,2,2,27078388229]],[242536909981,2,[2,2,3,5,89,45418897]],[444233475863,5,[2,11,67,347,868529]],[763033915577,3,[2,2,2,227,233,1803317]],[886397609683,2,[2,3,3,13,3788023973]],[898958880481,33,[2,2,2,2,2,3,5,1872831001]],[2148801945791,7,[2,5,101,2137,995567]],[2883674550929,3,[2,2,2,2,78839,2286047]],[2889928940783,5,[2,13,17,6538300771]],[3700715492849,3,[2,2,2,2,11,21026792573]],[3763438295473,7,[2,2,2,2,3,3,3,8711662721]],[4485710078401,7,[2,2,2,2,2,2,3,5,5,277,3373729]],[5843232394633,5,[2,2,2,3,3,3,109,248183503]],[7836806598241,7,[2,2,2,2,2,3,5,47,547,635057]],[14325335686049,3,[2,2,2,2,2,43,83,125431981]],[16447607324507,2,[2,307,3329,8046751]],[25620342945199,3,[2,3,1301,3282134633]],[27755352322793,3,[2,2,2,517711,6701459]],[29605711130507,2,[2,7,1867,30133,37589]],[41632993380677,2,[2,2,17,1657,17579,21019]],[74014226033087,5,[2,617,4099,14632621]],[78368065982411,6,[2,5,7836806598241]],[88817171828377,5,[2,2,2,3,3700715492849]],[148028387483741,2,[2,2,5,15647,473024821]],[190322460183847,3,[2,3,83,1571,5743,42359]],[266451255843323,2,[2,11,179,2593,26093933]],[333064261597603,2,[2,3,73,127,5987564477]],[1332256068595567,3,[2,3,3,74014226033087]],[1332257156597443,2,[2,3,59,3763438295473]],[1332257216597443,2,[2,3,3,97,763033915577]],[1332257642529199,6,[2,3,7,11,2883674550929]],[5329020143618653,6,[2,2,3,13,13,13,283,877,814423]],[5329020986102533,6,[2,2,3,1831,242536909981]],[5329021147759033,5,[2,2,2,3,1571,141338349983]],[5329021227758909,2,[2,2,31,757,56771436781]],[5329021307758793,3,[2,2,2,7,613,155238327539]],[5329021508586901,7,[2,2,3,3,3,3,5,5,887,741718027]],[5329021648172533,5,[2,2,3,19,137,170605123837]],[5329021769000729,3,[2,2,2,596707,1116339713]],[5329021949414677,5,[2,2,3,3,148028387483741]],[5329022068586257,5,[2,2,2,2,3,1873,42709,1387871]],[5329022089000361,3,[2,2,2,5,12659,10524176651]],[5329022129828629,10,[2,2,3,7,7,11,3919,210233659]],[5329022410656641,3,[2,2,2,2,2,2,2,5,1093,7618113007]],[5329022429414197,2,[2,2,3,3,167,886397609683]],[5329023071070169,41,[2,2,2,3,3,37,1187,1685243501]],[5329023152726657,3,[2,2,2,2,2,2,2,41632993380677]],[5329023333140629,2,[2,2,3,3,3,11,135929,33000389]],[5329023573140389,6,[2,2,3,3,3,11,4485710078401]],[5329023753554377,5,[2,2,2,3,53,1301887,3218009]],[5329023813140221,6,[2,2,3,3,5,2137,78929,175523]],[5329023814796821,6,[2,2,3,5,5501,88523,182389]],[5329023871070089,13,[2,2,2,3,3,7,7,67,22544690963]],[5329023954382493,2,[2,2,7,13,23,23,59,113,331,12541]],[5329023974796637,2,[2,2,3,3,173,421,2032436447]],[5329024151898113,3,[2,2,2,2,2,2,2,2,2,2,2,29,89726295661]],[5329024231898149,2,[2,2,3,233,701,2718895463]],[5329024274382269,2,[2,2,1332256068595567]],[5329024454796277,6,[2,2,3,13,43,179,709,6259727]],[5329024475210369,3,[2,2,2,2,2,2,2,41,296237,3427793]],[5329024512726181,2,[2,2,3,5,7,37,509239,673403]],[5329024556866937,3,[2,2,2,6039797,110289811]],[5329024655624377,5,[2,2,2,3,7,7,106669,42481729]],[5329024773140269,2,[2,2,3,3,3,3,16447607324507]],[5329024774796197,2,[2,2,3,3,1301,6007,18941323]],[5329024776452549,2,[2,2,2999,444233475863]],[5329024875210229,6,[2,2,3,31,14325335686049]],[5329024878523429,2,[2,2,3,3,3,249911,197441581]],[5329024895624281,13,[2,2,2,3,5,23,103,7919,2367179]],[5329024897280761,7,[2,2,2,3,3,3,5,13,397,1873,510449]],[5329024994382233,3,[2,2,2,11,11,13,19,23,969053179]],[5329025014796221,2,[2,2,3,5,131,89519,7573733]],[5329025116866461,2,[2,2,5,266451255843323]],[5329025276866397,2,[2,2,7,17,733,733,20836889]],[5329025319351301,2,[2,2,3,5,5,7,17,151,988559059]],[5329025458936937,3,[2,2,2,57917,11501427601]],[5329025535624377,3,[2,2,2,109,281,9187,2367289]],[5329025860593313,13,[2,2,2,2,2,3,3,233,18839,4215427]],[5329026602663573,2,[2,2,59,67,117167,2876443]],[5329026803491801,19,[2,2,2,3,5,5,41,216627105833]],[5329027043491549,2,[2,2,3,37,1427,8410871171]],[5329027101420901,2,[2,2,3,3,3,5,5,19,769,2677,50461]],[5329027361834977,7,[2,2,2,2,2,3,19,23,127026777313]],[5329027523491261,2,[2,2,3,5,67033,1324976137]],[5329027645976257,5,[2,2,2,2,2,2,3,27755352322793]],[5329027664733613,2,[2,2,3,7,331,3067,62492359]],[5329027724319433,5,[2,2,2,3,3,3,7,605051,5825111]],[5329027943905297,5,[2,2,2,2,3,19,5843232394633]],[5329027945561769,3,[2,2,2,7,361337,263358619]],[5329028003491261,2,[2,2,3,3,5,29605711130507]],[5329028165147537,3,[2,2,2,2,162901,2044580821]],[5329028185561649,3,[2,2,2,2,333064261597603]],[5329028243491369,11,[2,2,2,3,13,19,898958880481]],[5329028263905377,3,[2,2,2,2,2,61,113149,24127787]],[5329028304733453,5,[2,2,3,11,409,443,881,252913]],[5329028323491421,6,[2,2,3,5,29531,34961,86027]],[5329028485147537,10,[2,2,2,2,3,3,13,17,167453132389]],[5329028486803949,2,[2,2,17,78368065982411]],[5329028626389773,2,[2,2,1332257156597443]],[5329028745561649,11,[2,2,2,2,3,3583,61651,502597]],[5329028764319693,2,[2,2,29,31,137,977,11071673]],[5329028825561681,6,[2,2,2,2,5,31,2148801945791]],[5329028864733733,5,[2,2,3,3,79,1166527,1606289]],[5329028866389773,2,[2,2,1332257216597443]],[5329028885147717,3,[2,2,7,190322460183847]],[5329028966803853,2,[2,2,461,2889928940783]],[5329029108046141,6,[2,2,3,3,5,7,5021,842339809]],[5329029125147921,6,[2,2,2,2,5,59,71,15901853441]],[5329029227217961,14,[2,2,2,3,5,11,23,2713,64698847]],[5329029285148097,3,[2,2,2,2,2,2,11,44131,171526679]],[5329029305562041,3,[2,2,2,5,13,89,115147564943]],[5329029366803993,3,[2,2,2,83,163,49237095931]],[5329029666390293,2,[2,2,17,61,71,32531,556229]],[5329029928460353,5,[2,2,2,2,2,2,3,167,166199785693]],[5329029950530729,17,[2,2,2,3,13,109,109,1437608299]],[5329029989702509,2,[2,2,3,234499,1893764291]],[5329030108874473,10,[2,2,2,3,3,7,11,13,120677,612713]],[5329030129288501,2,[2,2,3,5,5,5,114467,31036777]],[5329030148046557,2,[2,2,7,2903,18773,3492283]],[5329030309702621,2,[2,2,3,5,88817171828377]],[5329030430530753,5,[2,2,2,2,2,2,3,11,19,509,2909,89689]],[5329030549702789,2,[2,2,3,3,3,1757033,28083067]],[5329030570116797,2,[2,2,1332257642529199]],[5329030588874929,21,[2,2,2,2,3,3,3,13,19,3433,14547679]],[5329031090945209,19,[2,2,2,3,17,31,137,3075429883]],[5329031252601349,6,[2,2,3,3,3,167,257,521,2206669]],[5329031332601393,3,[2,2,2,2,13,25620342945199]],[5329031513015533,14,[2,2,3,7,643,98663843461]]]});
+</script>
+</body>
+</html>

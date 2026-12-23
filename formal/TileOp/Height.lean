@@ -76,7 +76,7 @@ private theorem transport_span {B : Nat} (hr : r < R)
   exact Nat.le_trans (bound point high) (Nat.add_le_add_right hop.2 _)
 
 /-- Move the lower point to the vertical section of the upper point
-    using the integer transport of Lemma 4.2. The extra height costs at
+    using the integer transport of Lemma 2. The extra height costs at
     most D, even at the diagonal. -/
 theorem slab_span (hr : r < R) (low : InOctant r R x m)
     (high : InOctant r R z M) (close : Near D x z) :

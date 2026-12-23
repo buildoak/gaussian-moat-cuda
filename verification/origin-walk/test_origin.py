@@ -191,7 +191,7 @@ class TinyWalks(unittest.TestCase):
                 verify.unpack(packed)
 
     def test_same_composite(self):
-        # Even with the much closer destination of §6.15 we encounter
+        # Even with a much closer destination we encounter
         # the same two failures. The lengths do not warn us.
         rows = [
             (False, 185, "410,813", 195,

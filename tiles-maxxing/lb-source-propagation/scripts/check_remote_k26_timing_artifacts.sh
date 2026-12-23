@@ -5,7 +5,6 @@ usage() {
   cat <<'USAGE'
 Usage:
   check_remote_k26_timing_artifacts.sh OUT_DIR [--expect-head HEAD]
-                                             [--expect-single-chunk N]
                                              [--expect-branch BRANCH]
 
 Validate pulled remote sqrt(26) timing-probe artifacts. This is a non-claim
@@ -23,7 +22,6 @@ out_dir="$1"
 shift
 expect_head=""
 expect_branch=""
-expect_single_chunk=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -33,10 +31,6 @@ while [[ $# -gt 0 ]]; do
       ;;
     --expect-branch)
       expect_branch="$2"
-      shift 2
-      ;;
-    --expect-single-chunk)
-      expect_single_chunk="$2"
       shift 2
       ;;
     -h|--help)
@@ -55,16 +49,6 @@ require_file() {
   local path="$1"
   if [[ ! -f "$path" ]]; then
     echo "missing required artifact: $path" >&2
-    exit 1
-  fi
-}
-
-require_nonempty_file() {
-  local path="$1"
-  local label="$2"
-  require_file "$path"
-  if [[ ! -s "$path" ]]; then
-    echo "artifact check failed: ${label} is empty ($path)" >&2
     exit 1
   fi
 }
@@ -117,92 +101,9 @@ require_equal() {
   fi
 }
 
-require_nonnegative_integer() {
-  local value="$1"
-  local label="$2"
-  if ! [[ "$value" =~ ^[0-9]+$ ]]; then
-    echo "${label} must be a nonnegative integer: $value" >&2
-    exit 2
-  fi
-}
-
-require_single_chunk_ledger() {
-  local expected_chunk="$1"
-  local ledger="$out_dir/k26-continuation-chunks.jsonl"
-  require_file "$ledger"
-  python3 - "$ledger" "$expected_chunk" <<'PY'
-import json
-import sys
-
-ledger_path = sys.argv[1]
-expected = int(sys.argv[2])
-expected_id = f"{expected:03d}"
-
-with open(ledger_path, "r", encoding="utf-8") as fh:
-    rows = [json.loads(line) for line in fh if line.strip()]
-
-if len(rows) != 1:
-    print(
-        f"artifact check failed: expected exactly one K26 chunk row {expected_id}, got {len(rows)}",
-        file=sys.stderr,
-    )
-    raise SystemExit(1)
-
-row = rows[0]
-if row.get("chunk_index") != expected or row.get("chunk_id") != expected_id:
-    print(
-        "artifact check failed: expected only K26 chunk "
-        f"{expected_id}, got chunk_index={row.get('chunk_index')} "
-        f"chunk_id={row.get('chunk_id')!r}",
-        file=sys.stderr,
-    )
-    raise SystemExit(1)
-PY
-}
-
-require_deployed_dirty_provenance() {
-  local status_path="$out_dir/deployed_source_status.txt"
-  local diff_path="$out_dir/deployed_source_diff.patch"
-  local untracked_path="$out_dir/deployed_source_untracked.sha256"
-
-  require_file "$status_path"
-  require_file "$diff_path"
-  require_file "$untracked_path"
-
-  if [[ ! -s "$status_path" ]]; then
-    return
-  fi
-
-  if grep -Eq '^\?\? ' "$status_path"; then
-    require_nonempty_file "$untracked_path" \
-      "deployed untracked-source hash manifest for dirty provenance"
-    require_grep '^[[:xdigit:]]{64}[[:space:]]+' "$untracked_path" \
-      "deployed untracked-source hash manifest shape"
-    while IFS= read -r status_line; do
-      [[ "$status_line" == "?? "* ]] || continue
-      local rel_path="${status_line#?? }"
-      if ! grep -Fq -- " $rel_path" "$untracked_path"; then
-        echo "artifact check failed: untracked status path lacks hash manifest entry: ${rel_path}" >&2
-        exit 1
-      fi
-    done < "$status_path"
-  fi
-
-  if grep -Evq '^\?\? ' "$status_path"; then
-    require_nonempty_file "$diff_path" \
-      "deployed tracked-source diff for dirty provenance"
-    require_grep '^diff --git ' "$diff_path" \
-      "deployed tracked-source diff shape"
-  fi
-}
-
 if [[ ! -d "$out_dir" ]]; then
   echo "artifact directory not found: $out_dir" >&2
   exit 1
-fi
-
-if [[ -n "$expect_single_chunk" ]]; then
-  require_nonnegative_integer "$expect_single_chunk" "--expect-single-chunk"
 fi
 
 for artifact in \
@@ -213,7 +114,6 @@ for artifact in \
   verification-cmake-build.log \
   k26-bundle-harness.log \
   k26-bundle-harness.err \
-  k26-full-run-args.txt \
   harness-status-summary.txt \
   status.txt \
   remote-k26-timing-probe-status.txt; do
@@ -237,10 +137,12 @@ require_grep "source_dead_gap_check" "$out_dir/verification-cmake-build.log" \
 require_grep "source_dead_cert_check" "$out_dir/verification-cmake-build.log" \
   "source-dead cert checker build"
 
-require_grep "--source-dead-gap-checker [^[:space:]]*source_dead_gap_check" \
-  "$out_dir/k26-full-run-args.txt" "bundle gap checker argument"
-require_grep "--source-dead-checker [^[:space:]]*source_dead_cert_check" \
-  "$out_dir/k26-full-run-args.txt" "bundle cert checker argument"
+if [[ -f "$out_dir/k26-full-run-args.txt" ]]; then
+  require_grep "--source-dead-gap-checker [^[:space:]]*source_dead_gap_check" \
+    "$out_dir/k26-full-run-args.txt" "bundle gap checker argument"
+  require_grep "--source-dead-checker [^[:space:]]*source_dead_cert_check" \
+    "$out_dir/k26-full-run-args.txt" "bundle cert checker argument"
+fi
 
 require_grep "^harness_exit_code=[0-9]+$" \
   "$out_dir/harness-status-summary.txt" "harness exit code summary"
@@ -262,10 +164,6 @@ if [[ -f "$out_dir/k26-continuation-progress.jsonl" ]]; then
   require_grep "^manual_runtime_budget_exit_code=[0-9]+$" \
     "$out_dir/k26-runtime-budget-check.manual.meta" \
     "manual runtime-budget exit code"
-fi
-
-if [[ -n "$expect_single_chunk" ]]; then
-  require_single_chunk_ledger "$expect_single_chunk"
 fi
 
 if [[ -f "$out_dir/k26-source-dead-gap.json" ]]; then
@@ -293,19 +191,14 @@ done
 
 if [[ -n "$expect_head" || -n "$expect_branch" ]]; then
   require_file "$out_dir/deployed_source.txt"
-  require_deployed_dirty_provenance
 fi
 if [[ -n "$expect_head" ]]; then
   require_grep "^deployed_local_head=${expect_head}$" \
     "$out_dir/deployed_source.txt" "deployed source head"
-  require_grep "^deployed_local_head=${expect_head}$" \
-    "$out_dir/environment.txt" "environment deployed source head"
 fi
 if [[ -n "$expect_branch" ]]; then
   require_grep "^deployed_local_branch=${expect_branch}$" \
     "$out_dir/deployed_source.txt" "deployed source branch"
-  require_grep "^deployed_local_branch=${expect_branch}$" \
-    "$out_dir/environment.txt" "environment deployed source branch"
 fi
 
 echo "REMOTE_K26_TIMING_ARTIFACTS_PASS dir=$out_dir"

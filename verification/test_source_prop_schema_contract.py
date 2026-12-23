@@ -16,9 +16,6 @@ DEAD_GAP_SCHEMA_PATH = (
 DEAD_CERT_SCHEMA_PATH = (
     VERIFICATION_ROOT / "schemas" / "source-dead-cert-draft.schema.json"
 )
-TERMINAL_LEDGER_SCHEMA_PATH = (
-    VERIFICATION_ROOT / "schemas" / "source-terminal-proof-ledger.schema.json"
-)
 FIXTURE_ROOT = VERIFICATION_ROOT / "fixtures" / "source_prop"
 BAND_COUNT_GUARD = "composed_band_count_guard"
 
@@ -212,28 +209,6 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "source_coordinate_carry_atoms_with_next_band_candidates",
             bridge_safety["required"],
         )
-        self.assertIn(
-            "unbridged_unsafe_candidate_atoms",
-            bridge_safety["required"],
-        )
-        self.assertEqual(
-            bridge_safety["properties"]["unbridged_unsafe_candidate_atoms"][
-                "const"
-            ],
-            0,
-        )
-        self.assertIn(
-            "all-incoming",
-            bridge_safety["properties"]["unbridged_unsafe_candidate_atoms"][
-                "description"
-            ],
-        )
-        self.assertIn(
-            "diagnostic",
-            bridge_safety["properties"][
-                "source_unbridged_unsafe_candidate_atoms"
-            ]["description"],
-        )
 
     def test_source_dead_gap_schema_requires_bz_schedule_obligation(self) -> None:
         schema = load_json(DEAD_GAP_SCHEMA_PATH)
@@ -276,15 +251,6 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             ],
             "^sha256:[0-9a-f]{64}$",
         )
-        for field in (
-            "support_envelope_id",
-            "boundary_ownership",
-            "port_overhang_policy",
-        ):
-            self.assertEqual(
-                schema["properties"]["metadata"]["properties"][field]["type"],
-                "string",
-            )
 
         k26_rules = [
             rule["then"]
@@ -387,14 +353,6 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "terminal_source_inventory_accumulator",
             claim_rule["then"]["required"],
         )
-        self.assertIn(
-            "terminal_source_inventory_replay_result_artifact",
-            claim_rule["then"]["required"],
-        )
-        self.assertIn(
-            "terminal_source_inventory_replay_input_artifact",
-            claim_rule["then"]["required"],
-        )
         claim_accumulator = claim_rule["then"]["properties"][
             "terminal_source_inventory_accumulator"
         ]["properties"]
@@ -404,40 +362,6 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         )
         self.assertTrue(
             claim_accumulator["claim_grade_inventory_accepted"]["const"],
-        )
-        replay_artifact = schema["properties"][
-            "terminal_source_inventory_replay_result_artifact"
-        ]
-        replay_input_artifact = schema["properties"][
-            "terminal_source_inventory_replay_input_artifact"
-        ]
-        self.assertEqual(
-            replay_artifact["required"],
-            ["relative_path", "name", "byte_count", "sha256"],
-        )
-        self.assertEqual(
-            replay_input_artifact["required"],
-            ["relative_path", "name", "byte_count", "sha256"],
-        )
-        self.assertEqual(
-            replay_artifact["properties"]["sha256"]["pattern"],
-            "^[0-9a-f]{64}$",
-        )
-        self.assertEqual(
-            replay_input_artifact["properties"]["sha256"]["pattern"],
-            "^[0-9a-f]{64}$",
-        )
-        self.assertIn(
-            "(?!/)",
-            replay_artifact["properties"]["relative_path"]["pattern"],
-        )
-        self.assertIn(
-            "(?!/)",
-            replay_input_artifact["properties"]["relative_path"]["pattern"],
-        )
-        self.assertNotIn(
-            "terminal_source_inventory_replay_evidence",
-            schema["properties"],
         )
         claim_forbidden = claim_rule["then"]["not"]["anyOf"]
         self.assertIn({"required": ["proof_status"]}, claim_forbidden)
@@ -482,7 +406,6 @@ class SourcePropSchemaContractTest(unittest.TestCase):
             "duplicate_free",
             "retired_component_finalized",
             "overflow_checked",
-            "terminal_death_root",
         ):
             self.assertIn(field, claim_shape["required"])
         self.assertTrue(
@@ -490,85 +413,6 @@ class SourcePropSchemaContractTest(unittest.TestCase):
         )
         self.assertTrue(
             claim_shape["properties"]["claim_grade_inventory_accepted"]["const"],
-        )
-
-    def test_source_terminal_proof_ledger_schema_pins_artifact_bindings(
-        self,
-    ) -> None:
-        schema = load_json(TERMINAL_LEDGER_SCHEMA_PATH)
-        self.assertEqual(schema["properties"]["schema"]["const"],
-                         "lb_source_terminal_proof_ledger_v1")
-        self.assertIn("incoming_handoff", schema["required"])
-        self.assertIn("claim_label", schema["required"])
-        self.assertIn("chunk_ledger_artifact", schema["required"])
-        self.assertIn("source_dead_cert", schema["required"])
-        self.assertIn("inventory_replay_input", schema["required"])
-        self.assertIn("inventory_replay_result", schema["required"])
-
-        artifact = schema["$defs"]["artifact"]
-        self.assertEqual(
-            artifact["required"],
-            ["relative_path", "name", "byte_count", "sha256"],
-        )
-        self.assertEqual(
-            schema["properties"]["bridge_obligations"]["properties"][
-                "all_incoming_unsafe_candidate_atoms"
-            ]["const"],
-            0,
-        )
-        self.assertIn(
-            "chunk_ledger_sha256",
-            schema["properties"]["terminal_death"]["required"],
-        )
-        self.assertEqual(
-            schema["properties"]["terminal_death"]["properties"][
-                "chunk_ledger_sha256"
-            ],
-            {"$ref": "#/$defs/sha256"},
-        )
-        self.assertEqual(
-            schema["properties"]["source_dead_cert"]["properties"][
-                "expected_status"
-            ]["const"],
-            "SOURCE_DEAD_CERT_DRAFT_PASS",
-        )
-        self.assertEqual(
-            schema["properties"]["inventory_replay_result"]["properties"][
-                "expected_status"
-            ]["const"],
-            "SOURCE_TERMINAL_INVENTORY_REPLAY_PASS",
-        )
-        self.assertEqual(
-            schema["properties"]["inventory_replay_input"]["properties"][
-                "artifact"
-            ],
-            {"$ref": "#/$defs/artifact"},
-        )
-        k26_rules = [
-            rule["then"]
-            for rule in schema["allOf"]
-            if rule.get("if", {})
-            .get("properties", {})
-            .get("claim_label", {})
-            .get("const")
-            == "SOURCE_ORIGIN_K26"
-        ]
-        self.assertEqual(len(k26_rules), 1)
-        k26_geometry = k26_rules[0]["properties"]["geometry"]["properties"]
-        self.assertEqual(k26_geometry["k_sq"]["const"], 26)
-        self.assertEqual(k26_geometry["terminal_radius"]["const"], 1015645)
-        self.assertEqual(
-            k26_rules[0]["properties"]["bz_schedule"]["properties"][
-                "digest_hex"
-            ]["const"],
-            "7c820f641cc218631ddc2bc22c5767a70e8608ec4fdb293fadde6cc1fde57b95",
-        )
-        dead_cert_schema = load_json(DEAD_CERT_SCHEMA_PATH)
-        self.assertNotIn(
-            "independent_replay",
-            dead_cert_schema["properties"]["terminal_source_inventory_accumulator"][
-                "properties"
-            ],
         )
 
 

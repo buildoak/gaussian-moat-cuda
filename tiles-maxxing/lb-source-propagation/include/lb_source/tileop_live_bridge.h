@@ -47,7 +47,4 @@ TileOpLiveBridgeResult bridge_coordinate_live_handoff_to_ports(
     BandInput& graph_band,
     std::size_t worker_threads);
 
-std::string claim_bridge_safety_reject_diagnostic(
-    const TileOpLiveBridgeResult& bridge);
-
 }  // namespace lb_source

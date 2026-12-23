@@ -1,6 +1,6 @@
-// Additional audit for the weighted K32 and K34 experiments. Run alongside
-// the normal sample/manifest and profile checkers. The full-size rows have
-// no complete coordinate inventory. Samples cannot certify global reach.
+// Additional audit for the weighted K32 experiment. Run alongside the normal
+// sample/manifest and profile checkers. The full-size row has no complete
+// coordinate inventory. Checking its samples cannot certify global reach.
 #include "oracle.hpp"
 
 #include <charconv>
@@ -17,15 +17,6 @@
 namespace {
 using namespace source32_check;
 using Json = nlohmann::json;
-
-u64 full_radius(std::uint32_t k_sq) {
-  require(k_sq == 32 || k_sq == 34, "expected K=32 or K=34");
-  return k_sq == 32 ? 2823061 : 24289458;
-}
-
-u64 seed_count(std::uint32_t k_sq) {
-  return k_sq == 32 ? 59 : 60;
-}
 
 std::string read_file(const std::string& path) {
   std::ifstream in(path, std::ios::binary | std::ios::ate);
@@ -92,7 +83,7 @@ void geometry(const Json& j, const RowConfig& row) {
 void check_header(const Json& j, const RowConfig& row) {
   keys(j, {"schema", "status", "k_sq", "r_inner", "r_outer",
            "summary", "prefix", "timings_seconds", "samples"});
-  require(j.at("schema") == "source" + std::to_string(row.k_sq) + "-v1", "unknown census schema");
+  require(j.at("schema") == "source32-v1", "unknown census schema");
   require(j.at("status") == "DIAGNOSTIC_NON_CLAIM", "invalid claim status");
   geometry(j, row);
   const auto& timing = j.at("timings_seconds");
@@ -104,9 +95,8 @@ void check_header(const Json& j, const RowConfig& row) {
 
   const auto& prefix = j.at("prefix");
   keys(prefix, {"strict_inner", "collar", "reached"});
-  const Direct disk = flood(row.k_sq, 107, true);
-  require(disk.population == 634 + disk.collar && disk.collar == seed_count(row.k_sq) &&
-          disk.reached == disk.population,
+  const Direct disk = flood(107, true);
+  require(disk.population == 693 && disk.collar == 59 && disk.reached == disk.population,
           "unexpected origin prefix");
   exact(prefix, "strict_inner", disk.population - disk.collar);
   exact(prefix, "collar", disk.collar);
@@ -128,7 +118,7 @@ void check_endpoint(const Json& summary, const RowConfig& row) {
   require(meets.is_boolean() && meets.get<bool>() == moat_verify::geo_outer(n, row),
           "outer contact differs from maximum");
   bool predecessor = false;
-  for (auto jump : moat_verify::offset_palette(row.k_sq)) {
+  for (auto jump : moat_verify::offset_palette(32)) {
     const Point q{p.a + jump.a, p.b + jump.b};
     if (!moat_verify::gaussian_prime_point(q) || !moat_verify::in_annulus(q, row)) continue;
     const u64 m = moat_verify::norm_sq(q);
@@ -142,28 +132,21 @@ void check_summary(const Json& summary, const RowConfig& row, const Grid& grid) 
   keys(summary, {"tiles", "shell_primes", "inner_primes", "source_primes",
                  "source_components", "max_norm_sq", "a", "b", "meets_outer"});
   exact(summary, "tiles", grid.count);
-  exact(summary, "inner_primes", seed_count(row.k_sq));
+  exact(summary, "inner_primes", 59);
   const auto population = number(summary, "shell_primes");
   const auto reached = number(summary, "source_primes");
   // At most 256^2 owned sites per tile. Check bounds before using inputs
-  // arithmetically, even though the largest grid has fewer than 2^32 tiles.
-  require(population <= grid.count * side * side &&
-          reached >= seed_count(row.k_sq) && reached <= population,
+  // arithmetically, even though the expected full census fits in 38 bits.
+  require(population <= grid.count * side * side && reached >= 59 && reached <= population,
           "inconsistent source/shell population");
   check_endpoint(summary, row);
-  if (row.r_outer == full_radius(row.k_sq)) {
-    if (row.k_sq == 32) {
-      exact(summary, "tiles", 47772405);
-      // Independent residue-class counts in paper/evidence/k32-coverage.
-      exact(summary, "shell_primes", 138994660106ULL);
-    } else {
-      exact(summary, "tiles", 3535361206ULL);
-      // 1+i, the split primes through R² and the axial primes through R.
-      exact(summary, "shell_primes", 1 + 8944826158404ULL + 762326 - 634);
-    }
+  if (row.r_outer == full) {
+    exact(summary, "tiles", 47772405);
+    // Independent residue-class counts in paper/evidence/k32-coverage.
+    exact(summary, "shell_primes", 138994660106ULL);
     return;
   }
-  const auto direct = flood(row.k_sq, row.r_outer);
+  const auto direct = flood(row.r_outer);
   exact(summary, "shell_primes", direct.population);
   exact(summary, "inner_primes", direct.collar);
   exact(summary, "source_primes", direct.reached);
@@ -195,8 +178,7 @@ Census check_sample(const Json& census, const Json& sample,
   geometry(sample, row);
   exact(sample, "schema_version", 2);
   exact(sample, "width", row.r_outer - inner);
-  const auto claim = "k" + std::to_string(row.k_sq) + "-r101-w" + std::to_string(row.r_outer - inner);
-  require(sample.at("claim_id") == claim &&
+  require(sample.at("claim_id") == "k32-r101-w" + std::to_string(row.r_outer - inner) &&
           sample.at("region") == "full-octant" && sample.at("telemetry_level") == "audit",
           "wrong ordinary sample context");
   const auto& coordinates = sample.at("tile");
@@ -235,7 +217,7 @@ void check_samples(const Json& j, const RowConfig& row, const Grid& grid,
       if (c.inner_marks) {
         // All possible seeds occur in (0,0), and our local computation
         // checks they are already connected within its clipped halo.
-        require(c.inner_marks == seed_count(row.k_sq) && c.marked_groups == 1, "seed tile mismatch");
+        require(c.inner_marks == 59 && c.marked_groups == 1, "seed tile mismatch");
         exact(summary, "source_components", 1);
         require(c.marked_size <= number(summary, "source_primes") &&
                 c.marked_max <= number(summary, "max_norm_sq"), "seed component exceeds summary");
@@ -245,7 +227,7 @@ void check_samples(const Json& j, const RowConfig& row, const Grid& grid,
     }
   }
   require(!std::getline(stream, line), "extra ordinary sample");
-  require(marks == seed_count(row.k_sq), "missing seed tile");
+  require(marks == 59, "missing seed tile");
   const auto total = number(summary, "shell_primes");
   // Hidden local components have no strip or mark. By the first-exit lemma
   // these sites cannot later attach to a source. Ownership prevents overlap.
@@ -256,22 +238,17 @@ void check_samples(const Json& j, const RowConfig& row, const Grid& grid,
 
 int run(int argc, char** argv) {
   std::map<std::string, std::string> options;
-  require(argc == 7 || argc == 9,
-          "usage: source32_check [--k-sq 32|34] --outer R --census FILE --samples FILE");
+  require(argc == 7, "usage: source32_check --outer R --census FILE --samples FILE");
   for (int k = 1; k < argc; k += 2) {
     require(options.emplace(argv[k], argv[k + 1]).second, "duplicate option");
   }
-  const auto k_arg = argc == 9 ? options.at("--k-sq") : "32";
-  require(k_arg == "32" || k_arg == "34", "expected K=32 or K=34");
-  const std::uint32_t k_sq = k_arg == "32" ? 32 : 34;
-  const auto full = full_radius(k_sq);
   const auto& arg = options.at("--outer");
   u64 outer = 0;
   const auto parsed = std::from_chars(arg.data(), arg.data() + arg.size(), outer);
   require(parsed.ec == std::errc{} && parsed.ptr == arg.data() + arg.size() &&
           outer >= 478 && (outer <= control_limit || outer == full),
-          "expected control radius 478..16384 or full radius " + std::to_string(full));
-  const RowConfig row{k_sq, inner, outer};
+          "expected control radius 478..16384 or full radius 2823061");
+  const RowConfig row{32, inner, outer};
   const Grid grid(outer);
   const auto census = parse(read_file(options.at("--census")));
   check_header(census, row);

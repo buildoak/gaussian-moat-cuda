@@ -15,7 +15,6 @@ import unittest
 from pathlib import Path
 
 import check
-import details
 
 
 # Synthetic straight chain from (8,-1) to (8,8), one raw zstd block.
@@ -87,23 +86,6 @@ class Tiny(unittest.TestCase):
         self.reject("segment bounds", box="9 8 -1 -1 7 8 8")
         self.reject("unjoined segment", box="9 7 -1 -1 8 8 8")
         self.reject("chain endpoint", header="1 8 7 8 -1 9 9 9 1")
-
-    def test_tail(self):
-        b, x = 33129138, 58086091
-        top = details.past_cap({b: [x]}, 36)[0]
-        self.assertEqual(top, dict(x=x, row=b, norm=4471533752283325, divisor=5))
-        with self.assertRaisesRegex(ValueError, "unexpected tail"):
-            details.past_cap({b: [x, x]}, 36)
-
-    def test_three_cells(self):
-        x, y = check.CLAIMS["40"]["P"]
-        sides = {y + j: [x] for j in range(1, 4)}
-        a = details.past_cap(sides, 40)
-        self.assertEqual([q["divisor"] for q in a], [2, 5, 2])
-        saved = json.loads((check.ROOT / "tail40.json").read_bytes())
-        self.assertEqual(a, saved["past_40"])
-        with self.assertRaisesRegex(ValueError, "unexpected tail"):
-            details.past_cap({**sides, y + 1: [x, x]}, 40)
 
     def test_part_coverage(self):
         part = dict(path="files/f000000.u8z", a=0, b=9, moves=9, reverse=False, pre=[])

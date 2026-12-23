@@ -87,20 +87,8 @@ std::string validate_stream_checkpoint(
   if (!valid_manifest_token(checkpoint.geometry_id)) {
     return "missing or invalid geometry_id";
   }
-  if (!valid_manifest_token(checkpoint.oracle_id)) {
-    return "missing or invalid oracle_id";
-  }
   if (!valid_manifest_token(checkpoint.build_id)) {
     return "missing or invalid build_id";
-  }
-  if (!valid_manifest_token(checkpoint.support_envelope_id)) {
-    return "missing or invalid support_envelope_id";
-  }
-  if (!valid_manifest_token(checkpoint.boundary_ownership_policy)) {
-    return "missing or invalid boundary_ownership_policy";
-  }
-  if (!valid_manifest_token(checkpoint.port_overhang_policy)) {
-    return "missing or invalid port_overhang_policy";
   }
   if (!valid_manifest_token(checkpoint.overflow_summary)) {
     return "missing or invalid overflow_summary";
@@ -110,16 +98,10 @@ std::string validate_stream_checkpoint(
   handoff_expected.k_sq = checkpoint.k_sq;
   handoff_expected.cut_radius = checkpoint.next_r_start;
   handoff_expected.carry_width = checkpoint.carry_width;
-  handoff_expected.band_index = checkpoint.handoff_band_index;
   handoff_expected.source_mode = checkpoint.source_mode;
   handoff_expected.source_id = checkpoint.source_id;
   handoff_expected.geometry_id = checkpoint.geometry_id;
-  handoff_expected.oracle_id = checkpoint.oracle_id;
   handoff_expected.build_id = checkpoint.build_id;
-  handoff_expected.support_envelope_id = checkpoint.support_envelope_id;
-  handoff_expected.boundary_ownership_policy =
-      checkpoint.boundary_ownership_policy;
-  handoff_expected.port_overhang_policy = checkpoint.port_overhang_policy;
   handoff_expected.schedule_digest_algorithm =
       checkpoint.schedule_digest_algorithm;
   handoff_expected.schedule_digest_hex = checkpoint.schedule_digest_hex;
@@ -161,10 +143,6 @@ std::string validate_stream_checkpoint(
       checkpoint.schedule_digest_hex != *expected.schedule_digest_hex) {
     return "wrong schedule_digest_hex";
   }
-  if (expected.handoff_band_index &&
-      checkpoint.handoff_band_index != *expected.handoff_band_index) {
-    return "wrong band_index";
-  }
   if (expected.source_mode &&
       checkpoint.source_mode != *expected.source_mode) {
     return "wrong source_mode";
@@ -176,24 +154,8 @@ std::string validate_stream_checkpoint(
       checkpoint.geometry_id != *expected.geometry_id) {
     return "wrong geometry_id";
   }
-  if (expected.oracle_id && checkpoint.oracle_id != *expected.oracle_id) {
-    return "wrong oracle_id";
-  }
   if (expected.build_id && checkpoint.build_id != *expected.build_id) {
     return "wrong build_id";
-  }
-  if (expected.support_envelope_id &&
-      checkpoint.support_envelope_id != *expected.support_envelope_id) {
-    return "wrong support_envelope_id";
-  }
-  if (expected.boundary_ownership_policy &&
-      checkpoint.boundary_ownership_policy !=
-          *expected.boundary_ownership_policy) {
-    return "wrong boundary_ownership_policy";
-  }
-  if (expected.port_overhang_policy &&
-      checkpoint.port_overhang_policy != *expected.port_overhang_policy) {
-    return "wrong port_overhang_policy";
   }
   if (expected.overflow_summary &&
       checkpoint.overflow_summary != *expected.overflow_summary) {
@@ -221,16 +183,10 @@ std::ostream& write_stream_checkpoint(std::ostream& out,
   out << "schedule_digest_algorithm "
       << canonical.schedule_digest_algorithm << "\n";
   out << "schedule_digest_hex " << canonical.schedule_digest_hex << "\n";
-  out << "handoff_band_index " << canonical.handoff_band_index << "\n";
   out << "source_mode " << canonical.source_mode << "\n";
   out << "source_id " << canonical.source_id << "\n";
   out << "geometry_id " << canonical.geometry_id << "\n";
-  out << "oracle_id " << canonical.oracle_id << "\n";
   out << "build_id " << canonical.build_id << "\n";
-  out << "support_envelope_id " << canonical.support_envelope_id << "\n";
-  out << "boundary_ownership_policy "
-      << canonical.boundary_ownership_policy << "\n";
-  out << "port_overhang_policy " << canonical.port_overhang_policy << "\n";
   out << "overflow_summary " << canonical.overflow_summary << "\n";
   out << "live_handoff_lines " << live_handoff_lines << "\n";
   out << live_handoff;
@@ -293,10 +249,6 @@ StreamCheckpointReadResult read_stream_checkpoint(
       !read_string(result.checkpoint.schedule_digest_hex)) {
     return fail("missing or invalid schedule_digest_hex");
   }
-  if (!expect("handoff_band_index") ||
-      !read_uint64(result.checkpoint.handoff_band_index)) {
-    return fail("missing or invalid handoff_band_index");
-  }
   if (!expect("source_mode") ||
       !read_string(result.checkpoint.source_mode)) {
     return fail("missing or invalid source_mode");
@@ -308,23 +260,8 @@ StreamCheckpointReadResult read_stream_checkpoint(
       !read_string(result.checkpoint.geometry_id)) {
     return fail("missing or invalid geometry_id");
   }
-  if (!expect("oracle_id") || !read_string(result.checkpoint.oracle_id)) {
-    return fail("missing or invalid oracle_id");
-  }
   if (!expect("build_id") || !read_string(result.checkpoint.build_id)) {
     return fail("missing or invalid build_id");
-  }
-  if (!expect("support_envelope_id") ||
-      !read_string(result.checkpoint.support_envelope_id)) {
-    return fail("missing or invalid support_envelope_id");
-  }
-  if (!expect("boundary_ownership_policy") ||
-      !read_string(result.checkpoint.boundary_ownership_policy)) {
-    return fail("missing or invalid boundary_ownership_policy");
-  }
-  if (!expect("port_overhang_policy") ||
-      !read_string(result.checkpoint.port_overhang_policy)) {
-    return fail("missing or invalid port_overhang_policy");
   }
   if (!expect("overflow_summary") ||
       !read_string(result.checkpoint.overflow_summary)) {

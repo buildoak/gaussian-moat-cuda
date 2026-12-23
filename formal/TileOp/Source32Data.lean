@@ -4,7 +4,7 @@ import TileOp.Replay32
 # The 59 entry points at radius 101
 
 For K = 32 the inner collar ends at squared norm 11,375. How can we be
-sure we are allowed to start the impala on *any* prime in that collar?
+sure that *every* prime in that collar is reachable from zero?
 
 Look at the whole disk through this cutoff. There are only 693 Gaussian
 primes in the closed octant. From each one we can jump to zero or to

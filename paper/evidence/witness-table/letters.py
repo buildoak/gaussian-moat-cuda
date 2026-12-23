@@ -1,4 +1,4 @@
-"""What can the reader of the two letters in Appendix C.2 see?
+"""Can a tile report reveal the false positive from §C.2?
 
 Run with Python 3.10 or newer. No files, third-party packages or GPU are needed.
 """

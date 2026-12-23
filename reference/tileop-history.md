@@ -33,15 +33,13 @@ Between March and May a very simple question took a rather long time to answer. 
 
 I spent September and early October explaining how the computation actually works. The 7 October manuscript was a private review copy. In the meantime [OpenAI released a proof](https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Bounded-Step-Walks-on-Gaussian-Primes-September-26-2026) of the general theorem.
 
-On 17 December, going back through the results for a final read, I learnt of John Tinsman's work. His [certificate record](https://doi.org/10.5281/zenodo.24600452) dates from 27 November. His [first preprint](https://doi.org/10.20944/preprints202612.0779.v1) appeared on 8 December. I give his answers for K = 34, 36 and 40 in §6.4. In §6.17 I check his walks and regions for all six jump limits. Readers of my paper now have the luxury of knowing where the walk ends while watching us spend quite alarming amounts of computation looking for a ring it cannot cross.
+On 17 December, going back through the results for a final read, I learnt of John Tinsman's work. His [certificate record](https://doi.org/10.5281/zenodo.24600452) dates from 27 November. His [first preprint](https://doi.org/10.20944/preprints202612.0779.v1) appeared on 8 December.
 
-I would like to put the dates on both sides of this story. The March draft and code, May results and October manuscript all predate the deposit. Three things I did **after** I saw John's results.
+There is a rather amusing consequence for the first large example in the paper. Start with our [10,332 primes](../paper/evidence/witnesses/k36-r80000000-w15782.json) at a radius of eighty million. All the jumps work. Now open John's table. The impala from the origin cannot get to **any one** of those 10,332 primes. We checked both halves of the claim about his endpoint. [Can we get there?](../verification/compare-paths/) [Can we go farther?](../verification/compare-curves/)
 
-* For jumps of six I put the first circle at 66,869,528, the very next integer after his answer. [How far could I get if somebody let me start there?](../verification/island/)
-* For jumps of length √34 I put the last circle at 24,289,458, the first whole number more than one jump past the prime in his table. I used [that very prime](../verification/source32/turn/) to see how much of my neighbour's land I needed.
-* I used his coordinates as a starting point for [an independent walk back to 1+i](../verification/origin-walk/). Finding a walk once someone has given you the destination is a different undertaking from finding the last prime and ruling out every possible route past it.
+The March program, the May results and the October manuscript all preceded the deposit. The comparison with John's endpoints in §2.6, the Lean proofs, the December repetitions of the large computations and the new reconstruction of Tsuchimura's count in §6.6 came afterwards.
 
-His §3.2 describes the part of the sieve he used. His references 7 and 8 point to the May results and my project page respectively. My §6.4 gives the comparison and [the software citations](../CITING.md) give the corresponding versions. The dated records establish who had made what public when. They don't tell us which lines of somebody else's program were run.
+John credits the [GPU sieve](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu) in §3.2. His factor of about 3.5 compares sieving with his previous implementation. As far as I can tell we put the pieces of the plane back together in different ways. If you use part of the code, [here is how to point to the part you used](../CITING.md).
 
 ## How to check the dates
 

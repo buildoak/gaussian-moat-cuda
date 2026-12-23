@@ -1,7 +1,7 @@
 import @M@Table
 
 /-!
-# Reading one 256-byte letter
+# Reading one 256-byte report
 
 The port numbers start again on every side. The group numbers do not.
 The little lists in this file are hints. Each entry must earn its place,
