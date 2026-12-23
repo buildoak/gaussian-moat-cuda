@@ -8,12 +8,12 @@ tiles-maxxing/cpp-campaign-v2/include/campaign/geo_tests.h,13749931f8a4e60c1f30d
 tiles-maxxing/cpp-campaign-v2/include/campaign/grid.h,85fd4bf88bf818c6c4824c0fbe4364869ab3ab9309b0081207e4d968219f58a9,=,=
 tiles-maxxing/cpp-campaign-v2/include/campaign/primality.h,7f956ec1b3fd4e83c87d0856f88e5f196f56e170087192a5e13b8fd7b0daf1d8,=,=
 tiles-maxxing/cpp-campaign-v2/include/campaign/region.h,f4f685099bb045f7fd6fc85309da9a112586f0f5270c7561b6bd8d5714b0e457,=,=
-tiles-maxxing/cpp-campaign-v2/include/campaign/sieve.h,a43440fa4def81bd91603db460f96fc889b0e8a79e4ac062982a36f1c53c3922,=,=
+tiles-maxxing/cpp-campaign-v2/include/campaign/sieve.h,f28bd1c6d472d2d4c4a04bcb3c39017320b8de025b7cc436752c736288f9fb5e,a43440fa4def81bd91603db460f96fc889b0e8a79e4ac062982a36f1c53c3922,=
 tiles-maxxing/cpp-campaign-v2/include/campaign/snapshot.h,bfa00c43f62c01bdc401bebfd4788aaf5cf7b6d1b18489980408d18ff111bfe1,=,=
 tiles-maxxing/cpp-campaign-v2/include/campaign/source32.h,00d36f36b93e593109c3ddf6104680ed5e69ac15e4f331c30bf75799dd1c65b8,=,-
 tiles-maxxing/cpp-campaign-v2/include/campaign/source32_reduce.h,b3499a30985f06707f5cdcbbfbf25e59fa8a0524ad2e64525f7525e155258da8,=,-
 tiles-maxxing/cpp-campaign-v2/include/campaign/streaming_compositor.h,86000f6d8581c7eabed270ad3551e0fbfd33aaa19d3991a32462a0ba74bba4ab,=,=
-tiles-maxxing/cpp-campaign-v2/include/campaign/tileop.h,26a229a1df99071dc58d08a5f87da08a546c528bdc3ea4960a4d57a1cd9ab9a8,=,=
+tiles-maxxing/cpp-campaign-v2/include/campaign/tileop.h,3db07861389bbc86f4d4eee0dfb1f64e93d67c75baee99a71d3423346cfe3e00,26a229a1df99071dc58d08a5f87da08a546c528bdc3ea4960a4d57a1cd9ab9a8,=
 tiles-maxxing/cpp-campaign-v2/include/campaign/union_find.h,acae948f6ca5415cb9867817597ca315abc6a47306c2e999c78ab9dea1839073,=,=
 tiles-maxxing/cpp-campaign-v2/scripts/bz_check.py,bcabaa1aaa4150f778131d262ca18f234df019fbcade1a9b88a939e51854d7a3,=,=
 tiles-maxxing/cpp-campaign-v2/scripts/bz_config.json,8b20f07b3b88ac5974a331b13b2248fc70f3240a3ee39598b14b482321e4a313,=,=
@@ -33,7 +33,7 @@ tiles-maxxing/cpp-campaign-v2/src/streaming_compositor.cpp,edfee7bed687b60bf551e
 tiles-maxxing/cpp-campaign-v2/src/tileop.cpp,2777475d44073e6bc0e07398d7b614c97aca3778a04ad79e5a6fc323f872c4ca,=,=
 tiles-maxxing/cpp-campaign-v2/src/tileop_internal.h,11fd8d357d9482e7683fdfa79652e3199f2aace8944c671f8fc64b13f28432ae,=,=
 tiles-maxxing/cpp-campaign-v2/src/union_find.cpp,4ecf7a2ae7dbfd5a1ffcc2f22d58660fe136108dd966a382a3bf492e6db338af,=,=
-tiles-maxxing/cuda-campaign-v2-sqrt-36/CMakeLists.txt,bd227962a7e23fda0eb3e8ebf2dfc43635839ef8d7e0529179594f4fb6cb20c7,cacec6fc544bf47251951d41a08eb7f11f881281f55b670382d9c6610fc8eaf2,cf856a18e3b4b890e6c3db543c26d5c9ae5a4ed8902c9d93840eb98fd5914d51
+tiles-maxxing/cuda-campaign-v2-sqrt-36/CMakeLists.txt,fb669784f66f8e1fa3f5d77918b432b2c46954c32855459e270580fc7dab72c4,cacec6fc544bf47251951d41a08eb7f11f881281f55b670382d9c6610fc8eaf2,cf856a18e3b4b890e6c3db543c26d5c9ae5a4ed8902c9d93840eb98fd5914d51
 tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp,5be4f2078f2fb08288f982673d6c790c89d4a9e67c18372e87b05d8d43de92c0,e6d2265c60ae3fae10047c07fe719bc041f01d133d60116484de7e37bfb33bb5,c1dcd0dc04af0926219ccb42ce7c83e828707883d8952f1ba2c38f4f13f358a9
 tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/source32_run.h,05428442cb166399268eefa9d7baf0943a780e81144373bfcb03b9a8a53f2ad3,=,-
 tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/campaign_constants.cuh,e202d252f4f38ee8646e5b319c934d05b83233726021c6962ab71a018b8c8284,=,=

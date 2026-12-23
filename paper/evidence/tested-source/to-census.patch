@@ -72,6 +72,12 @@
 @@ -318 +306 @@
 -    --snapshot-out "${CMAKE_CURRENT_BINARY_DIR}/campaign_main_cuda_small_octant.bin"
 +    --snapshot-out @POSIX_ROOT@tmp/campaign_main_cuda_small_octant.bin
+@@ -385,5 +372,0 @@
+-# These tests return 77 only after their CPU checks pass and the GPU
+-# comparison is unavailable. Never count an absent comparison as a pass.
+-set_tests_properties(
+-  test_k3k4_parent_parity test_dense_remap_adversarial test_full_tileop_parity
+-  PROPERTIES SKIP_RETURN_CODE 77)
 --- a/tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp
 +++ b/tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp
 @@ -434,2 +434 @@
@@ -98,3 +104,37 @@
 -  if (constants.R_inner < MIN_SIEVE_RADIUS) {
 -    throw std::invalid_argument("CUDA sieve requires R_inner >= 100");
 -  }
+--- a/tiles-maxxing/cpp-campaign-v2/include/campaign/sieve.h
++++ b/tiles-maxxing/cpp-campaign-v2/include/campaign/sieve.h
+@@ -70,2 +70,2 @@
+-// Returns a vector sorted by lex (a, b). The result is empty
+-// when no Gaussian prime lies in the halo clipped to the tested region.
++// Returns a vector sorted by lex (a, b). Empty iff the halo misses all
++// octant lattice points in the annulus.
+@@ -74 +74,4 @@
+-// The CPU reference uses this implementation. The GPU has its own sieve.
++// Hot path for CPU reference but not for GPU (which will use K1..K3).
++//
++// STUB in Phase 1: implementation deferred to Phase 2 M2. The header
++// fixes the API signature.
+@@ -83,0 +87,2 @@
++//
++// STUB in Phase 1.
+@@ -90,0 +96,2 @@
++//
++// STUB in Phase 1.
+--- a/tiles-maxxing/cpp-campaign-v2/include/campaign/tileop.h
++++ b/tiles-maxxing/cpp-campaign-v2/include/campaign/tileop.h
+@@ -23,2 +23,2 @@
+-//   2) Dense remap: label only groups that touch a face strip or carry
+-//                   a collar mark. More than 128 visible groups overflow.
++//   2) Dense-remap: raw DSU root in [0, MAX_PRIMES_GPU) → dense label in
++//                  [0, max_label). Overflow when max_label > 128.
+@@ -27,2 +27,2 @@
+-//   4) Sort ports by (h, p⊥) of the first prime. The comparator breaks
+-//      equal keys by wire label. Distinct ports cannot share a prime.
++//   4) Canonical positional port sort: lex (h, p⊥) primary, (p⊥, h)
++//                                     secondary tiebreak.
+@@ -92,0 +93,2 @@
++//
++// STUB in Phase 1: writes an EMPTY_BIT TileOp and returns. Full impl in M4.

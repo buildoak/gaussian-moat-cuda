@@ -28,12 +28,17 @@ For the second row of Table 6.2, match the radii and the device in the [row](pap
 | [Inspect the archive](legacy/recovered/) | The old revision identifiers in measurements are preserved in the map, including aliases and the partially recovered machine snapshot. |
 | [Read the conversations](research-process/) | The quotations are selected. The complete session records are private. |
 
+## K32 strip archive
+
+[Download the 64 strip checkpoints](https://github.com/buildoak/gaussian-moat-paper-i/releases/download/paper-i-2026-12-24/tileop-k32-cuts.tar.xz) to [repeat the merge](verification/whole32/README.md#start-with-the-records). This separate file is 138,247,048 bytes. The [record checks](paper/evidence/README.md) also work without it.
+
 ## Identities
 
 The [file manifest](SHA256SUMS) covers the tracked files except itself. It detects a changed input against this copy. Verify the identity of the copy independently when obtaining a release.
 
 | Item | SHA-256 |
 |---|---|
+| `tileop-k32-cuts.tar.xz` | `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a` |
 | `paper/manuscript.pdf` | `09162bbcb49d6ea8c482df5b43dcf3a5e98a2cb2042482af4565aa8f79f9401b` |
 | Standalone `paper-source.zip` produced by the build | `d39493756a4860a58f512e9a444ccfa7c5bca0570440e427d4d6b3efde48c6eb` |
 

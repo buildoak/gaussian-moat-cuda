@@ -67,14 +67,11 @@ struct Prime {
 //   * constants.K_SQ_value matches the compile-time K_SQ.
 //   * coord.a_lo == (o_x + coord.i * S); coord.b_lo == (o_y + coord.j * S).
 //
-// Returns a vector sorted by lex (a, b). Empty iff the halo misses all
-// octant lattice points in the annulus.
+// Returns a vector sorted by lex (a, b). The result is empty
+// when no Gaussian prime lies in the halo clipped to the tested region.
 //
 // Complexity: O(SIDE_EXP²) candidate sweep + O(primes * log R) MR cost.
-// Hot path for CPU reference but not for GPU (which will use K1..K3).
-//
-// STUB in Phase 1: implementation deferred to Phase 2 M2. The header
-// fixes the API signature.
+// The CPU reference uses this implementation. The GPU has its own sieve.
 std::vector<Prime> sieve_tile(const TileCoord& coord,
                               const CampaignConstants& constants);
 
@@ -84,8 +81,6 @@ std::vector<Prime> sieve_tile(const TileCoord& coord,
 // Deterministic across the full 64-bit range with the pinned witness set.
 // Used by `sieve_tile` and by the axis-prime y-axis path. Exposed for
 // testing.
-//
-// STUB in Phase 1.
 bool is_prime_u64(std::uint64_t n);
 
 // Return true iff n is a Gaussian-prime norm, i.e. either
@@ -93,8 +88,6 @@ bool is_prime_u64(std::uint64_t n);
 //   * n is a rational prime with n ≡ 1 (mod 4), or
 //   * n = q² where q is a rational prime with q ≡ 3 (mod 4).
 // Used for axis-prime detection (q on the y-axis has norm q²).
-//
-// STUB in Phase 1.
 bool is_gaussian_prime_norm(std::uint64_t n);
 
 }  // namespace campaign

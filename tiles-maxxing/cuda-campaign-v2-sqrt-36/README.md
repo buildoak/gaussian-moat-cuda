@@ -103,6 +103,22 @@ hexadecimal commit ID. For a wrong ID, check the checkout and configure a
 fresh directory. If CMake cannot find `nvcc`, check the toolkit installation
 and `CUDAToolkit_ROOT`. A driver alone is insufficient.
 
+### Reading the CUDA tests
+
+CTest marks the first three tests below as skipped (exit 77) when their
+GPU comparisons are unavailable. A failed CPU check still fails the test.
+Use `ctest -V` to see which parts of a comparison ran.
+
+| Test | Checks performed by the current build |
+|---|---|
+| `test_k3k4_parent_parity`, `test_dense_remap_adversarial` | CPU fixtures only. The GPU fixture functions are unavailable. |
+| `test_full_tileop_parity` | CPU report padding on 1,024 tiles, byte comparison and CLI diagnostics. Full GPU report comparisons are skipped. |
+| `test_face_groups_parity` | GPU empty and overflow fixtures, CPU/GPU face indices, roots and representatives on 100 tiles, and CPU padding. The final face payload comparison on those tiles is skipped. |
+| `test_geo_i128_sweep` | CPU/GPU flag agreement near radii 1,000 and 2,000. This smoke test does not exercise large products or independently verify the predicates. |
+
+For a full CPU/GPU report comparison, run the `cuda_vs_cpu_diff --k5`
+command above.
+
 ## Count from zero at K = 32
 
 Define this helper once in the same shell. Each call creates a fresh

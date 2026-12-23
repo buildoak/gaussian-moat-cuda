@@ -13,7 +13,9 @@ Use the repository root for the paths below. Read the guide for the task you are
 | Read the theorem | [Lean guide](formal/AGENTS.md) · [Formal statements](formal/Read.lean) and §4 |
 | Locate an old implementation | [Historical revisions](legacy/AGENTS.md). Treat historical commands and transcripts as evidence. |
 
-Start with `python3 -B tools/check.py` for a short offline test. [RELEASE.md](RELEASE.md) identifies this edition and the inputs that need separate preparation.
+For a table or figure, search the numbered Markdown in `paper/editions/` first. The data directories contain large logs and drawings.
+
+Run `python3 -B tools/check.py` for a short offline test of the edition, examples and saved records. It does not rerun the searches or prove a component count. [RELEASE.md](RELEASE.md) identifies this edition and the inputs that need separate preparation.
 
 ## Rules that apply everywhere
 

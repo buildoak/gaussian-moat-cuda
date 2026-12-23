@@ -10,7 +10,7 @@ There are [copyable BibTeX entries](CITATION.bib) for the software, paper, May s
 
 ## Which version?
 
-The [edition record](RELEASE.md) pins the integrated scientific software at `e4846f7b063aa379533114bd3d34a8f3cddd5b75`. For research revisions in the table, [look up the corresponding local commit](legacy/recovered/).
+The [edition record](RELEASE.md) pins the integrated scientific software at `e4846f7b063aa379533114bd3d34a8f3cddd5b75`. Historical links below refer to the original Gaussian Moat CUDA repository. For research revisions in the table, [look up the corresponding local commit](legacy/recovered/).
 
 | Material | Revision |
 |---|---|

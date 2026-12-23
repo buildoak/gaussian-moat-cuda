@@ -41,7 +41,7 @@ if not args.files_only:
         sys.exit("Manifest and tracked file inventory disagree.")
 print(f"PASS  {len(pins)} edition files")
 jobs = [
-    ["tools/check_links.py", "--history"],
+    ["tools/check_links.py", "--history", "--tracked-only"],
     ["paper/diagrams/join.py"],
     ["paper/diagrams/portless.py"],
     ["verification/compare-paths/check_receipts.py"],

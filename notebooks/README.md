@@ -31,7 +31,7 @@ The large searches supply the maximum and component size. The notebook checks th
 
 If you already have an NVIDIA GPU, follow [Repeat a control on CUDA](../verification/source32/README.md#repeat-a-control-on-cuda) for **radius 768**. This separate step requires the native build and its external inputs. The [recorded run](../paper/evidence/source32/measurements/records.json) used an RTX 4090, nine tiles and about 160 MiB of pinned host buffers. Its larger reported device phase was about 4.1 MiB. Those figures exclude the CUDA context, compiler and other process memory. Budget separately for setup and any provider charges.
 
-In the notebook set `extra_tile_file` to the local path of your uncompressed `samples.tiles.jsonl`, select `tile` and rerun. The reader accepts at most 256 KiB and requires all nine tiles exactly once. It compares connectivity and collar marks, allowing different group numbers. Keep the matching manifest, profile, revision and checker results for evidence of how your reports were produced.
+In Colab, upload the uncompressed `samples.tiles.jsonl` through the Files pane of your runtime and set `extra_tile_file` to `/content/samples.tiles.jsonl`. When running locally, use the path on your own machine. Select `tile` and rerun. The reader accepts at most 256 KiB and requires all nine tiles exactly once. It compares connectivity and collar marks, allowing different group numbers. Keep the matching manifest, profile, revision and checker results for evidence of how your reports were produced.
 
 ## Check the notebook offline
 

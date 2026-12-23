@@ -78,15 +78,22 @@ foreach(source_prop_case
     COMMAND source_prop_oracle
       ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${source_prop_case}.json)
 endforeach()
-foreach(bad_source_prop_case
-    bad-composed-band-count-too-small
-    overflow-reject
-    bad-k32-carry-width-too-small)
-  add_test(NAME source_prop_fixture_${bad_source_prop_case}
-    COMMAND source_prop_oracle
-      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_prop_case}.json)
-  set_tests_properties(source_prop_fixture_${bad_source_prop_case} PROPERTIES WILL_FAIL TRUE)
-endforeach()
+# Several checkers also return 1 for unreadable files or invalid JSON.
+function(expect_rejection name checker reason)
+  add_test(NAME ${name}
+    COMMAND ${CMAKE_COMMAND} -DCHECKER=$<TARGET_FILE:${checker}>
+      "-DARGS=${ARGN}" "-DREASON=${reason}"
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/expect_rejection.cmake)
+endfunction()
+
+function(expect_prop_rejection fixture reason)
+  expect_rejection(source_prop_fixture_${fixture} source_prop_oracle
+    "${reason}" ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${fixture}.json)
+endfunction()
+expect_prop_rejection(bad-composed-band-count-too-small "composed_band_count_guard requires 5 to 20")
+expect_prop_rejection(overflow-reject "overflow counter is nonzero for source claim")
+expect_prop_rejection(bad-k32-carry-width-too-small "carry_width must be at least ceil_sqrt(k_sq)")
+
 add_test(NAME source_dead_cert_fixture_valid
   COMMAND source_dead_cert_check
     ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/dead-cert-valid.json)
@@ -117,73 +124,70 @@ add_test(NAME source_dead_gap_fixture_chunked_valid
 set_tests_properties(source_dead_gap_fixture_chunked_valid PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"status\":\"SOURCE_DEAD_GAP_NON_CLAIM_PASS\".*\"bridge_safety\":\"accepted_non_claim\".*\"coordinate_path_obligation\":\"blocked_coordinate_gaussian_prime_path\".*\"bz_schedule_obligation\":\"blocked_schedule_only_non_claim\".*\"terminal_inventory_obligation\":\"blocked_claim_grade_terminal_inventory\".*\"claim_grade\":false")
-foreach(bad_source_dead_cert
-    dead-cert-bad-accumulator-claim
-    dead-cert-bad-artifact-hash
-    dead-cert-bad-claim-accumulator-completeness
-    dead-cert-bad-claim-accumulator-flag
-    dead-cert-bad-claim-accumulator-mode
-    dead-cert-bad-digest
-    dead-cert-bad-endpoint-atom-id
-    dead-cert-bad-endpoint-inventory
-    dead-cert-bad-inventory-extrema
-    dead-cert-bad-inventory-radius
-    dead-cert-bad-k26-bz-digest
-    dead-cert-bad-k26-bz-status
-    dead-cert-bad-k26-endpoint
-    dead-cert-bad-k26-origin-path
-    dead-cert-bad-k26-source-mode
-    dead-cert-bad-listed-nonclaim-status
-    dead-cert-bad-negative-guard
-    dead-cert-bad-path-inventory
-    dead-cert-bad-path-provenance
-    dead-cert-bad-pending-metadata
-    dead-cert-bad-summary-extrema
-    dead-cert-bad-summary-mode-claim
-    dead-cert-bad-summary-path-max
-    dead-cert-bad-summary-path-tie
-    dead-cert-bad-summary-source-step
-    dead-cert-bad-source-path-radius
-    dead-cert-bad-source-path
-    dead-cert-bad-terminal-guard)
-  add_test(NAME source_dead_cert_fixture_${bad_source_dead_cert}_reject
-    COMMAND source_dead_cert_check
-      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_dead_cert}.json)
-  set_tests_properties(source_dead_cert_fixture_${bad_source_dead_cert}_reject
-    PROPERTIES WILL_FAIL TRUE)
-endforeach()
-foreach(bad_source_dead_gap
-    dead-gap-bad-bridge-candidate-total
-    dead-gap-bad-bridge-counts
-    dead-gap-bad-bridge-source-artifact
-    dead-gap-bad-bridge-source-without-ledger
-    dead-gap-bad-bridge-unsafe
-    dead-gap-bad-bz-digest
-    dead-gap-bad-bz-evidence
-    dead-gap-bad-bz-obligation-digest
-    dead-gap-bad-claim-status
-    dead-gap-bad-endpoint-atom
-    dead-gap-bad-endpoint-port-tile
-    dead-gap-bad-inventory-accumulator-claim
-    dead-gap-bad-inventory-obligation-claim
-    dead-gap-bad-inventory-obligation-digest
-    dead-gap-bad-inventory-tie
-    dead-gap-bad-missing-list-omits-bz
-    dead-gap-bad-missing-list-omits-terminal-inventory
-    dead-gap-bad-origin-prefix-target
-    dead-gap-bad-path-obligation-claim
-    dead-gap-bad-path-obligation-count
-    dead-gap-bad-port-expansion-count
-    dead-gap-bad-prefix-witness-path-seed
-    dead-gap-bad-prefix-witness-hash
-    dead-gap-bad-port-atom
-    dead-gap-bad-target-bridge-count)
-  add_test(NAME source_dead_gap_fixture_${bad_source_dead_gap}_reject
-    COMMAND source_dead_gap_check
-      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${bad_source_dead_gap}.json)
-  set_tests_properties(source_dead_gap_fixture_${bad_source_dead_gap}_reject
-    PROPERTIES WILL_FAIL TRUE)
-endforeach()
+
+function(expect_cert_rejection fixture reason)
+  expect_rejection(source_dead_cert_fixture_${fixture}_reject source_dead_cert_check
+    "${reason}" ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${fixture}.json)
+endfunction()
+expect_cert_rejection(dead-cert-bad-accumulator-claim "terminal inventory accumulator claim-grade flag mismatch")
+expect_cert_rejection(dead-cert-bad-artifact-hash "metadata.artifact_hash must be sha256")
+expect_cert_rejection(dead-cert-bad-claim-accumulator-completeness "claim-grade accumulator complete_stream_observed is false")
+expect_cert_rejection(dead-cert-bad-claim-accumulator-flag "terminal inventory accumulator claim-grade flag mismatch")
+expect_cert_rejection(dead-cert-bad-claim-accumulator-mode "unsupported terminal inventory accumulator mode")
+expect_cert_rejection(dead-cert-bad-digest "inventory digest mismatch")
+expect_cert_rejection(dead-cert-bad-endpoint-atom-id "endpoint_atom_id does not match endpoint")
+expect_cert_rejection(dead-cert-bad-endpoint-inventory "terminal_source_inventory omits source_path endpoint atom")
+expect_cert_rejection(dead-cert-bad-inventory-extrema "inventory max_norm_sq mismatch")
+expect_cert_rejection(dead-cert-bad-inventory-radius "terminal_source_inventory max_norm_sq exceeds terminal radius")
+expect_cert_rejection(dead-cert-bad-k26-bz-digest "SOURCE_ORIGIN_K26 cert requires repaired K26 BZ schedule digest")
+expect_cert_rejection(dead-cert-bad-k26-bz-status "SOURCE_ORIGIN_K26 cert requires repaired K26 BZ status")
+expect_cert_rejection(dead-cert-bad-k26-endpoint "SOURCE_ORIGIN_K26 cert endpoint is not the canonical K26 target")
+expect_cert_rejection(dead-cert-bad-k26-origin-path "ORIGIN_SOURCE path does not start at Omega-neighbor")
+expect_cert_rejection(dead-cert-bad-k26-source-mode "SOURCE_ORIGIN_K26 cert requires ORIGIN_SOURCE metadata")
+expect_cert_rejection(dead-cert-bad-listed-nonclaim-status "listed terminal inventory cert must not carry non-claim markers")
+expect_cert_rejection(dead-cert-bad-negative-guard "negative_guard_pass is false")
+expect_cert_rejection(dead-cert-bad-path-inventory "terminal_source_inventory omits source_path atom")
+expect_cert_rejection(dead-cert-bad-path-provenance "source_path_provenance is not coordinate_gaussian_prime_path")
+expect_cert_rejection(dead-cert-bad-pending-metadata "metadata.commit_id is still pending")
+expect_cert_rejection(dead-cert-bad-source-path "source_path point is not Gaussian prime")
+expect_cert_rejection(dead-cert-bad-source-path-radius "source_path point exceeds terminal radius")
+expect_cert_rejection(dead-cert-bad-summary-extrema "max_norm_atom_ids norm mismatch")
+expect_cert_rejection(dead-cert-bad-summary-mode-claim "requires SUMMARY_ONLY_NON_CLAIM proof_status")
+expect_cert_rejection(dead-cert-bad-summary-path-max "inventory summary max_norm_sq is below source_path")
+expect_cert_rejection(dead-cert-bad-summary-path-tie "inventory summary max_norm_atom_ids omits max source_path atom")
+expect_cert_rejection(dead-cert-bad-summary-source-step "source_path step exceeds k_sq")
+expect_cert_rejection(dead-cert-bad-terminal-guard "endpoint lies inside conservative terminal guard shell")
+
+function(expect_gap_rejection fixture reason)
+  expect_rejection(source_dead_gap_fixture_${fixture}_reject source_dead_gap_check
+    "${reason}" ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/source_prop/${fixture}.json)
+endfunction()
+expect_gap_rejection(dead-gap-bad-bridge-candidate-total "bridge safety source candidate total does not add up")
+expect_gap_rejection(dead-gap-bad-bridge-counts "bridge safety source candidate counts do not add up")
+expect_gap_rejection(dead-gap-bad-bridge-source-artifact "chunked gap artifact must bind bridge_source_artifact")
+expect_gap_rejection(dead-gap-bad-bridge-source-without-ledger "bridge_source_artifact requires chunk_ledger_artifact")
+expect_gap_rejection(dead-gap-bad-bridge-unsafe "unsafe source unbridged candidates")
+expect_gap_rejection(dead-gap-bad-bz-digest "BZ schedule digest does not match K26 repaired schedule")
+expect_gap_rejection(dead-gap-bad-bz-evidence "BZ evidence must not be accepted for claim")
+expect_gap_rejection(dead-gap-bad-bz-obligation-digest "BZ schedule obligation digest binding mismatch")
+expect_gap_rejection(dead-gap-bad-claim-status "gap artifact must remain DIAGNOSTIC_NON_CLAIM")
+expect_gap_rejection(dead-gap-bad-endpoint-atom "target atom path does not end at K26 endpoint atom")
+expect_gap_rejection(dead-gap-bad-endpoint-port-tile "target atom path does not enter endpoint through the K26 endpoint tile")
+expect_gap_rejection(dead-gap-bad-inventory-accumulator-claim "terminal inventory accumulator must be non-claim")
+expect_gap_rejection(dead-gap-bad-inventory-obligation-claim "terminal inventory obligation must not accept summary-only inventory")
+expect_gap_rejection(dead-gap-bad-inventory-obligation-digest "terminal inventory obligation digest binding mismatch")
+expect_gap_rejection(dead-gap-bad-inventory-tie "max_norm_atom_ids omits K26 endpoint atom")
+expect_gap_rejection(dead-gap-bad-missing-list-omits-bz "missing gap list omits")
+expect_gap_rejection(dead-gap-bad-missing-list-omits-terminal-inventory "missing gap list omits")
+expect_gap_rejection(dead-gap-bad-origin-prefix-target "origin-prefix witness target does not match first path atom")
+expect_gap_rejection(dead-gap-bad-path-obligation-claim "coordinate path obligation must not accept mixed atom chain as claim-grade")
+expect_gap_rejection(dead-gap-bad-path-obligation-count "coordinate path obligation coordinate count mismatch")
+expect_gap_rejection(dead-gap-bad-port-atom "target atom path contains invalid TileOp port atom id")
+expect_gap_rejection(dead-gap-bad-port-expansion-count "per-port expansion does not cover every coordinate-port edge")
+expect_gap_rejection(dead-gap-bad-prefix-witness-hash "artifact hash is not sha256 hex for prefix_witness_artifact")
+expect_gap_rejection(dead-gap-bad-prefix-witness-path-seed "origin-prefix witness path has invalid seed")
+expect_gap_rejection(dead-gap-bad-target-bridge-count "endpoint bridge port/edge count mismatch")
+
 if(Python3_Interpreter_FOUND)
   add_test(NAME annulus_numbers_py
     COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_annulus_numbers.py
@@ -213,15 +217,16 @@ endif()
 
 add_test(NAME span_cert_fixture_valid
   COMMAND span_cert_check ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/span_cert/minimal-valid.json)
-foreach(bad_span_cert
-    bad-claim-id
-    bad-metadata
-    bad-point
-    bad-region)
-  add_test(NAME span_cert_fixture_${bad_span_cert}_reject
-    COMMAND span_cert_check ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/span_cert/${bad_span_cert}.json)
-  set_tests_properties(span_cert_fixture_${bad_span_cert}_reject PROPERTIES WILL_FAIL TRUE)
-endforeach()
+function(expect_span_rejection fixture reason)
+  expect_rejection(span_cert_fixture_${fixture}_reject span_cert_check
+    "${reason}" ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/span_cert/${fixture}.json)
+endfunction()
+expect_span_rejection(bad-claim-id "field claim_id must be nonempty, whitespace-free")
+expect_span_rejection(bad-metadata "schema_version must be 1")
+expect_span_rejection(bad-order "point outside full-octant ordering at index 1")
+expect_span_rejection(bad-point "point is not a Gaussian prime at index 1")
+expect_span_rejection(bad-radii "r_outer must be greater than r_inner")
+expect_span_rejection(bad-region "region must be full-octant")
 
 add_test(NAME tile_sample_fixture_valid
   COMMAND tile_sample_check
@@ -231,22 +236,16 @@ add_test(NAME tile_sample_fixture_exhausted_quota_valid
   COMMAND tile_sample_check
     --manifest ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/exhausted-quota-manifest.json
     --samples ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/valid.tiles.jsonl)
-foreach(bad_tile_sample
-    bad-class
-    bad-tileop
-    duplicate
-    out-of-grid)
-  add_test(NAME tile_sample_fixture_${bad_tile_sample}_reject
-    COMMAND tile_sample_check
-      --manifest ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/valid-manifest.json
-      --samples ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/${bad_tile_sample}.tiles.jsonl)
-  set_tests_properties(tile_sample_fixture_${bad_tile_sample}_reject PROPERTIES WILL_FAIL TRUE)
-endforeach()
-add_test(NAME tile_sample_fixture_under_quota_reject
-  COMMAND tile_sample_check
-    --manifest ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/under-quota-manifest.json
-    --samples ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/valid.tiles.jsonl)
-set_tests_properties(tile_sample_fixture_under_quota_reject PROPERTIES WILL_FAIL TRUE)
+function(expect_tile_rejection name manifest samples reason)
+  expect_rejection(tile_sample_fixture_${name}_reject tile_sample_check "${reason}"
+    --manifest ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/${manifest}-manifest.json
+    --samples ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tile_samples/${samples}.tiles.jsonl)
+endfunction()
+expect_tile_rejection(bad-class valid bad-class "unsupported sample_class")
+expect_tile_rejection(bad-tileop valid bad-tileop "overflowed tile report")
+expect_tile_rejection(duplicate valid duplicate "duplicate sample tile")
+expect_tile_rejection(out-of-grid valid out-of-grid "outside the active full-octant grid")
+expect_tile_rejection(under_quota under-quota valid "sample class geo_O below quota")
 
 foreach(postflight_case
     run-contract-pass:RUN_CONTRACT_PASS
@@ -263,9 +262,9 @@ foreach(postflight_case
   set_tests_properties(postflight_fixture_${postflight_name}
     PROPERTIES PASS_REGULAR_EXPRESSION "\"status\":\"${postflight_status}\"|\"status\": \"${postflight_status}\"")
 endforeach()
-add_test(NAME postflight_fixture_reject_overflow
-  COMMAND postflight_check ${CMAKE_CURRENT_SOURCE_DIR}/postflight/fixtures/reject-overflow.json)
-set_tests_properties(postflight_fixture_reject_overflow PROPERTIES WILL_FAIL TRUE)
-add_test(NAME postflight_fixture_reject_analytical_telemetry
-  COMMAND postflight_check ${CMAKE_CURRENT_SOURCE_DIR}/postflight/fixtures/reject-analytical-telemetry.json)
-set_tests_properties(postflight_fixture_reject_analytical_telemetry PROPERTIES WILL_FAIL TRUE)
+expect_rejection(postflight_fixture_reject_overflow postflight_check
+  "nonzero overflow counter: overflow_counters.tileop"
+  ${CMAKE_CURRENT_SOURCE_DIR}/postflight/fixtures/reject-overflow.json)
+expect_rejection(postflight_fixture_reject_analytical_telemetry postflight_check
+  "profile.stats_v2.geo_i_tiles must be a nonnegative integer"
+  ${CMAKE_CURRENT_SOURCE_DIR}/postflight/fixtures/reject-analytical-telemetry.json)

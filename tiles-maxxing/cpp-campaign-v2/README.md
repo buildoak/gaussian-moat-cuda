@@ -63,9 +63,22 @@ print("102 reports without overflow")
 PY
 ```
 
-To establish a crossing independently,
-[verify a coordinate walk](../../verification/AGENTS.md). To test the GPU
-implementation, [compare CPU and CUDA reports](../cuda-campaign-v2-sqrt-36/README.md#compare-cpu-and-gpu-reports).
+Check the same annulus independently in the same shell. The
+[global checker](../../verification/src/exact_global_uf.cpp) enumerates
+the primes and joins them directly, without reading the tile reports.
+
+```sh
+cmake -S ../../verification -B "$work/verify" -DCMAKE_BUILD_TYPE=Release \
+    -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+    -DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON="$json"
+cmake --build "$work/verify" --parallel 2 --target exact_global_uf
+"$work/verify/exact_global_uf" --k-sq 36 --r-inner 10000 --r-outer 10500 --expect SPANNING
+```
+
+Expect exit status zero and `"verdict":"SPANNING"` in the JSON. This
+confirms a crossing between the two collars. Reachability from zero
+remains a separate question. To test the GPU implementation,
+[compare CPU and CUDA reports](../cuda-campaign-v2-sqrt-36/README.md#compare-cpu-and-gpu-reports).
 
 ## Run the CPU tests
 
@@ -82,7 +95,13 @@ TMPDIR="$work" ctest --test-dir "$work/cpu36" --output-on-failure
 ```
 
 The tests include port mismatches, conservative overflow handling and
-deterministic snapshots. If OpenMP detection fails, choose an OpenMP-enabled
+deterministic snapshots. Expect `Golden5Tile.HistoricalGridOffset` to
+skip. The historical [K = 36](goldens/5tile-spec.json) and
+[K = 40](goldens/5tile-k40-spec.json) fixtures use offset `(1, 1)`.
+The [current grid](include/campaign/constants.h) uses `(0, 0)`, so
+the same tile indices cover different points.
+
+If OpenMP detection fails, choose an OpenMP-enabled
 compiler via `CXX` before configuring a fresh directory. For a missing
 `mpmath` module, check the interpreter selected by `command -v python3`.
 With downloads enabled, CMake can fetch the pinned dependencies and use
@@ -93,6 +112,25 @@ The executable requires `--k-sq` to match the build. For a new annulus,
 repeat `bz_check.py` with both actual radii. The build itself checks only
 the radii in [bz_config.json](scripts/bz_config.json). Stop if either
 boundary contains a Gaussian-prime norm in the reported interval.
+
+## Read a tile report
+
+The [sieve](src/sieve.cpp) and [tile processor](src/process_tile.cpp)
+use the following rules to [encode the result](src/tileop.cpp).
+
+* `EMPTY_BIT` means the halo clipped to the octant and annulus contains
+  no Gaussian primes. It can still contain lattice points.
+* A group is visible if any member lies in a face strip or carries an
+  inner or outer mark. Only visible groups receive labels, in order of
+  their first prime in lexicographic `(a, b)` order. A 129th visible group
+  or a 193rd port across all faces triggers overflow.
+* A face strip includes signed perpendicular offsets from `-C` through
+  `C`. Each port takes its smallest `(h, p⊥)` pair, ordered first along
+  the face and then perpendicular to it. The CPU comparator uses the
+  group label only if both coordinates tie. Distinct ports on one face
+  cannot share a representative prime, so the label never decides their
+  order. The [permutation test](tests/test_tileop.cpp) shuffles distinct
+  input points and checks that all 256 bytes stay identical.
 
 ## Test the K = 32 count and maximum
 

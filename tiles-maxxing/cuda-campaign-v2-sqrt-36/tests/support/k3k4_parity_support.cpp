@@ -108,22 +108,9 @@ GeoSweepCase make_geo_i128_sweep_case(std::uint64_t radius) {
   return out;
 }
 
-std::vector<std::string_view> expected_k3k4_gpu_symbols() {
-  return {
-      "cuda_campaign::test_support::gpu_api::debug_run_k3k4_parent_parity("
-      "const std::vector<campaign::Prime>&)",
-      "cuda_campaign::test_support::gpu_api::debug_run_k4_dense_remap("
-      "const std::vector<std::int32_t>&, std::int32_t)",
-      "cuda_campaign::test_support::gpu_api::debug_run_k4_geo_i128_sweep("
-      "const campaign::CampaignConstants&, const std::vector<std::uint64_t>&)",
-  };
-}
-
 void print_pending_gpu_api(std::string_view test_name) {
-  std::cerr << test_name << ": pending GPU K3/K4 test API. Expected symbols:\n";
-  for (const std::string_view symbol : expected_k3k4_gpu_symbols()) {
-    std::cerr << "  - " << symbol << "\n";
-  }
+  std::cout << test_name << " ran the CPU fixture only. "
+            << "SKIP GPU comparison (fixture API unavailable).\n";
 }
 
 }  // namespace cuda_campaign::test_support

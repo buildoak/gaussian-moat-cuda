@@ -382,3 +382,8 @@ if(K_SQ STREQUAL "36")
     GAUSSIAN_MOAT_CUDA_ARCH="${CMAKE_CUDA_ARCHITECTURES}"
   )
 endif()
+# These tests return 77 only after their CPU checks pass and the GPU
+# comparison is unavailable. Never count an absent comparison as a pass.
+set_tests_properties(
+  test_k3k4_parent_parity test_dense_remap_adversarial test_full_tileop_parity
+  PROPERTIES SKIP_RETURN_CODE 77)

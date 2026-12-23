@@ -39,7 +39,6 @@ DenseRemapCase make_dense_remap_adversarial_case();
 
 GeoSweepCase make_geo_i128_sweep_case(std::uint64_t radius);
 
-std::vector<std::string_view> expected_k3k4_gpu_symbols();
 void print_pending_gpu_api(std::string_view test_name);
 
 #ifdef CUDA_CAMPAIGN_ENABLE_K3K4_GPU_TEST_API

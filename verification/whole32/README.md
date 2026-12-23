@@ -111,7 +111,7 @@ python3 -B replay.py --arithmetic
 
 The first command needs Python 3.10 or newer. It counts lattice points in each strip again, checks the two journals and compares the disk with the four GPU results. It reads the GPU [results table](../../paper/evidence/source32/measurements/runs.csv). To regenerate that table from its own measurements, see [the GPU replay](../../paper/evidence/source32/). The second command also compiles the code and recalculates the sum over ordinary primes.
 
-To join the original strips with your own compiler, unpack the supplementary archive `tileop-k32-cuts.tar.xz`. From here run `python3 -B replay.py --cuts /path/to/tileop-k32-cuts`. This checks all 64 files against the [hashes](evidence/strips.sha256) before decoding them. We get the same disk summary with Clang 17 and GCC 15.
+To join the original strips with your own compiler, unpack the [supplementary archive](../../RELEASE.md#k32-strip-archive) `tileop-k32-cuts.tar.xz`. From here run `python3 -B replay.py --cuts /path/to/tileop-k32-cuts`. This checks all 64 files against the [hashes](evidence/strips.sha256) before decoding them. We get the same disk summary with Clang 17 and GCC 15.
 
 ### Put the cuts on the table all at once
 

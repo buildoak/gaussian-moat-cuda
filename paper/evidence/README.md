@@ -57,7 +57,7 @@ This prints the source revision, the recorded executable digest and the command 
 
 ### Repeating the independent CPU checks
 
-For the two coordinate certificates, independent tile calculations and CPU controls, use CMake 3.22 or later, a C++20 compiler with unsigned 128-bit integers and a POSIX shell. The separate reconstruction of the CPU program for K = 36 uses the `patch` command. The last command below also runs the Node.js checks. CMake fetches nlohmann/json 3.11.3. For an offline build set `JSON_SOURCE` to the absolute path of that version's source directory and add `-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON="$JSON_SOURCE"` to the first command.
+For the two coordinate certificates, independent tile calculations and CPU controls, use CMake 3.22 or later, a C++20 compiler with unsigned 128-bit integers, POSIX threads, a POSIX shell and either `sha256sum` or `shasum`. The separate reconstruction of the CPU program for K = 36 uses the `patch` command. The last command below also runs the Node.js checks. CMake fetches nlohmann/json 3.11.3. For an offline build set `JSON_SOURCE` to the absolute path of that version's source directory and add `-DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON="$JSON_SOURCE"` to the first command.
 
 ```sh
 cmake -S verification -B build/verify -DCMAKE_BUILD_TYPE=Release
@@ -80,7 +80,7 @@ build/verify/span_cert_check paper/evidence/witnesses/k36-r80000000-w15782.json
 * `python3 -B paper/evidence/replay.py --build build/verify --legacy-grids` also streams 2,200,593,523 coordinate pairs through SHA-256 for the 19 older grid hashes.
 * `sh paper/evidence/k32-coverage/check.sh build/verify/tile_sample_check` repeats the [prime counts and six earlier sample checks](k32-coverage/) with Node.js and C++.
 * `python3 -B verification/direct-annulus/cuts.py --python` checks the K = 40 joins a second way. For the two K = 36 repeats add `--case high` and then `--case lower` in separate invocations. The [receipts](../../verification/direct-annulus/CUTS.md) cover the cuts between pieces. They depend on the calculations inside each piece.
-* To rejoin the [64 original K = 32 strips](../../verification/whole32/), extract the separate `tileop-k32-cuts.tar.xz` archive. If the extracted directory is `tileop-k32-cuts` at the repository root, run `python3 -B verification/whole32/replay.py --cuts tileop-k32-cuts`. The archive's SHA-256 is `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a`. The same directory can be supplied to `paper/check.py` with `--cuts32`.
+* To rejoin the [64 original K = 32 strips](../../verification/whole32/), extract the separate [K32 strip archive](../../RELEASE.md#k32-strip-archive) `tileop-k32-cuts.tar.xz`. If the extracted directory is `tileop-k32-cuts` at the repository root, run `python3 -B verification/whole32/replay.py --cuts tileop-k32-cuts`. The archive's SHA-256 is `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a`. The same directory can be supplied to `paper/check.py` with `--cuts32`.
 * The [witness-table test](witness-table/) checks the included factors and both implementations' tables. To repeat the full check on 31,894,014 composites, supply the separate Feitsma–Galway list. Its completeness remains an external input.
 
 ## Where the numbers come from

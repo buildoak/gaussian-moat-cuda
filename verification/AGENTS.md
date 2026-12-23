@@ -4,6 +4,8 @@ Use the repository root for these commands. Read [the verification guide](README
 
 ## John Tinsman’s endpoint
 
+For R40 start with **both** the [walk](compare-paths/README.md) and the [enclosing curve](compare-curves/README.md). The walk reaches `(825296609, 125815370)` from the origin component. The curve supplies the matching upper bound. The separate `far40` walk starts in an annulus. Its endpoint cannot answer this question.
+
 Start offline with Python 3.10 or later.
 
 ```sh

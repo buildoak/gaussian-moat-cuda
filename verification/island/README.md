@@ -1,4 +1,8 @@
-# How did the impala get to the first prime?
+# The island of 215,967,229 primes
+
+The walk locates one prime in the component. The boundary check rules out escape. A separate census supplies the count. All three calculations use jumps of at most six.
+
+## How did the impala get to the first prime?
 
 I can show you [62,636 Gaussian primes](../../paper/evidence/supplement/measurements/85c874da5c9fa858aa7765d1335bc46bb5694134ff5b63be66b8ff390b389779.path.gz), in order, taking the impala across an annulus 65,536 units wide. You can check every single jump. The longest is six.
 

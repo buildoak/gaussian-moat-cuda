@@ -440,7 +440,7 @@ int main() {
     }
 
     int checked_face_debug = 0;
-    bool saw_pending_gpu = false;
+    std::size_t skipped = 0;
     for (const auto& coord : coords) {
       std::vector<campaign::Prime> primes =
           campaign::sieve_tile(coord, constants);
@@ -503,7 +503,7 @@ int main() {
       const k5_parity::GpuTileOpResult gpu =
           k5_parity::gpu_tileop_or_pending(coord, constants);
       if (!gpu.available) {
-        saw_pending_gpu = true;
+        ++skipped;
         continue;
       }
       if (!k5_parity::same_face_payload(cpu, gpu.tileop)) {
@@ -517,13 +517,15 @@ int main() {
       }
     }
 
-    if (saw_pending_gpu) {
-      std::cout << "pending GPU: K5 face group parity compared CPU oracle only\n";
-    }
     if (checked_face_debug != 100) {
       std::cerr << "expected 100 non-empty face-debug tiles, got "
                 << checked_face_debug << "\n";
       return 1;
+    }
+    if (skipped) {
+      std::cout << "Compared CPU/GPU face debug data for " << checked_face_debug
+                << " tiles. SKIP GPU face payload comparison for " << skipped
+                << " of " << coords.size() << " tiles (fixture API unavailable).\n";
     }
     return 0;
   } catch (const std::exception& e) {

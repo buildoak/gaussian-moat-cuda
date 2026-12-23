@@ -33,12 +33,13 @@ HISTORICAL = {
 }
 
 
-def files():
+def files(tracked_only=False):
     """Include new files but keep ignored build products out of Git checkouts."""
     if (ROOT / ".git").exists() and shutil.which("git"):
-        raw = subprocess.check_output(
-            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT
-        )
+        args = ["git", "ls-files", "--cached", "-z"]
+        if not tracked_only:
+            args.extend(["--others", "--exclude-standard"])
+        raw = subprocess.check_output(args, cwd=ROOT)
         for name in os.fsdecode(raw).split("\0"):
             if name and (ROOT / name).is_file():
                 yield name
@@ -164,11 +165,12 @@ def check(source, url, inventory, image):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--history", action="store_true", help="include the original audit records")
+    parser.add_argument("--tracked-only", action="store_true", help="check the Git edition without untracked files")
     args = parser.parse_args()
     # Never follow an archived symlink to a document outside the checkout.
     names = {
         name
-        for name in files()
+        for name in files(args.tracked_only)
         if not (ROOT / name).is_symlink() or ROOT in (ROOT / name).resolve().parents
     }
     directories = {parent.as_posix() for name in names for parent in Path(name).parents}

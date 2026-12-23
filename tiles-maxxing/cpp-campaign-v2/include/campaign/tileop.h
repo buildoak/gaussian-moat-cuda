@@ -20,12 +20,12 @@
 //
 // Pipeline (blueprint §5 + §6.2–6.3):
 //   1) Local UF  : Union Gaussian primes at squared distance ≤ K.
-//   2) Dense-remap: raw DSU root in [0, MAX_PRIMES_GPU) → dense label in
-//                  [0, max_label). Overflow when max_label > 128.
+//   2) Dense remap: label only groups that touch a face strip or carry
+//                   a collar mark. More than 128 visible groups overflow.
 //   3) Face-strip UF: per face F, sub-UF over F-face strip primes. Ports
 //                    are the components.
-//   4) Canonical positional port sort: lex (h, p⊥) primary, (p⊥, h)
-//                                     secondary tiebreak.
+//   4) Sort ports by (h, p⊥) of the first prime. The comparator breaks
+//      equal keys by wire label. Distinct ports cannot share a prime.
 //   5) 256 B encode: fixed offsets; zero reserved[27].
 //
 // See docs/tileop-design.md for the full Phase 2 spec.
@@ -90,8 +90,6 @@ static_assert(offsetof(TileOp, reserved) == 229, "reserved offset must be 229");
 //     no thread-ID dependence, no PRNG, no pointer-equality sorting.
 //   * Re-running on identical inputs produces identical bytes (plan M6
 //     determinism gate).
-//
-// STUB in Phase 1: writes an EMPTY_BIT TileOp and returns. Full impl in M4.
 TileOp process_tile(const TileCoord& coord,
                     const CampaignConstants& constants,
                     const Grid& grid);
