@@ -44,3 +44,9 @@ python3 -B paper/evidence/witness-table/replay.py --epstein /path/to/FJ64_262K.c
 ```
 
 For the argument that a positive second witness preserves prime landings, see the [Lean table check](../formal/table/README.md).
+
+## A different table in the history
+
+The April prototype included an earlier 16,384-entry table in `legacy/tiles-maxxing-archive/tile-cuda/include/fj64_table.h` at edition revision `1c19ab6`. We compared all 16,384 integers in order with the array `bases64` in [OpenSiv3D](https://github.com/Siv3D/OpenSiv3D/blob/8458f3d8d5b974eeabbc6c3824d4648b48bf0cfa/Siv3D/src/Siv3D/PrimeNumber/SivPrimeNumber.cpp#L43). They agree. Keep the [OpenSiv3D copyright and MIT notice](OpenSiv3D-LICENSE.txt) with copies of this material.
+
+That prototype table cannot replace the separate 262K input used for Paper I.

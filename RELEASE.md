@@ -43,4 +43,4 @@ The [file manifest](SHA256SUMS) covers the tracked files except itself. It detec
 | `paper/manuscript.pdf` | `20413550c2f4706b27f71d61d7c33694b8a5849fb9d0507e34b0b085484d5dae` |
 | Standalone `paper-source.zip` produced by the build | `20268a5fade653e46e62528903386bccbbd01a2018603e226e58a62a6bf975ef` |
 
-The [software licence](LICENSE) covers our code. Keep the attributions and terms of third-party software and datasets. The upstream witness arrays and original Tinsman archives are separate inputs.
+The [software licence](LICENSE) covers our code. Keep the attributions and terms of third-party software and datasets. The 262K witness table and original Tinsman archives are separate inputs. The historical 16K table carries the [OpenSiv3D notice](distribution/OpenSiv3D-LICENSE.txt).
