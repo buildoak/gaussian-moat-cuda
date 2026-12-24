@@ -11,6 +11,7 @@ Use the repository root for the paths below. Read the guide for the task you are
 | Build, compare and test CPU or GPU reports | [Campaigns](tiles-maxxing/AGENTS.md) · [External input](distribution/README.md) |
 | Change the manuscript | [Edition and checks](paper/AGENTS.md) |
 | Read the theorem | [Lean guide](formal/AGENTS.md) · [Formal statements](formal/Read.lean) and §4 |
+| Investigate the use of AI | [Study](research-process/study/) · [Counting rules](research-process/study/METHOD.md). Match a case to its source. Session counts cannot measure discoveries. |
 | Locate an old implementation | [Historical revisions](legacy/AGENTS.md). Treat historical commands and transcripts as evidence. |
 
 For a table or figure, search the numbered Markdown in `paper/editions/` first. The data directories contain large logs and drawings.

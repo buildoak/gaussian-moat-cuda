@@ -161,6 +161,8 @@ This checks saved evidence, examples, file identities and links. It needs no GPU
 
 The [history](legacy/) follows our experiments from the first Rust program to CUDA. In March 2026 we changed `moat_found` to `candidate_found`. [What had we actually proved?](legacy/candidate.md)
 
+[The week we found the moat](research-process/study/) follows the project through 3,190 sessions. Explore the two calendars, the weekly accounts and fourteen decisions you can check against the surviving work.
+
 [Five research conversations](research-process/) follow the invention of the Tile Operator, the hunt for the moat, a challenge to the proof, the island and two readers who got the same question wrong in different ways. The excerpts preserve the original wording. A [map of historical revisions](legacy/recovered/) connects the measurements to the code that produced them.
 
 ## Further work

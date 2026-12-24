@@ -60,7 +60,7 @@ $$
 $$
 An interval with the endpoints reversed is empty. The first integer strictly above the open inner endpoint is its floor plus one. The last integer strictly below the open outer endpoint is its ceiling minus one. This is also why the formulas work when a square root is integral.
 
-In our [May description of the construction](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/methodology/tile-operator-definition-v-claude.md#L327-L348) we took the absence of Gaussian-prime norms from these intervals to imply that every collar prime has a witness. That implication was wrong. The triangle inequality gives a necessary condition. A displacement in the radial direction need not have integer coordinates.
+In our [May description of the construction](https://github.com/buildoak/gaussian-moat-cuda/blob/6c174b777d8b642745c9a7737d893031ad2b3f0c/methodology/tile-operator-definition-v-claude.md#L327-L348) we took the absence of Gaussian-prime norms from these intervals to imply that every collar prime has a witness. That implication was wrong. The triangle inequality gives a necessary condition. A displacement in the radial direction need not have integer coordinates.
 
 **Two strict inclusions.** For the inner boundary, take
 $$

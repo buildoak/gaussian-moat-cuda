@@ -1,0 +1,666 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 956 524" role="img" aria-labelledby="title desc">
+<title id="title">Two views of the Gaussian Moat project in 2026</title>
+<desc id="desc">Each column runs from Monday to Sunday. Worker starts peak on 22 December. Output peaks on 17 December. The square outlined in black marks 16 May.</desc>
+<rect width="956" height="524" rx="14" fill="#fbfbf7"/>
+<g font-family="Helvetica, Arial, sans-serif" fill="#19302d">
+<text x="24" y="34" font-size="21" font-weight="700">Worker sessions first seen</text>
+<rect x="472" y="20" width="15" height="15" rx="3" fill="#e6eae6"/>
+<text x="492" y="33" font-size="13" font-weight="400">0</text>
+<rect x="566" y="20" width="15" height="15" rx="3" fill="#b2edbc"/>
+<text x="586" y="33" font-size="13" font-weight="400">1–5</text>
+<rect x="660" y="20" width="15" height="15" rx="3" fill="#5eca85"/>
+<text x="680" y="33" font-size="13" font-weight="400">6–20</text>
+<rect x="754" y="20" width="15" height="15" rx="3" fill="#19965a"/>
+<text x="774" y="33" font-size="13" font-weight="400">21–50</text>
+<rect x="848" y="20" width="15" height="15" rx="3" fill="#065238"/>
+<text x="868" y="33" font-size="13" font-weight="400">51+</text>
+<text x="25" y="90" font-size="13" font-weight="400">Mon</text>
+<text x="25" y="110" font-size="13" font-weight="400">Tue</text>
+<text x="25" y="130" font-size="13" font-weight="400">Wed</text>
+<text x="25" y="150" font-size="13" font-weight="400">Thu</text>
+<text x="25" y="170" font-size="13" font-weight="400">Fri</text>
+<text x="25" y="190" font-size="13" font-weight="400">Sat</text>
+<text x="25" y="210" font-size="13" font-weight="400">Sun</text>
+<rect x="64" y="137" width="17" height="17" rx="3" fill="#19965a"><title>2026-02-26 · Worker sessions first seen · 40</title></rect>
+<rect x="64" y="157" width="17" height="17" rx="3" fill="#065238"><title>2026-02-27 · Worker sessions first seen · 84</title></rect>
+<rect x="64" y="177" width="17" height="17" rx="3" fill="#5eca85"><title>2026-02-28 · Worker sessions first seen · 13</title></rect>
+<text x="64" y="64" font-size="14" font-weight="600">Mar</text>
+<rect x="64" y="197" width="17" height="17" rx="3" fill="#5eca85"><title>2026-03-01 · Worker sessions first seen · 19</title></rect>
+<rect x="84" y="77" width="17" height="17" rx="3" fill="#065238"><title>2026-03-02 · Worker sessions first seen · 55</title></rect>
+<rect x="84" y="97" width="17" height="17" rx="3" fill="#065238"><title>2026-03-03 · Worker sessions first seen · 58</title></rect>
+<rect x="84" y="117" width="17" height="17" rx="3" fill="#5eca85"><title>2026-03-04 · Worker sessions first seen · 7</title></rect>
+<rect x="84" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-05 · Worker sessions first seen · 0</title></rect>
+<rect x="84" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-06 · Worker sessions first seen · 0</title></rect>
+<rect x="84" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-07 · Worker sessions first seen · 0</title></rect>
+<rect x="84" y="197" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-03-08 · Worker sessions first seen · 5</title></rect>
+<rect x="104" y="77" width="17" height="17" rx="3" fill="#5eca85"><title>2026-03-09 · Worker sessions first seen · 15</title></rect>
+<rect x="104" y="97" width="17" height="17" rx="3" fill="#5eca85"><title>2026-03-10 · Worker sessions first seen · 18</title></rect>
+<rect x="104" y="117" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-11 · Worker sessions first seen · 30</title></rect>
+<rect x="104" y="137" width="17" height="17" rx="3" fill="#5eca85"><title>2026-03-12 · Worker sessions first seen · 10</title></rect>
+<rect x="104" y="157" width="17" height="17" rx="3" fill="#065238"><title>2026-03-13 · Worker sessions first seen · 53</title></rect>
+<rect x="104" y="177" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-14 · Worker sessions first seen · 39</title></rect>
+<rect x="104" y="197" width="17" height="17" rx="3" fill="#065238"><title>2026-03-15 · Worker sessions first seen · 69</title></rect>
+<rect x="124" y="77" width="17" height="17" rx="3" fill="#065238"><title>2026-03-16 · Worker sessions first seen · 60</title></rect>
+<rect x="124" y="97" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-17 · Worker sessions first seen · 21</title></rect>
+<rect x="124" y="117" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-18 · Worker sessions first seen · 36</title></rect>
+<rect x="124" y="137" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-19 · Worker sessions first seen · 42</title></rect>
+<rect x="124" y="157" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-20 · Worker sessions first seen · 48</title></rect>
+<rect x="124" y="177" width="17" height="17" rx="3" fill="#065238"><title>2026-03-21 · Worker sessions first seen · 52</title></rect>
+<rect x="124" y="197" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-22 · Worker sessions first seen · 44</title></rect>
+<rect x="144" y="77" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-23 · Worker sessions first seen · 41</title></rect>
+<rect x="144" y="97" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-24 · Worker sessions first seen · 30</title></rect>
+<rect x="144" y="117" width="17" height="17" rx="3" fill="#065238"><title>2026-03-25 · Worker sessions first seen · 53</title></rect>
+<rect x="144" y="137" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-26 · Worker sessions first seen · 36</title></rect>
+<rect x="144" y="157" width="17" height="17" rx="3" fill="#065238"><title>2026-03-27 · Worker sessions first seen · 59</title></rect>
+<rect x="144" y="177" width="17" height="17" rx="3" fill="#19965a"><title>2026-03-28 · Worker sessions first seen · 22</title></rect>
+<rect x="144" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-29 · Worker sessions first seen · 0</title></rect>
+<rect x="164" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-30 · Worker sessions first seen · 0</title></rect>
+<rect x="164" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-31 · Worker sessions first seen · 0</title></rect>
+<text x="164" y="64" font-size="14" font-weight="600">Apr</text>
+<rect x="164" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-01 · Worker sessions first seen · 0</title></rect>
+<rect x="164" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-02 · Worker sessions first seen · 0</title></rect>
+<rect x="164" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-03 · Worker sessions first seen · 0</title></rect>
+<rect x="164" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-04 · Worker sessions first seen · 0</title></rect>
+<rect x="164" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-05 · Worker sessions first seen · 0</title></rect>
+<rect x="184" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-06 · Worker sessions first seen · 0</title></rect>
+<rect x="184" y="97" width="17" height="17" rx="3" fill="#19965a"><title>2026-04-07 · Worker sessions first seen · 36</title></rect>
+<rect x="184" y="117" width="17" height="17" rx="3" fill="#065238"><title>2026-04-08 · Worker sessions first seen · 54</title></rect>
+<rect x="184" y="137" width="17" height="17" rx="3" fill="#065238"><title>2026-04-09 · Worker sessions first seen · 79</title></rect>
+<rect x="184" y="157" width="17" height="17" rx="3" fill="#065238"><title>2026-04-10 · Worker sessions first seen · 78</title></rect>
+<rect x="184" y="177" width="17" height="17" rx="3" fill="#19965a"><title>2026-04-11 · Worker sessions first seen · 45</title></rect>
+<rect x="184" y="197" width="17" height="17" rx="3" fill="#065238"><title>2026-04-12 · Worker sessions first seen · 64</title></rect>
+<rect x="204" y="77" width="17" height="17" rx="3" fill="#065238"><title>2026-04-13 · Worker sessions first seen · 75</title></rect>
+<rect x="204" y="97" width="17" height="17" rx="3" fill="#065238"><title>2026-04-14 · Worker sessions first seen · 60</title></rect>
+<rect x="204" y="117" width="17" height="17" rx="3" fill="#5eca85"><title>2026-04-15 · Worker sessions first seen · 7</title></rect>
+<rect x="204" y="137" width="17" height="17" rx="3" fill="#5eca85"><title>2026-04-16 · Worker sessions first seen · 11</title></rect>
+<rect x="204" y="157" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-04-17 · Worker sessions first seen · 5</title></rect>
+<rect x="204" y="177" width="17" height="17" rx="3" fill="#5eca85"><title>2026-04-18 · Worker sessions first seen · 12</title></rect>
+<rect x="204" y="197" width="17" height="17" rx="3" fill="#19965a"><title>2026-04-19 · Worker sessions first seen · 28</title></rect>
+<rect x="224" y="77" width="17" height="17" rx="3" fill="#19965a"><title>2026-04-20 · Worker sessions first seen · 33</title></rect>
+<rect x="224" y="97" width="17" height="17" rx="3" fill="#065238"><title>2026-04-21 · Worker sessions first seen · 52</title></rect>
+<rect x="224" y="117" width="17" height="17" rx="3" fill="#19965a"><title>2026-04-22 · Worker sessions first seen · 34</title></rect>
+<rect x="224" y="137" width="17" height="17" rx="3" fill="#065238"><title>2026-04-23 · Worker sessions first seen · 75</title></rect>
+<rect x="224" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-24 · Worker sessions first seen · 0</title></rect>
+<rect x="224" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-25 · Worker sessions first seen · 0</title></rect>
+<rect x="224" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-26 · Worker sessions first seen · 0</title></rect>
+<rect x="244" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-27 · Worker sessions first seen · 0</title></rect>
+<rect x="244" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-28 · Worker sessions first seen · 0</title></rect>
+<rect x="244" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-29 · Worker sessions first seen · 0</title></rect>
+<rect x="244" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-30 · Worker sessions first seen · 0</title></rect>
+<text x="244" y="64" font-size="14" font-weight="600">May</text>
+<rect x="244" y="157" width="17" height="17" rx="3" fill="#5eca85"><title>2026-05-01 · Worker sessions first seen · 8</title></rect>
+<rect x="244" y="177" width="17" height="17" rx="3" fill="#19965a"><title>2026-05-02 · Worker sessions first seen · 23</title></rect>
+<rect x="244" y="197" width="17" height="17" rx="3" fill="#19965a"><title>2026-05-03 · Worker sessions first seen · 23</title></rect>
+<rect x="264" y="77" width="17" height="17" rx="3" fill="#19965a"><title>2026-05-04 · Worker sessions first seen · 45</title></rect>
+<rect x="264" y="97" width="17" height="17" rx="3" fill="#065238"><title>2026-05-05 · Worker sessions first seen · 73</title></rect>
+<rect x="264" y="117" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-05-06 · Worker sessions first seen · 4</title></rect>
+<rect x="264" y="137" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-05-07 · Worker sessions first seen · 2</title></rect>
+<rect x="264" y="157" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-05-08 · Worker sessions first seen · 2</title></rect>
+<rect x="264" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-09 · Worker sessions first seen · 0</title></rect>
+<rect x="264" y="197" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-05-10 · Worker sessions first seen · 1</title></rect>
+<rect x="284" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-11 · Worker sessions first seen · 0</title></rect>
+<rect x="284" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-12 · Worker sessions first seen · 0</title></rect>
+<rect x="284" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-13 · Worker sessions first seen · 0</title></rect>
+<rect x="284" y="137" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-05-14 · Worker sessions first seen · 1</title></rect>
+<rect x="284" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-15 · Worker sessions first seen · 0</title></rect>
+<rect x="284" y="177" width="17" height="17" rx="3" fill="#e6eae6" stroke="#151f20" stroke-width="2.5"><title>2026-05-16 · Worker sessions first seen · 0</title></rect>
+<rect x="284" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-17 · Worker sessions first seen · 0</title></rect>
+<rect x="304" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-18 · Worker sessions first seen · 0</title></rect>
+<rect x="304" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-19 · Worker sessions first seen · 0</title></rect>
+<rect x="304" y="117" width="17" height="17" rx="3" fill="#5eca85"><title>2026-05-20 · Worker sessions first seen · 10</title></rect>
+<rect x="304" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-21 · Worker sessions first seen · 0</title></rect>
+<rect x="304" y="157" width="17" height="17" rx="3" fill="#19965a"><title>2026-05-22 · Worker sessions first seen · 39</title></rect>
+<rect x="304" y="177" width="17" height="17" rx="3" fill="#5eca85"><title>2026-05-23 · Worker sessions first seen · 7</title></rect>
+<rect x="304" y="197" width="17" height="17" rx="3" fill="#065238"><title>2026-05-24 · Worker sessions first seen · 68</title></rect>
+<rect x="324" y="77" width="17" height="17" rx="3" fill="#5eca85"><title>2026-05-25 · Worker sessions first seen · 16</title></rect>
+<rect x="324" y="97" width="17" height="17" rx="3" fill="#065238"><title>2026-05-26 · Worker sessions first seen · 91</title></rect>
+<rect x="324" y="117" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-05-27 · Worker sessions first seen · 4</title></rect>
+<rect x="324" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-28 · Worker sessions first seen · 0</title></rect>
+<rect x="324" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-29 · Worker sessions first seen · 0</title></rect>
+<rect x="324" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-30 · Worker sessions first seen · 0</title></rect>
+<rect x="324" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-31 · Worker sessions first seen · 0</title></rect>
+<text x="344" y="64" font-size="14" font-weight="600">Jun</text>
+<rect x="344" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-01 · Worker sessions first seen · 0</title></rect>
+<rect x="344" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-02 · Worker sessions first seen · 0</title></rect>
+<rect x="344" y="117" width="17" height="17" rx="3" fill="#19965a"><title>2026-06-03 · Worker sessions first seen · 27</title></rect>
+<rect x="344" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-04 · Worker sessions first seen · 0</title></rect>
+<rect x="344" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-05 · Worker sessions first seen · 0</title></rect>
+<rect x="344" y="177" width="17" height="17" rx="3" fill="#5eca85"><title>2026-06-06 · Worker sessions first seen · 7</title></rect>
+<rect x="344" y="197" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-06-07 · Worker sessions first seen · 3</title></rect>
+<rect x="364" y="77" width="17" height="17" rx="3" fill="#19965a"><title>2026-06-08 · Worker sessions first seen · 25</title></rect>
+<rect x="364" y="97" width="17" height="17" rx="3" fill="#065238"><title>2026-06-09 · Worker sessions first seen · 91</title></rect>
+<rect x="364" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-10 · Worker sessions first seen · 0</title></rect>
+<rect x="364" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-11 · Worker sessions first seen · 0</title></rect>
+<rect x="364" y="157" width="17" height="17" rx="3" fill="#19965a"><title>2026-06-12 · Worker sessions first seen · 27</title></rect>
+<rect x="364" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-13 · Worker sessions first seen · 0</title></rect>
+<rect x="364" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-14 · Worker sessions first seen · 0</title></rect>
+<rect x="384" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-15 · Worker sessions first seen · 0</title></rect>
+<rect x="384" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-16 · Worker sessions first seen · 0</title></rect>
+<rect x="384" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-17 · Worker sessions first seen · 0</title></rect>
+<rect x="384" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-18 · Worker sessions first seen · 0</title></rect>
+<rect x="384" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-19 · Worker sessions first seen · 0</title></rect>
+<rect x="384" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-20 · Worker sessions first seen · 0</title></rect>
+<rect x="384" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-21 · Worker sessions first seen · 0</title></rect>
+<rect x="404" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-22 · Worker sessions first seen · 0</title></rect>
+<rect x="404" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-23 · Worker sessions first seen · 0</title></rect>
+<rect x="404" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-24 · Worker sessions first seen · 0</title></rect>
+<rect x="404" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-25 · Worker sessions first seen · 0</title></rect>
+<rect x="404" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-26 · Worker sessions first seen · 0</title></rect>
+<rect x="404" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-27 · Worker sessions first seen · 0</title></rect>
+<rect x="404" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-28 · Worker sessions first seen · 0</title></rect>
+<rect x="424" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-29 · Worker sessions first seen · 0</title></rect>
+<rect x="424" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-30 · Worker sessions first seen · 0</title></rect>
+<text x="424" y="64" font-size="14" font-weight="600">Jul</text>
+<rect x="424" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-01 · Worker sessions first seen · 0</title></rect>
+<rect x="424" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-02 · Worker sessions first seen · 0</title></rect>
+<rect x="424" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-03 · Worker sessions first seen · 0</title></rect>
+<rect x="424" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-04 · Worker sessions first seen · 0</title></rect>
+<rect x="424" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-05 · Worker sessions first seen · 0</title></rect>
+<rect x="444" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-06 · Worker sessions first seen · 0</title></rect>
+<rect x="444" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-07 · Worker sessions first seen · 0</title></rect>
+<rect x="444" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-08 · Worker sessions first seen · 0</title></rect>
+<rect x="444" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-09 · Worker sessions first seen · 0</title></rect>
+<rect x="444" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-10 · Worker sessions first seen · 0</title></rect>
+<rect x="444" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-11 · Worker sessions first seen · 0</title></rect>
+<rect x="444" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-12 · Worker sessions first seen · 0</title></rect>
+<rect x="464" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-13 · Worker sessions first seen · 0</title></rect>
+<rect x="464" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-14 · Worker sessions first seen · 0</title></rect>
+<rect x="464" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-15 · Worker sessions first seen · 0</title></rect>
+<rect x="464" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-16 · Worker sessions first seen · 0</title></rect>
+<rect x="464" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-17 · Worker sessions first seen · 0</title></rect>
+<rect x="464" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-18 · Worker sessions first seen · 0</title></rect>
+<rect x="464" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-19 · Worker sessions first seen · 0</title></rect>
+<rect x="484" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-20 · Worker sessions first seen · 0</title></rect>
+<rect x="484" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-21 · Worker sessions first seen · 0</title></rect>
+<rect x="484" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-22 · Worker sessions first seen · 0</title></rect>
+<rect x="484" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-23 · Worker sessions first seen · 0</title></rect>
+<rect x="484" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-24 · Worker sessions first seen · 0</title></rect>
+<rect x="484" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-25 · Worker sessions first seen · 0</title></rect>
+<rect x="484" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-26 · Worker sessions first seen · 0</title></rect>
+<rect x="504" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-27 · Worker sessions first seen · 0</title></rect>
+<rect x="504" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-28 · Worker sessions first seen · 0</title></rect>
+<rect x="504" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-29 · Worker sessions first seen · 0</title></rect>
+<rect x="504" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-30 · Worker sessions first seen · 0</title></rect>
+<rect x="504" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-31 · Worker sessions first seen · 0</title></rect>
+<text x="504" y="64" font-size="14" font-weight="600">Aug</text>
+<rect x="504" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-01 · Worker sessions first seen · 0</title></rect>
+<rect x="504" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-02 · Worker sessions first seen · 0</title></rect>
+<rect x="524" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-03 · Worker sessions first seen · 0</title></rect>
+<rect x="524" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-04 · Worker sessions first seen · 0</title></rect>
+<rect x="524" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-05 · Worker sessions first seen · 0</title></rect>
+<rect x="524" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-06 · Worker sessions first seen · 0</title></rect>
+<rect x="524" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-07 · Worker sessions first seen · 0</title></rect>
+<rect x="524" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-08 · Worker sessions first seen · 0</title></rect>
+<rect x="524" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-09 · Worker sessions first seen · 0</title></rect>
+<rect x="544" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-10 · Worker sessions first seen · 0</title></rect>
+<rect x="544" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-11 · Worker sessions first seen · 0</title></rect>
+<rect x="544" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-12 · Worker sessions first seen · 0</title></rect>
+<rect x="544" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-13 · Worker sessions first seen · 0</title></rect>
+<rect x="544" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-14 · Worker sessions first seen · 0</title></rect>
+<rect x="544" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-15 · Worker sessions first seen · 0</title></rect>
+<rect x="544" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-16 · Worker sessions first seen · 0</title></rect>
+<rect x="564" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-17 · Worker sessions first seen · 0</title></rect>
+<rect x="564" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-18 · Worker sessions first seen · 0</title></rect>
+<rect x="564" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-19 · Worker sessions first seen · 0</title></rect>
+<rect x="564" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-20 · Worker sessions first seen · 0</title></rect>
+<rect x="564" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-21 · Worker sessions first seen · 0</title></rect>
+<rect x="564" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-22 · Worker sessions first seen · 0</title></rect>
+<rect x="564" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-23 · Worker sessions first seen · 0</title></rect>
+<rect x="584" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-24 · Worker sessions first seen · 0</title></rect>
+<rect x="584" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-25 · Worker sessions first seen · 0</title></rect>
+<rect x="584" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-26 · Worker sessions first seen · 0</title></rect>
+<rect x="584" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-27 · Worker sessions first seen · 0</title></rect>
+<rect x="584" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-28 · Worker sessions first seen · 0</title></rect>
+<rect x="584" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-29 · Worker sessions first seen · 0</title></rect>
+<rect x="584" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-30 · Worker sessions first seen · 0</title></rect>
+<rect x="604" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-31 · Worker sessions first seen · 0</title></rect>
+<text x="604" y="64" font-size="14" font-weight="600">Sep</text>
+<rect x="604" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-01 · Worker sessions first seen · 0</title></rect>
+<rect x="604" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-02 · Worker sessions first seen · 0</title></rect>
+<rect x="604" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-03 · Worker sessions first seen · 0</title></rect>
+<rect x="604" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-04 · Worker sessions first seen · 0</title></rect>
+<rect x="604" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-05 · Worker sessions first seen · 0</title></rect>
+<rect x="604" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-06 · Worker sessions first seen · 0</title></rect>
+<rect x="624" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-07 · Worker sessions first seen · 0</title></rect>
+<rect x="624" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-08 · Worker sessions first seen · 0</title></rect>
+<rect x="624" y="117" width="17" height="17" rx="3" fill="#5eca85"><title>2026-09-09 · Worker sessions first seen · 11</title></rect>
+<rect x="624" y="137" width="17" height="17" rx="3" fill="#5eca85"><title>2026-09-10 · Worker sessions first seen · 10</title></rect>
+<rect x="624" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-11 · Worker sessions first seen · 0</title></rect>
+<rect x="624" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-12 · Worker sessions first seen · 0</title></rect>
+<rect x="624" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-13 · Worker sessions first seen · 0</title></rect>
+<rect x="644" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-14 · Worker sessions first seen · 0</title></rect>
+<rect x="644" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-15 · Worker sessions first seen · 0</title></rect>
+<rect x="644" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-16 · Worker sessions first seen · 0</title></rect>
+<rect x="644" y="137" width="17" height="17" rx="3" fill="#5eca85"><title>2026-09-17 · Worker sessions first seen · 6</title></rect>
+<rect x="644" y="157" width="17" height="17" rx="3" fill="#19965a"><title>2026-09-18 · Worker sessions first seen · 24</title></rect>
+<rect x="644" y="177" width="17" height="17" rx="3" fill="#5eca85"><title>2026-09-19 · Worker sessions first seen · 10</title></rect>
+<rect x="644" y="197" width="17" height="17" rx="3" fill="#19965a"><title>2026-09-20 · Worker sessions first seen · 35</title></rect>
+<rect x="664" y="77" width="17" height="17" rx="3" fill="#5eca85"><title>2026-09-21 · Worker sessions first seen · 10</title></rect>
+<rect x="664" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-22 · Worker sessions first seen · 0</title></rect>
+<rect x="664" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-23 · Worker sessions first seen · 0</title></rect>
+<rect x="664" y="137" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-09-24 · Worker sessions first seen · 2</title></rect>
+<rect x="664" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-25 · Worker sessions first seen · 0</title></rect>
+<rect x="664" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-26 · Worker sessions first seen · 0</title></rect>
+<rect x="664" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-27 · Worker sessions first seen · 0</title></rect>
+<rect x="684" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-28 · Worker sessions first seen · 0</title></rect>
+<rect x="684" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-29 · Worker sessions first seen · 0</title></rect>
+<rect x="684" y="117" width="17" height="17" rx="3" fill="#5eca85"><title>2026-09-30 · Worker sessions first seen · 12</title></rect>
+<text x="684" y="64" font-size="14" font-weight="600">Oct</text>
+<rect x="684" y="137" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-10-01 · Worker sessions first seen · 2</title></rect>
+<rect x="684" y="157" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-10-02 · Worker sessions first seen · 5</title></rect>
+<rect x="684" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-03 · Worker sessions first seen · 0</title></rect>
+<rect x="684" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-04 · Worker sessions first seen · 0</title></rect>
+<rect x="704" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-05 · Worker sessions first seen · 0</title></rect>
+<rect x="704" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-06 · Worker sessions first seen · 0</title></rect>
+<rect x="704" y="117" width="17" height="17" rx="3" fill="#5eca85"><title>2026-10-07 · Worker sessions first seen · 18</title></rect>
+<rect x="704" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-08 · Worker sessions first seen · 0</title></rect>
+<rect x="704" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-09 · Worker sessions first seen · 0</title></rect>
+<rect x="704" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-10 · Worker sessions first seen · 0</title></rect>
+<rect x="704" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-11 · Worker sessions first seen · 0</title></rect>
+<rect x="724" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-12 · Worker sessions first seen · 0</title></rect>
+<rect x="724" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-13 · Worker sessions first seen · 0</title></rect>
+<rect x="724" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-14 · Worker sessions first seen · 0</title></rect>
+<rect x="724" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-15 · Worker sessions first seen · 0</title></rect>
+<rect x="724" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-16 · Worker sessions first seen · 0</title></rect>
+<rect x="724" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-17 · Worker sessions first seen · 0</title></rect>
+<rect x="724" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-18 · Worker sessions first seen · 0</title></rect>
+<rect x="744" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-19 · Worker sessions first seen · 0</title></rect>
+<rect x="744" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-20 · Worker sessions first seen · 0</title></rect>
+<rect x="744" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-21 · Worker sessions first seen · 0</title></rect>
+<rect x="744" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-22 · Worker sessions first seen · 0</title></rect>
+<rect x="744" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-23 · Worker sessions first seen · 0</title></rect>
+<rect x="744" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-24 · Worker sessions first seen · 0</title></rect>
+<rect x="744" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-25 · Worker sessions first seen · 0</title></rect>
+<rect x="764" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-26 · Worker sessions first seen · 0</title></rect>
+<rect x="764" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-27 · Worker sessions first seen · 0</title></rect>
+<rect x="764" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-28 · Worker sessions first seen · 0</title></rect>
+<rect x="764" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-29 · Worker sessions first seen · 0</title></rect>
+<rect x="764" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-30 · Worker sessions first seen · 0</title></rect>
+<rect x="764" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-31 · Worker sessions first seen · 0</title></rect>
+<text x="764" y="64" font-size="14" font-weight="600">Nov</text>
+<rect x="764" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-01 · Worker sessions first seen · 0</title></rect>
+<rect x="784" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-02 · Worker sessions first seen · 0</title></rect>
+<rect x="784" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-03 · Worker sessions first seen · 0</title></rect>
+<rect x="784" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-04 · Worker sessions first seen · 0</title></rect>
+<rect x="784" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-05 · Worker sessions first seen · 0</title></rect>
+<rect x="784" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-06 · Worker sessions first seen · 0</title></rect>
+<rect x="784" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-07 · Worker sessions first seen · 0</title></rect>
+<rect x="784" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-08 · Worker sessions first seen · 0</title></rect>
+<rect x="804" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-09 · Worker sessions first seen · 0</title></rect>
+<rect x="804" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-10 · Worker sessions first seen · 0</title></rect>
+<rect x="804" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-11 · Worker sessions first seen · 0</title></rect>
+<rect x="804" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-12 · Worker sessions first seen · 0</title></rect>
+<rect x="804" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-13 · Worker sessions first seen · 0</title></rect>
+<rect x="804" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-14 · Worker sessions first seen · 0</title></rect>
+<rect x="804" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-15 · Worker sessions first seen · 0</title></rect>
+<rect x="824" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-16 · Worker sessions first seen · 0</title></rect>
+<rect x="824" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-17 · Worker sessions first seen · 0</title></rect>
+<rect x="824" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-18 · Worker sessions first seen · 0</title></rect>
+<rect x="824" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-19 · Worker sessions first seen · 0</title></rect>
+<rect x="824" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-20 · Worker sessions first seen · 0</title></rect>
+<rect x="824" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-21 · Worker sessions first seen · 0</title></rect>
+<rect x="824" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-22 · Worker sessions first seen · 0</title></rect>
+<rect x="844" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-23 · Worker sessions first seen · 0</title></rect>
+<rect x="844" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-24 · Worker sessions first seen · 0</title></rect>
+<rect x="844" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-25 · Worker sessions first seen · 0</title></rect>
+<rect x="844" y="137" width="17" height="17" rx="3" fill="#b2edbc"><title>2026-11-26 · Worker sessions first seen · 3</title></rect>
+<rect x="844" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-27 · Worker sessions first seen · 0</title></rect>
+<rect x="844" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-28 · Worker sessions first seen · 0</title></rect>
+<rect x="844" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-29 · Worker sessions first seen · 0</title></rect>
+<rect x="864" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-30 · Worker sessions first seen · 0</title></rect>
+<text x="864" y="64" font-size="14" font-weight="600">Dec</text>
+<rect x="864" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-01 · Worker sessions first seen · 0</title></rect>
+<rect x="864" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-02 · Worker sessions first seen · 0</title></rect>
+<rect x="864" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-03 · Worker sessions first seen · 0</title></rect>
+<rect x="864" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-04 · Worker sessions first seen · 0</title></rect>
+<rect x="864" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-05 · Worker sessions first seen · 0</title></rect>
+<rect x="864" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-06 · Worker sessions first seen · 0</title></rect>
+<rect x="884" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-07 · Worker sessions first seen · 0</title></rect>
+<rect x="884" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-08 · Worker sessions first seen · 0</title></rect>
+<rect x="884" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-09 · Worker sessions first seen · 0</title></rect>
+<rect x="884" y="137" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-10 · Worker sessions first seen · 0</title></rect>
+<rect x="884" y="157" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-11 · Worker sessions first seen · 0</title></rect>
+<rect x="884" y="177" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-12 · Worker sessions first seen · 0</title></rect>
+<rect x="884" y="197" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-13 · Worker sessions first seen · 0</title></rect>
+<rect x="904" y="77" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-14 · Worker sessions first seen · 0</title></rect>
+<rect x="904" y="97" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-15 · Worker sessions first seen · 0</title></rect>
+<rect x="904" y="117" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-16 · Worker sessions first seen · 0</title></rect>
+<rect x="904" y="137" width="17" height="17" rx="3" fill="#19965a"><title>2026-12-17 · Worker sessions first seen · 49</title></rect>
+<rect x="904" y="157" width="17" height="17" rx="3" fill="#065238"><title>2026-12-18 · Worker sessions first seen · 59</title></rect>
+<rect x="904" y="177" width="17" height="17" rx="3" fill="#19965a"><title>2026-12-19 · Worker sessions first seen · 40</title></rect>
+<rect x="904" y="197" width="17" height="17" rx="3" fill="#065238"><title>2026-12-20 · Worker sessions first seen · 136</title></rect>
+<rect x="924" y="77" width="17" height="17" rx="3" fill="#19965a"><title>2026-12-21 · Worker sessions first seen · 35</title></rect>
+<rect x="924" y="97" width="17" height="17" rx="3" fill="#065238"><title>2026-12-22 · Worker sessions first seen · 163</title></rect>
+<text x="24" y="269" font-size="21" font-weight="700">Output tokens across all roles</text>
+<rect x="472" y="255" width="15" height="15" rx="3" fill="#e6eae6"/>
+<text x="492" y="268" font-size="13" font-weight="400">0</text>
+<rect x="566" y="255" width="15" height="15" rx="3" fill="#bde1fb"/>
+<text x="586" y="268" font-size="13" font-weight="400">1–50k</text>
+<rect x="660" y="255" width="15" height="15" rx="3" fill="#74baee"/>
+<text x="680" y="268" font-size="13" font-weight="400">to 250k</text>
+<rect x="754" y="255" width="15" height="15" rx="3" fill="#327acd"/>
+<text x="774" y="268" font-size="13" font-weight="400">to 1M</text>
+<rect x="848" y="255" width="15" height="15" rx="3" fill="#163c79"/>
+<text x="868" y="268" font-size="13" font-weight="400">over 1M</text>
+<text x="25" y="325" font-size="13" font-weight="400">Mon</text>
+<text x="25" y="345" font-size="13" font-weight="400">Tue</text>
+<text x="25" y="365" font-size="13" font-weight="400">Wed</text>
+<text x="25" y="385" font-size="13" font-weight="400">Thu</text>
+<text x="25" y="405" font-size="13" font-weight="400">Fri</text>
+<text x="25" y="425" font-size="13" font-weight="400">Sat</text>
+<text x="25" y="445" font-size="13" font-weight="400">Sun</text>
+<rect x="64" y="372" width="17" height="17" rx="3" fill="#74baee"><title>2026-02-26 · Output tokens across all roles · 215,749</title></rect>
+<rect x="64" y="392" width="17" height="17" rx="3" fill="#327acd"><title>2026-02-27 · Output tokens across all roles · 433,724</title></rect>
+<rect x="64" y="412" width="17" height="17" rx="3" fill="#74baee"><title>2026-02-28 · Output tokens across all roles · 89,880</title></rect>
+<text x="64" y="299" font-size="14" font-weight="600">Mar</text>
+<rect x="64" y="432" width="17" height="17" rx="3" fill="#74baee"><title>2026-03-01 · Output tokens across all roles · 78,422</title></rect>
+<rect x="84" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-02 · Output tokens across all roles · 918,634</title></rect>
+<rect x="84" y="332" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-03 · Output tokens across all roles · 960,337</title></rect>
+<rect x="84" y="352" width="17" height="17" rx="3" fill="#74baee"><title>2026-03-04 · Output tokens across all roles · 133,580</title></rect>
+<rect x="84" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-05 · Output tokens across all roles · 0</title></rect>
+<rect x="84" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-06 · Output tokens across all roles · 0</title></rect>
+<rect x="84" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-07 · Output tokens across all roles · 0</title></rect>
+<rect x="84" y="432" width="17" height="17" rx="3" fill="#74baee"><title>2026-03-08 · Output tokens across all roles · 166,279</title></rect>
+<rect x="104" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-09 · Output tokens across all roles · 286,180</title></rect>
+<rect x="104" y="332" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-10 · Output tokens across all roles · 424,086</title></rect>
+<rect x="104" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-11 · Output tokens across all roles · 772,774</title></rect>
+<rect x="104" y="372" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-03-12 · Output tokens across all roles · 3,763</title></rect>
+<rect x="104" y="392" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-13 · Output tokens across all roles · 371,698</title></rect>
+<rect x="104" y="412" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-14 · Output tokens across all roles · 736,214</title></rect>
+<rect x="104" y="432" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-15 · Output tokens across all roles · 901,877</title></rect>
+<rect x="124" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-16 · Output tokens across all roles · 653,501</title></rect>
+<rect x="124" y="332" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-17 · Output tokens across all roles · 415,958</title></rect>
+<rect x="124" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-18 · Output tokens across all roles · 505,845</title></rect>
+<rect x="124" y="372" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-19 · Output tokens across all roles · 532,287</title></rect>
+<rect x="124" y="392" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-20 · Output tokens across all roles · 567,028</title></rect>
+<rect x="124" y="412" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-21 · Output tokens across all roles · 727,223</title></rect>
+<rect x="124" y="432" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-22 · Output tokens across all roles · 765,291</title></rect>
+<rect x="144" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-23 · Output tokens across all roles · 474,688</title></rect>
+<rect x="144" y="332" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-24 · Output tokens across all roles · 319,722</title></rect>
+<rect x="144" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-25 · Output tokens across all roles · 805,740</title></rect>
+<rect x="144" y="372" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-26 · Output tokens across all roles · 877,612</title></rect>
+<rect x="144" y="392" width="17" height="17" rx="3" fill="#327acd"><title>2026-03-27 · Output tokens across all roles · 841,646</title></rect>
+<rect x="144" y="412" width="17" height="17" rx="3" fill="#74baee"><title>2026-03-28 · Output tokens across all roles · 189,433</title></rect>
+<rect x="144" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-29 · Output tokens across all roles · 0</title></rect>
+<rect x="164" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-30 · Output tokens across all roles · 0</title></rect>
+<rect x="164" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-03-31 · Output tokens across all roles · 0</title></rect>
+<text x="164" y="299" font-size="14" font-weight="600">Apr</text>
+<rect x="164" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-01 · Output tokens across all roles · 0</title></rect>
+<rect x="164" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-02 · Output tokens across all roles · 0</title></rect>
+<rect x="164" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-03 · Output tokens across all roles · 0</title></rect>
+<rect x="164" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-04 · Output tokens across all roles · 0</title></rect>
+<rect x="164" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-05 · Output tokens across all roles · 0</title></rect>
+<rect x="184" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-06 · Output tokens across all roles · 0</title></rect>
+<rect x="184" y="332" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-07 · Output tokens across all roles · 570,907</title></rect>
+<rect x="184" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-08 · Output tokens across all roles · 641,065</title></rect>
+<rect x="184" y="372" width="17" height="17" rx="3" fill="#163c79"><title>2026-04-09 · Output tokens across all roles · 1,122,145</title></rect>
+<rect x="184" y="392" width="17" height="17" rx="3" fill="#163c79"><title>2026-04-10 · Output tokens across all roles · 1,248,944</title></rect>
+<rect x="184" y="412" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-11 · Output tokens across all roles · 473,673</title></rect>
+<rect x="184" y="432" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-12 · Output tokens across all roles · 948,746</title></rect>
+<rect x="204" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-13 · Output tokens across all roles · 975,402</title></rect>
+<rect x="204" y="332" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-14 · Output tokens across all roles · 934,416</title></rect>
+<rect x="204" y="352" width="17" height="17" rx="3" fill="#74baee"><title>2026-04-15 · Output tokens across all roles · 236,105</title></rect>
+<rect x="204" y="372" width="17" height="17" rx="3" fill="#74baee"><title>2026-04-16 · Output tokens across all roles · 158,534</title></rect>
+<rect x="204" y="392" width="17" height="17" rx="3" fill="#74baee"><title>2026-04-17 · Output tokens across all roles · 154,550</title></rect>
+<rect x="204" y="412" width="17" height="17" rx="3" fill="#163c79"><title>2026-04-18 · Output tokens across all roles · 1,248,128</title></rect>
+<rect x="204" y="432" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-19 · Output tokens across all roles · 930,180</title></rect>
+<rect x="224" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-20 · Output tokens across all roles · 825,729</title></rect>
+<rect x="224" y="332" width="17" height="17" rx="3" fill="#163c79"><title>2026-04-21 · Output tokens across all roles · 1,418,616</title></rect>
+<rect x="224" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-22 · Output tokens across all roles · 292,075</title></rect>
+<rect x="224" y="372" width="17" height="17" rx="3" fill="#327acd"><title>2026-04-23 · Output tokens across all roles · 650,380</title></rect>
+<rect x="224" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-24 · Output tokens across all roles · 0</title></rect>
+<rect x="224" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-25 · Output tokens across all roles · 0</title></rect>
+<rect x="224" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-26 · Output tokens across all roles · 0</title></rect>
+<rect x="244" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-27 · Output tokens across all roles · 0</title></rect>
+<rect x="244" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-28 · Output tokens across all roles · 0</title></rect>
+<rect x="244" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-29 · Output tokens across all roles · 0</title></rect>
+<rect x="244" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-04-30 · Output tokens across all roles · 0</title></rect>
+<text x="244" y="299" font-size="14" font-weight="600">May</text>
+<rect x="244" y="392" width="17" height="17" rx="3" fill="#74baee"><title>2026-05-01 · Output tokens across all roles · 167,882</title></rect>
+<rect x="244" y="412" width="17" height="17" rx="3" fill="#327acd"><title>2026-05-02 · Output tokens across all roles · 444,976</title></rect>
+<rect x="244" y="432" width="17" height="17" rx="3" fill="#327acd"><title>2026-05-03 · Output tokens across all roles · 507,017</title></rect>
+<rect x="264" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-05-04 · Output tokens across all roles · 994,803</title></rect>
+<rect x="264" y="332" width="17" height="17" rx="3" fill="#163c79"><title>2026-05-05 · Output tokens across all roles · 1,329,816</title></rect>
+<rect x="264" y="352" width="17" height="17" rx="3" fill="#74baee"><title>2026-05-06 · Output tokens across all roles · 225,345</title></rect>
+<rect x="264" y="372" width="17" height="17" rx="3" fill="#74baee"><title>2026-05-07 · Output tokens across all roles · 181,000</title></rect>
+<rect x="264" y="392" width="17" height="17" rx="3" fill="#74baee"><title>2026-05-08 · Output tokens across all roles · 126,819</title></rect>
+<rect x="264" y="412" width="17" height="17" rx="3" fill="#74baee"><title>2026-05-09 · Output tokens across all roles · 50,221</title></rect>
+<rect x="264" y="432" width="17" height="17" rx="3" fill="#74baee"><title>2026-05-10 · Output tokens across all roles · 157,748</title></rect>
+<rect x="284" y="312" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-05-11 · Output tokens across all roles · 20,690</title></rect>
+<rect x="284" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-12 · Output tokens across all roles · 0</title></rect>
+<rect x="284" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-13 · Output tokens across all roles · 0</title></rect>
+<rect x="284" y="372" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-05-14 · Output tokens across all roles · 45,999</title></rect>
+<rect x="284" y="392" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-05-15 · Output tokens across all roles · 26,752</title></rect>
+<rect x="284" y="412" width="17" height="17" rx="3" fill="#bde1fb" stroke="#151f20" stroke-width="2.5"><title>2026-05-16 · Output tokens across all roles · 34,570</title></rect>
+<rect x="284" y="432" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-05-17 · Output tokens across all roles · 44,560</title></rect>
+<rect x="304" y="312" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-05-18 · Output tokens across all roles · 14,766</title></rect>
+<rect x="304" y="332" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-05-19 · Output tokens across all roles · 8,442</title></rect>
+<rect x="304" y="352" width="17" height="17" rx="3" fill="#74baee"><title>2026-05-20 · Output tokens across all roles · 121,580</title></rect>
+<rect x="304" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-21 · Output tokens across all roles · 0</title></rect>
+<rect x="304" y="392" width="17" height="17" rx="3" fill="#163c79"><title>2026-05-22 · Output tokens across all roles · 1,518,170</title></rect>
+<rect x="304" y="412" width="17" height="17" rx="3" fill="#163c79"><title>2026-05-23 · Output tokens across all roles · 1,155,882</title></rect>
+<rect x="304" y="432" width="17" height="17" rx="3" fill="#163c79"><title>2026-05-24 · Output tokens across all roles · 1,096,190</title></rect>
+<rect x="324" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-05-25 · Output tokens across all roles · 368,570</title></rect>
+<rect x="324" y="332" width="17" height="17" rx="3" fill="#163c79"><title>2026-05-26 · Output tokens across all roles · 1,210,907</title></rect>
+<rect x="324" y="352" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-05-27 · Output tokens across all roles · 46,422</title></rect>
+<rect x="324" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-28 · Output tokens across all roles · 0</title></rect>
+<rect x="324" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-29 · Output tokens across all roles · 0</title></rect>
+<rect x="324" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-30 · Output tokens across all roles · 0</title></rect>
+<rect x="324" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-05-31 · Output tokens across all roles · 0</title></rect>
+<text x="344" y="299" font-size="14" font-weight="600">Jun</text>
+<rect x="344" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-01 · Output tokens across all roles · 0</title></rect>
+<rect x="344" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-02 · Output tokens across all roles · 0</title></rect>
+<rect x="344" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-06-03 · Output tokens across all roles · 405,218</title></rect>
+<rect x="344" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-04 · Output tokens across all roles · 0</title></rect>
+<rect x="344" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-05 · Output tokens across all roles · 0</title></rect>
+<rect x="344" y="412" width="17" height="17" rx="3" fill="#74baee"><title>2026-06-06 · Output tokens across all roles · 163,416</title></rect>
+<rect x="344" y="432" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-06-07 · Output tokens across all roles · 45,333</title></rect>
+<rect x="364" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-06-08 · Output tokens across all roles · 419,632</title></rect>
+<rect x="364" y="332" width="17" height="17" rx="3" fill="#163c79"><title>2026-06-09 · Output tokens across all roles · 1,522,521</title></rect>
+<rect x="364" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-10 · Output tokens across all roles · 0</title></rect>
+<rect x="364" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-11 · Output tokens across all roles · 0</title></rect>
+<rect x="364" y="392" width="17" height="17" rx="3" fill="#327acd"><title>2026-06-12 · Output tokens across all roles · 358,048</title></rect>
+<rect x="364" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-13 · Output tokens across all roles · 0</title></rect>
+<rect x="364" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-14 · Output tokens across all roles · 0</title></rect>
+<rect x="384" y="312" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-06-15 · Output tokens across all roles · 9,173</title></rect>
+<rect x="384" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-16 · Output tokens across all roles · 0</title></rect>
+<rect x="384" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-17 · Output tokens across all roles · 0</title></rect>
+<rect x="384" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-18 · Output tokens across all roles · 0</title></rect>
+<rect x="384" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-19 · Output tokens across all roles · 0</title></rect>
+<rect x="384" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-20 · Output tokens across all roles · 0</title></rect>
+<rect x="384" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-21 · Output tokens across all roles · 0</title></rect>
+<rect x="404" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-22 · Output tokens across all roles · 0</title></rect>
+<rect x="404" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-23 · Output tokens across all roles · 0</title></rect>
+<rect x="404" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-24 · Output tokens across all roles · 0</title></rect>
+<rect x="404" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-25 · Output tokens across all roles · 0</title></rect>
+<rect x="404" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-26 · Output tokens across all roles · 0</title></rect>
+<rect x="404" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-27 · Output tokens across all roles · 0</title></rect>
+<rect x="404" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-28 · Output tokens across all roles · 0</title></rect>
+<rect x="424" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-29 · Output tokens across all roles · 0</title></rect>
+<rect x="424" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-06-30 · Output tokens across all roles · 0</title></rect>
+<text x="424" y="299" font-size="14" font-weight="600">Jul</text>
+<rect x="424" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-01 · Output tokens across all roles · 0</title></rect>
+<rect x="424" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-02 · Output tokens across all roles · 0</title></rect>
+<rect x="424" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-03 · Output tokens across all roles · 0</title></rect>
+<rect x="424" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-04 · Output tokens across all roles · 0</title></rect>
+<rect x="424" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-05 · Output tokens across all roles · 0</title></rect>
+<rect x="444" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-06 · Output tokens across all roles · 0</title></rect>
+<rect x="444" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-07 · Output tokens across all roles · 0</title></rect>
+<rect x="444" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-08 · Output tokens across all roles · 0</title></rect>
+<rect x="444" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-09 · Output tokens across all roles · 0</title></rect>
+<rect x="444" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-10 · Output tokens across all roles · 0</title></rect>
+<rect x="444" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-11 · Output tokens across all roles · 0</title></rect>
+<rect x="444" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-12 · Output tokens across all roles · 0</title></rect>
+<rect x="464" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-13 · Output tokens across all roles · 0</title></rect>
+<rect x="464" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-14 · Output tokens across all roles · 0</title></rect>
+<rect x="464" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-15 · Output tokens across all roles · 0</title></rect>
+<rect x="464" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-16 · Output tokens across all roles · 0</title></rect>
+<rect x="464" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-17 · Output tokens across all roles · 0</title></rect>
+<rect x="464" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-18 · Output tokens across all roles · 0</title></rect>
+<rect x="464" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-19 · Output tokens across all roles · 0</title></rect>
+<rect x="484" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-20 · Output tokens across all roles · 0</title></rect>
+<rect x="484" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-21 · Output tokens across all roles · 0</title></rect>
+<rect x="484" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-22 · Output tokens across all roles · 0</title></rect>
+<rect x="484" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-23 · Output tokens across all roles · 0</title></rect>
+<rect x="484" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-24 · Output tokens across all roles · 0</title></rect>
+<rect x="484" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-25 · Output tokens across all roles · 0</title></rect>
+<rect x="484" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-26 · Output tokens across all roles · 0</title></rect>
+<rect x="504" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-27 · Output tokens across all roles · 0</title></rect>
+<rect x="504" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-28 · Output tokens across all roles · 0</title></rect>
+<rect x="504" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-29 · Output tokens across all roles · 0</title></rect>
+<rect x="504" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-30 · Output tokens across all roles · 0</title></rect>
+<rect x="504" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-07-31 · Output tokens across all roles · 0</title></rect>
+<text x="504" y="299" font-size="14" font-weight="600">Aug</text>
+<rect x="504" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-01 · Output tokens across all roles · 0</title></rect>
+<rect x="504" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-02 · Output tokens across all roles · 0</title></rect>
+<rect x="524" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-03 · Output tokens across all roles · 0</title></rect>
+<rect x="524" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-04 · Output tokens across all roles · 0</title></rect>
+<rect x="524" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-05 · Output tokens across all roles · 0</title></rect>
+<rect x="524" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-06 · Output tokens across all roles · 0</title></rect>
+<rect x="524" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-07 · Output tokens across all roles · 0</title></rect>
+<rect x="524" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-08 · Output tokens across all roles · 0</title></rect>
+<rect x="524" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-09 · Output tokens across all roles · 0</title></rect>
+<rect x="544" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-10 · Output tokens across all roles · 0</title></rect>
+<rect x="544" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-11 · Output tokens across all roles · 0</title></rect>
+<rect x="544" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-12 · Output tokens across all roles · 0</title></rect>
+<rect x="544" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-13 · Output tokens across all roles · 0</title></rect>
+<rect x="544" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-14 · Output tokens across all roles · 0</title></rect>
+<rect x="544" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-15 · Output tokens across all roles · 0</title></rect>
+<rect x="544" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-16 · Output tokens across all roles · 0</title></rect>
+<rect x="564" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-17 · Output tokens across all roles · 0</title></rect>
+<rect x="564" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-18 · Output tokens across all roles · 0</title></rect>
+<rect x="564" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-19 · Output tokens across all roles · 0</title></rect>
+<rect x="564" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-20 · Output tokens across all roles · 0</title></rect>
+<rect x="564" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-21 · Output tokens across all roles · 0</title></rect>
+<rect x="564" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-22 · Output tokens across all roles · 0</title></rect>
+<rect x="564" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-23 · Output tokens across all roles · 0</title></rect>
+<rect x="584" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-24 · Output tokens across all roles · 0</title></rect>
+<rect x="584" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-25 · Output tokens across all roles · 0</title></rect>
+<rect x="584" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-26 · Output tokens across all roles · 0</title></rect>
+<rect x="584" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-27 · Output tokens across all roles · 0</title></rect>
+<rect x="584" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-28 · Output tokens across all roles · 0</title></rect>
+<rect x="584" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-29 · Output tokens across all roles · 0</title></rect>
+<rect x="584" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-30 · Output tokens across all roles · 0</title></rect>
+<rect x="604" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-08-31 · Output tokens across all roles · 0</title></rect>
+<text x="604" y="299" font-size="14" font-weight="600">Sep</text>
+<rect x="604" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-01 · Output tokens across all roles · 0</title></rect>
+<rect x="604" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-02 · Output tokens across all roles · 0</title></rect>
+<rect x="604" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-03 · Output tokens across all roles · 0</title></rect>
+<rect x="604" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-04 · Output tokens across all roles · 0</title></rect>
+<rect x="604" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-05 · Output tokens across all roles · 0</title></rect>
+<rect x="604" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-06 · Output tokens across all roles · 0</title></rect>
+<rect x="624" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-07 · Output tokens across all roles · 0</title></rect>
+<rect x="624" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-08 · Output tokens across all roles · 0</title></rect>
+<rect x="624" y="352" width="17" height="17" rx="3" fill="#74baee"><title>2026-09-09 · Output tokens across all roles · 190,770</title></rect>
+<rect x="624" y="372" width="17" height="17" rx="3" fill="#327acd"><title>2026-09-10 · Output tokens across all roles · 468,082</title></rect>
+<rect x="624" y="392" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-09-11 · Output tokens across all roles · 48,518</title></rect>
+<rect x="624" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-12 · Output tokens across all roles · 0</title></rect>
+<rect x="624" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-13 · Output tokens across all roles · 0</title></rect>
+<rect x="644" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-14 · Output tokens across all roles · 0</title></rect>
+<rect x="644" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-15 · Output tokens across all roles · 0</title></rect>
+<rect x="644" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-16 · Output tokens across all roles · 0</title></rect>
+<rect x="644" y="372" width="17" height="17" rx="3" fill="#327acd"><title>2026-09-17 · Output tokens across all roles · 296,662</title></rect>
+<rect x="644" y="392" width="17" height="17" rx="3" fill="#327acd"><title>2026-09-18 · Output tokens across all roles · 539,451</title></rect>
+<rect x="644" y="412" width="17" height="17" rx="3" fill="#74baee"><title>2026-09-19 · Output tokens across all roles · 189,068</title></rect>
+<rect x="644" y="432" width="17" height="17" rx="3" fill="#327acd"><title>2026-09-20 · Output tokens across all roles · 559,626</title></rect>
+<rect x="664" y="312" width="17" height="17" rx="3" fill="#327acd"><title>2026-09-21 · Output tokens across all roles · 255,863</title></rect>
+<rect x="664" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-22 · Output tokens across all roles · 0</title></rect>
+<rect x="664" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-23 · Output tokens across all roles · 0</title></rect>
+<rect x="664" y="372" width="17" height="17" rx="3" fill="#74baee"><title>2026-09-24 · Output tokens across all roles · 114,499</title></rect>
+<rect x="664" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-25 · Output tokens across all roles · 0</title></rect>
+<rect x="664" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-26 · Output tokens across all roles · 0</title></rect>
+<rect x="664" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-27 · Output tokens across all roles · 0</title></rect>
+<rect x="684" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-28 · Output tokens across all roles · 0</title></rect>
+<rect x="684" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-09-29 · Output tokens across all roles · 0</title></rect>
+<rect x="684" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-09-30 · Output tokens across all roles · 285,113</title></rect>
+<text x="684" y="299" font-size="14" font-weight="600">Oct</text>
+<rect x="684" y="372" width="17" height="17" rx="3" fill="#74baee"><title>2026-10-01 · Output tokens across all roles · 77,522</title></rect>
+<rect x="684" y="392" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-10-02 · Output tokens across all roles · 36,428</title></rect>
+<rect x="684" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-03 · Output tokens across all roles · 0</title></rect>
+<rect x="684" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-04 · Output tokens across all roles · 0</title></rect>
+<rect x="704" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-05 · Output tokens across all roles · 0</title></rect>
+<rect x="704" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-06 · Output tokens across all roles · 0</title></rect>
+<rect x="704" y="352" width="17" height="17" rx="3" fill="#327acd"><title>2026-10-07 · Output tokens across all roles · 303,625</title></rect>
+<rect x="704" y="372" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-10-08 · Output tokens across all roles · 1,054</title></rect>
+<rect x="704" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-09 · Output tokens across all roles · 0</title></rect>
+<rect x="704" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-10 · Output tokens across all roles · 0</title></rect>
+<rect x="704" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-11 · Output tokens across all roles · 0</title></rect>
+<rect x="724" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-12 · Output tokens across all roles · 0</title></rect>
+<rect x="724" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-13 · Output tokens across all roles · 0</title></rect>
+<rect x="724" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-14 · Output tokens across all roles · 0</title></rect>
+<rect x="724" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-15 · Output tokens across all roles · 0</title></rect>
+<rect x="724" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-16 · Output tokens across all roles · 0</title></rect>
+<rect x="724" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-17 · Output tokens across all roles · 0</title></rect>
+<rect x="724" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-18 · Output tokens across all roles · 0</title></rect>
+<rect x="744" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-19 · Output tokens across all roles · 0</title></rect>
+<rect x="744" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-20 · Output tokens across all roles · 0</title></rect>
+<rect x="744" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-21 · Output tokens across all roles · 0</title></rect>
+<rect x="744" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-22 · Output tokens across all roles · 0</title></rect>
+<rect x="744" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-23 · Output tokens across all roles · 0</title></rect>
+<rect x="744" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-24 · Output tokens across all roles · 0</title></rect>
+<rect x="744" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-25 · Output tokens across all roles · 0</title></rect>
+<rect x="764" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-26 · Output tokens across all roles · 0</title></rect>
+<rect x="764" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-27 · Output tokens across all roles · 0</title></rect>
+<rect x="764" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-28 · Output tokens across all roles · 0</title></rect>
+<rect x="764" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-29 · Output tokens across all roles · 0</title></rect>
+<rect x="764" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-30 · Output tokens across all roles · 0</title></rect>
+<rect x="764" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-10-31 · Output tokens across all roles · 0</title></rect>
+<text x="764" y="299" font-size="14" font-weight="600">Nov</text>
+<rect x="764" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-01 · Output tokens across all roles · 0</title></rect>
+<rect x="784" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-02 · Output tokens across all roles · 0</title></rect>
+<rect x="784" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-03 · Output tokens across all roles · 0</title></rect>
+<rect x="784" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-04 · Output tokens across all roles · 0</title></rect>
+<rect x="784" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-05 · Output tokens across all roles · 0</title></rect>
+<rect x="784" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-06 · Output tokens across all roles · 0</title></rect>
+<rect x="784" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-07 · Output tokens across all roles · 0</title></rect>
+<rect x="784" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-08 · Output tokens across all roles · 0</title></rect>
+<rect x="804" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-09 · Output tokens across all roles · 0</title></rect>
+<rect x="804" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-10 · Output tokens across all roles · 0</title></rect>
+<rect x="804" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-11 · Output tokens across all roles · 0</title></rect>
+<rect x="804" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-12 · Output tokens across all roles · 0</title></rect>
+<rect x="804" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-13 · Output tokens across all roles · 0</title></rect>
+<rect x="804" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-14 · Output tokens across all roles · 0</title></rect>
+<rect x="804" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-15 · Output tokens across all roles · 0</title></rect>
+<rect x="824" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-16 · Output tokens across all roles · 0</title></rect>
+<rect x="824" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-17 · Output tokens across all roles · 0</title></rect>
+<rect x="824" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-18 · Output tokens across all roles · 0</title></rect>
+<rect x="824" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-19 · Output tokens across all roles · 0</title></rect>
+<rect x="824" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-20 · Output tokens across all roles · 0</title></rect>
+<rect x="824" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-21 · Output tokens across all roles · 0</title></rect>
+<rect x="824" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-22 · Output tokens across all roles · 0</title></rect>
+<rect x="844" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-23 · Output tokens across all roles · 0</title></rect>
+<rect x="844" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-24 · Output tokens across all roles · 0</title></rect>
+<rect x="844" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-25 · Output tokens across all roles · 0</title></rect>
+<rect x="844" y="372" width="17" height="17" rx="3" fill="#bde1fb"><title>2026-11-26 · Output tokens across all roles · 13,189</title></rect>
+<rect x="844" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-27 · Output tokens across all roles · 0</title></rect>
+<rect x="844" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-28 · Output tokens across all roles · 0</title></rect>
+<rect x="844" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-29 · Output tokens across all roles · 0</title></rect>
+<rect x="864" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-11-30 · Output tokens across all roles · 0</title></rect>
+<text x="864" y="299" font-size="14" font-weight="600">Dec</text>
+<rect x="864" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-01 · Output tokens across all roles · 0</title></rect>
+<rect x="864" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-02 · Output tokens across all roles · 0</title></rect>
+<rect x="864" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-03 · Output tokens across all roles · 0</title></rect>
+<rect x="864" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-04 · Output tokens across all roles · 0</title></rect>
+<rect x="864" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-05 · Output tokens across all roles · 0</title></rect>
+<rect x="864" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-06 · Output tokens across all roles · 0</title></rect>
+<rect x="884" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-07 · Output tokens across all roles · 0</title></rect>
+<rect x="884" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-08 · Output tokens across all roles · 0</title></rect>
+<rect x="884" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-09 · Output tokens across all roles · 0</title></rect>
+<rect x="884" y="372" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-10 · Output tokens across all roles · 0</title></rect>
+<rect x="884" y="392" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-11 · Output tokens across all roles · 0</title></rect>
+<rect x="884" y="412" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-12 · Output tokens across all roles · 0</title></rect>
+<rect x="884" y="432" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-13 · Output tokens across all roles · 0</title></rect>
+<rect x="904" y="312" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-14 · Output tokens across all roles · 0</title></rect>
+<rect x="904" y="332" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-15 · Output tokens across all roles · 0</title></rect>
+<rect x="904" y="352" width="17" height="17" rx="3" fill="#e6eae6"><title>2026-12-16 · Output tokens across all roles · 0</title></rect>
+<rect x="904" y="372" width="17" height="17" rx="3" fill="#163c79"><title>2026-12-17 · Output tokens across all roles · 5,822,075</title></rect>
+<rect x="904" y="392" width="17" height="17" rx="3" fill="#163c79"><title>2026-12-18 · Output tokens across all roles · 2,870,559</title></rect>
+<rect x="904" y="412" width="17" height="17" rx="3" fill="#163c79"><title>2026-12-19 · Output tokens across all roles · 1,084,207</title></rect>
+<rect x="904" y="432" width="17" height="17" rx="3" fill="#163c79"><title>2026-12-20 · Output tokens across all roles · 2,205,200</title></rect>
+<rect x="924" y="312" width="17" height="17" rx="3" fill="#163c79"><title>2026-12-21 · Output tokens across all roles · 1,413,042</title></rect>
+<rect x="924" y="332" width="17" height="17" rx="3" fill="#163c79"><title>2026-12-22 · Output tokens across all roles · 1,031,437</title></rect>
+<text x="24" y="493" font-size="15" font-weight="700">16 May</text>
+<text x="86" y="493" font-size="15" font-weight="400">·  √40 scan recorded   /   0 new workers   /   34,570 output tokens</text>
+<text x="735" y="493" font-size="14" font-weight="400">26 Feb – 22 Dec 2026 UTC</text>
+</g>
+</svg>

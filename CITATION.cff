@@ -12,7 +12,7 @@ authors:
     website: "https://www.nickoak.com/"
 version: "2026.12.24"
 commit: "0dc75486329e3ecb0cf44fbe762d37d60c87cb06"
-repository-code: "https://github.com/buildoak/gaussian-moat-paper-i"
+repository-code: "https://github.com/buildoak/gaussian-moat-cuda"
 license: MIT
 abstract: >-
   CUDA and C++ implementation of a Gaussian-prime annulus crossing test.

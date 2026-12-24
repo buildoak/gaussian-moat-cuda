@@ -1,6 +1,6 @@
 # Combining two radial bands
 
-Let the impala start anywhere in the inner collar of the annulus from 60,000,000 to 60,008,192. Its longest jump is six. The [June experiment](https://github.com/buildoak/gaussian-moat-cuda/blob/16092fe069ff733e20357fc659981d79800205b0/tiles-maxxing/lb-source-propagation/docs/lb-static-reach-production-report-20260609.md#L94-L108) asked for the connections at the far side in two ways.
+Let the impala start anywhere in the inner collar of the annulus from 60,000,000 to 60,008,192. Its longest jump is six. The [June experiment](https://github.com/buildoak/gaussian-moat-cuda/blob/e2f5d318a51a11adfa8e6daf1058f2865eeedada/tiles-maxxing/lb-source-propagation/docs/lb-static-reach-production-report-20260609.md#L94-L108) asked for the connections at the far side in two ways.
 
 | Computation | Tiles | Crossing |
 | --- | ---: | --- |

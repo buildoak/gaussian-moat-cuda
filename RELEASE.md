@@ -26,11 +26,12 @@ For the second row of Table 6.2, match the radii and the device in the [row](pap
 | [Inspect the proofs](formal/) | Lean has its own toolchain and scope. The fully general ordered-port argument is in the paper. |
 | [Repeat large calculations](tiles-maxxing/AGENTS.md) | Check the geometry, source revision, acquisition of separate inputs, hardware, storage and stopping rule before starting. The full K32 strip archive is a separate input. |
 | [Inspect the archive](legacy/recovered/) | The old revision identifiers in measurements are preserved in the map, including aliases and the partially recovered machine snapshot. |
+| [Study the research process](research-process/study/) | Recalculate 44 weeks of activity from the daily accounts and follow selected decisions into the evidence. |
 | [Read the conversations](research-process/) | The quotations are selected. The complete session records are private. |
 
 ## K32 strip archive
 
-[Download the 64 strip checkpoints](https://github.com/buildoak/gaussian-moat-paper-i/releases/download/paper-i-2026-12-24/tileop-k32-cuts.tar.xz) to [repeat the merge](verification/whole32/README.md#start-with-the-records). This separate file is 138,247,048 bytes. The [record checks](paper/evidence/README.md) also work without it.
+[Download the 64 strip checkpoints](https://github.com/buildoak/gaussian-moat-cuda/releases/download/paper-i-2026-12-24/tileop-k32-cuts.tar.xz) to [repeat the merge](verification/whole32/README.md#start-with-the-records). This separate file is 138,247,048 bytes. The [record checks](paper/evidence/README.md) also work without it.
 
 ## Identities
 
@@ -39,7 +40,7 @@ The [file manifest](SHA256SUMS) covers the tracked files except itself. It detec
 | Item | SHA-256 |
 |---|---|
 | `tileop-k32-cuts.tar.xz` | `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a` |
-| `paper/manuscript.pdf` | `0d9407bd766241b8c4f236b55537f331b210b9b71d0e12face6b35f26c9b418c` |
-| Standalone `paper-source.zip` produced by the build | `f598ee4fe9bfdb178a4c84c1bcc0633b88205ea1084a8615b31c8831596f8482` |
+| `paper/manuscript.pdf` | `20413550c2f4706b27f71d61d7c33694b8a5849fb9d0507e34b0b085484d5dae` |
+| Standalone `paper-source.zip` produced by the build | `20268a5fade653e46e62528903386bccbbd01a2018603e226e58a62a6bf975ef` |
 
 The [software licence](LICENSE) covers our code. Keep the attributions and terms of third-party software and datasets. The upstream witness arrays and original Tinsman archives are separate inputs.

@@ -54,6 +54,7 @@ jobs = [
     ["paper/evidence/usage/check.py"],
     ["notebooks/test_notebook.py"],
     ["research-process/render.py", "--check"],
+    ["research-process/study/study.py"],
 ]
 if not args.files_only:
     jobs.append(["legacy/resolve.py", "--check"])

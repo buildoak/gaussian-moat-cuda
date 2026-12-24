@@ -8,16 +8,18 @@ Which part did you use?
 
 There are [copyable BibTeX entries](CITATION.bib) for the software, paper, May snapshot and March working draft. Please replace the software revision and URL if you used an earlier checkout. One can cite an earlier implementation and a later explanation in the same sentence.
 
+Historical measurements carry the original revision IDs. Links in this edition point to the corresponding trees in the [reviewed history](legacy/recovered/). For example, the May revision `1dc2fd5` corresponds to `6c174b7`. To translate a citation from the previous manuscript, look up its address in the [paper link table](legacy/paper-citations.tsv). The original address is an identifier and may no longer resolve.
+
 ## Which version?
 
 The [edition record](RELEASE.md) pins the integrated scientific software at `0dc75486329e3ecb0cf44fbe762d37d60c87cb06`. Historical links below refer to the original Gaussian Moat CUDA repository. For research revisions in the table, [look up the corresponding local commit](legacy/recovered/).
 
 | Material | Revision |
 |---|---|
-| March prototype, with coordinate-bearing contacts | [20 March](https://github.com/buildoak/gaussian-moat-cuda/tree/64efd42a789af4e5eaef36b77dbb9a4c9960ad25/tile-probe) |
-| Working draft of the transfer operator, superseded | [25 March, v0.2](https://github.com/buildoak/gaussian-moat-cuda/blob/a53ee9f17edcab31fc11314cf2b3bc2756651d42/research/2026-03-23-gpcto-methods.pdf) |
-| Aligned strips, compact reports and CUDA pipeline in the same tree | [2 May](https://github.com/buildoak/gaussian-moat-cuda/tree/8c91a869d228c85ed684cfcba0076cf1627aff17) |
-| Code alongside the consolidated May results | [26 May](https://github.com/buildoak/gaussian-moat-cuda/tree/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc) |
+| March prototype, with coordinate-bearing contacts | [20 March](https://github.com/buildoak/gaussian-moat-cuda/tree/1340eb07faf331efe1ed20656c205d880d56d973/tile-probe) |
+| Working draft of the transfer operator, superseded | [25 March, v0.2](https://github.com/buildoak/gaussian-moat-cuda/blob/3a88e752dbdc9f0c3d41c06695bda35409029111/research/2026-03-23-gpcto-methods.pdf) |
+| Aligned strips, compact reports and CUDA pipeline in the same tree | [2 May](https://github.com/buildoak/gaussian-moat-cuda/tree/0559cfb2a45f59b902b2ef09d04315e0acb172b3) |
+| Code alongside the consolidated May results | [26 May](https://github.com/buildoak/gaussian-moat-cuda/tree/6c174b777d8b642745c9a7737d893031ad2b3f0c) |
 | December K36 and K40 reruns, corrected diagnostic tools and dispersed samples | `9380e08b4d708d683f4cd5c57147b9548f88840f` |
 | The same kernels with the four-scan K32 driver | `32a1c4f9b09a51d51e10989d65a7d2dde80d28ef` |
 | Two-pass path recovery for the width probes | `29c7f31694eb5eabbf3e9141a35c395b7cb3e953` |
@@ -31,7 +33,7 @@ A repository snapshot that *contains* an experiment record does not necessarily 
 
 ## If you used the GPU sieve
 
-For the implementation in the May snapshot, the four useful places are the [residue code](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu#L17-L62), [cutoff and counts](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/constants.cuh#L24-L26), [GPU primality test](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/gpu_math.cuh#L167-L213) and [witness table](https://github.com/buildoak/gaussian-moat-cuda/blob/1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/fj64_table.cuh#L1-L4).
+For the implementation in the May snapshot, the four useful places are the [residue code](https://github.com/buildoak/gaussian-moat-cuda/blob/6c174b777d8b642745c9a7737d893031ad2b3f0c/tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu#L17-L62), [cutoff and counts](https://github.com/buildoak/gaussian-moat-cuda/blob/6c174b777d8b642745c9a7737d893031ad2b3f0c/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/constants.cuh#L24-L26), [GPU primality test](https://github.com/buildoak/gaussian-moat-cuda/blob/6c174b777d8b642745c9a7737d893031ad2b3f0c/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/gpu_math.cuh#L167-L213) and [separate witness table instructions](distribution/).
 
 For example, if this describes what you did, a useful methods sentence is
 

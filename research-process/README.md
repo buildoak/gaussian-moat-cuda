@@ -12,6 +12,10 @@ Two readers wrote down the same two lists. One thought the crossing went through
 | Where connectivity survives | [The island beyond the reach of zero](sessions/discovering-the-island/) | [An enclosure and a separate census](../verification/island/) |
 | How a reader joins two reports | [They both got the lists right](sessions/teaching-the-reader/) | [The actual join](../paper/diagrams/join.py) |
 
+## The rest of the year
+
+[The week we found the moat](study/) puts these conversations in the context of the full session account. Compare the calendar with the calculation recorded on 16 May.
+
 ## The geometry in brief
 
 Think of a Gaussian prime as a point on the integer grid. At squared jump limit *K* we join two primes when their distance is at most √*K*. To prove that we cannot escape past a ring, we give the walker a choice of starts within one jump of its inner boundary, the inner collar. A port describes a connected group along a strip that two neighbouring jobs share. For the exact definitions see [§1](../paper/editions/01-problem.md) and [§3](../paper/editions/03-algorithm.md).

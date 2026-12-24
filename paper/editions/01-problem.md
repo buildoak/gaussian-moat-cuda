@@ -153,7 +153,7 @@ Omitting one jump can destroy every crossing. Adding vertices or edges preserves
 
 To find the last prime we must account for every continuation from zero. To put an upper bound on its distance we can give the walker a head start. The difference in the amount of work can be enormous.
 
-[^correction]: This example corrects the direction of the implication in [Remark 3.3 of our early working draft](https://raw.githubusercontent.com/buildoak/gaussian-moat-cuda/a53ee9f17edcab31fc11314cf2b3bc2756651d42/research/2026-03-23-gpcto-methods.pdf#page=5).
+[^correction]: This example corrects the direction of the implication in [Remark 3.3 of our early working draft](https://raw.githubusercontent.com/buildoak/gaussian-moat-cuda/3a88e752dbdc9f0c3d41c06695bda35409029111/research/2026-03-23-gpcto-methods.pdf#page=5).
 
 [^density]: [Tsuchimura, §2, p. 5](https://www.keisu.t.u-tokyo.ac.jp/data/2004/METR04-13.pdf#page=7), gives the octant count $N(R)\sim R^2/(4\log R)$. Dividing by the sector's lattice-point estimate $\pi R^2/8$ gives density $2/(\pi\log R)$. At $R=80\,000\,000$, these leading estimates are $8.79\times10^{13}$ and $3.50\%$. They count all primes in the sector, not only those reachable from the origin, and are not exact counts.
 

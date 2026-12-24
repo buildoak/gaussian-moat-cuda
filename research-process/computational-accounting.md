@@ -1,5 +1,7 @@
 # Counting sessions
 
+[Read the study](study/) · [Daily figures](study/days.csv) · [Weekly figures](study/weeks.csv) · [Methods](study/METHOD.md)
+
 The units in the paper are sessions and tokens. A session may contain many questions. A worker may be called back several times. Counting it again on each recall would inflate the number of workers.
 
 | Through 22 December 2026 at 21:23 UTC | Count |

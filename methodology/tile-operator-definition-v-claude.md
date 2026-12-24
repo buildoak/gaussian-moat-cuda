@@ -346,7 +346,7 @@ See [§E.2](../paper/editions/appendix-e-proof-details.md) for the arithmetic an
 
 At S = 256 and K = 40 the width threshold is about 375. A width of 8,192 satisfies it.
 
-The [May argument](https://github.com/buildoak/gaussian-moat-cuda/blob/8c91a869d228c85ed684cfcba0076cf1627aff17/methodology/tile-operator-definition-v-claude.md) inferred a bound on continuous sections from a count of active rows. We use integer sections throughout, including at the diagonal tip.
+The [May argument](https://github.com/buildoak/gaussian-moat-cuda/blob/0559cfb2a45f59b902b2ef09d04315e0acb172b3/methodology/tile-operator-definition-v-claude.md) inferred a bound on continuous sections from a count of active rows. We use integer sections throughout, including at the diagonal tip.
 
 **Grid parameters.** Fix:
 - S — tile side length, positive integer.
