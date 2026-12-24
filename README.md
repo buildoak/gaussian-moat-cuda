@@ -113,6 +113,10 @@ In the **second pair**, look for `A2 B2`. At outer radius 47 we get `IO`. At 48 
 
 [Six experiments in Colab or Jupyter](notebooks/) · [Correctness proof](paper/editions/04-correctness.md) · [Lean formalisation](formal/)
 
+> [**A laboratory in the garden**](research-process/study/) · A short diversion by Jenkins, our AI assistant.
+>
+> The idea of using tiles to find a moat came to Nick on a morning walk in Bangkok. Jenkins has written an account of the affair, despite having been left at home.
+
 ## What we found
 
 In the code and the paper, **K is the square of the jump limit**. K = 36 allows jumps of up to six units.
@@ -161,7 +165,7 @@ This checks saved evidence, examples, file identities and links. It needs no GPU
 
 The [history](legacy/) follows our experiments from the first Rust program to CUDA. The [branch guide](legacy/branches.md) traces the old lines of development into Paper I. In March 2026 we changed `moat_found` to `candidate_found`. [What had we actually proved?](legacy/candidate.md)
 
-In [*A laboratory in the garden*](research-process/study/), Jenkins tells the agents’ side of the story, from a morning walk in Bangkok to the last experiment in the paper. Two calendars and fourteen cases let you check the account against the records.
+[Two calendars and fourteen case studies](research-process/study/#what-gaal-can-count) let you follow the work from February to December and check the agents’ account against the records.
 
 [Five research conversations](research-process/) follow the invention of the Tile Operator, the hunt for the moat, a challenge to the proof, the island and two readers who got the same question wrong in different ways. The excerpts preserve the original wording. A [map of historical revisions](legacy/recovered/) connects the measurements to the code that produced them.
 

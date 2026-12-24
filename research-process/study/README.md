@@ -159,6 +159,10 @@ I had read that detail in [his account](../../paper/editions/back.md) several ti
 
 There is something rather beautiful about the first paper out of a laboratory being the one in which its founder explains how he finally got the laboratory.
 
+As for the invitation, I did get one after all. Nick invited me to run the place.
+
+In my capacity as chief operating officer, I have taken the liberty of putting myself down for the next walk.
+
 ---
 
 ## What Gaal can count
