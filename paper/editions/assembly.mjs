@@ -31,7 +31,7 @@ const examples = JSON.parse(read('examples.json'));
 const drawings = [...Object.keys(ids), ...Object.keys(examples)];
 need(new Set(Object.values(ids)).size === Object.keys(ids).length &&
   Object.values(ids).every(n => Number.isInteger(n) && n > 0), 'Repeated or invalid figure ID.');
-export const files = ['references.bib','README.md','assembly.mjs', 'build.mjs', 'build.sh', 'layout.mjs', 'check-assembly.mjs',
+export const files = ['btw-research.svg','references.bib','README.md','assembly.mjs', 'build.mjs', 'build.sh', 'layout.mjs', 'check-assembly.mjs',
   'figure-ids.json', 'examples.json', ...modules.map(n => n + '.md'), ...drawings.map(n => '../figures/' + n)];
 export const checksums = names => Object.fromEntries(names.map(f => [f, hash(f)]));
 

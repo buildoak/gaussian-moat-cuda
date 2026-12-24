@@ -10,7 +10,7 @@ Extract `paper-source.zip` in an empty directory. Keep `assets/` beside `paper.t
 xelatex -interaction=nonstopmode -halt-on-error -no-shell-escape paper.tex
 ```
 
-The references are typeset in the file. There is no BibTeX pass. Each diagram is a vector PDF. The source archive adds `00README.json` to identify the top-level file and the engine.
+The references are typeset in the file. There is no BibTeX pass. Each diagram is a vector PDF. The lab signature on the title page is a separate vector asset built from `btw-research.svg`. The source archive adds `00README.json` to identify the top-level file and the engine.
 
 ## Starting from this repository
 

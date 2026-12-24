@@ -4,6 +4,8 @@
 
 The [software and evidence](paper/evidence/) are pinned at `0dc75486329e3ecb0cf44fbe762d37d60c87cb06`. The release tag `paper-i-2026-12-24` pairs this implementation with the 23 December manuscript and its corrected evidence references. The historical experiments used several earlier builds. The [build table](paper/evidence/tested-source/builds.csv) identifies the one used for each group. Use the full checkout containing this file for the manuscript and supporting material.
 
+For this edition alone, take the release source ZIP. A full clone also preserves earlier public work, including historical input files. See the [branch guide](legacy/branches.md) and [separate input instructions](distribution/).
+
 ## Start from a result
 
 From the repository root, with Python 3.12 or later and Git, run
@@ -40,7 +42,7 @@ The [file manifest](SHA256SUMS) covers the tracked files except itself. It detec
 | Item | SHA-256 |
 |---|---|
 | `tileop-k32-cuts.tar.xz` | `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a` |
-| `paper/manuscript.pdf` | `20413550c2f4706b27f71d61d7c33694b8a5849fb9d0507e34b0b085484d5dae` |
-| Standalone `paper-source.zip` produced by the build | `20268a5fade653e46e62528903386bccbbd01a2018603e226e58a62a6bf975ef` |
+| `paper/manuscript.pdf` | `351d6ea737454f2856385656b66d9556b3d9ceebb0056c68f982bf54f7de7879` |
+| Standalone `paper-source.zip` produced by the build | `66f74ca8fd3b991d76750629b94338c415beda344946d7c2ecfd9960c9c3372c` |
 
 The [software licence](LICENSE) covers our code. Keep the attributions and terms of third-party software and datasets. The 262K witness table and original Tinsman archives are separate inputs. The historical 16K table carries the [OpenSiv3D notice](distribution/OpenSiv3D-LICENSE.txt).

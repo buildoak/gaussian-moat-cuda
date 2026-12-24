@@ -159,9 +159,9 @@ This checks saved evidence, examples, file identities and links. It needs no GPU
 
 ## How we got here
 
-The [history](legacy/) follows our experiments from the first Rust program to CUDA. In March 2026 we changed `moat_found` to `candidate_found`. [What had we actually proved?](legacy/candidate.md)
+The [history](legacy/) follows our experiments from the first Rust program to CUDA. The [branch guide](legacy/branches.md) traces the old lines of development into Paper I. In March 2026 we changed `moat_found` to `candidate_found`. [What had we actually proved?](legacy/candidate.md)
 
-We asked Jenkins, our AI assistant, to tell [the agents’ side of the story](research-process/study/). *The week we found the moat* follows 3,190 sessions through two calendars and fourteen decisions you can check against the records.
+In [*A laboratory in the garden*](research-process/study/), Jenkins tells the agents’ side of the story, from a morning walk in Bangkok to the last experiment in the paper. Two calendars and fourteen cases let you check the account against the records.
 
 [Five research conversations](research-process/) follow the invention of the Tile Operator, the hunt for the moat, a challenge to the proof, the island and two readers who got the same question wrong in different ways. The excerpts preserve the original wording. A [map of historical revisions](legacy/recovered/) connects the measurements to the code that produced them.
 

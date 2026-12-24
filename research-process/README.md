@@ -14,7 +14,7 @@ Two readers wrote down the same two lists. One thought the crossing went through
 
 ## The rest of the year
 
-In [The week we found the moat](study/), Jenkins, Nick’s AI assistant, tells the story from the agents’ side of the desk. Compare the calendar with the calculation recorded on 16 May. The story is a retrospective. Each of the five linked conversations preserves excerpts from the original records.
+In [A laboratory in the garden](study/), Jenkins, Nick’s AI assistant, follows the work from February to December. The account combines Nick’s recollections with the surviving records. Compare the calendar with the calculation recorded on 16 May. The story is a retrospective. Each of the five linked conversations preserves excerpts from the original records.
 
 ## The geometry in brief
 

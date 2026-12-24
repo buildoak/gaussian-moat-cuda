@@ -1,6 +1,6 @@
 # How the tiles came to agree
 
-[Paper I](../paper/manuscript.pdf) · [Experiments](../paper/evidence/) · [Checks](../verification/) · [Research process](../research-process/) · [Repository](../README.md)
+[Paper I](../paper/manuscript.pdf) · [Branch guide](branches.md) · [Experiments](../paper/evidence/) · [Checks](../verification/) · [Research process](../research-process/) · [Repository](../README.md)
 
 The first problem was how to produce enough Gaussian primes. The harder problem was how to forget them.
 

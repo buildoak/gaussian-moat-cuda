@@ -87,10 +87,12 @@ const preamble = String.raw`% !TeX program = xelatex
   {\LARGE Global Connectivity in Implicit Graphs\\[.2em]via Independent Local Computations\par}
   \vspace{2.5mm}
   {\Large\itshape ${subtitle}\par}
-  \vspace{3mm}
+  \vspace{1.6mm}
   {\large ${author}\par}
-  \vspace{1mm}
-  {${date}\par}
+  \vspace{-.3mm}
+  {\includegraphics[width=21mm]{assets/btw-research.pdf}\par}
+  \vspace{.1mm}
+  {\small ${date}\par}
   \end{center}
   \vspace{3mm}}
 \begin{document}

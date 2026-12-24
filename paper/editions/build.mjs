@@ -48,13 +48,14 @@ function build(paper,inputs) {
   const write = (file,data) => fs.writeFileSync(dir + file,data);
   const inspect = (tool,...argv) => run(tool,argv,{cwd:dir}).stdout;
   const get = file => read(dir + file);
-  const assets = paper.figures.map(f => f.asset).sort();
+  const graphics = [...paper.figures, {file: 'btw-research.svg', asset: 'assets/btw-research.pdf'}];
+  const assets = graphics.map(f => f.asset).sort();
   if (!checkOnly) {
     fs.mkdirSync(dir + 'assets',{recursive:true});
     write('paper.md',paper.text);
     const fmt = run('rsvg-convert',['--help']).stdout.includes('pdf1.5') ? 'pdf1.5' : 'pdf';
-    for (const f of paper.figures) {
-      const svg = '../figures/' + f.file;
+    for (const f of graphics) {
+      const svg = f.file === 'btw-research.svg' ? f.file : '../figures/' + f.file;
       const rendered = run('rsvg-convert',['--format='+fmt,'--output='+dir+f.asset,svg]);
       need(!rendered.stderr.trim(), svg + ' ' + rendered.stderr);
     }

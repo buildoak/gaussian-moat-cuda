@@ -1,6 +1,6 @@
 # Looking up an old revision
 
-Historical identifiers in the paper, measurements and chronology name the original objects. This edition keeps one branch. In a full checkout, use the [crosswalk](../revisions.tsv) to read the corresponding tree without changing your working files.
+Historical identifiers in the paper, measurements and chronology name the original objects. Paper I has one active line on main. The [branch guide](../branches.md) records the earlier public branches and the local experiments. In a full checkout, use the [crosswalk](../revisions.tsv) to read the corresponding tree without changing your working files.
 
 ```sh
 python3 -B legacy/resolve.py --check
@@ -12,7 +12,9 @@ The [branch index](../branches.tsv) records the 16 old local heads. The [revisio
 
 ## What changed in this edition
 
-We preserved the original repositories separately. Here we replaced private author addresses with a project no-reply address, generalised machine paths and removed account and session identifiers where found. We withheld generated build products, a hosted-site configuration, a third-party paper and the large upstream witness arrays. Use the [separate input](../../distribution/) for current builds. Earlier snapshots can require their original dependencies or paths. A changed ancestor changes the identifier of its descendants. The earlier May history cleanup also left a number of aliases.
+We preserved the original repositories separately. In the reviewed copies we replaced private author addresses with a project no-reply address, generalised machine paths and removed account and session identifiers where found. We withheld generated build products, a hosted-site configuration, a third-party paper and the large upstream witness arrays. Use the [separate input](../../distribution/) for current builds. Earlier snapshots can require their original dependencies or paths. A changed ancestor changes the identifier of its descendants. The earlier May history cleanup also left a number of aliases.
+
+These changes apply to the reviewed copies. A full clone can also contain the original public commits with their earlier metadata and files.
 
 The [first public Rust release](../rust.md) has two snapshots. The earlier one used Git links to three subprojects. The replacement included their files. The small test correction follows at `fcc57fd`. An unfinished dispatcher experiment is preserved in the history as an experiment. Inspect the change with `git show -m "$(python3 legacy/resolve.py 3883f6c)"`. The independent explainer is available at `d36878b`, under `dist/`. Its text reflects the research at the time.
 
