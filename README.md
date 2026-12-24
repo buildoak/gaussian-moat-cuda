@@ -18,7 +18,7 @@ One RTX 4090 and its host CPU  ·  December 2026 scan
 
 By symmetry we needed to search only one eighth of the ring. The reports arrived in batches. Once we had joined a column of squares, we could discard its reports too.
 
-[**Read the paper**](paper/manuscript.pdf) · [Join two tiles in Python](#join-two-tiles) · [Check a walk](verification/compare-paths/) or [a barrier](verification/compare-curves/) · [Explore the history](legacy/)
+[**Read the paper**](https://www.nickoak.com/posts/gaussian-moat/) · [PDF](paper/manuscript.pdf) · [Join two tiles in Python](#join-two-tiles) · [Check a walk](verification/compare-paths/) or [a barrier](verification/compare-curves/) · [Explore the history](legacy/)
 
 ## Why this exists
 
@@ -30,7 +30,7 @@ Twenty-two years later we had a rather different piece of hardware at our dispos
 
 On the number line we can get from 2 to 89 by jumping from prime to prime, at most six units at a time. The next prime is 97.
 
-The **Gaussian primes** lie on a square grid. Now we can go round a gap. Starting at (0, 0), how far can we get if every jump must land on a Gaussian prime?
+The [**Gaussian primes**](https://www.nickoak.com/posts/gaussian-moat/#sec-1-1) lie on a square grid. Now we can go round a gap. Starting at (0, 0), how far can we get if every jump must land on a Gaussian prime?
 
 Away from the axes, (x, y) is a Gaussian prime exactly when x² + y² is an ordinary prime. Our first two jumps could be (0, 0) → (1, 1) → (1, 2). The sums are 2 and 5. On either axis the distance from zero must be a prime that leaves remainder 3 on division by 4, such as 3, 7 or 11.
 
@@ -60,7 +60,7 @@ Suppose we give one computer the left half of a region and another the right. A 
 
 Take a much larger ring, with radii 80,000,000 and 80,015,790. Stay in one eighth of it and allow jumps of **at most six units**. We can start at any prime in the inner band. Our destination is a particular prime **Q** inside the ring.
 
-**Every route to Q must cross the dashed line at least seven times.** The walk below makes 2,075 jumps and changes sides exactly seven times. Read upwards from the bottom left.
+**Every route to Q must cross the dashed line [at least seven times](https://www.nickoak.com/posts/gaussian-moat/#sec-D-4-1).** The walk below makes 2,075 jumps and changes sides exactly seven times. Read upwards from the bottom left.
 
 ![The walk changes sides at jumps 378, 430, 437, 440, 520, 753 and 1,996. The middle panel enlarges three changes. The right panel counts jumps on each side between changes.](paper/figures/seven.svg)
 
@@ -76,7 +76,7 @@ Each prime is a vertex of a graph and each allowed jump an edge. We divide the r
 
 Two neighbouring jobs examine the same strip along their common side. Each finds the groups of primes connected by jumps **within the strip**. We call each such group a *port*. Both jobs list the ports in the same order. Each job then records which ports it can connect using the whole area it examined.
 
-We call this report the **Tile Operator**. To join two reports, we need neither the coordinates of the primes nor another edge test.
+We call this report the [**Tile Operator**](https://www.nickoak.com/posts/gaussian-moat/#sec-3-2). To join two reports, we need neither the coordinates of the primes nor another edge test.
 
 Try two rings with jumps of at most two units. Both have inner radius 35. The outer radius is 47 in the first and 48 in the second. We want to get from the inner two-unit band to the outer one.
 
@@ -126,7 +126,7 @@ In the code and the paper, **K is the square of the jump limit**. K = 36 allows 
 | √32 | We recovered Tsuchimura’s farthest prime and his count of **103,711,268,594** primes reachable from zero in one eighth of the plane. | [Census](paper/evidence/source32/) |
 | √32 | For the crossing test alone, the GPU sent the host **0.704 bits per distinct prime** on average. Counting primes required extra information. | [Report sizes, §6.4](paper/editions/06-results-performance.md#641-report-size-and-host-memory) |
 | 6 | At inner radius 80,000,000, widening the ring from 15,636 to 15,637 units raised the number of jumps common to every crossing in our eighth of the ring from **zero to 792**. | [All 15,778 widths](paper/evidence/connectivity/) |
-| 6 | We traced a connected group of **215,967,229 primes**. None can be reached from zero, although the nearest lies some 23,615 units inside the circle through the farthest prime we can reach. | [The island](verification/island/) |
+| 6 | We traced a connected group of [**215,967,229 primes**](https://www.nickoak.com/posts/gaussian-moat/#sec-6-6). None can be reached from zero, although the nearest lies some 23,615 units inside the circle through the farthest prime we can reach. | [The island](verification/island/) |
 | √40 | No walk from zero reaches radius **855,262,145 − √40**, the start of the outer band in our scan. | [Search records](paper/evidence/release/) |
 
 Tsuchimura’s √32 calculation took about 80 hours on 38 processors. Our fixed-radius census took 9.4 minutes on an RTX 4090 and its host CPU. That is a **roughly 500-fold difference in elapsed time**. The machines, programs and stopping rules differed. We used the known endpoint to choose our radius. [Timing details, §6.2](paper/editions/06-results-performance.md#621-counting-from-zero)
@@ -135,7 +135,7 @@ Tsuchimura’s √32 calculation took about 80 hours on 38 processors. Our fixed
 
 For jumps of at most √40, our GPU scan gives an upper bound. Subtract one jump length from the outer radius to see where the outer band begins. A [separate CPU calculation](verification/direct-annulus/) brought the outer radius in from 855,262,145 to 855,208,014.
 
-How close could we actually get? John Tinsman determined the exact reach, about **834,831,720** units from zero. His two certificates answer different questions.
+How close could we actually get? John Tinsman determined [the exact reach](https://www.nickoak.com/posts/gaussian-moat/#sec-2-6), about **834,831,720** units from zero. His two certificates answer different questions.
 
 - The [walk checker](verification/compare-paths/) verifies a route to the proposed farthest prime.
 - The [curve checker](verification/compare-curves/) verifies that we cannot escape the enclosure and that it contains no farther prime.
