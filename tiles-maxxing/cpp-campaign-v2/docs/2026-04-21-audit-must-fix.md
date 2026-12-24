@@ -35,12 +35,12 @@ Final gates (all three simultaneously after all applied fixes):
 
 ### Evidence
 
-Prior handoff at `/Users/otonashi/.gaal/data/claude/handoffs/2026/04/20/7c6e39c6.md:87-90`:
+April 20 handoff:
 > Closed with a final capstone dry-run:
 >   - full-octant mid-scale run at R=1M,
 >   - 16,184 tiles,
 
-The handoff itself is terse. The full session transcript at `/Users/otonashi/.gaal/data/claude/sessions/2026/04/20/7c6e39c6.md` reveals the actual invocation parameters (from the Phase 3.4 capstone task output):
+The handoff itself is terse. The full April 20 record reveals the actual invocation parameters (from the Phase 3.4 capstone task output):
 
 > **Full-octant dry-run — `R_inner=1,000,000  R_outer=1,001,024  K_SQ=36`**
 > | Metric | Value |

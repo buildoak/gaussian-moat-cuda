@@ -68,7 +68,7 @@ rsync -avz --delete \
     --exclude 'build/' --exclude '.git' --exclude 'profiling/' \
     -e "ssh -o StrictHostKeyChecking=accept-new -p $PORT" \
     tile_cuda_multi_kernel/ \
-    root@$HOST:/root/tile_cuda_multi_kernel/
+    user@compute.invalid:/root/tile_cuda_multi_kernel/
 ```
 
 ---
@@ -502,12 +502,12 @@ Run `./tile_kernel_multi 10000` three times at the optimized configuration. Reco
 ### 3.4 Copy Profiling Artifacts Back
 
 ```bash
-scp -P $PORT root@$HOST:/root/profile-optimized.nsys-rep \
+scp -P $PORT user@compute.invalid:/root/profile-optimized.nsys-rep \
     ./profiling/4090/
-scp -P $PORT root@$HOST:/root/sweep-*.txt \
+scp -P $PORT user@compute.invalid:/root/sweep-*.txt \
     ./profiling/4090/
 # ncu files if available
-scp -P $PORT root@$HOST:/root/ncu-*.ncu-rep \
+scp -P $PORT user@compute.invalid:/root/ncu-*.ncu-rep \
     ./profiling/4090/
 ```
 

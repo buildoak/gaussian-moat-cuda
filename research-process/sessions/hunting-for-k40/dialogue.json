@@ -1,0 +1,26 @@
+[
+  {
+    "date": "2026-05-09",
+    "speaker": "Author",
+    "selection": "full message",
+    "text": "alright; shall we maybe do more semi-sparse probes for sqrt(40) moat? lower thatn  980,000,000 MOAT? Some insights from telemetry on where to search?"
+  },
+  {
+    "date": "2026-05-09",
+    "speaker": "Assistant",
+    "selection": "excerpt",
+    "text": "Telemetry insight: current full-ingest rows do **not** give a strong “moat nearby” classifier. Runtime and active tile count mostly scale with radius. The only useful heuristic is from archived early-exit spans: `930M`, `960M`, `970M`, `975M` were late/near-full spans, so the fragile zone seems to begin in the high 900M neighborhood."
+  },
+  {
+    "date": "2026-05-16",
+    "speaker": "Assistant",
+    "selection": "excerpt",
+    "text": "**Main result**\n`W262144 / R_inner=855000001 / R_outer=855262145`\n\n- verdict: `MOAT`\n- `bz_rc=0`\n- `run_rc=0`\n- full ingest: `2,689,814,835 / 2,689,814,835`\n- overflow: `0`\n- emitted overflow: `0`\n- tile samples: `512`\n- tile sample check: `PASS`\n- postflight: `TILE_SAMPLE_AUDIT_PASS`"
+  },
+  {
+    "date": "2026-05-16",
+    "speaker": "Author",
+    "selection": "excerpt",
+    "text": "brilliant \n\n1) make sure to document it all \n\n2) I want finer probes for hunting for most below 850M - plan it - show me the plan"
+  }
+]

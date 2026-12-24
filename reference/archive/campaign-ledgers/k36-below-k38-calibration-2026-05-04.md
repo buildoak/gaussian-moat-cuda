@@ -30,7 +30,7 @@ Remote 4090 workspace:
 
 Local mirror:
 
-- `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-k36-below-k38-calibration/remote/`
+- `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-k36-below-k38-calibration/remote/`
 
 Mirrored run directories:
 

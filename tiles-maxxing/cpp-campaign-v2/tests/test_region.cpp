@@ -3,6 +3,7 @@
 // Exercises Region factories and JSON parsing.
 
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <stdexcept>
 #include <string>
@@ -16,7 +17,8 @@
 namespace {
 
 std::string write_tmp_json(const std::string& name, const std::string& body) {
-  const std::string path = std::string("/tmp/cpp_campaign_v2_") + name + ".json";
+  const std::string path =
+      (std::filesystem::temp_directory_path() / ("cpp_campaign_v2_" + name + ".json")).string();
   std::ofstream out(path);
   out << body;
   out.close();

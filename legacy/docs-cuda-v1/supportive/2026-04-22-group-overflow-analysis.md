@@ -10,7 +10,7 @@ refs: [tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp, tiles-maxxing
 # Summary
 
 Investigated the K=36, R=80M group-count overflow on vast.ai instance
-35425891 (`ssh7.vast.ai:25890`, RTX 4090, `sm_89`). The first captured
+35425891 (`compute.invalid:25890`, RTX 4090, `sm_89`). The first captured
 overflow tile is the reported sample:
 
 | Field | Value |

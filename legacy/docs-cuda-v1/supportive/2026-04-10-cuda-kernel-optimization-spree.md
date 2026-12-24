@@ -16,7 +16,6 @@ refs:
 
 # CUDA Kernel Optimization Session
 
-**Session:** a913f1dc
 **Date:** 2026-04-10
 **Duration:** 4h 56m
 **Hardware:** Jetson Orin Nano (SM 8.7, 8 SMs, 8 GB)

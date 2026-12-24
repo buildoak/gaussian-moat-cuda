@@ -1,0 +1,84 @@
+import TileOp.Theorem
+
+/-!
+# Tile @TILE@
+
+The arrays below are proposed data. Each site index starts at zero.
+Each face has its own port numbers starting at one. Zero means absence.
+A root is a site index. A label is the number put in the report.
+
+The two devices gave the same answer. Which parts can we check without
+trusting either one?
+-/
+
+namespace TileOp.@M@
+open Radial
+set_option Elab.async false
+
+def shell : Annulus :=
+  ⟨36,73000000,73008192,256,by decide,by decide,by decide,
+    by change 2 * Grid.floorRoot 36 < 256
+       rw [Annulus.margin_eq (n := 36) (c := 6) (by decide) (by decide)]
+       decide,by decide⟩
+
+theorem margin : shell.C = 6 :=
+  Annulus.margin_eq (n := 36) (c := 6) (by decide) (by decide)
+
+def tile : shell.Tile :=
+  ⟨@COL@,274246,@ORIGIN@,70206976,by
+    unfold Grid.InOctant
+    decide,by unfold Grid.Band; decide,by unfold Grid.Band; decide⟩
+
+def inside (p : Point) : Prop := shell.graph.point p ∧ shell.graph.halo tile p
+def strip (f : Grid.Face) (p : Point) : Prop := shell.graph.point p ∧ shell.graph.strip tile f p
+def key (f : Grid.Face) := Survey.relative (Annulus.axes f) (shell.reference tile f)
+
+/-- A 64-bit row for each proposed prime. -/
+private def chunk (i : Nat) : Nat :=
+@CHUNKS@
+
+def record (i : Nat) : Nat := (chunk i >>> (64 * (i % 32))) % 2 ^ 64
+def pos (i : Nat) := record i % 2 ^ 17
+def x (i : Nat) := @X@ + pos i % 269
+def y (i : Nat) := 70206970 + pos i / 269
+def point (i : Nat) : Point := (x i, y i)
+def root (i : Nat) := (record i >>> 17) % 4096
+def label (i : Nat) := (record i >>> 29) % 128
+def port (f : Grid.Face) (i : Nat) : Nat :=
+  let shift := match f with
+    | .bottom => 36 | .top => 42 | .left => 48 | .right => 54
+  (record i >>> shift) % 64
+
+def count : Grid.Face → Nat
+  | @COUNTS@
+
+def representatives : Grid.Face → List Nat
+@REPS@
+
+def rep (f : Grid.Face) (k : Nat) := ((representatives f)[k-1]?).getD 0
+
+def wire : List Nat :=
+@WIRE@
+
+def Sites : Prop := ∀ p, inside p ↔ ∃ i, i < @N@ ∧ point i = p
+def Ordered : Prop := ∀ i j, i < j → j < @N@ → pos i < pos j
+def Roots : Prop :=
+  ∀ i j, i < @N@ → j < @N@ →
+    (Reach (Edge inside 36) (point i) (point j) ↔ root i = root j)
+def Minimal : Prop :=
+  ∀ i, i < @N@ → root i ≤ i ∧ root (root i) = root i
+def Members : Prop :=
+  ∀ f i, i < @N@ → (strip f (point i) ↔ port f i ≠ 0) ∧ port f i ≤ count f
+def Contacts : Prop :=
+  ∀ f i j, i < @N@ → j < @N@ → port f i ≠ 0 → port f j ≠ 0 →
+    (Reach (Edge (strip f) 36) (point i) (point j) ↔ port f i = port f j)
+def First : Prop :=
+  ∀ f k, 1 ≤ k → k ≤ count f →
+    rep f k < @N@ ∧ port f (rep f k) = k ∧
+    ∀ i, i < @N@ → port f i = k → rep f k = i ∨
+      Survey.lex (key f (point (rep f k))) (key f (point i))
+def Sequence : Prop :=
+  ∀ f j k, 1 ≤ j → j < k → k ≤ count f →
+    Survey.lex (key f (point (rep f j))) (key f (point (rep f k)))
+
+end TileOp.@M@

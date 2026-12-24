@@ -1,0 +1,31 @@
+box [6701000,6710000] x [79717000,79735000] sites=162027001 primes=5668373
+seed=(6707370,79734161) full=1054494 x=[6701779,6709735] y=[79717768,79734161] margins=779,265,768,839
+nearest=(6703453,79717768) norm=6399858817025033 farthest=(6707370,79734161) norm=6402525242690821
+width=15636 fragment=0 size=1034866 starts=51 finishes=26
+all fragments: clipped=1038853 parts=38 touching_inner=35 total_starts=225 crossing=1
+width=15637 fragment=0 size=1034868 starts=51 finishes=24
+all fragments: clipped=1038860 parts=39 touching_inner=35 total_starts=225 crossing=1
+width=15787 fragment=0 size=1035893 starts=51 finishes=1
+all fragments: clipped=1039248 parts=35 touching_inner=35 total_starts=225 crossing=1
+width=15788 fragment=0 size=1035893 starts=51 finishes=0
+all fragments: clipped=1039248 parts=35 touching_inner=35 total_starts=225 crossing=0
+width=15790 fragment=0 size=1035893 starts=51 finishes=0
+all fragments: clipped=1039248 parts=35 touching_inner=35 total_starts=225 crossing=0
+width=15636 interval=[79999112,80000151] widest_integer_band=[79999112,80015787] width=16675
+closed and connected; both extrema reached at widest placement
+box [45897000,45918000] x [65520000,65531000] sites=231032001 primes=8083138
+seed=(45917485,65529274) full=1246219 x=[45897525,45917602] y=[65520257,65530084] margins=525,398,257,916
+nearest=(45899981,65520290) norm=6399716657484461 farthest=(45917485,65529274) norm=6402501179692301
+width=15636 fragment=0 size=1131609 starts=152 finishes=1
+all fragments: clipped=1167476 parts=57 touching_inner=57 total_starts=547 crossing=1
+width=15637 fragment=0 size=1131609 starts=152 finishes=0
+all fragments: clipped=1167476 parts=57 touching_inner=57 total_starts=547 crossing=0
+width=15787 fragment=0 size=1131609 starts=152 finishes=0
+all fragments: clipped=1167476 parts=57 touching_inner=57 total_starts=547 crossing=0
+width=15788 fragment=0 size=1131609 starts=152 finishes=0
+all fragments: clipped=1167476 parts=57 touching_inner=57 total_starts=547 crossing=0
+width=15790 fragment=0 size=1131609 starts=152 finishes=0
+all fragments: clipped=1167476 parts=57 touching_inner=57 total_starts=547 crossing=0
+width=15636 interval=[79998224,80000000] widest_integer_band=[79998224,80015636] width=17412
+closed and connected; both extrema reached at widest placement
+BOTH_CHECKS_COMPLETE

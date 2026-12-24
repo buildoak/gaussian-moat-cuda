@@ -1,0 +1,281 @@
+import @M@Table
+
+/-!
+# Which points can get to one another in @TILE@?
+
+Two separate checks are needed. Every point can walk to its proposed
+root by following parents of strictly smaller depth. Conversely, every
+possible jump stays in the same group. For this second check we put the
+points in 6 × 6 bins. A jump fits in the surrounding 3 × 3 square of bins.
+
+We count a jump only at its later endpoint in row order. The count below
+is the length of a duplicate-free list of *point pairs*. Both directions
+of membership are proved. This includes groups with no port on any face.
+-/
+
+namespace TileOp.@M@
+open Radial
+set_option Elab.async false
+set_option maxRecDepth 4096
+
+variable {i j : Nat}
+
+/-! ## A short list of candidates for each jump -/
+
+private def binChunk (i : Nat) : Nat :=
+@BINS@
+
+private def branchChunk (i : Nat) : Nat :=
+@FOREST@
+
+private def word (f : Nat → Nat) (i : Nat) := (f i >>> (64 * (i % 32))) % 2 ^ 64
+
+private def unpack : Nat → Nat → List Nat
+  | 0, _ => []
+  | n+1, w => if w = 0 then [] else (w % 4096 - 1) :: unpack n (w / 4096)
+
+private def bin (b : Nat) := unpack 5 (word binChunk b)
+private def col (i : Nat) := pos i % 269 / 6
+private def row (i : Nat) := pos i / 269 / 6
+private def cell (i : Nat) := col i + 47 * row i + 48
+private def three (b : Nat) := bin b ++ bin (b+1) ++ bin (b+2)
+private def nine (c r : Nat) :=
+  let b := c + 47 * r
+  three b ++ three (b+47) ++ three (b+94)
+
+private theorem covered {c r : Nat} (placed : j ∈ bin (cell j))
+    (bx : col j ≤ c + 1 ∧ c ≤ col j + 1)
+    (by' : row j ≤ r + 1 ∧ r ≤ row j + 1) : j ∈ nine c r := by
+  have hit (b : Nat) (lo : b ≤ cell j) (hi : cell j ≤ b+2) : j ∈ three b := by
+    simp only [three,List.mem_append]
+    have eq : cell j = b ∨ cell j = b+1 ∨ cell j = b+2 := by omega
+    rcases eq with eq|eq|eq
+    · exact .inl (.inl (eq ▸ placed))
+    · exact .inl (.inr (eq ▸ placed))
+    · exact .inr (eq ▸ placed)
+  simp only [nine,List.mem_append]
+  rcases Nat.lt_trichotomy (row j) r with lt|eq|gt
+  · exact .inl (.inl (hit _ (by unfold cell; omega) (by unfold cell; omega)))
+  · exact .inl (.inr (hit _ (by unfold cell; omega) (by unfold cell; omega)))
+  · exact .inr (hit _ (by unfold cell; omega) (by unfold cell; omega))
+
+private def earlier (i : Nat) : List Nat :=
+  (nine (col i) (row i)).filter fun j => decide (j < i ∧ distSq (point i) (point j) ≤ 36)
+
+private def parent (i : Nat) := word branchChunk i % 4096
+private def depth (i : Nat) := word branchChunk i / 4096
+
+private def Tree (i : Nat) : Prop :=
+  i = root i ∨
+    parent i < @N@ ∧ root (parent i) = root i ∧ depth (parent i) < depth i ∧
+    point (parent i) ≠ point i ∧ distSq (point (parent i)) (point i) ≤ 36
+
+private def Good (i : Nat) : Prop :=
+  i ∈ bin (cell i) ∧ (root i ≤ i ∧ root (root i) = root i) ∧ Tree i ∧
+    (earlier i).Nodup ∧ ∀ j ∈ earlier i, root j = root i
+
+private instance (i : Nat) : Decidable (Good i) := by
+  unfold Good Tree
+  infer_instance
+
+private def leaders (ids : List Nat) :=
+  (ids.filter fun i => i == root i).map point
+
+private def links (i : Nat) := (earlier i).map fun j => (point j,point i)
+
+private def Report (ids : List Nat) (r e : Nat) :=
+  (∀ i ∈ ids, Good i) ∧ (leaders ids).length = r ∧ (ids.flatMap links).length = e
+
+private instance (ids : List Nat) (r e : Nat) : Decidable (Report ids r e) := by
+  unfold Report
+  infer_instance
+
+private theorem extend {n r e : Nat} (done : Report (List.range n) r e)
+    (width a b : Nat)
+    (checked : Report ((List.range width).map fun k => n+k) a b) :
+    Report (List.range (n+width)) (r+a) (e+b) := by
+  rw [List.range_add]
+  refine ⟨fun i mem => (List.mem_append.mp mem).elim (done.1 i) (checked.1 i),?_,?_⟩
+  · unfold leaders
+    rw [List.filter_append,List.map_append,List.length_append]
+    exact congr (congrArg Nat.add done.2.1) checked.2.1
+  · rw [List.flatMap_append,List.length_append,done.2.2,checked.2.2]
+
+private theorem checked0 : Report (List.range 0) 0 0 := by decide
+@BLOCKS@
+
+private theorem good (hi : i < @N@) : Good i :=
+  checked@N@.1 i (List.mem_range.mpr hi)
+
+theorem minimal : Minimal := fun _ hi => (good hi).2.1
+
+/-- The centre may be in the neighbouring tile. If the search extends
+    beyond our halo, the caller must search there as well. -/
+def around (p : Point) :=
+  nine ((p.1 - @X@).toNat / 6) ((p.2 - 70206970).toNat / 6)
+
+theorem in_range {p : Point} (hj : j < @N@) (near : distSq p (point j) ≤ 36) :
+    j ∈ around p := by
+  have bd := bounds_of_distSq (C := 6) (by decide) (by decide) near
+  simp only [point,x,y] at bd
+  unfold around
+  exact covered (good hj).1 (by unfold col; omega) (by unfold row; omega)
+
+/-! ## No jump changes the root. Every point can walk to its root. -/
+
+private theorem earlier_iff (hj : j < @N@) :
+    j ∈ earlier i ↔ j < i ∧ distSq (point i) (point j) ≤ 36 := by
+  simp only [earlier,List.mem_filter,decide_eq_true_eq]
+  refine ⟨And.right,fun pair => ⟨?_,pair⟩⟩
+  have bd := bounds_of_distSq (C := 6) (by decide) (by decide) pair.2
+  simp only [point,x,y] at bd
+  exact covered (good hj).1 (by unfold col; omega) (by unfold row; omega)
+
+private theorem same (hi : i < @N@) (hj : j < @N@)
+    (near : distSq (point i) (point j) ≤ 36) : root i = root j := by
+  rcases Nat.lt_trichotomy i j with lt|rfl|gt
+  · rw [distSq_symm] at near
+    exact (good hj).2.2.2.2 i ((earlier_iff hi).mpr ⟨lt,near⟩)
+  · rfl
+  · exact ((good hi).2.2.2.2 j ((earlier_iff hj).mpr ⟨gt,near⟩)).symm
+
+private theorem site (h : Sites) (hi : i < @N@) : inside (point i) :=
+  (h _).mpr ⟨i,hi,rfl⟩
+
+private theorem walk (h : Sites) (hi : i < @N@) :
+    Reach (Edge inside 36) (point (root i)) (point i) := by
+  generalize eq : depth i = d
+  induction d using Nat.strongRecOn generalizing i with
+  | ind d ih =>
+    rcases (good hi).2.2.1 with stop|⟨lt,eqr,down,ne,near⟩
+    · rw [← stop]
+      exact .refl
+    · have path := ih _ (eq ▸ down) lt rfl
+      rw [eqr] at path
+      exact path.step ⟨site h lt,site h hi,ne,near⟩
+
+private theorem along (h : Sites) (hi : i < @N@) {p : Point}
+    (path : Reach (Edge inside 36) (point i) p) :
+    ∃ k, k < @N@ ∧ point k = p ∧ root i = root k := by
+  induction path with
+  | refl => exact ⟨i,hi,rfl,rfl⟩
+  | step _ edge ih =>
+    obtain ⟨k,hk,rfl,eq⟩ := ih
+    obtain ⟨l,hl,rfl⟩ := (h _).mp edge.2.1
+    exact ⟨l,hl,rfl,eq.trans (same hk hl edge.2.2.2)⟩
+
+private theorem before (o : Ordered) (hi : i < @N@) (hj : j < @N@) :
+    Survey.lex (point i).swap (point j).swap ↔ i < j := by
+  have key : Survey.lex (point i).swap (point j).swap ↔ pos i < pos j := by
+    simp only [Survey.lex,Prod.swap,point,x,y]
+    omega
+  rw [key]
+  refine ⟨fun lt => ?_,fun lt => o _ _ lt hj⟩
+  rcases Nat.lt_trichotomy i j with lt'|rfl|gt
+  · exact lt'
+  · omega
+  · have := o _ _ gt hi
+    omega
+
+private theorem unique (o : Ordered) (hi : i < @N@) (hj : j < @N@)
+    (eq : point i = point j) : i = j := by
+  rcases Nat.lt_trichotomy i j with lt|rfl|gt
+  · have := (before o hi hj).mpr lt
+    rw [eq] at this
+    unfold Survey.lex at this
+    omega
+  · rfl
+  · have := (before o hj hi).mpr gt
+    rw [eq] at this
+    unfold Survey.lex at this
+    omega
+
+theorem roots (h : Sites) (o : Ordered) : Roots := by
+  intro i j hi hj
+  constructor
+  · intro path
+    obtain ⟨k,hk,eq,tag⟩ := along h hi path
+    rw [unique o hk hj eq] at tag
+    exact tag
+  · intro tag
+    have p := walk h hi
+    rw [tag] at p
+    exact (p.symm (edge_symm _ _)).trans (walk h hj)
+
+/-! ## Counting the actual components and undirected edges -/
+
+private theorem mem_leaders {p : Point} :
+    p ∈ leaders (List.range @N@) ↔
+    ∃ i, i < @N@ ∧ i = root i ∧ point i = p := by
+  simp only [leaders,List.mem_map,List.mem_filter,List.mem_range,beq_iff_eq,and_assoc]
+
+/-- Each component meets the list exactly once, even if it has no contact at any face. -/
+theorem groups (h : Sites) (o : Ordered) :
+    ∃ reps : List Point, reps.length = @GROUPS@ ∧ reps.Nodup ∧
+      (∀ r ∈ reps, inside r) ∧
+      ∀ p, inside p → ∃ r ∈ reps, Reach (Edge inside 36) p r ∧
+        ∀ s ∈ reps, Reach (Edge inside 36) p s → s = r := by
+  refine ⟨_,checked@N@.2.1,?_,?_,?_⟩
+  · apply List.pairwise_map.mpr
+    apply List.pairwise_filter.mpr
+    apply List.Pairwise.imp_of_mem _ List.pairwise_lt_range
+    exact fun hi hj lt _ _ eq =>
+      (Nat.ne_of_lt lt) (unique o (List.mem_range.mp hi) (List.mem_range.mp hj) eq)
+  · intro r mem
+    obtain ⟨i,hi,_,rfl⟩ := mem_leaders.mp mem
+    exact site h hi
+  · intro p hp
+    obtain ⟨i,hi,rfl⟩ := (h _).mp hp
+    have hr := Nat.lt_of_le_of_lt (minimal _ hi).1 hi
+    refine ⟨point (root i),mem_leaders.mpr ⟨_,hr,(minimal _ hi).2.symm,rfl⟩,
+      (walk h hi).symm (edge_symm _ _),?_⟩
+    intro s mem path
+    obtain ⟨j,hj,fixed,rfl⟩ := mem_leaders.mp mem
+    exact congrArg point (fixed.trans ((roots h o i j hi hj).mp path).symm)
+
+private theorem prior {i j : Nat} (mem : j ∈ earlier i) : j < i := by
+  have := (List.mem_filter.mp mem).2
+  exact (of_decide_eq_true this).1
+
+private theorem distinct (o : Ordered) : ((List.range @N@).flatMap links).Nodup := by
+  apply List.pairwise_flatMap.mpr
+  constructor
+  · intro i hi
+    have bound := List.mem_range.mp hi
+    apply List.pairwise_map.mpr
+    apply List.Pairwise.imp_of_mem _ (good bound).2.2.2.1
+    intro j k jm km ne eq
+    exact ne (unique o (Nat.lt_trans (prior jm) bound) (Nat.lt_trans (prior km) bound)
+      (congrArg Prod.fst eq))
+  · apply List.Pairwise.imp_of_mem _ List.pairwise_lt_range
+    intro i j hi hj lt a ha b hb
+    obtain ⟨_,_,rfl⟩ := List.mem_map.mp ha
+    obtain ⟨_,_,rfl⟩ := List.mem_map.mp hb
+    exact fun eq => (Nat.ne_of_lt lt) (unique o (List.mem_range.mp hi)
+      (List.mem_range.mp hj) (congrArg Prod.snd eq))
+
+/-- Orient each edge from the earlier row to the later, breaking ties by column. -/
+theorem edges (h : Sites) (o : Ordered) :
+    ∃ pairs : List (Point × Point), pairs.length = @EDGES@ ∧ pairs.Nodup ∧
+      ∀ p q, (p,q) ∈ pairs ↔ Edge inside 36 p q ∧ Survey.lex p.swap q.swap := by
+  refine ⟨_,checked@N@.2.2,distinct o,?_⟩
+  intro p q
+  constructor
+  · intro mem
+    obtain ⟨i,im,link⟩ := List.mem_flatMap.mp mem
+    obtain ⟨j,jm,eq⟩ := List.mem_map.mp link
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj eq
+    have hi := List.mem_range.mp im
+    have hj := Nat.lt_trans (prior jm) hi
+    obtain ⟨lt,near⟩ := (earlier_iff hj).mp jm
+    rw [distSq_symm] at near
+    exact ⟨⟨site h hj,site h hi,fun eq => (Nat.ne_of_lt lt) (unique o hj hi eq),near⟩,
+      (before o hj hi).mpr lt⟩
+  · rintro ⟨⟨hp,hq,_,near⟩,lex⟩
+    obtain ⟨j,hj,rfl⟩ := (h _).mp hp
+    obtain ⟨i,hi,rfl⟩ := (h _).mp hq
+    rw [distSq_symm] at near
+    have mem := (earlier_iff hj).mpr ⟨(before o hj hi).mp lex,near⟩
+    exact List.mem_flatMap.mpr ⟨i,List.mem_range.mpr hi,List.mem_map.mpr ⟨j,mem,rfl⟩⟩
+
+end TileOp.@M@

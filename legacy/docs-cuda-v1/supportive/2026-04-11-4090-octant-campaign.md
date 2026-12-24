@@ -5,7 +5,6 @@ engine: claude
 type: dataset
 status: complete
 refs: [docs/supportive/2026-04-11-300k-tile-census.md, docs/supportive/2026-04-11-4090-tuning-sweep.md, docs/supportive/2026-04-11-4090-hardware-profiling.md, vast-ai/README.md]
-session: 09d60151
 ---
 
 # Full First-Octant Dump — R = 850M

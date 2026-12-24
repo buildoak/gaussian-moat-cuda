@@ -23,8 +23,8 @@ Do not report current K38/K40 results as origin-component moat proofs. Static
 
 Raw evidence roots:
 
-- `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results`
-- `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-k36-below-k38-calibration`
+- `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results`
+- `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-k36-below-k38-calibration`
 
 Raw evidence is immutable provenance. Do not rename, normalize, or copy run
 payloads into the repo.

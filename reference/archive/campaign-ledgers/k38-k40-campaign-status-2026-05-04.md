@@ -348,7 +348,7 @@ Remote campaign dir:
 
 Pulled local evidence mirror:
 
-- `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k38-bracket-diag-20260504T163900Z`
+- `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k38-bracket-diag-20260504T163900Z`
 
 Purpose:
 
@@ -394,7 +394,7 @@ Same-annulus monotonicity control:
 - `K=36, R_inner=73437500, R_outer=73470268, width=32768`
 - remote dir: `/workspace/k36-same-annulus-control-20260504T165239Z`
 - pulled mirror:
-  `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k36-same-annulus-control-20260504T165239Z`
+  `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k36-same-annulus-control-20260504T165239Z`
 - verdict: `MOAT`
 - `active tiles = produced tiles = ingested tiles = 29132322`
 - `early-exit: disabled`
@@ -407,7 +407,7 @@ Second same-annulus monotonicity control:
 - `K=40, R_inner=71875000, R_outer=71907768, width=32768`
 - remote dir: `/workspace/k40-same-annulus-control-20260504T170020Z`
 - pulled mirror:
-  `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k40-same-annulus-control-20260504T170020Z`
+  `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k40-same-annulus-control-20260504T170020Z`
 - verdict: `SPANNING`
 - `active tiles = produced tiles = ingested tiles = 28512666`
 - `early-exit: disabled`

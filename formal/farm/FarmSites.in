@@ -1,0 +1,194 @@
+import @M@Table
+import TileOp.TwoFarmPrime
+import TileOp.Walk
+
+/-!
+# Which sites actually belong to @TILE@?
+
+Including the margins, @TILE@ has 269 rows of 269 lattice points each.
+Number them from zero, with x changing fastest. We check the table
+in both directions.
+
+* For every entry, match a Lucas certificate to the norm at that
+  position. Also check the annulus, the halo and the order.
+* For every position, give either its index in the table or a
+  proper divisor of its norm. Both coordinates are positive here.
+
+The README gives a worked example from T.
+-/
+
+namespace TileOp.@M@
+open Radial Lucas
+set_option Elab.async false
+set_option maxRecDepth 4096
+
+private def location (k : Nat) : Point :=
+  ((@X@ + k % 269 : Nat), (70206970 + k / 269 : Nat))
+
+private theorem box (p : Point) :
+    shell.graph.halo tile p ↔ ∃ k, k < 72361 ∧ location k = p := by
+  change Grid.Halo 256 shell.C @COL@ 274246 p.1.toNat p.2.toNat ↔ _
+  rw [margin]
+  unfold Grid.Halo Grid.WideBand
+  constructor
+  · intro h
+    refine ⟨(p.2-70206970).toNat * 269 + (p.1-@X@).toNat,by omega,?_⟩
+    apply Prod.ext <;> simp only [location] <;> omega
+  · rintro ⟨k,lt,rfl⟩
+    simp only [location]
+    omega
+
+/-! ## Every entry is a prime, in increasing order of position -/
+
+private def check (stop : Nat) : Nat → List Prime → Bool
+  | i,[] => i == stop
+  | i,c::cs => decide (pos i < 72361 ∧ (i = 0 ∨ pos (i-1) < pos i)) &&
+      Walk.site 73000000 73008192 (point i) c && check stop (i+1) cs
+
+private def Listed (stop : Nat) : Prop :=
+  ∀ i, i < stop → inside (point i) ∧ (i = 0 ∨ pos (i-1) < pos i)
+
+private theorem extend {start stop : Nat} (before : Listed start)
+    (cs : List Prime) (ok : check stop start cs = true) : Listed stop := by
+  induction cs generalizing start with
+  | nil =>
+    rw [check,beq_iff_eq] at ok
+    exact ok ▸ before
+  | cons c cs ih =>
+    rw [check,Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_eq] at ok
+    apply ih _ ok.2
+    intro i hi
+    rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with rfl|lt
+    · exact ⟨⟨Walk.site_sound ok.1.2,(box _).mpr ⟨pos i,ok.1.1.1,rfl⟩⟩,ok.1.1.2⟩
+    · exact before i lt
+
+private theorem listed0 : Listed 0 := by intro i hi; omega
+
+/-! ## Every missing position has a composite norm -/
+
+private def norm (k : Nat) : Nat :=
+  (@X@ + k % 269)^2 + (70206970 + k / 269)^2
+
+private theorem ordinary {k : Nat} (h : GPrime (location k)) : IsPrime (norm k) := by
+  rcases h with ⟨_,_,prime⟩|⟨axis,_⟩|⟨axis,_⟩
+  · have eq : (normSq (location k)).toNat = norm k := by
+      simp only [normSq,location,norm,← Int.natCast_pow,← Int.natCast_add,Int.toNat_natCast]
+    exact eq ▸ prime
+  · simp only [location] at axis
+    omega
+  · simp only [location] at axis
+    omega
+
+/-- Values below @N@ name a table entry. Subtract @N@ from
+    any other value to recover the proposed divisor. -/
+private def test (k w : Nat) : Bool :=
+  if w < @N@ then pos w == k
+  else
+    let d := w - @N@
+    let n := norm k
+    decide (1 < d ∧ d < n ∧ n % d = 0)
+
+private def Found (k : Nat) : Prop :=
+  IsPrime (norm k) → ∃ i, i < @N@ ∧ pos i = k
+
+private theorem test_sound {k w : Nat} (ok : test k w = true) : Found k := by
+  intro prime
+  unfold test at ok
+  split at ok
+  · exact ⟨w,by assumption,beq_iff_eq.mp ok⟩
+  · obtain ⟨lo,hi,dvd⟩ := of_decide_eq_true ok
+    exact False.elim ((prime.2 _ (Nat.dvd_of_mod_eq_zero dvd)).elim
+      (Nat.ne_of_gt lo) (Nat.ne_of_lt hi))
+
+/-- One row per word, low bits first. Each witness occupies 27 bits. -/
+private def scan : Nat → Nat → Nat → Bool
+  | 0,_,_ => true
+  | n+1,k,w => test k (w % 134217728) && scan n (k+1) (w / 134217728)
+
+private theorem scan_sound {k w n j : Nat} (ok : scan n k w = true)
+    (lo : k ≤ j) (hi : j < k+n) : Found j := by
+  induction n generalizing k w with
+  | zero => omega
+  | succ n ih =>
+    rw [scan,Bool.and_eq_true] at ok
+    rcases Nat.eq_or_lt_of_le lo with rfl|lt
+    · exact test_sound ok.1
+    · exact ih ok.2 lt (by omega)
+
+private def sweep (stop : Nat) : Nat → List Nat → Bool
+  | k,[] => k == stop
+  | k,w::ws => scan 269 k w && sweep stop (k+269) ws
+
+private def Covered (stop : Nat) : Prop := ∀ k, k < stop → Found k
+
+private theorem cover {start stop : Nat} (before : Covered start)
+    (ws : List Nat) (ok : sweep stop start ws = true) : Covered stop := by
+  induction ws generalizing start with
+  | nil =>
+    rw [sweep,beq_iff_eq] at ok
+    exact ok ▸ before
+  | cons w ws ih =>
+    rw [sweep,Bool.and_eq_true] at ok
+    apply ih _ ok.2
+    intro k hi
+    by_cases lt : k < start
+    · exact before k lt
+    · exact scan_sound ok.1 (by omega) hi
+
+private theorem covered0 : Covered 0 := by intro k hi; omega
+
+/-! ## Lucas witnesses, in order of dependence -/
+
+@PRIMES@
+
+/-! ## Match each prime to its position -/
+
+@LISTED@
+
+/-! ## Check the whole square, row by row -/
+
+@COVERED@
+
+/-- In this tile even the full halo, before clipping to the annulus,
+    contains exactly the primes in the table. -/
+theorem halo_primes {p : Point} (h : shell.graph.halo tile p) :
+    GPrime p ↔ ∃ i, i < @N@ ∧ point i = p := by
+  constructor
+  · intro hp
+    obtain ⟨k,lt,rfl⟩ := (box p).mp h
+    obtain ⟨i,hi,eq⟩ := covered72361 k lt (ordinary hp)
+    exact ⟨i,hi,congrArg location eq⟩
+  · rintro ⟨i,lt,rfl⟩
+    have ⟨⟨hp,_⟩,_⟩ := listed@N@ i lt
+    exact hp.1.1
+
+theorem sites : Sites := by
+  intro p
+  constructor
+  · rintro ⟨hp,h⟩
+    exact (halo_primes h).mp hp.1.1
+  · rintro ⟨i,lt,rfl⟩
+    exact (listed@N@ i lt).1
+
+theorem ordered : Ordered := by
+  intro i j lt hi
+  induction j with
+  | zero => omega
+  | succ j ih =>
+    have next : pos j < pos (j+1) := ((listed@N@ (j+1) hi).2).resolve_left (by omega)
+    rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ lt) with rfl|prior
+    · exact next
+    · exact Nat.lt_trans (ih prior (by omega)) next
+
+theorem distinct {i j : Nat} (a : i < @N@) (b : j < @N@) (eq : point i = point j) :
+    i = j := by
+  simp only [point,x,y,Prod.mk.injEq] at eq
+  have same : pos i = pos j := by omega
+  rcases Nat.lt_trichotomy i j with lt|e|gt
+  · have := ordered _ _ lt b
+    omega
+  · exact e
+  · have := ordered _ _ gt a
+    omega
+
+end TileOp.@M@

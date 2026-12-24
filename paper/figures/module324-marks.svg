@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="502" viewBox="0 0 940 502" role="img" aria-labelledby="title desc">
+<title id="title">The top port inherits a collar mark</title><desc id="desc">The top strip has no inner-collar prime. Its single port belongs to the 49-prime group, which contains a marked prime elsewhere. The isolated prime also meets the inner collar.</desc>
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 8L8 0M7 9L9 7" stroke="#AAAAAA" stroke-width="1.3"/></pattern></defs>
+<rect x="0" y="0" width="940" height="502" fill="white" stroke="none" stroke-width="1" />
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="20" y="28" fill="#111111" font-size="23" text-anchor="start" font-weight="700">50 primes in the halo</text>
+<text x="463" y="28" fill="#111111" font-size="23" text-anchor="start" font-weight="700">Marks by halo group</text>
+<rect x="20" y="60" width="396" height="132" fill="#E7EBEF" stroke="none" stroke-width="1" />
+<polygon points="20,355.52140186424367 31,355.54774107050616 42,355.5740912768524 53,355.600452484563 64,355.62682469107676 75,355.6532078976743 86,355.679602103075 97,355.70600730984006 108,355.73242351668887 119,355.75885072234087 130,355.7852889293572 141,355.8117381351767 152,355.83819834108 163,355.864669547067 174,355.8911517531378 185,355.9176449592924 196,355.9441491655307 207,355.9706643705722 218,355.997190576978 229,356.02372778218705 240,356.05027598747984 251,356.07683519413695 262,356.10340539959725 273,356.1299866051413 284,356.15657880948856 295,356.18318201520015 306,356.2097962209955 317,356.236421425594 328,356.2630576315569 339,356.2897048363229 350,356.31636304117274 361,356.3430322461063 372,356.36971245112363 383,356.3964036562247 394,356.42310586140957 405,356.4498190653976 416,356.47654327074997 416,422.4767381284619 405,422.450013764319 394,422.42330039897934 383,422.3965980337234 372,422.36990666855127 361,422.34322630346287 350,422.31655693845823 339,422.28989857353736 328,422.26325120870024 317,422.2366148439469 306,422.2099894779967 295,422.1833751134109 284,422.1567717489088 273,422.1301793832099 262,422.10359801887535 251,422.077027653344 240,422.05046828917693 229,422.0239199238131 218,421.997382558533 207,421.97085619333666 196,421.94434082950465 185,421.91783646447584 174,421.8913430995308 163,421.8648607346695 152,421.83838936989196 141,421.8119290039176 130,421.7854796393076 119,421.75904127478134 108,421.73261391033884 97,421.70619754469953 86,421.67979218042456 75,421.65339781495277 64,421.6270144508453 53,421.60064208554104 42,421.5742807216011 31,421.54793035646435 20,421.52159099141136" fill="#DDDDDD"/>
+<polygon points="20,421.52159099141136 31,421.54793035646435 42,421.5742807216011 53,421.60064208554104 64,421.6270144508453 75,421.65339781495277 86,421.67979218042456 97,421.70619754469953 108,421.73261391033884 119,421.75904127478134 130,421.7854796393076 141,421.8119290039176 152,421.83838936989196 163,421.8648607346695 174,421.8913430995308 185,421.91783646447584 196,421.94434082950465 207,421.97085619333666 218,421.997382558533 229,422.0239199238131 240,422.05046828917693 251,422.077027653344 262,422.10359801887535 273,422.1301793832099 284,422.1567717489088 295,422.1833751134109 306,422.2099894779967 317,422.2366148439469 328,422.26325120870024 339,422.28989857353736 350,422.31655693845823 361,422.34322630346287 372,422.36990666855127 383,422.3965980337234 394,422.42330039897934 405,422.450013764319 416,422.4767381284619 416,456 20,456" fill="url(#hatch)"/>
+<rect x="20" y="60" width="396" height="396" fill="none" stroke="#787878" stroke-width="1.6" stroke-dasharray="6 5"/>
+<rect x="86" y="126" width="264" height="264" fill="none" stroke="#111111" stroke-width="2" />
+<path d="M64,401 L86,401" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M86,401 L130,379" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M86,401 L119,346" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M130,379 L141,324" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M119,346 L152,313" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M152,313 L196,269" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M196,269 L251,280" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M196,269 L262,269" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M196,269 L207,214" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M251,280 L284,313" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M251,280 L306,291" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M251,280 L273,236" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M207,214 L141,214" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M207,214 L218,203" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M207,214 L229,170" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M284,313 L306,357" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M284,313 L273,346" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M284,313 L306,335" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M273,236 L284,181" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M273,236 L306,181" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M273,236 L273,170" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M141,214 L130,203" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M141,214 L141,192" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M218,203 L262,159" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M229,170 L229,126" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M306,357 L361,346" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M284,181 L284,115" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M306,181 L361,192" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M306,181 L361,170" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M306,181 L339,126" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M130,203 L75,192" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M141,192 L141,126" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M229,126 L163,126" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M361,346 L394,401" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M361,346 L416,379" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M284,115 L328,93" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M284,115 L284,71" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M284,115 L306,71" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M361,192 L372,159" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M361,192 L405,148" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M339,126 L372,93" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M339,126 L394,93" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M339,126 L361,82" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M75,192 L53,236" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M75,192 L75,148" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M372,93 L416,71" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M75,148 L42,93" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<path d="M75,148 L75,82" fill="none" stroke="#A0A0A0" stroke-width="2.3" />
+<circle cx="64" cy="401" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<circle cx="64" cy="401" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="86" cy="401" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<circle cx="86" cy="401" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="394" cy="401" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<circle cx="394" cy="401" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="130" cy="379" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<circle cx="130" cy="379" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="416" cy="379" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<circle cx="416" cy="379" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="207" cy="368" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<polygon points="207,362 213,368 207,374 201,368" fill="#1D1D1D"/>
+<circle cx="306" cy="357" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<circle cx="306" cy="357" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="119" cy="346" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="273" cy="346" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="361" cy="346" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="306" cy="335" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="141" cy="324" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="152" cy="313" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="284" cy="313" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="306" cy="291" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="251" cy="280" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="196" cy="269" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="262" cy="269" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="53" cy="236" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="273" cy="236" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="141" cy="214" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="207" cy="214" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="130" cy="203" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="218" cy="203" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="75" cy="192" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="141" cy="192" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="361" cy="192" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="284" cy="181" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="306" cy="181" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="229" cy="170" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="273" cy="170" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="361" cy="170" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="262" cy="159" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="372" cy="159" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="75" cy="148" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="405" cy="148" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="141" cy="126" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="163" cy="126" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="229" cy="126" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="339" cy="126" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="284" cy="115" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="42" cy="93" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="328" cy="93" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="372" cy="93" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="394" cy="93" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="75" cy="82" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="361" cy="82" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="284" cy="71" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="306" cy="71" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="416" cy="71" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<text x="505" y="74" fill="#111111" font-size="19" text-anchor="middle" font-weight="700">Root</text>
+<text x="610" y="74" fill="#111111" font-size="19" text-anchor="middle" font-weight="700">Primes</text>
+<text x="716" y="74" fill="#111111" font-size="19" text-anchor="middle" font-weight="700">Label</text>
+<text x="826" y="74" fill="#111111" font-size="19" text-anchor="middle" font-weight="700">I</text>
+<text x="899" y="74" fill="#111111" font-size="19" text-anchor="middle" font-weight="700">O</text>
+<path d="M460,86 L928,86" fill="none" stroke="#787878" stroke-width="1.4" />
+<circle cx="699" cy="112" r="5" fill="#315978" stroke="white" stroke-width="1"/>
+<text x="505" y="119" fill="#111111" font-size="21" text-anchor="middle" font-weight="400">0</text>
+<text x="610" y="119" fill="#111111" font-size="21" text-anchor="middle" font-weight="400">49</text>
+<text x="722" y="119" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="826" y="119" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="899" y="119" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">0</text>
+<path d="M460,131 L928,131" fill="none" stroke="#CECECE" stroke-width="1.4" />
+<polygon points="699,151 705,157 699,163 693,157" fill="#1D1D1D"/>
+<text x="505" y="164" fill="#111111" font-size="21" text-anchor="middle" font-weight="400">5</text>
+<text x="610" y="164" fill="#111111" font-size="21" text-anchor="middle" font-weight="400">1</text>
+<text x="722" y="164" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">2</text>
+<text x="826" y="164" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="899" y="164" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">0</text>
+<path d="M460,176 L928,176" fill="none" stroke="#CECECE" stroke-width="1.4" />
+<text x="463" y="222" fill="#111111" font-size="23" text-anchor="start" font-weight="700">Ordered port labels</text>
+<text x="472" y="264" fill="#111111" font-size="20" text-anchor="start" font-weight="400">Bottom</text>
+<text x="626" y="264" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="675" y="264" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">2</text>
+<text x="724" y="264" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<rect x="460" y="277" width="468" height="36" fill="#E7EBEF" stroke="none" stroke-width="1" />
+<text x="472" y="303" fill="#111111" font-size="20" text-anchor="start" font-weight="700">Top</text>
+<text x="626" y="303" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="713" y="303" fill="#111111" font-size="20" text-anchor="start" font-weight="700">Group 1 carries I</text>
+<text x="472" y="342" fill="#111111" font-size="20" text-anchor="start" font-weight="400">Left</text>
+<text x="626" y="342" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="675" y="342" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="472" y="381" fill="#111111" font-size="20" text-anchor="start" font-weight="400">Right</text>
+<text x="626" y="381" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<text x="675" y="381" fill="#111111" font-size="21" text-anchor="middle" font-weight="700">1</text>
+<rect x="463" y="423" width="21" height="18" fill="#E7EBEF" stroke="#787878" stroke-width="1" />
+<text x="499" y="439" fill="#111111" font-size="20" text-anchor="start" font-weight="400">Top strip has no inner-collar primes</text>
+<circle cx="474" cy="472" r="9" fill="white" stroke="#1D1D1D" stroke-width="2.7"/>
+<text x="499" y="479" fill="#111111" font-size="20" text-anchor="start" font-weight="400">Inner-collar prime</text>
+<text x="218" y="488" fill="#111111" font-size="19" text-anchor="middle" font-weight="400">Solid tile boundary and dashed halo</text>
+</g></svg>

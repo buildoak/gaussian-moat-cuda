@@ -1,0 +1,12 @@
+{
+  "libc++": {
+    "sha256": "9a67fca3d050590595da3572578fb9ac6c5283c9942ca6e063776d3264bcef7e",
+    "check": "PASS x=1879505 y=2106442 norm=7969636944389 jumps=1906190 distinct=1869240 inward=548333 axis=141",
+    "bytes": 1906190
+  },
+  "libstdc++": {
+    "sha256": "9a67fca3d050590595da3572578fb9ac6c5283c9942ca6e063776d3264bcef7e",
+    "check": "PASS x=1879505 y=2106442 norm=7969636944389 jumps=1906190 distinct=1869240 inward=548333 axis=141",
+    "bytes": 1906190
+  }
+}

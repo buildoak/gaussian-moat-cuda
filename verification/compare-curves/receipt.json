@@ -1,0 +1,134 @@
+[
+  {
+    "K": 20,
+    "P": [
+      120510,
+      57857
+    ],
+    "canonical_sha256": "9e92e91ae92d1503a5acf18e1e1974c6ea10da4b43484c242534a66a5804f7e4",
+    "cells_past_P": 0,
+    "dangerous_cells": 886573,
+    "hi4": 71481083666,
+    "lo4": 60820234834,
+    "moves": 240169,
+    "n_hi": 17870805640,
+    "n_lo": 15204565477,
+    "norm": 17870092549,
+    "retained_cells": 58883,
+    "retained_pairs": 0,
+    "rows": 94528,
+    "runs": 109504,
+    "sides": 124612,
+    "target_pairs": 1221453
+  },
+  {
+    "K": 26,
+    "P": [
+      943460,
+      376039
+    ],
+    "canonical_sha256": "fd9e4c4da50a758a9863a972228d994fa098c6c8200a7e24bcfaef9bcb1e2844",
+    "cells_past_P": 4,
+    "dangerous_cells": 14934210,
+    "hi4": 4126098221858,
+    "lo4": 3779619965026,
+    "moves": 3388781,
+    "n_hi": 1031528618029,
+    "n_lo": 944901103011,
+    "norm": 1031522101121,
+    "retained_cells": 774621,
+    "retained_pairs": 1,
+    "rows": 718168,
+    "runs": 1210875,
+    "sides": 1706085,
+    "target_pairs": 19600351
+  },
+  {
+    "K": 32,
+    "P": [
+      2106442,
+      1879505
+    ],
+    "canonical_sha256": "ea7d6989e24700807866a40932c93e2e6cbc6824df77e61cdc96f39fc3df4e9e",
+    "cells_past_P": 123,
+    "dangerous_cells": 42605450,
+    "hi4": 31878637086218,
+    "lo4": 30320606877170,
+    "moves": 9563321,
+    "n_hi": 7969670563793,
+    "n_lo": 7580140706466,
+    "norm": 7969636944389,
+    "retained_cells": 2057154,
+    "retained_pairs": 0,
+    "rows": 1996206,
+    "runs": 3389579,
+    "sides": 4796378,
+    "target_pairs": 60618817
+  },
+  {
+    "K": 34,
+    "P": [
+      24023000,
+      3587889
+    ],
+    "canonical_sha256": "94671e034b29c750d31bd2301e6a89f06212ac42b3beab037898362b2c469343",
+    "cells_past_P": 26,
+    "dangerous_cells": 492601707,
+    "hi4": 2359910592900890,
+    "lo4": 2327605572887530,
+    "moves": 108165766,
+    "n_hi": 589977745383049,
+    "n_lo": 581901296731357,
+    "norm": 589977476476321,
+    "retained_cells": 20373909,
+    "retained_pairs": 0,
+    "rows": 17175241,
+    "runs": 35033650,
+    "sides": 54026133,
+    "target_pairs": 667315765
+  },
+  {
+    "K": 36,
+    "P": [
+      58086090,
+      33129139
+    ],
+    "canonical_sha256": "d3b3e9762d96f1a473d2fe1670e14f7b75ebdc776b2dedcf23a6bcb5c85e0f8d",
+    "cells_past_P": 1,
+    "dangerous_cells": 1865094713,
+    "hi4": 17886135373994218,
+    "lo4": 17579641734098170,
+    "moves": 384275875,
+    "n_hi": 4471534110976674,
+    "n_lo": 4394910168348063,
+    "norm": 4471533702369421,
+    "retained_cells": 70177149,
+    "retained_pairs": 1,
+    "rows": 47283899,
+    "runs": 118534739,
+    "sides": 192788843,
+    "target_pairs": 2181879292
+  },
+  {
+    "K": 40,
+    "P": [
+      825296609,
+      125815370
+    ],
+    "canonical_sha256": "ee0e8f75dd99328230fcf4158f9f95b1a650fa02f35268ed4a2d2f133e3664f1",
+    "cells_past_P": 3,
+    "dangerous_cells": 60697346484,
+    "hi4": 2787776007444559970,
+    "lo4": 2766396784248464090,
+    "moves": 12522627569,
+    "n_hi": 696944005200466817,
+    "n_lo": 691599192735618176,
+    "norm": 696944000155135781,
+    "retained_cells": 1889739176,
+    "retained_pairs": 6,
+    "rows": 590315173,
+    "runs": 3213473772,
+    "sides": 6264407259,
+    "target_pairs": 69645160115
+  }
+]

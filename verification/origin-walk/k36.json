@@ -1,0 +1,16 @@
+{
+  "k": 36,
+  "end": [
+    33129139,
+    58086090
+  ],
+  "sha256": "d91c61817577b92f5112f6f5e1a6f9a408f98bc60bdc51de33dc2a35be9a7936",
+  "facts": {
+    "jumps": 29341098,
+    "inward": 6200722,
+    "first_inward": 2212,
+    "last_inward": 29341093,
+    "longest_run": 125,
+    "full_length": 3493257
+  }
+}

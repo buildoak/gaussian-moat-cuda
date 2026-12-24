@@ -1,0 +1,70 @@
+{
+  "schema": "direct-annulus-execution-v1",
+  "case": "high",
+  "mode": "single",
+  "record_sha256": "aa6a453aecf9dcc2ff6db3c30d439e4c0fcfe33975c6d1b0fd75a17c8e6857c5",
+  "runs": [
+    {
+      "source_sha256": "a580bafc93c47ae3d3dbed11d06215f3312400292cc2e5dfac60200b6a310cdb",
+      "record_sha256": "aa6a453aecf9dcc2ff6db3c30d439e4c0fcfe33975c6d1b0fd75a17c8e6857c5",
+      "log_sha256": "d797531f71f7dda161a8a98107c2c2cddcaf1c30568fc506ece158ca73b3f257",
+      "host": {
+        "machine": "host-a",
+        "cpu": "AMD EPYC 9575F",
+        "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "slab": 256,
+        "jobs": 32,
+        "started_utc": "2026-12-17T08:01:48Z",
+        "finished_utc": "2026-12-17T08:07:31Z",
+        "binary_sha256": "358a2bb9c1ccf0a6dde133716abb530c77133d66ef1be00aeed464dd3269038e"
+      },
+      "resources": {
+        "slabs": 221015,
+        "elapsed_s": 342.692,
+        "cpu_s": 10733.226,
+        "peak_mib": 174.273
+      }
+    },
+    {
+      "source_sha256": "a580bafc93c47ae3d3dbed11d06215f3312400292cc2e5dfac60200b6a310cdb",
+      "record_sha256": "aa6a453aecf9dcc2ff6db3c30d439e4c0fcfe33975c6d1b0fd75a17c8e6857c5",
+      "log_sha256": "60d00d78e48f643bf7e7faff53da14136fbcda72c9ec00b0f89cfd22956bace9",
+      "host": {
+        "machine": "local-arm64",
+        "cpu": "Apple M4 Pro",
+        "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+        "slab": 128,
+        "jobs": 3,
+        "started_utc": "2026-12-17T07:54:45Z",
+        "finished_utc": "2026-12-17T08:51:10Z",
+        "binary_sha256": "06368fec60c3614491d8afd32a4257181f4eab47d49b20f71136856b323530f1"
+      },
+      "resources": {
+        "slabs": 442029,
+        "elapsed_s": 3384.857,
+        "cpu_s": 9401.472,
+        "peak_mib": 17.812
+      }
+    },
+    {
+      "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+      "record_sha256": "aa6a453aecf9dcc2ff6db3c30d439e4c0fcfe33975c6d1b0fd75a17c8e6857c5",
+      "log_sha256": "2e3b6dedca9a58bec6decc362f96e9784931cf227c3a3460f3b9a2b54af4331f",
+      "host": {
+        "machine": "m4-pro",
+        "jobs": 4,
+        "slab": 64,
+        "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+        "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+        "started_utc": "2026-12-20T18:59:53Z",
+        "finished_utc": "2026-12-20T19:50:28Z"
+      },
+      "resources": {
+        "slabs": 884058,
+        "elapsed_s": 3034.583,
+        "cpu_s": 10859.435,
+        "peak_mib": 14.422
+      }
+    }
+  ]
+}

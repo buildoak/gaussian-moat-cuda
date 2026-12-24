@@ -21,7 +21,7 @@ assigning labels only to marked roots. K5 continues to consume the same
 
 ## Verification
 
-Remote GPU: vast.ai 35425891, `ssh7.vast.ai:25890`, RTX 4090, left running.
+Remote GPU: vast.ai 35425891, `compute.invalid:25890`, RTX 4090, left running.
 
 Build:
 

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One jump. One dot.</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.44 system-ui,sans-serif;color:#152f37;background:white;color-scheme:light;--sub:#496164;--teal:#006d60;--rust:#ac3718;--rule:#c8d4d3;font-variant-numeric:tabular-nums}
+body,p,h1,h2,dl,dd{margin:0}
+main{max-width:940px;margin:auto;padding:14px 12px}
+header,.group,.key,dl div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{align-items:baseline;flex-wrap:wrap}
+h1,h2{font:normal 30px/1.1 Georgia,serif;letter-spacing:-.02em}
+header p,.note{color:var(--sub);font-size:14px}
+.group{background:#edf3f1;border-radius:8px;padding:3px;gap:3px;margin:14px 0}
+button{display:block;flex:1;cursor:pointer;touch-action:manipulation;color:#173e43;font:600 16px/1.3 system-ui,sans-serif;min-height:46px;border:0;background:transparent;border-radius:6px;padding:7px}
+.group small{font-size:14px;font-weight:500;margin-left:12px}
+.group button:hover{background:#deeee9}
+.group [aria-pressed=true],.group [aria-pressed=true]:hover{background:#173e43;color:white}
+button:focus-visible,summary:focus-visible{outline:3px solid #ab3518;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(270px,1fr);align-items:center;gap:clamp(16px,3vw,32px)}
+#edit{padding:0;margin:auto;width:100%;min-width:0;max-width:464px}
+#plot,#plot>svg,#map>svg,aside>svg{display:block;width:100%;height:auto}
+#action{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;border-radius:6px;background:var(--rust);color:white;padding:8px}
+#edit.undo #action{background:var(--teal)}
+#edit:hover #action{filter:brightness(.89)}
+#result{display:grid;gap:12px}
+h2{color:var(--teal)}
+.undo h2{color:var(--rust)}
+dl{font-size:15px}
+dl div{border-top:1px solid var(--rule);padding:7px 0}
+dt{color:var(--sub)}
+dd{font-weight:650;text-align:right}
+.key{justify-content:start;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub)}
+.key span::before{content:"";width:11px;height:11px;display:inline-block;background:var(--teal);border-radius:50%;margin-right:6px}
+.key .off::before{background:white;outline:2px solid #607780;width:9px;height:9px;margin-left:1px}
+.key .extra::before{border-radius:0;background:var(--rust);transform:rotate(45deg);margin-right:8px}
+.key .gap::before{content:"×";font-size:21px;line-height:0;background:none;vertical-align:-2px;color:var(--rust);font-weight:bold}
+details{margin-top:15px;border-top:1px solid var(--rule)}
+summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:600}
+details p{font-size:15px;margin:10px 0}
+aside{display:none;max-width:940px;margin:auto}
+[hidden]{display:none!important}
+@media(max-width:660px){
+  main{max-width:484px;padding:10px 8px}
+  h1,h2{font-size:25px}
+  header{gap:4px}
+  .group{margin:10px 0}
+  .layout{grid-template-columns:100%;gap:12px}
+  #result{gap:9px}
+  .key{font-size:13px;gap:5px 12px}
+  dl div{padding:5px 0}
+}
+@media(max-width:480px){.group small{display:block;margin:2px 0 0}}
+@media print{main{display:none}aside{display:block}}
+</style>
+<noscript><style>main{display:none}aside{display:block}</style></noscript>
+</head>
+<body>
+<main>
+<header><h1>One jump. One dot.</h1><p>K = 4 &nbsp;·&nbsp; Jump up to 2 units</p></header>
+<div class="group" role="group" aria-label="Choose the two radii">
+<button type="button" id="near" aria-pressed="true">35 → 47 <small>One jump</small></button>
+<button type="button" id="far" aria-pressed="false">35 → 48 <small>One dot</small></button>
+</div>
+<div class="layout">
+<button type="button" id="edit" aria-labelledby="action" aria-describedby="why hint">
+<span id="plot" aria-hidden="true"></span>
+<span id="action">Remove the jump</span>
+</button>
+<section id="result" role="status" aria-live="polite" aria-atomic="true">
+<h2 id="answer"></h2>
+<p id="why"></p>
+<div class="key" aria-hidden="true">
+<span>Reached</span><span class="off">Out of reach</span><span id="change" hidden></span>
+</div>
+<dl>
+<div><dt>Dots reached</dt><dd id="dots"></dd></div>
+<div><dt>Primes reached in blue</dt><dd id="blue"></dd></div>
+<div><dt>Possible jumps</dt><dd id="jumps"></dd></div>
+</dl>
+<p class="note" id="hint"></p>
+</section>
+</div>
+<details id="more">
+<summary>Show me all nine starts</summary>
+<div class="layout">
+<div id="map"></div>
+<div>
+<p>The dashed box is the part we’ve zoomed in on. We search this entire eighth of the ring.</p>
+<p>Start on all nine squares between radii 35 and 37. Colour in every dot you can jump to. Repeat until nothing changes. You’ve now tried every detour.</p>
+<p>Can you get to a prime in the blue band? One will do.</p>
+<p id="rule" class="note"></p>
+<p>Now give the impala every real jump and a few extra ones. If it still can’t get across, taking the extras away won’t help.</p>
+</div>
+</div>
+</details>
+</main>
+<aside aria-label="Both examples with the mistakes made"><svg xmlns="http://www.w3.org/2000/svg" width="940" height="610" viewBox="0 0 940 610" role="img" aria-label="One jump. One dot. At radii 35 to 47, losing the only jump to (17, 42) leaves 33 of 34 reachable dots and hides a crossing. At radii 35 to 48, allowing the composite (19, 42) connects (17, 42) to the prime (19, 44). The count rises from 34 to 37, including the composite, and the real moat disappears."><title>One jump. One dot.</title><desc>At radii 35 to 47, losing the only jump to (17, 42) leaves 33 of 34 reachable dots and hides a crossing. At radii 35 to 48, allowing the composite (19, 42) connects (17, 42) to the prime (19, 44). The count rises from 34 to 37, including the composite, and the real moat disappears.</desc><g font-family="Arial, Helvetica, sans-serif" fill="#152f37"><rect width="940" height="610" fill="white"/><path d="M470 17V546M20 562H920" stroke="#c8d4d3"/><g transform="translate(20 0)"><text x="0" y="45" fill="#152f37" font-size="23" font-weight="bold">35 → 47</text><text x="110" y="45" fill="#152f37" font-size="26" font-family="Georgia, Times New Roman, serif">Take away one jump.</text><svg x="0" y="66" xmlns="http://www.w3.org/2000/svg" width="440" height="340" viewBox="0 0 440 340" role="img" aria-label="Finish at radii 45 to 47. A cross marks the missing jump. The prime at (17, 42) is now isolated."><title>Finish at radii 45 to 47.</title><desc>A cross marks the missing jump. The prime at (17, 42) is now isolated.</desc><g font-family="Arial, Helvetica, sans-serif" fill="#152f37"><defs><clipPath id="ring47"><rect x="0.5" y="0.5" width="439" height="339" rx="9"/></clipPath></defs><g clip-path="url(#ring47)"><rect width="440" height="340" fill="#eef2f2"/><circle cx="-613" cy="2179" r="2303" fill="#d5e5fa" stroke="#50759e" stroke-width="1.4"/><circle cx="-613" cy="2179" r="2205" fill="#fbfdfc" stroke="#50759e" stroke-width="1.5"/><path d="M24 0L24 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M73 0L73 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M122 0L122 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M171 0L171 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M220 0L220 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M269 0L269 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M318 0L318 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M367 0L367 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M416 0L416 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 317L440 317" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 268L440 268" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 219L440 219" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 170L440 170" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 121L440 121" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 72L440 72" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 23L440 23" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M-123 268L-74 219" stroke="#607985" stroke-width="3.5" /><path d="M-123 72L-25 72" stroke="#607985" stroke-width="3.5" /><path d="M-25 72L24 121" stroke="#607985" stroke-width="3.5" /><path d="M24 121L73 170" stroke="#607985" stroke-width="3.5" /><path d="M24 317L122 317" stroke="#468071" stroke-width="3.5" /><path d="M122 317L171 268" stroke="#468071" stroke-width="3.5" /><path d="M122 317L220 317" stroke="#468071" stroke-width="3.5" /><path d="M171 268L220 317" stroke="#468071" stroke-width="3.5" /><path d="M171 268L220 219" stroke="#468071" stroke-width="3.5" /><path d="M220 317L220 219" stroke="#468071" stroke-width="3.5" /><path d="M220 317L269 366" stroke="#468071" stroke-width="3.5" /><path d="M269 464L269 366" stroke="#468071" stroke-width="3.5" /><path d="M269 464L318 415" stroke="#468071" stroke-width="3.5" /><path d="M269 366L318 415" stroke="#468071" stroke-width="3.5" /><path d="M514 317L514 219" stroke="#607985" stroke-width="3.5" /><path d="M514 317L612 317" stroke="#607985" stroke-width="3.5" /><path d="M220 219L220 121" stroke="#ac3718" stroke-width="3" stroke-dasharray="6 6"/><circle cx="220" cy="170" r="16.2" fill="white" stroke="none" stroke-width="0"/><path d="M211 161L229 179" stroke="#ac3718" stroke-width="4" /><path d="M211 179L229 161" stroke="#ac3718" stroke-width="4" /><circle cx="-74" cy="219" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="-25" cy="72" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="24" cy="317" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="24" cy="121" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="73" cy="170" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="122" cy="317" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="122" cy="23" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="171" cy="268" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="220" cy="317" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="220" cy="219" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="220" cy="121" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="269" cy="366" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="318" cy="415" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="367" cy="170" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="514" cy="317" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="514" cy="219" r="8" fill="white" stroke="#607780" stroke-width="2.4"/></g><rect x="0.5" y="0.5" width="439" height="339" rx="9" fill="none" stroke="#c5d1d1"/><text x="237" y="127" text-anchor="start" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">(17, 42)</text><text x="237" y="127" text-anchor="start" font-size="18" font-weight="bold" fill="#152f37">(17, 42)</text><text x="237" y="225" text-anchor="start" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">(17, 40)</text><text x="237" y="225" text-anchor="start" font-size="18" font-weight="bold" fill="#152f37">(17, 40)</text><rect x="289" y="14" width="18" height="15" rx="2" fill="#d5e5fa" stroke="#245997"/><text x="427" y="28" text-anchor="end" font-size="17" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">Finish 45–47</text><text x="427" y="28" text-anchor="end" font-size="17" font-weight="bold" fill="#245997">Finish 45–47</text></g></svg><text x="0" y="445" fill="#ac3718" font-size="27" font-family="Georgia, Times New Roman, serif">Across → A fake moat</text><text x="0" y="479" fill="#152f37" font-size="19" font-weight="bold">34 → 33 dots reached</text><text x="440" y="479" fill="#496164" font-size="19" text-anchor="end">50 → 49 jumps</text><text x="0" y="513" fill="#152f37" font-size="18" >Only (17, 42) goes out of reach. It was our</text><text x="0" y="538" fill="#152f37" font-size="18" >only way into the blue band.</text></g><g transform="translate(480 0)"><text x="0" y="45" fill="#152f37" font-size="23" font-weight="bold">35 → 48</text><text x="110" y="45" fill="#152f37" font-size="26" font-family="Georgia, Times New Roman, serif">Add one dot.</text><svg x="0" y="66" xmlns="http://www.w3.org/2000/svg" width="440" height="340" viewBox="0 0 440 340" role="img" aria-label="Finish at radii 46 to 48. From (17, 42) the orange diamond at (19, 42) opens jumps to (19, 44) and (20, 41)."><title>Finish at radii 46 to 48.</title><desc>From (17, 42) the orange diamond at (19, 42) opens jumps to (19, 44) and (20, 41).</desc><g font-family="Arial, Helvetica, sans-serif" fill="#152f37"><defs><clipPath id="ring48"><rect x="0.5" y="0.5" width="439" height="339" rx="9"/></clipPath></defs><g clip-path="url(#ring48)"><rect width="440" height="340" fill="#eef2f2"/><circle cx="-662" cy="2236.82" r="2352" fill="#d5e5fa" stroke="#50759e" stroke-width="1.4"/><circle cx="-662" cy="2236.82" r="2254" fill="#fbfdfc" stroke="#50759e" stroke-width="1.5"/><path d="M24 0L24 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M73 0L73 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M122 0L122 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M171 0L171 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M220 0L220 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M269 0L269 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M318 0L318 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M367 0L367 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M416 0L416 340" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 325.82L440 325.82" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 276.82L440 276.82" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 227.82L440 227.82" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 178.82L440 178.82" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 129.82L440 129.82" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 80.82L440 80.82" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M0 31.82L440 31.82" stroke="#294c55" stroke-width="1" opacity=".12"/><path d="M-172 129.82L-74 129.82" stroke="#607985" stroke-width="3.5" /><path d="M-74 129.82L-25 178.82" stroke="#607985" stroke-width="3.5" /><path d="M-25 178.82L24 227.82" stroke="#607985" stroke-width="3.5" /><path d="M-25 374.82L73 374.82" stroke="#468071" stroke-width="3.5" /><path d="M24 31.82L73 80.82" stroke="#607985" stroke-width="3.5" /><path d="M73 374.82L122 325.82" stroke="#468071" stroke-width="3.5" /><path d="M24 31.82L122 31.82" stroke="#607985" stroke-width="3.5" /><path d="M73 80.82L122 31.82" stroke="#607985" stroke-width="3.5" /><path d="M73 374.82L171 374.82" stroke="#468071" stroke-width="3.5" /><path d="M122 325.82L171 374.82" stroke="#468071" stroke-width="3.5" /><path d="M122 325.82L171 276.82" stroke="#468071" stroke-width="3.5" /><path d="M171 374.82L171 276.82" stroke="#468071" stroke-width="3.5" /><path d="M171 276.82L171 178.82" stroke="#006d60" stroke-width="6" /><path d="M171 374.82L220 423.82" stroke="#468071" stroke-width="3.5" /><path d="M220 521.82L220 423.82" stroke="#468071" stroke-width="3.5" /><path d="M220 423.82L269 472.82" stroke="#468071" stroke-width="3.5" /><path d="M171 178.82L269 178.82" stroke="#ac3718" stroke-width="6" /><path d="M269 178.82L269 80.82" stroke="#ac3718" stroke-width="6" /><path d="M269 178.82L318 227.82" stroke="#ac3718" stroke-width="3.5" /><path d="M465 374.82L465 276.82" stroke="#607985" stroke-width="3.5" /><path d="M465 276.82L465 178.82" stroke="#607985" stroke-width="3.5" /><path d="M465 374.82L563 374.82" stroke="#607985" stroke-width="3.5" /><circle cx="-74" cy="129.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="-25" cy="374.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="-25" cy="178.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="24" cy="227.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="24" cy="31.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="73" cy="374.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="73" cy="80.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="122" cy="325.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="122" cy="31.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="171" cy="374.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="171" cy="276.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="171" cy="178.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="220" cy="423.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><rect x="259.5" y="169.32" width="19" height="19" transform="rotate(45 269 178.82)" fill="#ac3718" stroke="white" stroke-width="1.6"/><circle cx="269" cy="80.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="318" cy="227.82" r="8.5" fill="#006d60" stroke="white" stroke-width="1.8"/><circle cx="465" cy="374.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="465" cy="276.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/><circle cx="465" cy="178.82" r="8" fill="white" stroke="#607780" stroke-width="2.4"/></g><rect x="0.5" y="0.5" width="439" height="339" rx="9" fill="none" stroke="#c5d1d1"/><text x="220" y="165.82" text-anchor="middle" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">2</text><text x="220" y="165.82" text-anchor="middle" font-size="18" font-weight="bold" fill="#ac3718">2</text><text x="253" y="135.82" text-anchor="end" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">2</text><text x="253" y="135.82" text-anchor="end" font-size="18" font-weight="bold" fill="#ac3718">2</text><text x="333" y="233.82" text-anchor="start" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">(20, 41)</text><text x="333" y="233.82" text-anchor="start" font-size="18" font-weight="bold" fill="#152f37">(20, 41)</text><text x="156" y="184.82" text-anchor="end" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">(17, 42)</text><text x="156" y="184.82" text-anchor="end" font-size="18" font-weight="bold" fill="#152f37">(17, 42)</text><text x="286" y="86.82" text-anchor="start" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">(19, 44)</text><text x="286" y="86.82" text-anchor="start" font-size="18" font-weight="bold" fill="#152f37">(19, 44)</text><text x="291" y="184.82" text-anchor="start" font-size="18" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">(19, 42)</text><text x="291" y="184.82" text-anchor="start" font-size="18" font-weight="bold" fill="#ac3718">(19, 42)</text><rect x="289" y="14" width="18" height="15" rx="2" fill="#d5e5fa" stroke="#245997"/><text x="427" y="28" text-anchor="end" font-size="17" font-weight="bold" stroke="white" stroke-width="5" stroke-linejoin="round">Finish 46–48</text><text x="427" y="28" text-anchor="end" font-size="17" font-weight="bold" fill="#245997">Finish 46–48</text></g></svg><text x="0" y="445" fill="#ac3718" font-size="27" font-family="Georgia, Times New Roman, serif">A moat → A fake crossing</text><text x="0" y="479" fill="#152f37" font-size="19" font-weight="bold">34 → 37 dots reached</text><text x="440" y="479" fill="#496164" font-size="19" text-anchor="end">59 → 62 jumps</text><text x="0" y="513" fill="#152f37" font-size="18" >The diamond is a fake. 19² + 42² = 125 × 17.</text><text x="0" y="538" fill="#152f37" font-size="18" >Two more units up and we’re on a real prime.</text></g><text x="20" y="594" fill="#496164" font-size="18" >9 starts each time. Jump up to 2 units.</text><circle cx="471" cy="588" r="7" fill="#006d60"/><text x="486" y="594" fill="#152f37" font-size="18" >Reached</text><circle cx="602" cy="588" r="7" fill="white" stroke="#607780" stroke-width="2"/><text x="617" y="594" fill="#152f37" font-size="18" >Out of reach</text><path d="M776 579l9 9-9 9-9-9Z" fill="#ac3718"/><text x="793" y="594" fill="#152f37" font-size="18" >Extra landing</text></g></svg></aside>
+<script>
+'use strict';
+// The two examples in TileOp.FourLoss. Every search starts from scratch.
+// All membership, distance and band tests use integer arithmetic.
+function search(R, edited) {
+  if (R !== 47 && R !== 48) throw new Error('Choose 47 or 48');
+  const prime = n => {
+    if (n < 2) return false;
+    for (let d = 2; d*d <= n; ++d) if (n % d === 0) return false;
+    return true;
+  };
+  const sites = [], edges = [];
+  for (let x = 0; x <= R; ++x) for (let y = x; y <= R; ++y) {
+    const n = x*x + y*y;
+    if (n < 35**2 || n > R*R) continue;
+    const extra = x === 19 && y === 42 && R === 48 && edited;
+    if (!extra && !(x ? prime(n) : y % 4 === 3 && prime(y))) continue;
+    const b = {x, y, extra, start: n <= 37**2, finish: n >= (R-2)**2, adj: []};
+    for (const a of sites) {
+      if ((x-a.x)**2 + (y-a.y)**2 > 4) continue;
+      // Sites are enumerated with increasing y for each x. Cut both directions.
+      if (edited && R === 47 && a.x === 17 && a.y === 40 && x === 17 && y === 42) continue;
+      a.adj.push(b);
+      b.adj.push(a);
+      edges.push([a,b]);
+    }
+    sites.push(b);
+  }
+  const starts = sites.filter(p => p.start);
+  const reached = new Set(starts);
+  // A Set iterator also visits each item appended while the loop runs.
+  for (const p of reached) for (const q of p.adj) reached.add(q);
+  const finishes = sites.filter(p => p.finish && !p.extra);
+  const arrived = finishes.filter(p => reached.has(p));
+  return {R, edited, sites, edges, reached, starts, finishes, arrived};
+}
+
+const ink = '#152f37', teal = '#006d60', rust = '#ac3718', blue = '#245997';
+const sky = '#d5e5fa', sea = '#d0eee6', grey = '#607780';
+const rounded = n => Math.round(n*100)/100;
+const font = 'Arial, Helvetica, sans-serif';
+
+function svg(w, h, title, desc, body) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+
+    '" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+title+' '+desc+
+    '"><title>'+title+'</title><desc>'+desc+'</desc><g font-family="'+font+
+    '" fill="'+ink+'">'+body+'</g></svg>';
+}
+function circle(x, y, r, fill, stroke='none', sw=0) {
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+rounded(r)+'" fill="'+fill+
+    '" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+}
+function line(x1, y1, x2, y2, stroke, sw, attrs='') {
+  return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+stroke+
+    '" stroke-width="'+sw+'" '+attrs+'/>';
+}
+function tag(x, y, text, color=ink, anchor='start', size=18) {
+  // A thin white halo lets a coordinate sit on a grid line or band edge.
+  const t = '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+
+    '" font-size="'+size+'" font-weight="bold" ';
+  return t+'stroke="white" stroke-width="5" stroke-linejoin="round">'+text+'</text>'+
+    t+'fill="'+color+'">'+text+'</text>';
+}
+
+// Keep the changed jump or landing in the centre. Each grid square is 1 × 1.
+function camera(R) {
+  return {cx:R===47 ? 17 : 18, cy:R===47 ? 41 : 42.18, u:49, w:440, h:340};
+}
+
+function plot(graph, id, wide) {
+  const {R, edited, sites, edges, reached} = graph;
+  const small = R === 47;
+  const {cx,cy,u,w,h} = wide ? {cx:17,cy:36.25,u:12.5,w:464,h:330} : camera(R);
+  const X = x => rounded(w/2+(x-cx)*u), Y = y => rounded(h/2-(y-cy)*u);
+  const rim = '<rect x="0.5" y="0.5" width="'+(w-1)+'" height="'+(h-1)+'" rx="9"';
+  const clip = wide
+    ? '<path d="M'+X(0)+' '+Y(0)+'V'+Y(50)+'H'+X(50)+'Z"/>'
+    : rim+'/>';
+  let s = '<defs><clipPath id="'+id+'">'+clip+'</clipPath></defs>'+
+    '<g clip-path="url(#'+id+')">';
+  if (!wide) s += '<rect width="'+w+'" height="'+h+'" fill="#eef2f2"/>';
+  s += circle(X(0),Y(0),R*u,sky,'#50759e',1.4)+
+       circle(X(0),Y(0),(R-2)*u,'#fbfdfc','#50759e',1.5);
+  if (wide) {
+    s += circle(X(0),Y(0),37*u,sea,'#4c7e74',1.3)+circle(X(0),Y(0),35*u,'white','#4c7e74',1.3);
+  } else {
+    for (let x = Math.ceil(cx-w/(2*u)); X(x) < w; x++)
+      s += line(X(x),0,X(x),h,'#294c55',1,'opacity=".12"');
+    for (let y = Math.ceil(cy-h/(2*u)); Y(y) > 0; y++)
+      s += line(0,Y(y),w,Y(y),'#294c55',1,'opacity=".12"');
+  }
+
+  // Only the ink is cropped. Reachability above always uses the whole octant.
+  const visible = p => X(p.x)>-u*2.2 && X(p.x)<w+u*2.2 && Y(p.y)>-u*2.2 && Y(p.y)<h+u*2.2;
+  for (const [a,b] of edges) {
+    if (!visible(a) && !visible(b)) continue;
+    const added = a.extra || b.extra;
+    const key = (a.x===17 && b.x===17 && a.y===40 && b.y===42) ||
+      (added && (a.y===b.y || a.x===b.x));
+    const color = added ? rust : !reached.has(a) ? '#607985' : key ? teal : '#468071';
+    const width = wide ? (key ? 3.5 : 2) : (key ? 6 : 3.5);
+    s += line(X(a.x),Y(a.y),X(b.x),Y(b.y),color,width);
+  }
+
+  if (small && edited) {
+    const x = X(17), y = Y(41), r = wide ? 4 : 9;
+    if (!wide) s += line(x,Y(40),x,Y(42),rust,3,'stroke-dasharray="6 6"');
+    s += circle(x,y,r*1.8,'white')+
+      line(x-r,y-r,x+r,y+r,rust,wide?2:4)+line(x-r,y+r,x+r,y-r,rust,wide?2:4);
+  }
+  if (wide) s += '</g>'; // Keep the two axis primes visible in full.
+  for (const p of sites) {
+    if (!visible(p)) continue;
+    const x = X(p.x), y = Y(p.y), r = wide ? 4.3 : 8.5;
+    if (p.extra) {
+      const d = wide ? 9 : 19;
+      s += '<rect x="'+(x-d/2)+'" y="'+(y-d/2)+'" width="'+d+'" height="'+d+
+        '" transform="rotate(45 '+x+' '+y+')" fill="'+rust+'" stroke="white" stroke-width="1.6"/>';
+    } else if (p.start) {
+      s += '<rect x="'+(x-4.6)+'" y="'+(y-4.6)+'" width="9.2" height="9.2" fill="'+teal+
+        '" stroke="white" stroke-width="1.2"/>';
+    } else {
+      s += reached.has(p) ? circle(x,y,r,teal,'white',wide?1.1:1.8) :
+        circle(x,y,r-0.5,'white',grey,wide?1.6:2.4);
+    }
+  }
+  if (!wide) s += '</g>';
+  if (wide) {
+    const c = camera(R);
+    s += '<rect x="'+X(c.cx-c.w/(2*c.u))+'" y="'+Y(c.cy+c.h/(2*c.u))+
+      '" width="'+rounded(c.w*u/c.u)+'" height="'+rounded(c.h*u/c.u)+
+      '" rx="3" fill="none" stroke="'+ink+'" stroke-width="1.8" stroke-dasharray="5 4"/>'+
+      tag(15,254,'Start 35–37',teal)+tag(w-10,26,'Finish '+(R-2)+'–'+R,blue,'end');
+  } else {
+    s += rim+' fill="none" stroke="#c5d1d1"/>';
+    if (small) {
+      s += tag(X(17)+17,Y(42)+6,'(17, 42)') + tag(X(17)+17,Y(40)+6,'(17, 40)');
+      if (!edited) s += tag(X(17)-16,Y(41)+6,'2',teal,'end');
+    } else {
+      const x = X(19), y = Y(42);
+      if (!edited) {
+        s += '<rect x="'+(x-11)+'" y="'+(y-11)+'" width="22" height="22" transform="rotate(45 '+
+          x+' '+y+')" fill="white" stroke="'+rust+'" stroke-width="2" stroke-dasharray="4 3"/>'+
+          line(x-6,y,x+6,y,rust,2.5)+line(x,y-6,x,y+6,rust,2.5);
+      } else {
+        s += tag(X(18),y-13,'2',rust,'middle')+tag(x-16,Y(43)+6,'2',rust,'end')+
+          tag(X(20)+15,Y(41)+6,'(20, 41)');
+      }
+      s += tag(X(17)-15,y+6,'(17, 42)',ink,'end') + tag(x+17,Y(44)+6,'(19, 44)') +
+        tag(x+22,y+6,'(19, 42)',rust);
+    }
+    s += '<rect x="'+(w-151)+'" y="14" width="18" height="15" rx="2" fill="'+sky+
+      '" stroke="'+blue+'"/>'+tag(w-13,28,'Finish '+(R-2)+'–'+R,blue,'end',17);
+  }
+  return {w,h,s};
+}
+
+function closeup(graph, id='zoom') {
+  const {w,h,s} = plot(graph,id,false);
+  const {R, edited} = graph;
+  const description = R===47 ?
+    (edited ? 'A cross marks the missing jump. The prime at (17, 42) is now isolated.' :
+      'The only way to (17, 42) in the blue band is a jump up from (17, 40).') :
+    (edited ? 'From (17, 42) the orange diamond at (19, 42) opens jumps to (19, 44) and (20, 41).' :
+      'The last reachable prime, (17, 42), falls short of the blue band. The plus sign marks an empty site.');
+  return svg(w,h,'Finish at radii '+(R-2)+' to '+R+'.',description,s);
+}
+
+function overview(graph) {
+  const {w,h,s} = plot(graph,'sector',true);
+  return svg(w,h,'The whole ring in one octant.',
+    'Nine green squares mark the starts. A dashed rectangle marks the close-up. '+
+    graph.reached.size+' of '+graph.sites.length+' dots are reachable. '+
+    graph.arrived.length+' of '+graph.finishes.length+' real finishes can be reached.',s);
+}
+
+const el = id => document.getElementById(id);
+let radius = 47, changed = false;
+function render() {
+  const g = search(radius,changed);
+  const near = radius === 47;
+  el('near').setAttribute('aria-pressed',String(near));
+  el('far').setAttribute('aria-pressed',String(!near));
+  el('edit').className = el('result').className = changed ? 'undo' : '';
+  el('action').textContent = near
+    ? (changed ? 'Give me the jump back' : 'Remove the jump')
+    : (changed ? 'Take the dot away' : 'Add (19, 42)');
+  el('plot').innerHTML = closeup(g);
+  el('map').innerHTML = overview(g);
+  const across = g.arrived.length > 0;
+  el('answer').textContent = changed
+    ? (across ? 'A fake crossing.' : 'A fake moat.')
+    : (across ? 'Across.' : 'A moat.');
+  el('why').textContent = near
+    ? (changed
+      ? 'Of the 34 primes we could get to, we can still reach 33. Which one did we lose? Our only way into the blue band.'
+      : 'There are twelve primes in the blue band. From our nine starts we can get to exactly one of them. Two units up from (17, 40) to (17, 42).')
+    : (changed
+      ? 'From (17, 42) go two to the right. Two up. We’ve landed on (19, 44), a perfectly good prime. It’s the dot in between that’s the problem.'
+      : 'Move the finish out by one unit. The farthest we can get is still (17, 42), about 45.31 units from zero. The blue band now starts at 46.');
+  el('change').hidden = !changed;
+  el('change').className = near ? 'gap' : 'extra';
+  el('change').textContent = near ? 'Lost jump' : 'Extra dot';
+  el('dots').textContent = g.reached.size+' of '+g.sites.length;
+  el('blue').textContent = g.arrived.length+' of '+g.finishes.length;
+  el('jumps').textContent = String(g.edges.length);
+  el('hint').textContent = near
+    ? (changed
+      ? 'We erased the jump both ways. There’s no other way to land on (17, 42).'
+      : 'Try taking away that last jump. Leave every single prime in place.')
+    : (changed
+      ? '19² + 42² = 2,125 = 125 × 17. The 37 dots include my fake one. It’s already in blue. Even if you insist on finishing on a prime, we’re across.'
+      : 'The plus sign is at (19, 42). Suppose I let you land there.');
+  el('rule').textContent = near
+    ? 'We count each jump once. If two tiles both report a jump, losing one report still leaves the other. Here we erase the jump itself.'
+    : 'One extra dot gives us three jumps. Its neighbours are (17, 42), (19, 44) and (20, 41).';
+}
+function select(r) {
+  if (radius === r) return;
+  radius = r;
+  changed = false;
+  render();
+}
+el('near').addEventListener('click',()=>select(47));
+el('far').addEventListener('click',()=>select(48));
+el('edit').addEventListener('click',()=>{changed = !changed; render();});
+render();
+if (parent !== window) {
+  const notifyHeight = () => parent.postMessage({
+    type:'moat-errors-height',height:Math.ceil(document.body.getBoundingClientRect().height)
+  },'*');
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(notifyHeight).observe(document.body);
+  else {
+    window.addEventListener('resize',notifyHeight);
+    el('more').addEventListener('toggle',notifyHeight);
+    for (const id of ['near','far','edit']) el(id).addEventListener('click',notifyHeight);
+  }
+  notifyHeight();
+}
+</script>
+</body>
+</html>

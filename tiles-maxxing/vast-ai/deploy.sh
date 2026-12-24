@@ -7,7 +7,7 @@
 #   ./vast-ai/deploy.sh <port> <host> [sm_arch] [K_SQ]
 #
 # Example:
-#   ./vast-ai/deploy.sh 12345 ssh4.vast.ai sm_86 36
+#   ./vast-ai/deploy.sh 12345 compute.invalid sm_86 36
 #
 # What it does:
 #   1. rsync multi-kernel source + C++ reference to remote
@@ -27,7 +27,7 @@ K_SQ="${4:-40}"
 
 SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 SSH_CMD="ssh $SSH_OPTS -p $PORT"
-TARGET="root@$HOST"
+TARGET="user@compute.invalid"
 
 echo "=== tiles-maxxing Deploy ==="
 echo "  Target: $TARGET:$PORT"

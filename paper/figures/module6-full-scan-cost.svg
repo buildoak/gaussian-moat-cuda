@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="449" viewBox="0 0 940 449" role="img" aria-labelledby="title desc">
+<title id="title">K36 full scans and the timer scopes of a separate audit</title><desc id="desc">The six May observations range from 194.408 to 398.857 seconds. In the September audit the engine total, dispatch and composition timers measure 351.761, 263.307 and 69.205 seconds. The timers overlap in scope.</desc>
+<rect width="940" height="449" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="12" y="27" font-size="23" font-weight="700" fill="#111111" text-anchor="start">A   Full scans at fixed radius</text>
+<text x="12" y="58" font-size="20" font-weight="400" fill="#111111" text-anchor="start">K36   ·   Inner radius 80,000,000</text>
+<path d="M474 10 L474 446" stroke="#D3D3D3" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<text x="500" y="27" font-size="23" font-weight="700" fill="#111111" text-anchor="start">B   K36 at inner radius 72,739,560</text>
+<text x="500" y="58" font-size="20" font-weight="400" fill="#111111" text-anchor="start">September   ·   RTX 4090</text>
+<path d="M71 357 L453 357" stroke="#D3D3D3" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="59" y="363" font-size="18" font-weight="400" fill="#111111" text-anchor="end">150</text>
+<path d="M71 313.3333333333333 L453 313.3333333333333" stroke="#D3D3D3" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="59" y="319.3333333333333" font-size="18" font-weight="400" fill="#111111" text-anchor="end">200</text>
+<path d="M71 269.6666666666667 L453 269.6666666666667" stroke="#D3D3D3" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="59" y="275.6666666666667" font-size="18" font-weight="400" fill="#111111" text-anchor="end">250</text>
+<path d="M71 226 L453 226" stroke="#D3D3D3" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="59" y="232" font-size="18" font-weight="400" fill="#111111" text-anchor="end">300</text>
+<path d="M71 182.33333333333334 L453 182.33333333333334" stroke="#D3D3D3" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="59" y="188.33333333333334" font-size="18" font-weight="400" fill="#111111" text-anchor="end">350</text>
+<path d="M71 138.66666666666666 L453 138.66666666666666" stroke="#D3D3D3" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="59" y="144.66666666666666" font-size="18" font-weight="400" fill="#111111" text-anchor="end">400</text>
+<path d="M71 95 L453 95" stroke="#D3D3D3" stroke-width="1.3" stroke-dasharray="none" fill="none"/>
+<text x="59" y="101" font-size="18" font-weight="400" fill="#111111" text-anchor="end">450</text>
+<path d="M71 95 L71 357" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M71 357 L453 357" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M90.1 357 L90.1 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="90.1" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">15</text>
+<path d="M185.6 357 L185.6 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="185.6" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">20</text>
+<path d="M281.1 357 L281.1 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="281.1" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">25</text>
+<path d="M376.6 357 L376.6 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="376.6" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">30</text>
+<text x="257" y="422" font-size="20" font-weight="400" fill="#111111" text-anchor="middle">Complete workload (million tiles)</text>
+<rect x="78" y="103" width="166" height="58" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="85" y="122" font-size="19" font-weight="700" fill="#111111" text-anchor="start">Engine total (s)</text>
+<text x="85" y="149" font-size="18" font-weight="400" fill="#111111" text-anchor="start">Labels give width</text>
+<path d="M98.7464936 318.21669142441334 L137 343" stroke="#545454" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<rect x="139" y="332" width="60" height="21" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="98.7464936" cy="318.21669142441334" r="5.5" fill="#315978" stroke="white" stroke-width="1.2"/>
+<text x="142" y="349" font-size="18" font-weight="400" fill="#111111" text-anchor="start">15,790</text>
+<path d="M120.90967519999998 304.863958057 L175 315" stroke="#545454" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<rect x="177" y="304" width="60" height="21" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="120.90967519999998" cy="304.863958057" r="5.5" fill="#315978" stroke="white" stroke-width="1.2"/>
+<text x="180" y="321" font-size="18" font-weight="400" fill="#111111" text-anchor="start">17,000</text>
+<path d="M139.22793130000002 295.18353231193333 L214 287" stroke="#545454" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<rect x="216" y="276" width="60" height="21" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="139.22793130000002" cy="295.18353231193333" r="5.5" fill="#315978" stroke="white" stroke-width="1.2"/>
+<text x="219" y="293" font-size="18" font-weight="400" fill="#111111" text-anchor="start">18,000</text>
+<path d="M157.5444875 284.37034037416 L253 259" stroke="#545454" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<rect x="255" y="248" width="60" height="21" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="157.5444875" cy="284.37034037416" r="5.5" fill="#315978" stroke="white" stroke-width="1.2"/>
+<text x="258" y="265" font-size="18" font-weight="400" fill="#111111" text-anchor="start">19,000</text>
+<path d="M175.8586944 274.00376391814 L292 231" stroke="#545454" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<rect x="294" y="220" width="60" height="21" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="175.8586944" cy="274.00376391814" r="5.5" fill="#315978" stroke="white" stroke-width="1.2"/>
+<text x="297" y="237" font-size="18" font-weight="400" fill="#111111" text-anchor="start">20,000</text>
+<path d="M409.738882 139.66462336802002 L401 109" stroke="#545454" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<rect x="338" y="98" width="60" height="21" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="409.738882" cy="139.66462336802002" r="5.5" fill="#315978" stroke="white" stroke-width="1.2"/>
+<text x="341" y="115" font-size="18" font-weight="400" fill="#111111" text-anchor="start">32,768</text>
+<text x="502" y="110" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Engine total</text>
+<text x="904" y="110" font-size="20" font-weight="700" fill="#111111" text-anchor="end">351.761 s</text>
+<rect x="502" y="123" width="351.761350234" height="23" fill="#1D1D1D" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="502" y="197" font-size="20" font-weight="400" fill="#111111" text-anchor="start">CUDA dispatch</text>
+<text x="904" y="197" font-size="20" font-weight="700" fill="#111111" text-anchor="end">263.307 s</text>
+<rect x="502" y="210" width="263.307444991" height="23" fill="#315978" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="502" y="284" font-size="20" font-weight="400" fill="#111111" text-anchor="start">CPU composition</text>
+<text x="904" y="284" font-size="20" font-weight="700" fill="#111111" text-anchor="end">69.205 s</text>
+<rect x="502" y="297" width="69.204722382" height="23" fill="#787878" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<path d="M502 357 L902 357" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M502 357 L502 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="502" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">0</text>
+<path d="M602 357 L602 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="602" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">100</text>
+<path d="M702 357 L702 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="702" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">200</text>
+<path d="M802 357 L802 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="802" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">300</text>
+<path d="M902 357 L902 364" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="902" y="389" font-size="18" font-weight="400" fill="#111111" text-anchor="middle">400</text>
+<text x="702" y="422" font-size="20" font-weight="400" fill="#111111" text-anchor="middle">Separate timers (s)</text>
+</g></svg>

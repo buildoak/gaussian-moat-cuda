@@ -1,0 +1,69 @@
+{
+  "schema": "endpoint-annulus-v1",
+  "proposal": [
+    3587889,
+    24023000
+  ],
+  "record": {
+    "schema": "direct34-superset-v1",
+    "k_sq": 34,
+    "inner": 24027314,
+    "outer": 24289458,
+    "cutoff": 4096,
+    "effective_cutoff": 4096,
+    "fermat_base": 2,
+    "x_begin": 0,
+    "x_end": 17175241,
+    "full_x_end": 17175241,
+    "scope": "FULL",
+    "lattice_sites": 4973907893750,
+    "odd_offaxis_sites": 2486953768223,
+    "fermat_tests": 426059995915,
+    "axis_primes": 7701,
+    "diagonal_primes": 0,
+    "vertices": 186262667535,
+    "edges": 369338383712,
+    "components": 5718134496,
+    "inner_sites": 4121897,
+    "outer_sites": 4164583,
+    "sum_x": 1678097283852762997,
+    "sum_y": 4051285843945230608,
+    "mixed_moment_mod2_64": 15863153533934219070,
+    "max_inner_connected_norm_sq": 589977476476321,
+    "farthest": [
+      3587889,
+      24023000
+    ],
+    "first_outer_without_candidate_crossing": 24289458,
+    "result": "NO_CROSSING_IN_SUPERGRAPH",
+    "nested": [
+      {
+        "outer": 24289458,
+        "threshold_sq": 589977486672476,
+        "candidate_crossing": false
+      }
+    ]
+  },
+  "execution": {
+    "source_sha256": "867fa68bd726f7cc3a8916c61be82fd150b2dd9e093ca6040bef91fb223f5d47",
+    "record_sha256": "dab48f9389e3e4bf1b688bceb83b5129fcc3a9f5abefcfcdc1c63e497186860e",
+    "log_sha256": "e047e615c766b1963bd69c7c232c2109d4c56cb747ea79731c244960ffec3d93",
+    "host": {
+      "machine": "host-d",
+      "jobs": 32,
+      "slab": 64,
+      "cpu": "AMD EPYC 4565P 16-Core Processor",
+      "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "binary_sha256": "cb26890d770fff081f32ece57e940ca3a55b801e5dc79951c4cf917a0db63002",
+      "started_utc": "2026-12-17T18:06:19Z",
+      "finished_utc": "2026-12-17T18:32:37Z"
+    },
+    "resources": {
+      "slabs": 268364,
+      "elapsed_s": 1577.554,
+      "cpu_s": 49222.111,
+      "peak_mib": 675.234
+    }
+  },
+  "progress": "slabs=8192 next_x=524288 sites=137449744636 vertices=5147214904 max_norm2=588397625554969 elapsed_s=41.660 million_sites_s=3299.348 cpu_s=1280.324 peak_MiB=510.578\nslabs=16384 next_x=1048576 sites=274964290931 vertices=10296858859 max_norm2=588397625554969 elapsed_s=84.231 million_sites_s=3264.425 cpu_s=2607.824 peak_MiB=510.578\nslabs=24576 next_x=1572864 sites=412608716337 vertices=15451332905 max_norm2=588397625554969 elapsed_s=127.027 million_sites_s=3248.184 cpu_s=3942.241 peak_MiB=510.578\nslabs=32768 next_x=2097152 sites=550448652256 vertices=20613122693 max_norm2=588397625554969 elapsed_s=169.919 million_sites_s=3239.480 cpu_s=5282.722 peak_MiB=510.578\nslabs=40960 next_x=2621440 sites=688550570002 vertices=25784759267 max_norm2=589463106490873 elapsed_s=212.959 million_sites_s=3233.247 cpu_s=6625.321 peak_MiB=510.578\nslabs=49152 next_x=3145728 sites=826982075630 vertices=30968766521 max_norm2=589463106490873 elapsed_s=256.109 million_sites_s=3229.023 cpu_s=7974.061 peak_MiB=510.578\nslabs=57344 next_x=3670016 sites=965812219945 vertices=36167703556 max_norm2=589977476476321 elapsed_s=299.379 million_sites_s=3226.055 cpu_s=9328.028 peak_MiB=510.578\nslabs=65536 next_x=4194304 sites=1105111824754 vertices=41384212476 max_norm2=589977476476321 elapsed_s=342.842 million_sites_s=3223.388 cpu_s=10687.598 peak_MiB=510.578\nslabs=73728 next_x=4718592 sites=1244953833815 vertices=46621019966 max_norm2=589977476476321 elapsed_s=386.912 million_sites_s=3217.670 cpu_s=12046.691 peak_MiB=510.578\nslabs=81920 next_x=5242880 sites=1385413687929 vertices=51880912473 max_norm2=589977476476321 elapsed_s=430.861 million_sites_s=3215.452 cpu_s=13418.524 peak_MiB=510.578\nslabs=90112 next_x=5767168 sites=1526569736827 vertices=57166968650 max_norm2=589977476476321 elapsed_s=475.066 million_sites_s=3213.384 cpu_s=14800.029 peak_MiB=512.984\nslabs=98304 next_x=6291456 sites=1668503689467 vertices=62482116104 max_norm2=589977476476321 elapsed_s=519.536 million_sites_s=3211.527 cpu_s=16188.939 peak_MiB=515.484\nslabs=106496 next_x=6815744 sites=1811301112076 vertices=67829619742 max_norm2=589977476476321 elapsed_s=564.364 million_sites_s=3209.455 cpu_s=17588.317 peak_MiB=517.734\nslabs=114688 next_x=7340032 sites=1955051982787 vertices=73212753537 max_norm2=589977476476321 elapsed_s=609.445 million_sites_s=3207.922 cpu_s=19001.427 peak_MiB=520.984\nslabs=122880 next_x=7864320 sites=2099851315348 vertices=78635189786 max_norm2=589977476476321 elapsed_s=654.973 million_sites_s=3206.014 cpu_s=20424.350 peak_MiB=523.984\nslabs=131072 next_x=8388608 sites=2245799863974 vertices=84100654437 max_norm2=589977476476321 elapsed_s=700.966 million_sites_s=3203.864 cpu_s=21861.425 peak_MiB=528.734\nslabs=139264 next_x=8912896 sites=2393004925054 vertices=89613225971 max_norm2=589977476476321 elapsed_s=747.437 million_sites_s=3201.615 cpu_s=23312.459 peak_MiB=531.484\nslabs=147456 next_x=9437184 sites=2541581255696 vertices=95177120921 max_norm2=589977476476321 elapsed_s=794.364 million_sites_s=3199.519 cpu_s=24778.868 peak_MiB=537.484\nslabs=155648 next_x=9961472 sites=2691652132803 vertices=100796986557 max_norm2=589977476476321 elapsed_s=841.811 million_sites_s=3197.453 cpu_s=26259.337 peak_MiB=540.984\nslabs=163840 next_x=10485760 sites=2843350584268 vertices=106477743693 max_norm2=589977476476321 elapsed_s=889.861 million_sites_s=3195.274 cpu_s=27756.970 peak_MiB=546.734\nslabs=172032 next_x=11010048 sites=2996820825015 vertices=112224846771 max_norm2=589977476476321 elapsed_s=938.514 million_sites_s=3193.154 cpu_s=29277.283 peak_MiB=552.234\nslabs=180224 next_x=11534336 sites=3152219949887 vertices=118044234094 max_norm2=589977476476321 elapsed_s=987.928 million_sites_s=3190.739 cpu_s=30818.473 peak_MiB=557.984\nslabs=188416 next_x=12058624 sites=3309719939652 vertices=123942251666 max_norm2=589977476476321 elapsed_s=1037.996 million_sites_s=3188.567 cpu_s=32384.118 peak_MiB=565.234\nslabs=196608 next_x=12582912 sites=3469510058922 vertices=129926140150 max_norm2=589977476476321 elapsed_s=1088.940 million_sites_s=3186.135 cpu_s=33978.317 peak_MiB=573.734\nslabs=204800 next_x=13107200 sites=3631799742001 vertices=136003543505 max_norm2=589977476476321 elapsed_s=1140.926 million_sites_s=3183.204 cpu_s=35601.960 peak_MiB=582.984\nslabs=212992 next_x=13631488 sites=3796822101819 vertices=142183293181 max_norm2=589977476476321 elapsed_s=1193.959 million_sites_s=3180.028 cpu_s=37257.925 peak_MiB=592.984\nslabs=221184 next_x=14155776 sites=3964838231956 vertices=148475224366 max_norm2=589977476476321 elapsed_s=1248.299 million_sites_s=3176.192 cpu_s=38951.076 peak_MiB=602.734\nslabs=229376 next_x=14680064 sites=4136142537691 vertices=154890270022 max_norm2=589977476476321 elapsed_s=1303.951 million_sites_s=3172.007 cpu_s=40684.828 peak_MiB=612.734\nslabs=237568 next_x=15204352 sites=4311069412818 vertices=161440898694 max_norm2=589977476476321 elapsed_s=1360.879 million_sites_s=3167.857 cpu_s=42460.527 peak_MiB=624.234\nslabs=245760 next_x=15728640 sites=4490001706749 vertices=168141600793 max_norm2=589977476476321 elapsed_s=1419.161 million_sites_s=3163.842 cpu_s=44283.642 peak_MiB=637.484\nslabs=253952 next_x=16252928 sites=4673381608607 vertices=175008760038 max_norm2=589977476476321 elapsed_s=1479.241 million_sites_s=3159.310 cpu_s=46160.130 peak_MiB=652.234\nslabs=262144 next_x=16777216 sites=4861724847076 vertices=182061803689 max_norm2=589977476476321 elapsed_s=1541.205 million_sites_s=3154.496 cpu_s=48090.747 peak_MiB=667.484\nslabs=268364 next_x=17175241 sites=4973907893750 vertices=186262667535 max_norm2=589977476476321 elapsed_s=1577.554 million_sites_s=3152.924 cpu_s=49222.111 peak_MiB=675.234\n"
+}

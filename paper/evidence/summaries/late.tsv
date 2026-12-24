@@ -1,0 +1,2 @@
+k_sq	label	r_inner	width	r_outer	role	bz_rc	run_rc	verdict	active	produced	ingested	ingested_columns	early_exit_taken	total_s	cuda_s	compositor_s	grid_s	produce_ratio	ingest_ratio	overflow_total	emitted_overflow	elapsed_s	status
+40	w720896_840000000_no_timeout	840000000	720896	840720896	w720896_840m_no_timeout	0	0	SPANNING	7263478353	5596023359	5595879483	1867294	1	71493.700000000	52630.100000000	15848.400000000	3.811930000	0.770432992	0.770413184	0	0	71494	early_span_clean

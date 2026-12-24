@@ -1,0 +1,100 @@
+{
+  "outer": 24289458,
+  "cut": 21169,
+  "last_column": 67090,
+  "lo": 21168,
+  "hi": 92489,
+  "interface_ports": 1329392,
+  "local_roots": [
+    654645,
+    668420
+  ],
+  "bytes": [
+    23933036,
+    24318736
+  ],
+  "digests": [
+    "f68e9d2c511e83bd42da0f79a43b6b5e4c7606ba815968e39acfefce7726ca19",
+    "49fc02bf3261bab42c258f968b30e54a4a32e1060597d4b4bfb660f667469868"
+  ],
+  "seam_unions": 1021810,
+  "seam_sources": 1,
+  "summary": {
+    "tiles": 3535361206,
+    "shell_primes": 8944826920097,
+    "inner_primes": 60,
+    "source_primes": 6712781529806,
+    "source_components": 1,
+    "max_norm_sq": 589977476476321,
+    "a": 3587889,
+    "b": 24023000,
+    "meets_outer": false
+  },
+  "elapsed_s": 5.89278269200031,
+  "checked_tiles": 1024,
+  "parts": [
+    {
+      "mode": "K34-split",
+      "side": "left",
+      "header": {
+        "a": 0,
+        "b": 0,
+        "inner_primes": 60,
+        "max_norm_sq": 0,
+        "meets_outer": false,
+        "shell_primes": 4532157378212,
+        "source_components": 0,
+        "source_primes": 0,
+        "tiles": 1767719271
+      },
+      "samples": 512,
+      "interface_sha256": "f68e9d2c511e83bd42da0f79a43b6b5e4c7606ba815968e39acfefce7726ca19",
+      "size": 23933036,
+      "engine_s": 18841.853992078,
+      "peak_KiB": 1522628,
+      "elapsed": 18842.155520697
+    },
+    {
+      "mode": "K34-split",
+      "side": "right",
+      "header": {
+        "a": 0,
+        "b": 0,
+        "inner_primes": 0,
+        "max_norm_sq": 0,
+        "meets_outer": false,
+        "shell_primes": 4412669541885,
+        "source_components": 0,
+        "source_primes": 0,
+        "tiles": 1767641935
+      },
+      "samples": 512,
+      "interface_sha256": "49fc02bf3261bab42c258f968b30e54a4a32e1060597d4b4bfb660f667469868",
+      "size": 24318736,
+      "engine_s": 18870.470774969,
+      "peak_KiB": 1362064,
+      "elapsed": 18870.628089684003
+    }
+  ],
+  "grid_and_witnesses": {
+    "constants": "634ce7f3ea2581f87198ec3c1498686bb5e4224375ad288eff708fda81e4b86b",
+    "constants_hash": "634ce7f3ea2581f87198ec3c1498686bb5e4224375ad288eff708fda81e4b86b",
+    "grid": "ab2b50d3b0091d6dca4ef5c45f73bf080ccee7f1f9037b04919d42e4d4d0a458",
+    "grid_hash": "ab2b50d3b0091d6dca4ef5c45f73bf080ccee7f1f9037b04919d42e4d4d0a458",
+    "grid_hash_schema": "tower_table_v1",
+    "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+    "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+  },
+  "times": [
+    {
+      "device": 55.68896936435538,
+      "prefix": 0.000664712,
+      "reducer": 3665.9070710930023
+    },
+    {
+      "device": 52.50312392143181,
+      "prefix": 0.000723535,
+      "reducer": 4500.027926503059
+    }
+  ]
+}

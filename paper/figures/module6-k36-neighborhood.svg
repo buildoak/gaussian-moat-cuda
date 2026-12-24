@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1000" height="324" viewBox="0 0 1000 324">
+<title>Six scans as both circles move</title>
+<desc>At fixed width 32,768, the six scans in order of increasing inner radius gave yes, no, no, no, no and yes. The first and last pairs each differ by 64 units. The lower line shows the 63 untested radii between scans 32 and 31, at 72,739,496 and 72,739,560 respectively.</desc>
+<rect x="0" y="0" width="1000" height="324" fill="#ffffff" stroke="none" stroke-width="1"/>
+<path d="M205,41 205,32 349,32 349,41" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<text x="277.0" y="23" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">64 units</text>
+<path d="M781,41 781,32 925,32 925,41" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<text x="853.0" y="23" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">64 units</text>
+<text x="1" y="68" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">Inner radius</text>
+<text x="1" y="104" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">Scan</text>
+<text x="1" y="145" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="start" fill="#17191c">Crossing?</text>
+<path d="M0,116 999,116" stroke="#bec8d0" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="205" y="68" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,739,496</text>
+<text x="205" y="104" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">32</text>
+<circle cx="179" cy="137" r="8" fill="#285777" stroke="none" stroke-width="1"/>
+<text x="216" y="145" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#285777">Yes</text>
+<text x="349" y="68" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,739,560</text>
+<text x="349" y="104" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">31</text>
+<rect x="316" y="130" width="14" height="14" fill="#ffffff" stroke="#17191c" stroke-width="3"/>
+<text x="360" y="145" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">No</text>
+<text x="493" y="68" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,739,688</text>
+<text x="493" y="104" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">17</text>
+<rect x="460" y="130" width="14" height="14" fill="#ffffff" stroke="#17191c" stroke-width="3"/>
+<text x="504" y="145" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">No</text>
+<text x="637" y="68" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,740,584</text>
+<text x="637" y="104" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">34</text>
+<rect x="604" y="130" width="14" height="14" fill="#ffffff" stroke="#17191c" stroke-width="3"/>
+<text x="648" y="145" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">No</text>
+<text x="781" y="68" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,740,648</text>
+<text x="781" y="104" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">37</text>
+<rect x="748" y="130" width="14" height="14" fill="#ffffff" stroke="#17191c" stroke-width="3"/>
+<text x="792" y="145" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">No</text>
+<text x="925" y="68" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,740,712</text>
+<text x="925" y="104" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#595f64">36</text>
+<circle cx="899" cy="137" r="8" fill="#285777" stroke="none" stroke-width="1"/>
+<text x="936" y="145" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#285777">Yes</text>
+<path d="M169,157 385,157 932,252 68,252 169,157" stroke="none" fill="#eff3f6" stroke-width="0" stroke-linejoin="round"/>
+<path d="M169,157 68,252" stroke="#8798a6" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M385,157 932,252" stroke="#8798a6" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="472" y="220" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">63 untested radii</text>
+<path d="M68,252 932,252" stroke="#595f64" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M81.5,246 81.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M95.0,246 95.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M108.5,246 108.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M122.0,246 122.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M135.5,246 135.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M149.0,246 149.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M162.5,246 162.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M176.0,240 176.0,264" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M189.5,246 189.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M203.0,246 203.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M216.5,246 216.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M230.0,246 230.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M243.5,246 243.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M257.0,246 257.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M270.5,246 270.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M284.0,240 284.0,264" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M297.5,246 297.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M311.0,246 311.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M324.5,246 324.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M338.0,246 338.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M351.5,246 351.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M365.0,246 365.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M378.5,246 378.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M392.0,240 392.0,264" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M405.5,246 405.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M419.0,246 419.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M432.5,246 432.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M446.0,246 446.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M459.5,246 459.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M473.0,246 473.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M486.5,246 486.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M500.0,240 500.0,264" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M513.5,246 513.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M527.0,246 527.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M540.5,246 540.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M554.0,246 554.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M567.5,246 567.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M581.0,246 581.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M594.5,246 594.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M608.0,240 608.0,264" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M621.5,246 621.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M635.0,246 635.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M648.5,246 648.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M662.0,246 662.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M675.5,246 675.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M689.0,246 689.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M702.5,246 702.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M716.0,240 716.0,264" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M729.5,246 729.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M743.0,246 743.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M756.5,246 756.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M770.0,246 770.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M783.5,246 783.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M797.0,246 797.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M810.5,246 810.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M824.0,240 824.0,264" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M837.5,246 837.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M851.0,246 851.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M864.5,246 864.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M878.0,246 878.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M891.5,246 891.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M905.0,246 905.0,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M918.5,246 918.5,258" stroke="#595f64" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="68" cy="252" r="8" fill="#285777" stroke="none" stroke-width="1"/>
+<text x="68" y="287" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,739,496</text>
+<text x="68" y="316" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#285777">Yes</text>
+<rect x="925" y="245" width="14" height="14" fill="#ffffff" stroke="#17191c" stroke-width="3"/>
+<text x="932" y="287" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">72,739,560</text>
+<text x="932" y="316" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#17191c">No</text>
+</svg>

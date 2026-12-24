@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <limits>
 
 #include "campaign/constants.h"
 
@@ -21,9 +22,23 @@ inline constexpr int COLLAR = campaign::COLLAR;
 inline constexpr int SIDE_EXP = campaign::SIDE_EXP;
 inline constexpr int NUM_FACES = campaign::NUM_FACES;
 
+// K1 uses signed 32-bit coordinates. Every active tile has an annular
+// lattice point, so each origin is at most floor(R_outer / S) * S.
+// Its closed halo reaches another S + C, even at an exact grid line.
+// The other end is at least -C. With both coordinates in this range,
+// even the sum of their squares fits in a signed 64-bit integer.
+static_assert(OFFSET_X == 0 && OFFSET_Y == 0, "sieve bound assumes zero offsets");
+inline constexpr std::uint64_t MAX_SIEVE_RADIUS =
+    ((std::numeric_limits<std::int32_t>::max() - C) / S) * S - 1;
+
 inline constexpr int SPLIT_PRIMES_COUNT = 609;
 inline constexpr int INERT_PRIMES_COUNT = 619;
 inline constexpr int SIEVE_LIMIT = 10000;
+// K1 crosses out multiples, including a sieving prime itself. At a
+// radius of 99 the off-axis point (57,82) has prime norm 9973 and
+// would be lost. The boundary value 100^2 is composite.
+inline constexpr std::uint64_t MIN_SIEVE_RADIUS = 100;
+static_assert(MIN_SIEVE_RADIUS * MIN_SIEVE_RADIUS == SIEVE_LIMIT);
 
 inline constexpr int BITMAP_ROWS = SIDE_EXP;
 inline constexpr int BITMAP_WORDS_PER_ROW = (SIDE_EXP + 31) / 32;

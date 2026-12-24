@@ -108,12 +108,12 @@ Archive ledgers:
 - `archive/campaign-ledgers/k40-w524288-fine-and-855000001-audit-20260516.md`
 - `archive/campaign-ledgers/k40-w786432-840m-candidate-and-w720896-clean-run-20260518.md`
 
-Gaal sessions used during the 2026-05-26 audit:
+Campaign records consulted during the 2026-05-26 audit:
 
-- `36a6276e`: K38/K40 static-annulus campaign.
-- `748aba2b`: parallel audit and oracle cleanup.
-- `5cc73f9d`: K40 width campaign continuation.
-- `40e4829f`: K40 wide probes.
-- `a7368d6f`: K36 Tsuchimura/performance wave.
-- `fbb3446c`: compact postflight and K36 hardening matrix.
-- `39ae9a4d`: lower K36 bracket.
+- K38/K40 static-annulus campaign.
+- parallel audit and oracle cleanup.
+- K40 width campaign continuation.
+- K40 wide probes.
+- K36 Tsuchimura/performance wave.
+- compact postflight and K36 hardening matrix.
+- lower K36 bracket.

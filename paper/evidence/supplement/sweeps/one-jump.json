@@ -1,0 +1,312 @@
+{
+  "schema": "last-join-v1",
+  "base_sha256": "0a1b2aaa361c800ec87d4d78b96991fd2ecbe44fba0ca5c18f6fa6affa19c5b9",
+  "tail_boundary_sha256": "238f604d75e345fcd6a6b8d694bae1e83227ac13cb9f8ecb2da47e7466e733e1",
+  "contacts_sha256": "9674bcbb5fae0800406eb5509cb4a32159885f3e13e58317ec1152bf30b6fa50",
+  "prefix": {
+    "schema": "direct40-superset-v1",
+    "k_sq": 40,
+    "inner": 855000001,
+    "outer": 855262145,
+    "cutoff": 4096,
+    "effective_cutoff": 4096,
+    "fermat_base": 2,
+    "x_begin": 0,
+    "x_end": 595312262,
+    "full_x_end": 604761663,
+    "scope": "SLICE",
+    "lattice_sites": 172618231092637,
+    "odd_offaxis_sites": 86309115409200,
+    "fermat_tests": 14785290252434,
+    "axis_primes": 6380,
+    "diagonal_primes": 0,
+    "vertices": 5343192534917,
+    "edges": 10870328815282,
+    "components": 161551027668,
+    "inner_sites": 128908071,
+    "outer_sites": 128901678,
+    "sum_x": 1673980469438890125651,
+    "sum_y": 4130775609021455173940,
+    "mixed_moment_mod2_64": 3100135760099903138,
+    "max_inner_connected_norm_sq": 731380735381615493,
+    "farthest": [
+      98423873,
+      849525442
+    ],
+    "first_outer_without_candidate_crossing": null,
+    "result": "SLICE_ONLY",
+    "nested": []
+  },
+  "without": {
+    "schema": "one-edge-slice-v1",
+    "order": [
+      [
+        599595631,
+        609775506
+      ],
+      [
+        599595637,
+        609775508
+      ]
+    ],
+    "cut_sha256": "45cb774125c2746c487afc0215d374017520b0a1ee970fbb238d4b75be480802",
+    "record": {
+      "schema": "direct40-superset-v1",
+      "k_sq": 40,
+      "inner": 855000001,
+      "outer": 855262145,
+      "cutoff": 4096,
+      "effective_cutoff": 4096,
+      "fermat_base": 2,
+      "x_begin": 595312262,
+      "x_end": 604761663,
+      "full_x_end": 604761663,
+      "scope": "SLICE",
+      "lattice_sites": 3442496219026,
+      "odd_offaxis_sites": 1721248058590,
+      "fermat_tests": 294860540712,
+      "axis_primes": 0,
+      "diagonal_primes": 0,
+      "vertices": 106558544654,
+      "edges": 216785501556,
+      "components": 3221680798,
+      "inner_sites": 2546715,
+      "outer_sites": 2594071,
+      "sum_x": 63935399813216005337,
+      "sum_y": 64924892482016880091,
+      "mixed_moment_mod2_64": 4174351437934774300,
+      "max_inner_connected_norm_sq": 731341114162543901,
+      "farthest": [
+        599595685,
+        609775474
+      ],
+      "first_outer_without_candidate_crossing": null,
+      "result": "SLICE_ONLY",
+      "nested": []
+    },
+    "execution": {
+      "source_sha256": "94bdf1aac26500c0c14f33dc4b4826bf324ec9be020e6bdcaafddaddcbd15317",
+      "record_sha256": "e6f206c7dfec6c3a48729efe133f08f7bbc97fbfeb10d71f04792c7d497cc6b5",
+      "log_sha256": "b9bc02e8c7a9ac131b7ac0781f64159e9ee8dd2fcd59df2cbf7c37c8c44db092",
+      "host": {
+        "machine": "apple-silicon",
+        "jobs": 3,
+        "slab": 64,
+        "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+        "binary_sha256": "322df17b3e8ef0671069442bf546b71d233104483acee3f074e3cca91869be26",
+        "started_utc": "2026-12-17T11:32:59Z",
+        "finished_utc": "2026-12-17T16:42:02Z"
+      },
+      "resources": {
+        "slabs": 147647,
+        "elapsed_s": 18542.705,
+        "cpu_s": 40206.69,
+        "peak_mib": 124.375
+      }
+    }
+  },
+  "other": {
+    "schema": "other-ends-slice-v1",
+    "ignored_in_maximum": [
+      [
+        599595644,
+        609775515
+      ],
+      [
+        599595685,
+        609775474
+      ],
+      [
+        599595700,
+        609775459
+      ]
+    ],
+    "cut_sha256": "208e2f76207dc5f87c29245c84315e7f873dbb91c217aab637a789cdd6e56110",
+    "record": {
+      "schema": "direct40-superset-v1",
+      "k_sq": 40,
+      "inner": 855000001,
+      "outer": 855262145,
+      "cutoff": 4096,
+      "effective_cutoff": 4096,
+      "fermat_base": 2,
+      "x_begin": 595312262,
+      "x_end": 604761663,
+      "full_x_end": 604761663,
+      "scope": "SLICE",
+      "lattice_sites": 3442496219026,
+      "odd_offaxis_sites": 1721248058590,
+      "fermat_tests": 294860540712,
+      "axis_primes": 0,
+      "diagonal_primes": 0,
+      "vertices": 106558544654,
+      "edges": 216785501557,
+      "components": 3221680797,
+      "inner_sites": 2546715,
+      "outer_sites": 2594071,
+      "sum_x": 63935399813216005337,
+      "sum_y": 64924892482016880091,
+      "mixed_moment_mod2_64": 4174351437934774300,
+      "max_inner_connected_norm_sq": 731341111580925089,
+      "farthest": [
+        599595692,
+        609775465
+      ],
+      "first_outer_without_candidate_crossing": null,
+      "result": "SLICE_ONLY",
+      "nested": []
+    },
+    "execution": {
+      "source_sha256": "b63d821cbe70a1fe0957d7ab964490dce3dd184a1abe1a9d95571d9268770a7c",
+      "record_sha256": "4b1a0e533569642f336eee9c2aa07a586d0a351404a1d068744e306cd7e59168",
+      "log_sha256": "464f49f8c664a8376eb6f168b17738cac5b84cea48c1b268cbc1eaf7b8211979",
+      "host": {
+        "machine": "apple-silicon",
+        "jobs": 3,
+        "slab": 64,
+        "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+        "binary_sha256": "9e39bad9932978b54491180ecd17b77516a8ba846c68d0a01e0c0dd55ceb4d31",
+        "started_utc": "2026-12-17T12:07:52Z",
+        "finished_utc": "2026-12-17T17:10:18Z"
+      },
+      "resources": {
+        "slabs": 147647,
+        "elapsed_s": 18145.037,
+        "cpu_s": 39961.679,
+        "peak_mib": 127.547
+      }
+    }
+  },
+  "original_join": {
+    "totals": {
+      "lattice_sites": 176060727311663,
+      "odd_offaxis_sites": 88030363467790,
+      "fermat_tests": 15080150793146,
+      "axis_primes": 6380,
+      "diagonal_primes": 0,
+      "vertices": 5449751079571,
+      "inner_sites": 131454786,
+      "outer_sites": 131495749,
+      "sum_x": 1737915869252106130988,
+      "sum_y": 4195700501503472054031,
+      "mixed_moment_mod2_64": 7274487198034677438,
+      "edges": 11087114382738,
+      "components": 164772692707,
+      "farthest": [
+        98423873,
+        849525442
+      ],
+      "max_inner_connected_norm_sq": 731380735381615493,
+      "width": 208012
+    },
+    "join": {
+      "seam_edges": 65899,
+      "seam_unions": 15758,
+      "farthest": [
+        98423873,
+        849525442
+      ],
+      "max_inner_connected_norm_sq": 731380735381615493,
+      "max_reached_at_seam": [
+        595315251,
+        613722890
+      ],
+      "contact_sites": [
+        65572,
+        66855
+      ],
+      "contact_groups": [
+        11389,
+        11171
+      ]
+    }
+  },
+  "altered_join": {
+    "totals": {
+      "lattice_sites": 176060727311663,
+      "odd_offaxis_sites": 88030363467790,
+      "fermat_tests": 15080150793146,
+      "axis_primes": 6380,
+      "diagonal_primes": 0,
+      "vertices": 5449751079571,
+      "inner_sites": 131454786,
+      "outer_sites": 131495749,
+      "sum_x": 1737915869252106130988,
+      "sum_y": 4195700501503472054031,
+      "mixed_moment_mod2_64": 7274487198034677438,
+      "edges": 11087114382737,
+      "components": 164772692708,
+      "farthest": [
+        98423873,
+        849525442
+      ],
+      "max_inner_connected_norm_sq": 731380735381615493,
+      "width": 208012
+    },
+    "join": {
+      "seam_edges": 65899,
+      "seam_unions": 15758,
+      "farthest": [
+        98423873,
+        849525442
+      ],
+      "max_inner_connected_norm_sq": 731380735381615493,
+      "max_reached_at_seam": [
+        595315251,
+        613722890
+      ],
+      "contact_sites": [
+        65572,
+        66855
+      ],
+      "contact_groups": [
+        11389,
+        11171
+      ]
+    }
+  },
+  "other_join": {
+    "totals": {
+      "lattice_sites": 176060727311663,
+      "odd_offaxis_sites": 88030363467790,
+      "fermat_tests": 15080150793146,
+      "axis_primes": 6380,
+      "diagonal_primes": 0,
+      "vertices": 5449751079571,
+      "inner_sites": 131454786,
+      "outer_sites": 131495749,
+      "sum_x": 1737915869252106130988,
+      "sum_y": 4195700501503472054031,
+      "mixed_moment_mod2_64": 7274487198034677438,
+      "edges": 11087114382738,
+      "components": 164772692707,
+      "farthest": [
+        98423873,
+        849525442
+      ],
+      "max_inner_connected_norm_sq": 731380735381615493,
+      "width": 208012
+    },
+    "join": {
+      "seam_edges": 65899,
+      "seam_unions": 15758,
+      "farthest": [
+        98423873,
+        849525442
+      ],
+      "max_inner_connected_norm_sq": 731380735381615493,
+      "max_reached_at_seam": [
+        595315251,
+        613722890
+      ],
+      "contact_sites": [
+        65572,
+        66855
+      ],
+      "contact_groups": [
+        11389,
+        11171
+      ]
+    }
+  }
+}

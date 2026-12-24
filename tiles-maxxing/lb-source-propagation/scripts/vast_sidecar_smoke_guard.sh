@@ -421,7 +421,7 @@ wait_for_ssh_ready() {
       echo "SSH_PROBE id=${instance_id} state=${state:-unknown} intended=${intended:-unknown} actual=${actual:-unknown} host=${host} port=${port} status_msg=${status_msg:-none}"
       if ssh -o StrictHostKeyChecking=accept-new \
           -o ConnectTimeout=8 \
-          -p "$port" "root@${host}" 'echo SSH_READY && hostname' >/dev/null; then
+          -p "$port" "user@compute.invalid" 'echo SSH_READY && hostname' >/dev/null; then
         echo "SSH_READY id=${instance_id} host=${host} port=${port}"
         return 0
       fi
@@ -454,7 +454,7 @@ run_remote_smoke_gate() {
   local instance_id="$1"
   local host port ssh_cmd
   read -r host port < <(require_ssh_endpoint "$instance_id")
-  ssh_cmd=(ssh -o StrictHostKeyChecking=accept-new -p "$port" "root@${host}")
+  ssh_cmd=(ssh -o StrictHostKeyChecking=accept-new -p "$port" "user@compute.invalid")
 
   rm -rf "$pull_dir"
   mkdir -p "$pull_dir"
@@ -501,7 +501,7 @@ run_remote_k26_timing_probe_gate() {
   local instance_id="$1"
   local host port ssh_cmd
   read -r host port < <(require_ssh_endpoint "$instance_id")
-  ssh_cmd=(ssh -o StrictHostKeyChecking=accept-new -p "$port" "root@${host}")
+  ssh_cmd=(ssh -o StrictHostKeyChecking=accept-new -p "$port" "user@compute.invalid")
 
   rm -rf "$pull_dir"
   mkdir -p "$pull_dir"
@@ -731,7 +731,7 @@ After instance is ready, set:
   ID=<instance_id>
   HOST=<ssh_host>
   PORT=<ssh_port>
-  SSH_CMD="ssh -o StrictHostKeyChecking=accept-new -p \$PORT root@\$HOST"
+  SSH_CMD="ssh -o StrictHostKeyChecking=accept-new -p \$PORT user@compute.invalid"
   LOCAL_HEAD=${local_head}
   LOCAL_BRANCH=${local_branch}
 

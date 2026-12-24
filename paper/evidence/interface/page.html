@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Can we forget one connection? · TileOp §E.5</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.47 system-ui,sans-serif;color:#182f42;background:#fdfdfb;--ink:#182f42;--green:#006a5c;--red:#a6401a;--dim:#425e68;--rule:#c6d4d5;--light:#eef4f2}
+body,h1,h2,h3,p{margin:0}
+body{padding:24px}
+main{max-width:960px;margin:auto}
+p+p{margin-top:.7rem}
+header{display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;color:var(--green);letter-spacing:.13em;font-weight:710;font-size:.8rem;border-bottom:1px solid var(--rule);padding-bottom:10px}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.025em;font-weight:400;line-height:1.13}
+h1{font-size:2.48rem;margin:20px 0 8px}
+h2{font-size:1.55rem}
+h3{font-size:1rem}
+i{font:italic 1.16em/1 Georgia,serif}
+.lead{max-width:820px;color:var(--dim);font-size:1.04rem}
+button,summary{font:inherit;cursor:pointer;touch-action:manipulation}
+button{min-width:0;max-width:100%;min-height:44px;background:white;color:var(--ink);border:1px solid #97aeb2;border-radius:6px;padding:7px 13px;font-weight:600}
+button:hover:enabled:not([aria-pressed=true]){border-color:var(--green);background:var(--light);color:var(--green)}
+button[aria-pressed=true],#choose{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #b54518;outline-offset:3px}
+summary{color:var(--green);font-weight:660;padding:10px 0}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px 0 13px}
+.presets button{font-size:.95rem;flex:1 auto}
+#question{font-family:Georgia,serif;font-size:1.16rem;min-height:3.2rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.graph{background:#fcfdfc;border:1px solid var(--rule);padding:13px 15px 8px;border-radius:10px}
+.caption,.key,.offers,.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.caption,.offers{justify-content:space-between}
+.caption span{font-size:.9rem;font-weight:650;color:var(--dim)}
+.caption span.on{color:var(--green)}
+svg{display:block;width:100%;height:auto;max-width:375px;margin:auto}
+.key{justify-content:center;margin:10px 0 22px;font-size:.9rem;gap:16px;color:var(--dim)}
+.key b{display:inline-block;vertical-align:middle;width:23px;border-top:4px solid var(--ink);margin:-3px 5px 0 0}
+.key b.new{border-color:var(--red);border-top-style:dashed}
+.offers{display:grid;grid-template-columns:minmax(215px,1fr) minmax(0,2fr)}.future{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.future button,.edit button{font-size:1.12rem;min-width:62px;padding:5px 9px}
+.future button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.readout{padding:15px 18px;background:var(--light);border-left:4px solid var(--green);margin:15px 0}
+.readout strong{color:var(--green);font-size:1.1rem}
+#detail{font-size:.97rem;min-height:1.55em}
+.actions{margin-bottom:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.actions button{font-size:.95rem}
+details{border-top:1px solid var(--rule)}
+article{max-width:760px;margin:6px 0 18px}
+.edit{padding:6px 0 20px}
+.edit button{margin:5px 4px 0 0}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:.94rem;margin:20px 0}
+th,td{padding:7px 4px;border-bottom:1px solid var(--rule)}
+th{color:var(--green)}
+td:last-child{font-family:ui-monospace,monospace;white-space:nowrap}
+footer{color:var(--dim);font-size:.87rem;margin:14px 0 20px}
+noscript p{padding:10px;margin:12px 0;background:#fff2e8}
+@media(max-width:800px){body{padding:14px}h1{font-size:2rem}.split{gap:7px}.graph{padding:9px 4px 1px}.caption{padding-left:7px;gap:2px;flex-direction:column;align-items:start}.key{gap:10px;font-size:.82rem}.key span:last-child{width:100%;text-align:center}.presets{display:grid;grid-template-columns:1fr 1fr}.presets button{font-size:.89rem;padding:6px}.offers{display:block}.offers h2{margin-bottom:10px}.future{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.actions{display:grid;grid-template-columns:1fr 1fr}.actions button{padding:6px}#clear{grid-column:span 2}.edit button{min-width:52px}#question{font-size:1.07rem}th,td{font-size:.83rem}.readout{padding:11px}}
+@media print{body{padding:0}details{break-inside:avoid}.graph{break-inside:avoid}.split{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<header><span>TileOp &nbsp; / &nbsp; §E.5</span><span>Two contacts</span></header>
+<h1>Can we forget one connection?</h1>
+<p class="lead">We have thrown away the primes. Two contacts, <i>x</i> and <i>y</i>, are left on the fence.
+The inner and outer collars have a vertex each, <i>s</i> and <i>t</i>. Try adding the same joins to both drawings.</p>
+<noscript><p>The two drawings show the starting position. With scripting off, try the question on paper and open the explanation below.</p></noscript>
+<nav class="presets" aria-label="Choose a pair of graphs"><!--CASES--></nav>
+<p id="question"><!--QUESTION--></p>
+<div class="split">
+ <section class="graph"><div class="caption"><h3>Graph A</h3><span id="answerA">Separate</span></div><div id="viewA"><!--A--></div></section>
+ <section class="graph"><div class="caption"><h3>Graph B</h3><span id="answerB">Separate</span></div><div id="viewB"><!--B--></div></section>
+</div>
+<div class="key"><span><b></b>Old join</span><span><b class="new"></b>New join</span><span>Lines meet only at vertices.</span></div>
+<section class="offers" aria-label="Change both graphs"><h2>Add a join to both</h2>
+<div class="future" role="group" aria-label="New joins"><!--EXTRA--></div></section>
+<div class="readout" role="status" aria-live="polite" aria-atomic="true"><strong id="result">Neither graph allows a crossing.</strong><p id="detail">Try another set of joins. The old connections stay put.</p></div>
+<div class="actions">
+ <button id="choose" type="button">Find a difference</button>
+ <button id="check" type="button">Try all 64</button>
+ <button id="clear" type="button" disabled>Clear new joins</button>
+</div>
+<details><summary>Choose the old connections yourself</summary>
+<div class="split">
+ <div class="edit" role="group" aria-label="Graph A, old joins"><h3>Graph A</h3><!--OLD0--></div>
+ <div class="edit" role="group" aria-label="Graph B, old joins"><h3>Graph B</h3><!--OLD1--></div>
+</div></details>
+<details><summary>Where do the eleven different messages come from?</summary>
+<article>
+<p>Try the first drawing again. Join <i>s</i> to <i>x</i> and <i>t</i> to <i>y</i>. A single old connection between <i>x</i> and <i>y</i> determines the answer. Now take the second pair of drawings. We erase exactly the same connection. Can we tell?</p>
+<p>If the terminals are already joined we need one message. Otherwise each contact can belong to the class of <i>s</i>, to that of <i>t</i>, or to neither. This gives nine messages. But “neither, neither” needs two entries. See the first pair of drawings. So we need 1 + 9 + 1 = 11 messages, or four bits if we give every message the same length.</p>
+<p><strong>Read a row as six separate experiments.</strong> Try no new joins. Then try <i>sx</i>, <i>tx</i>, <i>sy</i> and <i>ty</i>, each on its own. Finally try <i>sx</i> and <i>ty</i> together. A 1 means a crossing. Can you find two rows that agree in all six places?</p>
+<table><thead><tr><th scope="col">Class of x</th><th scope="col">Class of y</th><th scope="col">Six answers</th></tr></thead>
+<tbody><!--ROWS--></tbody></table>
+<p>The unmarked classes are called U and V. We can connect every specified class by drawing edges between its members. This little calculation permits arbitrary graphs on both sides of the cut. It leaves open which of them can occur in a given annulus.</p>
+</article>
+</details>
+<footer>Nick Oak · Independent Tile Operators for Gaussian Moat Computation · §E.5</footer>
+</main>
+<script>
+/*SCRIPT*/
+</script>
+</html>

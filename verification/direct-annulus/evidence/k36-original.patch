@@ -1,0 +1,179 @@
+--- direct.cpp
++++ independent36.cpp
+@@ -1 +1 @@
+-// Independent direct-coordinate noncrossing check for K = 36 or 40.
++// Independent direct-coordinate noncrossing check for K = 36.
+@@ -4,9 +3,0 @@
+-#include <cerrno>
+-#include <cstdio>
+-#include <fcntl.h>
+-#include <fstream>
+-#include <unistd.h>
+-#include "sha256.hpp"
+-#ifndef DIRECT_SOURCE_SHA
+-#define DIRECT_SOURCE_SHA ""
+-#endif
+@@ -33,11 +24 @@
+-#ifndef DIRECT_SQ
+-#define DIRECT_SQ 36
+-#endif
+-#ifndef DIRECT_LANES
+-#define DIRECT_LANES 8
+-#endif
+-
+-namespace direct {
+-static constexpr std::uint32_t k_sq = DIRECT_SQ;
+-static_assert(k_sq == 36 || k_sq == 40, "supported squared distances are 36 and 40");
+-static_assert(DIRECT_LANES >= 1 && DIRECT_LANES <= 32, "invalid batch size");
++namespace direct36 {
+@@ -50,2 +31 @@
+-constexpr u32 radius_cap = k_sq == 36 ? 100000000 : 1000000000;
+-constexpr u32 width_cap = k_sq == 36 ? 65536 : 262144;
++constexpr u32 radius_cap = 100000000;
+@@ -74,14 +53,0 @@
+-static u64 radial_term(u32 r) {
+-    if constexpr (k_sq == 36) return 12ULL*r;
+-    // Floor of 2*r*sqrt(K), via binary search in 128 bits.
+-    const wide target = wide(4)*k_sq*sq(r);
+-    u64 low=0, high=14ULL*r+1;
+-    while (high>low+1) {
+-        const u64 mid=low+(high-low)/2;
+-        if (wide(mid)*mid <= target) low=mid; else high=mid;
+-    }
+-    return low;
+-}
+-static u64 inner_limit(u32 r) {return sq(r)+k_sq+radial_term(r);}
+-static u64 outer_limit(u32 r) {return sq(r)+k_sq-radial_term(r);}
+-
+@@ -101 +67 @@
+-    u32 cutoff = 4096, width = k_sq == 36 ? 512 : 32, jobs = 1, progress = 0;
++    u32 cutoff = 4096, width = 512, jobs = 1, progress = 0;
+@@ -103,3 +68,0 @@
+-    std::string save;
+-    std::vector<std::string> merge;
+-    u32 chunks=0, chunk=unset;
+@@ -111,2 +74,2 @@
+-                "require 1 <= inner < outer <= radius cap and outer - inner > 12");
+-        require(outer-inner <= width_cap, "width exceeds the bounded sweep domain");
++                "require 1 <= inner < outer <= 100000000 and outer - inner > 12");
++        require(outer-inner <= 65536, "width exceeds the bounded sweep domain");
+@@ -116,8 +78,0 @@
+-        if (chunks || chunk!=unset) {
+-            require(chunks>=1 && chunks<=4096 && chunk<chunks, "invalid zero-based chunk");
+-            require(begin==0 && end==unset && merge.empty() && !save.empty(),
+-                    "chunk requires --save and no explicit x range or merge");
+-            const u64 n=full_end();
+-            begin=u32(n*chunk/chunks);
+-            end=u32(n*(chunk+1)/chunks);
+-        }
+@@ -150 +105 @@
+-// Binary powering with base 2 in Montgomery form. m odd, 3 <= m < 2^60.
++// Binary powering with base 2 in Montgomery form. m odd, 3 <= m < 2^54.
+@@ -290,7 +245,2 @@
+-        // dy[dx] = floor(sqrt(K-dx^2)). Both columns are sorted by y.
+-        static constexpr std::array<u32,reach+1> dy = [] {
+-            std::array<u32,reach+1> table{};
+-            for (u32 i=0; i<=reach; ++i)
+-                while (sq(i)+sq(table[i]+1)<=k_sq) ++table[i];
+-            return table;
+-        }();
++        // dy[dx] = floor(sqrt(36-dx^2)). Both columns are sorted by y.
++        static constexpr u32 dy[] = {6,5,5,5,4,3,0};
+@@ -338 +288 @@
+-        const u64 in_mark = inner_limit(c.inner), out_mark = outer_limit(c.outer);
++        const u64 in_mark = sq(c.inner+reach), out_mark = sq(c.outer-reach);
+@@ -366 +316 @@
+-        constexpr unsigned lanes = DIRECT_LANES;
++        constexpr unsigned lanes = 8;
+@@ -412,2 +362 @@
+-    Cut left{}, right{};
+-    bool keep_left;
++    Cut right{};
+@@ -416 +365 @@
+-    explicit Accumulator(u32 start, bool save=false) : keep_left(save),end(start) {}
++    explicit Accumulator(u32 start) : end(start) {}
+@@ -432 +380,0 @@
+-            if (keep_left) joined.export_cut(left,boundary);
+@@ -435 +382,0 @@
+-            if (keep_left) left=std::move(p.left);
+@@ -470,2 +416,0 @@
+-#include "seam.hpp"
+-
+@@ -475,8 +419,0 @@
+-    if (!c.merge.empty()) {
+-        Accumulator combined(c.begin,!c.save.empty());
+-        for (const auto& file : c.merge)
+-            combined.absorb(seam::load(file,c,sieve,combined.end));
+-        require(combined.end==c.end,"merged interval has missing suffix");
+-        runtime_report(start,combined);
+-        return combined;
+-    }
+@@ -488 +425 @@
+-    Accumulator accum(c.begin,!c.save.empty());
++    Accumulator accum(c.begin);
+@@ -547,6 +484,2 @@
+-    const bool crosses=s.best.norm() >= outer_limit(c.outer);
+-    u32 first_clear=c.inner+13, upper=c.outer+1;
+-    while (first_clear<upper) {
+-        const u32 mid=first_clear+(upper-first_clear)/2;
+-        if (outer_limit(mid)>s.best.norm()) upper=mid; else first_clear=mid+1;
+-    }
++    const bool crosses=s.best.norm() >= sq(c.outer-reach);
++    const u32 first_clear=std::max(c.inner+13,isqrt(s.best.norm())+reach+1);
+@@ -560 +493 @@
+-    o << "{\n  \"schema\":\"direct" << k_sq << "-superset-v1\",\"k_sq\":" << k_sq << ","
++    o << "{\n  \"schema\":\"direct36-superset-v1\",\"k_sq\":36,"
+@@ -584,2 +517,2 @@
+-            o << "{\"outer\":" << r << ",\"threshold_sq\":" << outer_limit(r)
+-              << ",\"candidate_crossing\":" << (s.best.norm()>=outer_limit(r)?"true":"false") << '}';
++            o << "{\"outer\":" << r << ",\"threshold_sq\":" << sq(r-reach)
++              << ",\"candidate_crossing\":" << (s.best.norm()>=sq(r-reach)?"true":"false") << '}';
+@@ -600,9 +532,0 @@
+-        if (key=="--merge" || key=="--save") {
+-            require(!val.empty() && val.rfind("--",0)!=0,"invalid filename for "+key);
+-            if (key=="--merge") c.merge.push_back(val);
+-            else {
+-                require(c.save.empty(),"duplicate --save");
+-                c.save=val;
+-            }
+-            continue;
+-        }
+@@ -625,2 +548,0 @@
+-        else if (key=="--chunks") c.chunks=n;
+-        else if (key=="--chunk") c.chunk=n;
+@@ -629,6 +550,0 @@
+-    if (std::find(seen.begin(),seen.end(),"--chunks")!=seen.end() ||
+-        std::find(seen.begin(),seen.end(),"--chunk")!=seen.end()) {
+-        require(c.chunks && c.chunk!=unset &&
+-                std::find(seen.begin(),seen.end(),"--x-begin")==seen.end(),
+-                "supply --chunks N --chunk J (0-based) without x options");
+-    }
+@@ -636,5 +551,0 @@
+-    if (!c.save.empty()) {
+-        for (const auto& path : {c.save,c.save+".part"})
+-            require(::access(path.c_str(),F_OK)!=0 && errno==ENOENT,
+-                    "output already exists or is inaccessible: "+path);
+-    }
+@@ -643,3 +554,3 @@
+-} // namespace direct
+-
+-#ifndef DIRECT_TESTING
++} // namespace direct36
++
++#ifndef DIRECT36_TESTING
+@@ -648,4 +559,3 @@
+-        const auto c = direct::parse(argc,argv);
+-        const auto result = direct::process(c);
+-        if (!c.save.empty()) direct::seam::save(c,result);
+-        direct::report(c,result.total);
++        const auto c = direct36::parse(argc,argv);
++        const auto result = direct36::process(c);
++        direct36::report(c,result.total);
+@@ -654,4 +564,3 @@
+-        std::cerr << "direct" << direct::k_sq << " failed: " << e.what() << '\n'
+-                  << "usage: direct" << direct::k_sq << " --inner N --outer N [--nested N ...] [--jobs N] "
+-                     "[--slab N] [--cutoff N] [--x-begin N] [--x-end N] [--progress N] "
+-                     "[--chunks N --chunk J] [--save FILE] [--merge FILE ...]\n";
++        std::cerr << "direct36 failed: " << e.what() << '\n'
++                  << "usage: direct36 --inner N --outer N [--nested N ...] [--jobs N] "
++                     "[--slab N] [--cutoff N] [--x-begin N] [--x-end N] [--progress N]\n";

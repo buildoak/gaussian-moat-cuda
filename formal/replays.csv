@@ -1,0 +1,4 @@
+command,root,modules,declarations,theorems,private_theorems,source_sha256
+python3 -B formal/check.py,TileOp,76,3473,1930,542,ad6ffbc22a2e16fd6db774d8d8cdbf2cf35a63909ca52636bd5655dd5124152e
+python3 -B formal/table/replay.py,Table,21,1616,727,135,e305fd4dafe30e18e2a18b250527632799fed87a1eff0aceef73753b5041fd5b
+python3 -B formal/farm/replay.py,Farm,38,21604,1367,703,b4593bf49d8e52cbb2f1715045ff9c8b0b50e76e1347a3eb1a06a47c6b00ea36

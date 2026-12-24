@@ -1,0 +1,40 @@
+{
+  "run": "corrected",
+  "commit": "3d9342a1d1ff0d8d64934b081045c02e56fe2e1d",
+  "binary": "cuda_tile_capture",
+  "original_manifest_sha256": "465e5625f4e86a42f60052ae78a9aeee54ca000cf3a9660891e233dfd5f0f5f6",
+  "binary_sha256": "c13326b12ec8a18f18391beb887e5fc666efedcfc6659f326e0112f4855149c9",
+  "tests": {
+    "memcheck": {
+      "exit_code": 0,
+      "summary": "ERROR SUMMARY: 0 errors",
+      "log_sha256": "a9d061cee538182f762e132abeea7bac7bddb844338f25751bbbb043f242c425",
+      "capture_sha256": "a1a4ea690943a61777a4e81f8673ba4cdda450e9843272760d819816e652f56d"
+    },
+    "synccheck": {
+      "exit_code": 0,
+      "summary": "ERROR SUMMARY: 0 errors",
+      "log_sha256": "a9d061cee538182f762e132abeea7bac7bddb844338f25751bbbb043f242c425",
+      "capture_sha256": "a1a4ea690943a61777a4e81f8673ba4cdda450e9843272760d819816e652f56d"
+    },
+    "racecheck": {
+      "exit_code": 0,
+      "summary": "RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)",
+      "log_sha256": "91dbb142f8feb8786cd6fde6ac035e816b67db14e4b7b400a01386ec106b75c4",
+      "capture_sha256": "a1a4ea690943a61777a4e81f8673ba4cdda450e9843272760d819816e652f56d"
+    },
+    "initcheck": {
+      "exit_code": 33,
+      "summary": "ERROR SUMMARY: 8055 errors",
+      "log_sha256": "4989f3d0e157a47858773766d168173bf67e72c52bba37ca46ced1596898a030",
+      "capture_sha256": "a1a4ea690943a61777a4e81f8673ba4cdda450e9843272760d819816e652f56d"
+    }
+  },
+  "version": [
+    2024,
+    1,
+    1,
+    0
+  ],
+  "build": 34043715
+}

@@ -1,0 +1,48 @@
+{
+  "medians": [
+    {
+      "side": 32,
+      "found": 131.875,
+      "path": 154.321,
+      "increment": 21.738,
+      "peak_mib": 354,
+      "squares": 1180714,
+      "jumps": 1915105
+    },
+    {
+      "side": 64,
+      "found": 118.12,
+      "path": 147.24,
+      "increment": 29.12,
+      "peak_mib": 180,
+      "squares": 352163,
+      "jumps": 1780119
+    },
+    {
+      "side": 128,
+      "found": 122.331,
+      "path": 169.064,
+      "increment": 47.835,
+      "peak_mib": 122,
+      "squares": 116927,
+      "jumps": 1709754
+    },
+    {
+      "side": 256,
+      "found": 162.218,
+      "path": 250.78,
+      "increment": 87.73,
+      "peak_mib": 103,
+      "squares": 41707,
+      "jumps": 1670620
+    }
+  ],
+  "timed_rounds": [
+    1,
+    2,
+    3
+  ],
+  "stride_field": "side",
+  "square_width": "side + 5",
+  "times": "seconds, raw walk only"
+}

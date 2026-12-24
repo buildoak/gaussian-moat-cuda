@@ -24,6 +24,23 @@ source/origin reachability across bands. The sidecar does not change the
 existing TileOp layout, CUDA kernels, current campaign CLIs, current
 compositors, or current static-annulus verdicts.
 
+## How this relates to the paper
+
+The [K32 count](source32.md) uses one annulus and a checked starting disk.
+The following protocol concerns continuation through several radial bands,
+as discussed in [§7.3](../paper/editions/07-further-work.md). Its handoff
+conditions are additional obligations. The column proof in [§4.6](../paper/editions/04-correctness.md)
+concerns a single fixed annulus.
+
+When the bands together answer one crossing question, preserve the original
+annulus's radial marks. Give a prime those marks when it enters the computation,
+even if a cut splits a collar. A cut alone confers no mark. Retain the
+partition, including unmarked components, and both flags per live component.
+Remember any crossing before retiring a component. A restart position alone
+cannot supply this information. BZ checks concern the two intervals in
+[§E.2](../paper/editions/appendix-e-proof-details.md). They establish neither
+an exact handoff nor equality of radial and lattice-witness sets.
+
 ## Mental Model
 
 Think in three layers:
@@ -192,9 +209,10 @@ and is within the accepted TileOp schedule/support envelope.
 The support envelope must be bound by `K`, the tile grid, the cut radius, the
 band schedule, and the exact TileOp oracle identity. Within that envelope, a
 port support may overshoot the current band's `R` when the same tile/port is
-needed to overlap the next independently tiled band. This preserves stable port
-identity across independently built bands without weakening coordinate-source
-terminal death.
+needed to overlap the next independently tiled band. Matching ordinals across
+bands requires the same clipped strip graph and ordering, or a separate
+proof of the correspondence. A different radial clip can change which primes belong to a port. The support
+bound alone cannot justify such a match.
 
 ## Lemma 3: No-Rewire
 

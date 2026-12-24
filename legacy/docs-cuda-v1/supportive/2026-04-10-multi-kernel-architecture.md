@@ -20,7 +20,7 @@ refs:
 **Date:** 2026-04-10
 **Hardware:** Jetson Orin Nano (SM 8.7, 8 SMs, 8 GB)
 **HEAD commit (pre-multi-kernel):** 9814a1c
-**Predecessor:** Monolithic single-kernel at 2,818 tiles/s (session a913f1dc)
+**Predecessor:** Monolithic single-kernel at 2,818 tiles/s (April 10)
 
 ## Motivation
 
@@ -140,7 +140,7 @@ Constant memory symbols (`c_split_barrett`, `c_inert_barrett`, `c_mr_witnesses`,
 **3,333 tiles/s** (0.300 ms/tile)
 
 - vs monolithic baseline (same session): 2,395 tiles/s -> **+39.2%**
-- vs monolithic best (session a913f1dc): 2,818 tiles/s -> **+18.3%**
+- vs monolithic best (April 10): 2,818 tiles/s -> **+18.3%**
 - vs Mac Mini 12-core CPU: ~1,000 tiles/s -> **~3.3x**
 
 ### Per-Kernel Timing (2000 tiles)
@@ -156,7 +156,7 @@ Constant memory symbols (`c_split_barrett`, `c_inert_barrett`, `c_mr_witnesses`,
 
 ### Phase Distribution Shift
 
-| Phase | Monolithic (a913f1dc) | Multi-Kernel |
+| Phase | Monolithic (April 10) | Multi-Kernel |
 |-------|----------------------|--------------|
 | Sieve | ~16% | 16.4% |
 | MR | ~26% (Sinclair 7-base) | 54.0% (FJ64 2-round) |

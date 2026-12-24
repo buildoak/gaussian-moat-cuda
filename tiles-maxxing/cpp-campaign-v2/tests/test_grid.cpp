@@ -157,6 +157,9 @@ TEST(Grid, RejectsBadRadii) {
   EXPECT_THROW(campaign::Grid::build(100, 200, 0),
                std::invalid_argument);
   EXPECT_THROW(
+      campaign::Grid::build(100, std::uint64_t{1} << 32, campaign::k_sq_value),
+      std::invalid_argument);
+  EXPECT_THROW(
       campaign::Grid::build(100, (std::uint64_t{1} << 32) + 1,
                             campaign::k_sq_value),
       std::invalid_argument);

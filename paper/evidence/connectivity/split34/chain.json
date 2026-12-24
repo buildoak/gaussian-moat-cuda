@@ -1,0 +1,203 @@
+{
+  "path": [
+    {
+      "level": 0,
+      "side": "left",
+      "index": 0,
+      "owned": 3638208922332,
+      "maximum": [
+        3587889,
+        24023000
+      ]
+    },
+    {
+      "level": 1,
+      "side": "right",
+      "index": 642256,
+      "owned": 1251848898,
+      "maximum": [
+        5662325,
+        23356436
+      ],
+      "incoming": 1285112,
+      "row": 90181,
+      "ordinal": 8
+    },
+    {
+      "level": 2,
+      "side": "left",
+      "index": 641359,
+      "owned": 37060590,
+      "maximum": [
+        5372389,
+        23407694
+      ],
+      "incoming": 1304973,
+      "row": 91214,
+      "ordinal": 4
+    },
+    {
+      "level": 3,
+      "side": "right",
+      "index": 655013,
+      "owned": 5887222,
+      "maximum": [
+        5436292,
+        23373625
+      ],
+      "incoming": 1305609,
+      "row": 91247,
+      "ordinal": 14
+    },
+    {
+      "level": 4,
+      "side": "left",
+      "index": 641795,
+      "owned": 101617,
+      "maximum": [
+        5419016,
+        23366145
+      ],
+      "incoming": 1305805,
+      "row": 91258,
+      "ordinal": 8
+    },
+    {
+      "level": 5,
+      "side": "right",
+      "index": 655330,
+      "owned": 25800,
+      "maximum": [
+        5419856,
+        23367135
+      ],
+      "incoming": 1306070,
+      "row": 91272,
+      "ordinal": 12
+    },
+    {
+      "level": 6,
+      "side": "left",
+      "index": 641955,
+      "owned": 889078,
+      "maximum": [
+        5419078,
+        23377183
+      ],
+      "incoming": 1306123,
+      "row": 91275,
+      "ordinal": 7
+    },
+    {
+      "level": 7,
+      "side": "right",
+      "index": 655525,
+      "owned": 66518,
+      "maximum": [
+        5419379,
+        23372066
+      ],
+      "incoming": 1306490,
+      "row": 91294,
+      "ordinal": 16
+    },
+    {
+      "level": 8,
+      "side": "left",
+      "index": 642157,
+      "owned": 5941,
+      "maximum": [
+        5419259,
+        23372334
+      ],
+      "incoming": 1306527,
+      "row": 91296,
+      "ordinal": 12
+    },
+    {
+      "level": 9,
+      "side": "right",
+      "index": 655621,
+      "owned": 7087,
+      "maximum": [
+        5419367,
+        23372450
+      ],
+      "incoming": 1306563,
+      "row": 91298,
+      "ordinal": 6
+    },
+    {
+      "level": 10,
+      "side": "left",
+      "index": 642186,
+      "owned": 6146,
+      "maximum": [
+        5419260,
+        23372627
+      ],
+      "incoming": 1306568,
+      "row": 91298,
+      "ordinal": 11
+    },
+    {
+      "level": 11,
+      "side": "right",
+      "index": 655626,
+      "owned": 83021,
+      "maximum": [
+        5420816,
+        23374285
+      ],
+      "incoming": 1306571,
+      "row": 91298,
+      "ordinal": 14
+    },
+    {
+      "level": 12,
+      "side": "left",
+      "index": 642237,
+      "owned": 37,
+      "maximum": [
+        5419263,
+        23373688
+      ],
+      "incoming": 1306660,
+      "row": 91303,
+      "ordinal": 5
+    },
+    {
+      "level": 13,
+      "side": "right",
+      "index": 655671,
+      "owned": 65,
+      "maximum": [
+        5419289,
+        23373716
+      ],
+      "incoming": 1306662,
+      "row": 91303,
+      "ordinal": 7
+    },
+    {
+      "level": 14,
+      "side": "left",
+      "index": 642238,
+      "owned": 7,
+      "maximum": [
+        5419260,
+        23373703
+      ],
+      "incoming": 1306663,
+      "row": 91303,
+      "ordinal": 8
+    }
+  ],
+  "last_contacts": [
+    [
+      91303,
+      8,
+      655671
+    ]
+  ]
+}

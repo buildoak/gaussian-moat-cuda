@@ -3,7 +3,7 @@
 Run the full M8 acceptance gate on the 4090.
 
 ### Your task
-1. Connect to vast.ai instance (`ssh8.vast.ai:18302`)
+1. Connect to vast.ai instance (`compute.invalid:18302`)
 2. Ensure latest code is deployed and built
 3. Run full-scale acceptance test:
    - Generate CPU snapshot at R=80M K=36

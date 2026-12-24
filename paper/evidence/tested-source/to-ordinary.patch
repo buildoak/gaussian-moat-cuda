@@ -1,0 +1,314 @@
+--- a/tiles-maxxing/cpp-campaign-v2/CMakeLists.txt
++++ b/tiles-maxxing/cpp-campaign-v2/CMakeLists.txt
+@@ -100,10 +99,0 @@
+-option(SOURCE32 "Build the single-shell K32 census diagnostic" OFF)
+-if(SOURCE32)
+-  if(NOT K_SQ STREQUAL "32")
+-    message(FATAL_ERROR "SOURCE32 requires -DK_SQ=32")
+-  endif()
+-  target_sources(campaign PRIVATE src/source32_reduce.cpp)
+-  add_executable(test_source32_reduce tests/test_source32_reduce.cpp)
+-  target_link_libraries(test_source32_reduce PRIVATE campaign)
+-endif()
+-
+--- a/tiles-maxxing/cuda-campaign-v2-sqrt-36/CMakeLists.txt
++++ b/tiles-maxxing/cuda-campaign-v2-sqrt-36/CMakeLists.txt
+@@ -62,7 +61,0 @@
+-
+-# The ordinary 256-byte wire stays unchanged. The diagnostic builds a
+-# second record stream and is dormant until --source32 is requested.
+-if(SOURCE32)
+-  target_sources(campaign_cuda PRIVATE src/source32.cu)
+-  target_compile_definitions(campaign_cuda PUBLIC SOURCE32=1)
+-endif()
+--- a/tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp
++++ b/tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp
+@@ -51,3 +50,0 @@
+-#ifdef SOURCE32
+-#include "source32_run.h"
+-#endif
+@@ -348,3 +344,0 @@
+-#ifdef SOURCE32
+-  std::unique_ptr<source32::Run> census;
+-#endif
+@@ -360,3 +353,0 @@
+-#ifdef SOURCE32
+-  std::shared_ptr<const campaign::Source32Tile> census;
+-#endif
+@@ -384,5 +375 @@
+-  void consider(const SampleCandidate& candidate
+-#ifdef SOURCE32
+-                , const campaign::Source32Tile* census
+-#endif
+-                ) {
++  void consider(const SampleCandidate& candidate) {
+@@ -392,3 +378,0 @@
+-#ifdef SOURCE32
+-      if (census) heap_.back().census = std::make_shared<campaign::Source32Tile>(*census);
+-#endif
+@@ -402,3 +385,0 @@
+-#ifdef SOURCE32
+-    if (census) heap_.back().census = std::make_shared<campaign::Source32Tile>(*census);
+-#endif
+@@ -457,3 +437,0 @@
+-#ifdef SOURCE32
+-      << "  --source32 --source32-out <path>  Count from the checked K32 disk (diagnostic)\n"
+-#endif
+@@ -841,3 +818,0 @@
+-#ifdef SOURCE32
+-  dst.source32_seconds += src.source32_seconds;
+-#endif
+@@ -1035,5 +1010 @@
+-                std::uint64_t r_outer
+-#ifdef SOURCE32
+-                , const campaign::Source32Tile* census
+-#endif
+-                ) {
++                std::uint64_t r_outer) {
+@@ -1062,4 +1032,0 @@
+-#ifdef SOURCE32
+-          {},
+-      }, census);
+-#else
+@@ -1067 +1033,0 @@
+-#endif
+@@ -1191,5 +1157 @@
+-      sampler->consider(coord, op, has_i, has_o, r_inner, r_outer
+-#ifdef SOURCE32
+-                        , stats.census ? &stats.census->record(idx) : nullptr
+-#endif
+-                        );
++      sampler->consider(coord, op, has_i, has_o, r_inner, r_outer);
+@@ -1664,4 +1626,2 @@
+-    // When the grid has fewer than 512 jobs we may have taken the whole
+-    // population even if the fallback stratum exceeded its own quota.
+-    const bool exhausted = global_population_exhausted ||
+-                           (emitted < quota && population <= emitted);
++    const bool exhausted =
++        emitted < quota && (population <= emitted || global_population_exhausted);
+@@ -2028,3 +1987,0 @@
+-#ifdef SOURCE32
+-  auto* census = stats.census ? stats.census->begin_batch(batch.tiles.size()) : nullptr;
+-#endif
+@@ -2033,5 +1990 @@
+-                      &batch_stats
+-#ifdef SOURCE32
+-                      , census
+-#endif
+-                      );
++                      &batch_stats);
+@@ -2055,3 +2007,0 @@
+-#ifdef SOURCE32
+-    if (stats.census) stats.census->ingest(column.i, column_tileops, offset);
+-#endif
+@@ -2246,4 +2195,0 @@
+-#ifdef SOURCE32
+-  bool source32_enabled = false;
+-  std::optional<std::string> source32_path;
+-#endif
+@@ -2325,8 +2270,0 @@
+-#ifdef SOURCE32
+-    } else if (a == "--source32") {
+-      if (source32_enabled) return 2;
+-      source32_enabled = true;
+-    } else if (take_val("--source32-out", val)) {
+-      if (source32_path || val.empty()) return 2;
+-      source32_path = val;
+-#endif
+@@ -2410,8 +2347,0 @@
+-
+-#ifdef SOURCE32
+-  if (source32_enabled != source32_path.has_value() ||
+-      (source32_enabled && (!k_sq || !r_inner || !r_outer || !region_spec))) {
+-    std::cerr << "Error: source32 requires both options and a complete geometry\n";
+-    return 2;
+-  }
+-#endif
+@@ -2515,21 +2444,0 @@
+-
+-#ifdef SOURCE32
+-  if (source32_enabled) {
+-    if (*k_sq != 32 || *r_inner != 101 || *r_outer < 478 || *r_outer > 2823061 ||
+-        *region_spec != "full-octant" || !no_early_exit || snapshot_path ||
+-        telemetry_level != TelemetryLevel::kAudit || !profile_path ||
+-        tile_sample_count != 512 || !exact_integer_bz || allow_uncertified_boundary_band) {
+-      std::cerr << "Error: source32 requires K32, [101, R] with 478 <= R <= 2823061, "
+-                << "full-octant, --no-early-exit, --profile, --exact-integer-bz, "
+-                << "512 audit samples and no snapshot\n";
+-      return 2;
+-    }
+-    try {
+-      source32::check_output(*source32_path, {profile_path, tile_sample_path,
+-                                               sample_manifest_path, span_cert_path});
+-    } catch (const std::exception& e) {
+-      std::cerr << "Error: " << e.what() << "\n";
+-      return 2;
+-    }
+-  }
+-#endif
+@@ -2671,4 +2579,0 @@
+-
+-#ifdef SOURCE32
+-    if (source32_enabled) run_stats.census = std::make_unique<source32::Run>(grid);
+-#endif
+@@ -2842,16 +2746,0 @@
+-#ifdef SOURCE32
+-    if (run_stats.census) {
+-      const auto& d = run_stats.dispatch;
+-      const auto count = static_cast<std::uint64_t>(grid.total_tiles);
+-      if (run_stats.produced_tiles != count || run_stats.ingested_tiles != count ||
+-          d.tiles != count || run_stats.emitted_overflow_tileops ||
+-          d.k1_cand_overflow_count || d.k4_prime_overflow_count ||
+-          d.k4_group_overflow_count || d.k5_port_overflow_count ||
+-          (verdict != campaign::Verdict::kMoat && verdict != campaign::Verdict::kSpanning))
+-        throw std::runtime_error("incomplete or overflowing source32 run");
+-      run_stats.census->write(*source32_path, *r_outer, count,
+-                              verdict == campaign::Verdict::kSpanning,
+-                              d.stage_timings.source32_seconds,
+-                              sampler->selected_samples());
+-    }
+-#endif
+--- a/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/host_driver.h
++++ b/tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/host_driver.h
+@@ -12,3 +11,0 @@
+-#ifdef SOURCE32
+-#include "campaign/source32.h"
+-#endif
+@@ -37,3 +33,0 @@
+-#ifdef SOURCE32
+-    double source32_seconds = 0.0;
+-#endif
+@@ -88,4 +81,0 @@
+-#ifdef SOURCE32
+-                DispatchStats* stats = nullptr,
+-                campaign::Source32Tile* source32 = nullptr);
+-#else
+@@ -93 +82,0 @@
+-#endif
+--- a/tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp
++++ b/tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp
+@@ -21,3 +20,0 @@
+-#ifdef SOURCE32
+-#include "cuda_campaign/source32.cuh"
+-#endif
+@@ -331,2 +328 @@
+-                                  std::size_t remaining_tiles,
+-                                  std::size_t extra_per_slot_tile) {
++                                  std::size_t remaining_tiles) {
+@@ -347,4 +343,2 @@
+-  const std::size_t per_tile = checked_add(
+-      pooled_device_bytes_for_tiles(1, config.ring_slots),
+-      checked_bytes(config.ring_slots, extra_per_slot_tile, "extra outputs"),
+-      "device slab");
++  const std::size_t per_tile =
++      pooled_device_bytes_for_tiles(1, config.ring_slots);
+@@ -437,7 +430,0 @@
+-#ifdef SOURCE32
+-  // Like the TileOp, the census may still be travelling to the host while
+-  // the compute stream reuses the K4 workspace for the next slab.
+-  PinnedBuffer<campaign::Source32Tile> census;
+-  DeviceBuffer<campaign::Source32Tile> d_census;
+-  campaign::Source32Tile* census_output = nullptr;
+-#endif
+@@ -470,3 +456,0 @@
+-#ifdef SOURCE32
+-  std::unique_ptr<TimedEventPair> census;
+-#endif
+@@ -500,6 +483,0 @@
+-#ifdef SOURCE32
+-  if (slot.census_output != nullptr) {
+-    std::memcpy(slot.census_output + pending.global_offset, slot.census.get(),
+-                pending.tiles * sizeof(campaign::Source32Tile));
+-  }
+-#endif
+@@ -537,6 +514,0 @@
+-#ifdef SOURCE32
+-  if (timers.census != nullptr) {
+-    accumulate_elapsed_seconds(*timers.census, stage_timings.source32_seconds,
+-                               "cudaEventElapsedTime(source32)");
+-  }
+-#endif
+@@ -1123,3 +1094,0 @@
+-#ifdef SOURCE32
+-                DispatchStats* stats, campaign::Source32Tile* source32);
+-#else
+@@ -1127 +1095,0 @@
+-#endif
+@@ -1137,4 +1104,0 @@
+-#ifdef SOURCE32
+-                                         DispatchStats* stats,
+-                                         campaign::Source32Tile* source32) {
+-#else
+@@ -1142 +1105,0 @@
+-#endif
+@@ -1175,9 +1137,0 @@
+-    std::size_t extra_per_slot_tile = 0;
+-#ifdef SOURCE32
+-    if (source32 != nullptr) {
+-      extra_per_slot_tile = sizeof(campaign::Source32Tile);
+-      if (collect_stage_timings) {
+-        compute_stage_timers->census = std::make_unique<TimedEventPair>();
+-      }
+-    }
+-#endif
+@@ -1187 +1141 @@
+-        device_slab_tiles_for(config_, max_requested_slab, extra_per_slot_tile);
++        device_slab_tiles_for(config_, max_requested_slab);
+@@ -1196,7 +1149,0 @@
+-#ifdef SOURCE32
+-      if (source32 != nullptr) {
+-        ring.back()->census.allocate(device_slab_capacity);
+-        ring.back()->d_census.allocate(device_slab_capacity);
+-        ring.back()->census_output = source32;
+-      }
+-#endif
+@@ -1209,6 +1156,2 @@
+-    const auto extra_per_slot = checked_bytes(
+-        device_slab_capacity, extra_per_slot_tile, "pinned extra outputs");
+-    local_stats.pinned_host_bytes = checked_add(
+-        pinned_bytes_for_tiles(config_.host_chunk_tiles, config_.ring_slots),
+-        checked_bytes(config_.ring_slots, extra_per_slot, "pinned ring"),
+-        "pinned host");
++    local_stats.pinned_host_bytes =
++        pinned_bytes_for_tiles(config_.host_chunk_tiles, config_.ring_slots);
+@@ -1263,4 +1205,0 @@
+-        const auto phase2_bytes = checked_add(
+-            phase2_bytes_for_tiles(slab_tiles),
+-            checked_bytes(slab_tiles, extra_per_slot_tile, "phase2 outputs"),
+-            "phase2");
+@@ -1268 +1207,2 @@
+-            std::max(local_stats.phase2_peak_bytes, phase2_bytes);
++            std::max(local_stats.phase2_peak_bytes,
++                     phase2_bytes_for_tiles(slab_tiles));
+@@ -1385,14 +1324,0 @@
+-#ifdef SOURCE32
+-        if (source32 != nullptr) {
+-          auto* timer = collect_stage_timings
+-                            ? compute_stage_timers->census.get()
+-                            : nullptr;
+-          if (timer) record_timing_start(*timer, streams.compute.get(),
+-                                         "cudaEventRecord(source32 start)");
+-          launch_source32(k1k4.uf, slot.d_census.get(), num_tiles,
+-                          streams.compute.get());
+-          check_last_launch("dispatch launch_source32");
+-          if (timer) record_timing_stop(*timer, streams.compute.get(),
+-                                        "cudaEventRecord(source32 stop)");
+-        }
+-#endif
+@@ -1605,8 +1530,0 @@
+-#ifdef SOURCE32
+-        if (source32 != nullptr) {
+-          check_cuda(cudaMemcpyAsync(slot.census.get(), slot.d_census.get(),
+-                                     slab_tiles * sizeof(campaign::Source32Tile),
+-                                     cudaMemcpyDeviceToHost, streams.d2h.get()),
+-                     "cudaMemcpyAsync(dispatch source32 D2H)");
+-        }
+-#endif
+@@ -1679,5 +1596,0 @@
+-#ifdef SOURCE32
+-                                   DispatchStats* stats,
+-                                   campaign::Source32Tile* source32) {
+-  impl_->dispatch(tiles, count, output_tileops, stats, source32);
+-#else
+@@ -1686 +1598,0 @@
+-#endif

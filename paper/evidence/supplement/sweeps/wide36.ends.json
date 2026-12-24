@@ -1,0 +1,18 @@
+{
+  "schema": "direct36-two-directions-v1",
+  "record_sha256": "e89c82179362fcc936e0f0c338afa4d5848bb352652d03c98788239643402f51",
+  "archive_sha256": "5b7ade792405c109f7bfe36f144fa8158e3ef2147964f8fc80ae6b10dafb30c3",
+  "k_sq": 36,
+  "inner": 66269534,
+  "outer": 66869534,
+  "farthest": [
+    33129139,
+    58086090
+  ],
+  "max_inner_connected_norm_sq": 4471533702369421,
+  "nearest": [
+    39436262,
+    53289077
+  ],
+  "min_outer_connected_norm_sq": 4394944488044573
+}

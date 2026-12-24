@@ -40,7 +40,7 @@ Remote instance:
 
 ```text
 vast_instance=36747212
-ssh=ssh -p 27212 root@ssh8.vast.ai
+ssh=ssh -p 27212 user@compute.invalid
 repo=/workspace/gaussian-moat-cuda
 branch=repair/k40-w262144-telemetry-audit
 commit=7ddbc3f25d7fe268399cf0a9f7ee7f55c378c950
@@ -128,7 +128,7 @@ Launched at `2026-05-15T08:50:28Z` on Vast instance `36747212`.
 Status check command:
 
 ```bash
-ssh -p 27212 root@ssh8.vast.ai \
+ssh -p 27212 user@compute.invalid \
   'RUN=/workspace/runs/k40-radical-wide-scout-20260515;
    tmux ls;
    nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits;
@@ -225,7 +225,7 @@ The scout finished at `2026-05-15T16:57:29Z`.
 Remote artifacts were preserved locally under:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-radical-wide-scout-20260515/
+/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-radical-wide-scout-20260515/
 ```
 
 Summary:

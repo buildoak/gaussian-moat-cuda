@@ -16,6 +16,7 @@ int main() {
   assert(gaussian_prime_point(Point{0, 3}));
   assert(gaussian_prime_point(Point{0, 7}));
   assert(!gaussian_prime_point(Point{0, 5}));
+  assert(gaussian_prime_point(Point{1, 1}));
   assert(gaussian_prime_point(Point{1, 2}));
   assert(gaussian_prime_point(Point{2, 3}));
   assert(!gaussian_prime_point(Point{3, 3}));
@@ -29,6 +30,30 @@ int main() {
   assert(!geo_outer(244035, row));
   assert(geo_outer(250000, row));
   assert(!geo_outer(250001, row));
+
+  // Naively squaring (n - r² - K) fails when its sign is negative.
+  assert(geo_inner(2, {36, 1, 3}));
+  assert(geo_outer(2, {36, 1, 3}));
+  assert(!geo_outer(10613, {36, 101, 4000000000ULL}));
+  assert(!geo_inner(16000000000000000000ULL, {36, 101, 4000000000ULL}));
+  assert(!within_k({1, 1}, {1, 1}, 1));
+  assert(within_k({1, 1}, {1, 2}, 1));
+  assert(!within_k({INT64_MIN, INT64_MIN}, {INT64_MAX, INT64_MAX}, UINT32_MAX));
+  assert(!radial_gap_within(0, UINT64_MAX, UINT32_MAX));
+
+  // For square K the two intervals have integer endpoints. Include
+  // r < sqrt(K), R < sqrt(K) and points just outside each collar.
+  for (std::uint32_t s = 1; s <= 12; ++s) {
+    for (std::uint64_t r = 1; r <= 32; ++r) {
+      const auto R = r + 3;
+      const RowConfig test{s * s, r, R};
+      const auto low = R > s ? R - s : 0;
+      for (std::uint64_t n = 0; n <= (R + s) * (R + s) + 1; ++n) {
+        assert(geo_inner(n, test) == (r * r <= n && n <= (r + s) * (r + s)));
+        assert(geo_outer(n, test) == (low * low <= n && n <= R * R));
+      }
+    }
+  }
 
   TileCoord tile{0, 1, 0, 256};
   Prime axis{0, 263, 263 * 263};

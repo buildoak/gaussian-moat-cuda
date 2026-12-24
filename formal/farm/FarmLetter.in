@@ -1,0 +1,85 @@
+import @M@Sites
+import @M@Roots
+import @M@Ports
+import @M@Decode
+
+/-!
+# Reading the recorded report for @TILE@ (§A.5)
+These results have no assumptions about how a GPU computes.
+-/
+
+namespace TileOp.@M@
+open Radial Local.Packet
+set_option Elab.async false
+set_option maxHeartbeats 500000
+
+/-- Read straight from the 256 recorded numbers. The modulo operation
+    and the default below are vacuous by `received_exact` and `packet`. -/
+def received : Wire := fun k =>
+  ⟨((wire[k.val]?).getD 0) % 256, Nat.mod_lt _ (by decide)⟩
+
+theorem received_exact : received = encode fields := by
+  funext k
+  apply Fin.ext
+  have hk := k.isLt
+  change (wire[k.val]?).getD 0 % 256 = (encode fields k).val
+  rw [← packet, List.getElem?_map, List.getElem?_range hk]
+  simp only [Option.map_some, Option.getD_some, Local.Packet.read, dif_pos hk]
+  exact Nat.mod_eq_of_lt (encode fields k).isLt
+
+/-- Start from the recorded report. Every entry has meaning, and no
+    possible site, exit or halo connection is left out of the check. -/
+theorem letter :
+    (List.range 256).map (read received) = wire ∧
+    accepted received ∧ ¬ empty received ∧
+    Sites ∧ Ordered ∧ Roots ∧ Minimal ∧ Members ∧ Contacts ∧ First ∧ Sequence ∧
+    (∀ p, inside p → ¬ shell.inner p ∧ ¬ shell.outer p) ∧
+    (∀ k, k < 128 → bit received 196 k = false ∧ bit received 212 k = false) ∧
+    (∀ n, occurs Annulus.face received n ↔ 1 ≤ n ∧ n ≤ @KEPT@) ∧
+    (∀ i, i < @N@ → (label i ≠ 0 ↔ visible (point i))) ∧
+    (∀ i j, i < @N@ → j < @N@ → label i ≠ 0 → label j ≠ 0 →
+       (label i < label j ↔ root i < root j)) ∧
+    (∀ f i k n, i < @N@ → port f i = k+1 →
+       (slot Annulus.face received f k n ↔ label i = n)) ∧
+    (∀ f g i j k l, i < @N@ → j < @N@ → port f i = k+1 → port g j = l+1 →
+      ((∃ n, slot Annulus.face received f k n ∧ slot Annulus.face received g l n) ↔
+       Reach (Edge inside 36) (point i) (point j))) := by
+  rw [received_exact]
+  have r := roots sites ordered
+  have m := members sites
+  have c := contacts sites
+  exact ⟨packet,good.1,good.2,sites,ordered,r,minimal,m,c,first,sequence,
+    fun _ h => clear h,masks,fun _ => alphabet first,
+    fun _ hi => retained sites r m first hi,
+    fun _ _ hi hj => increasing hi hj,
+    fun _ _ _ _ hi p => readAt r m c first hi p,
+    fun _ _ _ _ _ _ hi hj a b => decode r m c first hi hj a b⟩
+
+def names (f : Grid.Face) (k : Nat) (p : Point) : Prop :=
+  ∃ i, i < @N@ ∧ point i = p ∧ port f i = k
+
+/-- Start with an actual prime on the strip. Can it get to this
+    representative without using the rest of the halo? -/
+theorem names_iff (f : Grid.Face) (k : Nat) (p : Point) (lo : 1 ≤ k) (hi : k ≤ count f) :
+    names f k p ↔
+      strip f p ∧ Reach (Edge (strip f) 36) p (point (rep f k)) := by
+  obtain ⟨hj,pj,_⟩ := first f k lo hi
+  have m := members sites
+  have c (i : Nat) (h : i < @N@) (nz : port f i ≠ 0) :=
+    contacts sites f i (rep f k) h hj nz (by omega)
+  constructor
+  · rintro ⟨i,h,rfl,e⟩
+    exact ⟨(m f i h).1.mpr (by omega), (c i h (by omega)).mpr (e.trans pj.symm)⟩
+  · rintro ⟨hp,path⟩
+    have v : inside p := ⟨hp.1,shell.valid.strip_inside _ _ _ hp.2⟩
+    obtain ⟨i,h,rfl⟩ := (sites p).mp v
+    exact ⟨i,h,rfl, ((c i h ((m f i h).1.mp hp)).mp path).trans pj⟩
+
+theorem from_bytes {f g : Grid.Face} {i j k l : Nat}
+    (hi : i < @N@) (hj : j < @N@) (si : port f i = k+1) (sj : port g j = l+1) :
+    (∃ n, slot Annulus.face received f k n ∧ slot Annulus.face received g l n) ↔
+      Reach (Edge inside 36) (point i) (point j) := by
+  rw [received_exact]
+  exact decode (roots sites ordered) (members sites) (contacts sites) first hi hj si sj
+
+end TileOp.@M@

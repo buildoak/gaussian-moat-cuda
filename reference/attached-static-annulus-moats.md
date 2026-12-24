@@ -23,7 +23,7 @@ MOAT-hardening evidence.
 Evidence root:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-05-k36-lower-verification
+/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-05-k36-lower-verification
 ```
 
 | Role | K | R_inner | R_outer | Width | Verdict | Active/produced/ingested | Overflow |
@@ -50,7 +50,7 @@ tests annular shell connectivity.
 Evidence root:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k34-k36-centered-sweep-20260504T023422Z
+/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k34-k36-centered-sweep-20260504T023422Z
 ```
 
 The centered K34 diagnostic confirmations found these first local moat rows:

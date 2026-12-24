@@ -10,18 +10,10 @@ using namespace moat_verify;
 namespace {
 
 struct Args {
-  RowConfig row;
+  RowConfig row{0, 0, 0};
   std::string expect;
   std::uint64_t max_primes = 2000000;
 };
-
-bool parse_u64(const std::string& s, std::uint64_t& out) {
-  char* end = nullptr;
-  const unsigned long long value = std::strtoull(s.c_str(), &end, 10);
-  if (end == nullptr || *end != '\0') return false;
-  out = static_cast<std::uint64_t>(value);
-  return true;
-}
 
 Args parse_args(int argc, char** argv) {
   Args args;
@@ -38,12 +30,12 @@ Args parse_args(int argc, char** argv) {
       } else {
         return false;
       }
-      if (!parse_u64(v, dst)) throw std::runtime_error("invalid integer for " + f);
+      if (!moat_verify::parse_decimal_u64(v, dst)) throw std::runtime_error("invalid integer for " + f);
       return true;
     };
     std::uint64_t value = 0;
     if (take("--k-sq", value)) {
-      args.row.k_sq = static_cast<std::uint32_t>(value);
+      args.row.k_sq = moat_verify::checked_k(value);
     } else if (take("--r-inner", value)) {
       args.row.r_inner = value;
     } else if (take("--r-outer", value)) {
@@ -66,6 +58,9 @@ Args parse_args(int argc, char** argv) {
       args.row.r_outer <= args.row.r_inner) {
     throw std::runtime_error("--k-sq, --r-inner, and --r-outer are required");
   }
+  if (!args.expect.empty() && args.expect != "MOAT" && args.expect != "SPANNING") {
+    throw std::invalid_argument("expected MOAT or SPANNING");
+  }
   return args;
 }
 
@@ -74,32 +69,41 @@ Args parse_args(int argc, char** argv) {
 int main(int argc, char** argv) {
   try {
     const Args args = parse_args(argc, argv);
-    std::vector<Prime> primes = enumerate_annulus_primes(args.row);
-    if (primes.size() > args.max_primes) {
-      std::cerr << "ERROR: prime count " << primes.size()
-                << " exceeds --max-primes=" << args.max_primes << "\n";
-      return 2;
-    }
-
+    const auto primes = enumerate_annulus_primes(args.row, args.max_primes);
     Dsu dsu(primes.size());
-    std::unordered_map<std::uint64_t, std::size_t> index;
-    index.reserve(primes.size() * 2 + 1);
-    for (std::size_t i = 0; i < primes.size(); ++i) {
-      index.emplace(point_key(Point{primes[i].a, primes[i].b}), i);
-    }
-
-    const std::vector<Point> offsets = offset_palette(args.row.k_sq);
     std::uint64_t edge_count = 0;
-    for (std::size_t i = 0; i < primes.size(); ++i) {
-      const Point p{primes[i].a, primes[i].b};
-      for (const Point off : offsets) {
-        const Point q{p.a + off.a, p.b + off.b};
-        if (q.a < 0 || q.b < q.a) continue;
-        const auto it = index.find(point_key(q));
-        if (it == index.end()) continue;
-        if (it->second <= i) continue;
-        dsu.unite(i, it->second);
-        ++edge_count;
+    if (args.row.k_sq > primes.size() / 4) {
+      // A large jump on a small graph needs no O(K) list of lattice offsets.
+      // The enumerator visits the primes in nondecreasing first coordinate.
+      const auto extent = collar(args.row.k_sq);
+      for (std::size_t i = 0; i < primes.size(); ++i) {
+        const Point p{primes[i].a, primes[i].b};
+        for (std::size_t j = i + 1; j < primes.size(); ++j) {
+          if (primes[j].a - p.a > extent) break;
+          if (within_k(p, {primes[j].a, primes[j].b}, args.row.k_sq)) {
+            dsu.unite(i, j);
+            ++edge_count;
+          }
+        }
+      }
+    } else {
+      std::unordered_map<std::uint64_t, std::size_t> index;
+      index.reserve(primes.size() * 2 + 1);
+      for (std::size_t i = 0; i < primes.size(); ++i) {
+        index.emplace(point_key(Point{primes[i].a, primes[i].b}), i);
+      }
+      const auto offsets = offset_palette(args.row.k_sq);
+      for (std::size_t i = 0; i < primes.size(); ++i) {
+        const Point p{primes[i].a, primes[i].b};
+        for (const Point off : offsets) {
+          const Point q{p.a + off.a, p.b + off.b};
+          if (q.a < 0 || q.b < q.a ||
+              static_cast<std::uint64_t>(q.b) > args.row.r_outer) continue;
+          const auto it = index.find(point_key(q));
+          if (it == index.end() || it->second <= i) continue;
+          dsu.unite(i, it->second);
+          ++edge_count;
+        }
       }
     }
 

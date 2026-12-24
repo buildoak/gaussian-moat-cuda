@@ -70,6 +70,20 @@ TEST(CampaignConstants, RejectsInvalidRadii) {
                std::invalid_argument);
 }
 
+TEST(CampaignConstants, RejectsUnrepresentableRadiusSquares) {
+  // floor(sqrt(INT64_MAX)). The CPU collar predicates take signed norms.
+  constexpr std::uint64_t last = 3'037'000'499;
+  const auto c = campaign::CampaignConstants::from_radii(
+      last - 8192, last, campaign::k_sq_value, true);
+  EXPECT_EQ(c.R_outer_sq, 9'223'372'030'926'249'001ULL);
+  EXPECT_THROW(campaign::CampaignConstants::from_radii(
+                   last - 8192, last + 1, campaign::k_sq_value),
+               std::invalid_argument);
+  EXPECT_THROW(campaign::CampaignConstants::from_radii(
+                   1000, std::uint64_t{1} << 32, campaign::k_sq_value),
+               std::invalid_argument);
+}
+
 TEST(CampaignConstants, AnnulusThicknessGate) {
   // Tiny radii: thickness = 32, bound ≈ 256*2 + 2*6 = 524 at K=36.
   auto tiny = campaign::CampaignConstants::from_radii(

@@ -1,0 +1,72 @@
+{
+  "schema": "two-ends-v1",
+  "index": 10,
+  "ignored": [
+    [
+      98423873,
+      849525442
+    ],
+    [
+      98423887,
+      849525440
+    ]
+  ],
+  "original_sha256": "0a1b2aaa361c800ec87d4d78b96991fd2ecbe44fba0ca5c18f6fa6affa19c5b9",
+  "cut_sha256": "ee3e5e04bbed3ed1c72e4e8a4eff4e119cc8163558c553cb884ce8eb99f4a746",
+  "record": {
+    "schema": "direct40-superset-v1",
+    "k_sq": 40,
+    "inner": 855000001,
+    "outer": 855262145,
+    "cutoff": 4096,
+    "effective_cutoff": 4096,
+    "fermat_base": 2,
+    "x_begin": 94494009,
+    "x_end": 103943410,
+    "full_x_end": 604761663,
+    "scope": "SLICE",
+    "lattice_sites": 2493961281329,
+    "odd_offaxis_sites": 1246980640976,
+    "fermat_tests": 213615579882,
+    "axis_primes": 0,
+    "diagonal_primes": 0,
+    "vertices": 77197675878,
+    "edges": 157053139347,
+    "components": 2334023455,
+    "inner_sites": 1862915,
+    "outer_sites": 1860466,
+    "sum_x": 7659532366471074655,
+    "sum_y": 65567920173914300389,
+    "mixed_moment_mod2_64": 2235608482679810676,
+    "max_inner_connected_norm_sq": 731380732522367293,
+    "farthest": [
+      98423893,
+      849525438
+    ],
+    "first_outer_without_candidate_crossing": null,
+    "result": "SLICE_ONLY",
+    "nested": []
+  },
+  "execution": {
+    "source_sha256": "8213af50558aea69e3121e362b9f4504b80c38321d4f288a27f6edcefc0c530e",
+    "record_sha256": "3801f0ec44a0bd2873c807df9e6e23646862c09964bae69422c043514a6d7d5e",
+    "log_sha256": "3735c199c7035aa7310c1f671b384b95c046708af77b0beb2e63631b1b868916",
+    "host": {
+      "machine": "host-b",
+      "jobs": 81,
+      "slab": 64,
+      "cpu": "AMD EPYC 7B12",
+      "compiler": "g++ 11.4.0",
+      "binary_sha256": "e6a2d2b87c05a4a1e1ae9f29800fb48a275c1b7266ccaad7f5474f27cce84275",
+      "started_utc": "2026-12-17T18:27:03Z",
+      "finished_utc": "2026-12-17T18:44:41Z"
+    },
+    "resources": {
+      "slabs": 147647,
+      "elapsed_s": 1057.59,
+      "cpu_s": 36964.158,
+      "peak_mib": 1166.969
+    }
+  },
+  "progress": "slabs=8192 next_x=95018297 sites=138290586628 vertices=4280710317 max_norm2=731148617426359709 elapsed_s=60.025 million_sites_s=2303.896 cpu_s=2017.743 peak_MiB=1150.676\nslabs=16384 next_x=95542585 sites=276590712558 vertices=8561618210 max_norm2=731148617426359709 elapsed_s=120.463 million_sites_s=2296.057 cpu_s=4015.032 peak_MiB=1153.059\nslabs=24576 next_x=96066873 sites=414900432359 vertices=12842865830 max_norm2=731196964085410001 elapsed_s=179.630 million_sites_s=2309.755 cpu_s=6045.646 peak_MiB=1153.836\nslabs=32768 next_x=96591161 sites=553219800770 vertices=17124379052 max_norm2=731196964085410001 elapsed_s=236.484 million_sites_s=2339.351 cpu_s=8108.535 peak_MiB=1154.570\nslabs=40960 next_x=97115449 sites=691548872379 vertices=21406205461 max_norm2=731196964085410001 elapsed_s=293.137 million_sites_s=2359.136 cpu_s=10249.288 peak_MiB=1156.418\nslabs=49152 next_x=97639737 sites=829887701936 vertices=25688327818 max_norm2=731196964085410001 elapsed_s=352.360 million_sites_s=2355.227 cpu_s=12277.314 peak_MiB=1157.453\nslabs=57344 next_x=98164025 sites=968236344256 vertices=29970707024 max_norm2=731196964085410001 elapsed_s=408.527 million_sites_s=2370.070 cpu_s=14350.628 peak_MiB=1157.453\nslabs=65536 next_x=98688313 sites=1106594854061 vertices=34253403273 max_norm2=731380732522367293 elapsed_s=470.433 million_sites_s=2352.289 cpu_s=16365.104 peak_MiB=1159.012\nslabs=73728 next_x=99212601 sites=1244963286254 vertices=38536434215 max_norm2=731380732522367293 elapsed_s=531.035 million_sites_s=2344.410 cpu_s=18400.778 peak_MiB=1159.707\nslabs=81920 next_x=99736889 sites=1383341695655 vertices=42819717250 max_norm2=731380732522367293 elapsed_s=584.760 million_sites_s=2365.659 cpu_s=20593.275 peak_MiB=1162.828\nslabs=90112 next_x=100261177 sites=1521730137015 vertices=47103384784 max_norm2=731380732522367293 elapsed_s=640.834 million_sites_s=2374.608 cpu_s=22699.250 peak_MiB=1164.816\nslabs=98304 next_x=100785465 sites=1660128665577 vertices=51387321144 max_norm2=731380732522367293 elapsed_s=699.668 million_sites_s=2372.739 cpu_s=24748.291 peak_MiB=1164.816\nslabs=106496 next_x=101309753 sites=1798537336149 vertices=55671643615 max_norm2=731380732522367293 elapsed_s=756.766 million_sites_s=2376.611 cpu_s=26819.569 peak_MiB=1164.816\nslabs=114688 next_x=101834041 sites=1936956203799 vertices=59956271018 max_norm2=731380732522367293 elapsed_s=814.795 million_sites_s=2377.232 cpu_s=28863.377 peak_MiB=1164.816\nslabs=122880 next_x=102358329 sites=2075385323414 vertices=64241091471 max_norm2=731380732522367293 elapsed_s=874.009 million_sites_s=2374.558 cpu_s=30869.094 peak_MiB=1164.816\nslabs=131072 next_x=102882617 sites=2213824750348 vertices=68526343895 max_norm2=731380732522367293 elapsed_s=933.737 million_sites_s=2370.930 cpu_s=32896.572 peak_MiB=1166.969\nslabs=139264 next_x=103406905 sites=2352274539493 vertices=72811933164 max_norm2=731380732522367293 elapsed_s=995.061 million_sites_s=2363.951 cpu_s=34899.841 peak_MiB=1166.969\nslabs=147456 next_x=103931193 sites=2490734746117 vertices=77097808900 max_norm2=731380732522367293 elapsed_s=1056.169 million_sites_s=2358.273 cpu_s=36931.714 peak_MiB=1166.969\nslabs=147647 next_x=103943410 sites=2493961281329 vertices=77197675878 max_norm2=731380732522367293 elapsed_s=1057.590 million_sites_s=2358.156 cpu_s=36964.158 peak_MiB=1166.969\n"
+}

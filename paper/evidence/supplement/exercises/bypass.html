@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Give me four bytes · Gaussian moat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142f42;background:white;font:16px/1.42 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:990px;margin:auto;padding:clamp(10px,2vw,24px)}
+h1{font:600 clamp(24px,4.5vw,34px)/1.14 Georgia,serif;margin:.1em 0 .37em}
+p{margin:.5em 0}
+.controls,.digits,.small{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.controls{margin:1.1em 0 .7em;justify-content:space-between}
+input,button,select{font:inherit;background:white;border:1px solid #879da3;border-radius:7px;color:inherit;padding:.45em .64em;min-height:42px}
+button,select{cursor:pointer}
+button:not(:disabled):hover,select:hover{background:#e7f4f1}
+input{width:10.55em;text-align:center;font-weight:600}
+label{font-weight:600}
+.small button{min-width:42px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #146dae;outline-offset:2px}
+#go{background:#006858;color:white;border-color:#006858}
+#go:hover{background:#005043}
+#error{color:#9b3010;font-weight:600}
+.plots{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;align-items:center;border-block:1px solid #cedbde;padding:12px 0}
+svg{display:block;width:100%;height:auto;max-height:370px;margin:auto}
+figure{margin:0;min-width:0}
+figcaption{font-size:.925rem}
+#current{font-weight:650}
+#focus{max-height:214px;margin:10px auto}
+#detail{border-left:1px solid #d4dfe1;padding-left:16px}
+#choose{grid-template-columns:auto 1fr;display:grid;gap:9px;align-items:center}
+#choose select{min-width:0}
+#place{color:#a1360f}
+.digits{margin:.6em 0;gap:4px}
+.digits button{flex:1;min-width:33px;padding:.2em .28em}
+.digits button[aria-pressed=true]{background:#a1360f;color:white;border-color:#a1360f;font-weight:650}
+#explain{min-height:2.85em}
+summary{cursor:pointer;font-weight:600}
+details{margin-top:1em}
+pre{overflow:auto;max-height:210px;background:#f1f6f6;padding:12px;line-height:1.45;font-size:14px;tab-size:4}
+@media(max-width:710px){
+.plots{display:block}
+#detail{border:none;border-top:1px solid #d4dfe1;margin-top:14px;padding:13px 0 2px}
+#focus{max-height:177px}
+#all{max-height:270px}
+#choose{display:flex;gap:15px}
+.controls{gap:12px}
+}
+@media(max-width:370px){.small{gap:4px}input{width:9.1em;padding:.4em .1em}button{padding:.36em .45em}}
+</style>
+</head>
+<body>
+<main>
+<h1>Give me four bytes.</h1>
+<p>You are at S. Your impala can jump six. The dot you wanted to use is composite. Give me a number from 1 to 4,245,696,000 and I’ll take you round in 123 jumps.</p>
+<div class="controls">
+<div class="small"><button id="prev" aria-label="Previous walk">−</button><input id="rank" aria-label="Walk number" inputmode="numeric" autocomplete="off" maxlength="19" value="4,245,696,000" aria-describedby="error"><button id="next" aria-label="Next walk">+</button><button id="go">Go</button></div>
+<div class="small"><label for="end">Finish at</label> <select id="end"><option>A</option><option>B</option></select> <button id="random">Surprise me</button></div>
+</div>
+<p role="alert" id="error"></p>
+<div class="plots">
+<figure>
+<figcaption id="current" aria-live="polite"></figcaption>
+<svg role="img" aria-label="All the shortest walks in grey. The chosen one from S through M to the finish in colour." viewBox="0 0 492 354" id="all"></svg>
+<figcaption>At M everybody meets. You have 109,200 ways to get there. Choose any one of them and you still have 38,880 ways to get to your finish.</figcaption>
+</figure>
+<figure id="detail">
+<div id="choose"><label for="slot" id="place">In orange</label><select id="slot" aria-label="Stretch to change"></select></div>
+<svg role="img" aria-label="The chosen stretch enlarged. The numbers count the jumps already made." id="focus" viewBox="0 0 302 224"></svg>
+<div class="small"><button id="back" aria-label="Previous alternative">←</button><strong id="count"></strong><button id="forward" aria-label="Next alternative">→</button></div>
+<figcaption><p id="zoom"></p>Try the arrows. The dots at both ends stay put. So does the whole of the rest of the walk.</figcaption>
+</figure>
+</div>
+<p><b>Sixteen choices.</b> Here’s how many ways you can do each stretch. Multiply the numbers.</p>
+<div class="digits" aria-label="Choose a stretch"></div>
+<p id="explain" aria-live="polite"></p>
+<details><summary>Where are these primes?</summary>
+<p>Start at (10,618,164, 18,503,179). The false landing was one to the right and three up. You can’t land there. Your host will insist on going four to the right and four down first.</p>
+<pre id="points" tabindex="0"></pre>
+<p>These are ordinary whole number coordinates. Square them both and add. You should get a prime every time. And if you subtract one pair of coordinates from the next and do the same thing with the differences, you should never get more than 36.</p>
+</details>
+</main>
+<script>
+'use strict';
+// Dots in a layer are in order of x, then y. We count the continuations
+// before picking a jump. No list of four billion walks is needed.
+function book(data, goal) {
+  const {xy, links, layer, choices, limit} = data;
+  if (goal !== 0 && goal !== 1) throw RangeError('Choose A or B');
+  const target = xy.length - 2 + goal;
+  const ways = xy.map(() => 0);
+  ways[target] = 1;
+  for (let i=target-1; i>=0; --i) {
+    for (const j of links[i]) ways[i] += ways[j];
+  }
+  const total = ways[0];
+
+  function route(number) {
+    if (!Number.isInteger(number) || number < 1 || number > total) throw RangeError('No such walk');
+    let left = number - 1, i = 0;
+    const walk = [i];
+    while (i !== target) {
+      let next;
+      for (const j of links[i]) {
+        if (left < ways[j]) { next = j; break; }
+        left -= ways[j];
+      }
+      if (next === undefined || layer[next] !== walk.length) throw Error('Lost the trail');
+      walk.push(next);
+      i = next;
+    }
+    return walk;
+  }
+
+  function number(walk) {
+    if (walk.length !== limit+1 || walk[0] !== 0 || walk.at(-1) !== target) throw Error('Wrong endpoints or length');
+    let rank = 1;
+    for (let k=1; k<walk.length; ++k) {
+      const to = walk[k], next = links[walk[k-1]];
+      if (!next.includes(to)) throw Error('No such jump');
+      for (const j of next) {
+        if (j === to) break;
+        rank += ways[j];
+      }
+    }
+    return rank;
+  }
+
+  // Change a single digit. The step is the number of completions from
+  // the next compulsory dot. The earlier and later jumps stay put.
+  function stretch(n, slot) {
+    const walk = route(n);
+    const [a,b,count] = choices[slot], step = ways[walk[b]];
+    const option = Math.floor((n-1)/step) % count;
+    const select = i => {
+      if (!Number.isInteger(i) || i<0 || i>=count) throw RangeError('No such option');
+      return n + (i-option)*step;
+    };
+    return {a,b,count,option,select,step,walk};
+  }
+  return {total,route,number,stretch};
+}
+
+function readNumber(text) {
+  const s = text.trim();
+  if (!/^(?:[1-9]\d{0,9}|[1-9]\d{0,2}(?:,\d{3}){1,3})$/.test(s)) return null;
+  const n = Number(s.replaceAll(',',''));
+  return Number.isSafeInteger(n) ? n : null;
+}
+
+function picture(data, part, detail) {
+  const {xy, links, layer, split, limit} = data;
+  const {walk,a,b} = part;
+  const from = detail ? a : 0, to = detail ? b : limit;
+  const ids = xy.map((_,i)=>i).filter(i=>from<=layer[i] && layer[i]<=to);
+  const [W,H,pad] = detail ? [302,224,33] : [492,354,29];
+  const axis = k => {
+    const values = ids.map(i=>xy[i][k]);
+    return [Math.min(...values),Math.max(...values)];
+  };
+  const [x0,x1] = axis(0), [y0,y1] = axis(1);
+  const scale = Math.min((W-2*pad)/(x1-x0 || 1),(H-2*pad)/(y1-y0 || 1));
+  const rnd = x => +x.toFixed(2);
+  const pt = i => [rnd(W/2+(xy[i][0]-(x0+x1)/2)*scale),
+                   rnd(H/2-(xy[i][1]-(y0+y1)/2)*scale)];
+  const green='#007465', blue='#245ba1', orange='#c54412', ink='#142f42';
+  const line = (i,j,c,w) => '<path d="M'+pt(i)+'L'+pt(j)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  const circle = (i,r,c) => {
+    const [x,y]=pt(i);
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+  };
+  const label = (i,s,u,v) => {
+    const [x,y] = pt(i);
+    return '<text x="'+rnd(x+u)+'" y="'+rnd(y+v)+'" text-anchor="middle" font-size="16" font-weight="650" fill="'+ink+'" stroke="white" stroke-width="4" paint-order="stroke">'+s+'</text>';
+  };
+  let body='';
+  for (const i of ids) {
+    if (layer[i]<to) for (const j of links[i]) body+=line(i,j,'#bfcdcf',detail?2:1.6);
+  }
+  for (const i of ids) body+=circle(i,detail?4.1:2.5,'#9aafb4');
+  for (let k=from; k<to; ++k) {
+    const hit = a<=k && k<b;
+    body += line(walk[k],walk[k+1],hit?orange:k<split?green:blue,detail?3.3:hit?4.7:2.1);
+  }
+  for (let k=from; k<=to; ++k) {
+    const hit = a<=k && k<=b;
+    body+=circle(walk[k],detail?5.1:hit?3.4:2.5,hit?orange:k<split?green:blue);
+  }
+  if (detail) {
+    for (const k of [a,b]) {
+      const i = walk[k], [x,y] = pt(i);
+      const dx = x<W/2?-15:15;
+      body+=circle(i,6,ink)+label(i,k,dx,y<H/2?-12:20);
+    }
+  } else {
+    body += circle(0,4.5,green)+label(0,'S',-10,19);
+    body += circle(walk[split],5.6,ink)+label(walk[split],'M',18,6);
+    body += circle(walk[to],4.5,blue)+label(walk[to],walk[to]===xy.length-2?'A':'B',-15,-3);
+  }
+  return body;
+}
+const data = {"start":[10618164,18503179],"rejected":[10618165,18503182],"ends":[[10618161,18503186],[10618162,18503185]],"limit":123,"split":56,"meeting":[10618331,18503220],"sizes":[1587,1524],"counts":[109200,38880],"per_end":4245696000,"visited":11470,"fixed":[0,1,2,3,8,10,11,12,13,14,15,16,17,18,19,20,24,25,29,30,31,32,33,34,35,37,38,39,40,43,44,45,46,47,48,49,50,55,56,57,58,59,60,61,62,63,64,65,67,74,75,76,78,79,80,81,82,83,85,86,88,89,90,91,92,93,94,95,96,98,101,102,109,110,111,112,113,114,115,118,119,120,121,122,123],"choices":[[3,8,13],[8,10,2],[20,24,7],[25,29,5],[35,37,3],[40,43,4],[50,55,10],[65,67,2],[67,74,6],[76,78,2],[83,85,3],[86,88,2],[96,98,2],[98,101,5],[102,109,9],[115,118,3]],"xy":[[0,0],[4,-4],[8,-6],[14,-6],[16,-6],[17,-5],[19,-1],[20,-4],[20,0],[22,-8],[23,-1],[23,3],[27,-5],[24,6],[27,1],[30,0],[30,6],[32,10],[34,8],[37,7],[41,5],[44,6],[46,10],[47,15],[51,15],[55,11],[60,10],[66,10],[69,9],[74,6],[74,4],[76,4],[79,9],[79,1],[82,6],[83,1],[85,1],[86,2],[88,-2],[93,1],[95,1],[96,-2],[97,-5],[98,-4],[102,-8],[103,-7],[107,-9],[110,-4],[115,-5],[118,-6],[123,-9],[124,-4],[120,0],[119,1],[120,6],[121,3],[122,6],[127,7],[131,5],[135,1],[139,1],[140,2],[140,-4],[141,-3],[145,-5],[148,-2],[154,-2],[159,1],[160,6],[162,10],[165,15],[169,19],[169,21],[172,20],[172,22],[167,25],[175,25],[170,30],[172,30],[170,32],[172,32],[172,36],[168,36],[167,41],[168,46],[171,49],[166,52],[167,57],[165,61],[164,66],[167,71],[170,76],[169,81],[164,84],[167,85],[166,88],[163,93],[170,92],[160,92],[164,98],[165,97],[166,98],[167,97],[155,95],[163,101],[152,100],[157,101],[149,103],[157,107],[145,107],[153,109],[149,111],[146,114],[142,116],[139,119],[140,116],[136,114],[131,117],[126,118],[124,118],[121,113],[121,107],[116,108],[119,103],[122,102],[116,102],[112,100],[109,99],[112,96],[107,95],[103,91],[101,87],[96,88],[91,87],[85,87],[80,90],[77,85],[76,80],[75,75],[77,75],[73,71],[68,68],[71,69],[65,67],[66,70],[67,67],[61,67],[58,64],[55,65],[58,58],[52,60],[54,54],[47,57],[48,54],[49,53],[41,57],[44,54],[35,57],[40,52],[35,51],[37,47],[33,49],[29,49],[26,44],[23,39],[20,36],[18,34],[13,33],[9,33],[11,29],[7,31],[8,26],[4,26],[2,22],[1,19],[0,16],[-1,11],[-3,7],[-2,6]],"layer":[0,1,2,3,4,4,5,5,5,5,6,6,6,7,7,7,8,9,9,10,11,12,13,14,15,16,17,18,19,20,21,21,21,22,22,23,23,23,24,25,26,26,27,27,28,28,29,30,31,32,33,34,35,36,36,36,37,38,39,40,41,41,42,42,43,44,45,46,47,48,49,50,51,51,51,52,52,53,53,54,54,54,55,56,57,58,59,60,61,62,63,64,65,66,66,67,68,68,69,69,69,69,69,70,70,71,71,72,72,73,73,74,75,76,77,77,78,79,80,81,82,83,84,84,84,85,86,87,87,88,89,90,91,92,93,94,95,96,97,97,98,99,99,100,100,100,101,102,103,103,104,104,105,105,105,106,106,107,107,108,108,109,110,111,112,113,114,115,116,116,117,117,118,119,120,121,122,123,123],"links":[[1],[2],[3],[4,5],[6,7],[6,7,8,9],[10,11],[10],[10,11],[12],[14],[13,14],[14,15],[16],[16],[16],[17,18],[19],[19],[20],[21],[22],[23],[24],[25],[26],[27],[28],[29],[30,31,32],[33],[33],[34],[35,36],[35,36,37],[38],[38],[38],[39],[40,41],[43],[42,43],[44],[44,45],[46],[46],[47],[48],[49],[50],[51],[52],[53,54,55],[56],[56],[56],[57],[58],[59],[60,61],[62,63],[62,63],[64],[64],[65],[66],[67],[68],[69],[70],[71],[72,73,74],[75],[76],[75,76],[77],[78],[79,80],[79,80,81],[82],[82],[82],[83],[84],[85],[86],[87],[88],[89],[90],[91],[92],[93,94],[95],[95],[96,97],[98,99,100,101,102],[102],[103],[104],[104],[104],[104],[105],[106],[107],[108],[109],[110],[111],[111],[112],[113],[114,115],[116],[116],[117],[118],[119],[120],[121],[122,123,124],[125],[125],[125],[126],[127,128],[129],[129],[130],[131],[132],[133],[134],[135],[136],[137],[138,139],[140],[140],[141,142],[143,144,145],[144,145],[146],[146],[146],[147],[148,149],[150],[151],[152],[153,154],[155,156],[156],[156],[157,158],[158],[159],[159,160],[161],[161],[162],[163],[164],[165],[166],[167],[168,169],[170],[170,171],[172],[172],[173],[174],[175],[176],[177,178],[],[]]};
+const el = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const both = [book(data,0),book(data,1)];
+const parts = data.choices;
+let n=both[0].total, slot=0, goal=0;
+const controls=parts.map(([a,b,k],i)=>{
+  const option=document.createElement('option');
+  option.value=String(i);
+  option.textContent='Stretch '+(i+1)+' of '+parts.length;
+  el('slot').append(option);
+  const button=document.createElement('button');
+  button.textContent=k;
+  button.setAttribute('aria-label','Stretch '+(i+1)+', '+k+' ways');
+  button.onclick=()=>{slot=i;draw()};
+  document.querySelector('.digits').append(button);
+  return button;
+});
+function draw(){
+  const part=both[goal].stretch(n,slot);
+  const {a,b,walk,count,option,step}=part;
+  const name=goal?'B':'A';
+  el('rank').value=fmt(n);
+  el('rank').setAttribute('aria-invalid','false');
+  el('slot').value=slot;
+  el('end').selectedIndex=goal;
+  el('error').textContent='';
+  el('prev').disabled=n===1;
+  el('next').disabled=n===both[goal].total;
+  controls.forEach((v,i)=>v.setAttribute('aria-pressed',i===slot?'true':'false'));
+  el('all').innerHTML=picture(data,part,false);
+  el('focus').innerHTML=picture(data,part,true);
+  el('current').textContent='Walk '+fmt(n)+' to '+name;
+  el('count').textContent='Way '+(option+1)+' of '+count;
+  el('zoom').textContent='Start after '+a+' jumps. Take another '+(b-a)+'.';
+  el('explain').textContent=step===1?'This is the last choice. The '+count+' walks have consecutive numbers.':
+    'Change this choice by one and the number of your walk changes by '+fmt(step)+'. That’s how many ways you have left after jump '+b+'.';
+  const rows=walk.map((v,i)=>{
+    const [x,y]=data.xy[v];
+    return [i,x+data.start[0],y+data.start[1]].map((m,j)=>String(m).padStart(j?10:4)).join(' ')+
+      (i===data.split?'  M':i===0?'  S':i===data.limit?'  '+name:'');
+  });
+  el('points').textContent='Jump          x          y\n'+rows.join('\n');
+}
+function pick(){
+  const t=readNumber(el('rank').value);
+  if(t===null||t>both[goal].total){
+    el('rank').setAttribute('aria-invalid','true');
+    el('error').textContent='Use a whole number from 1 to '+fmt(both[goal].total)+'.';
+    el('rank').focus();
+    return;
+  }
+  n=t;
+  draw();
+}
+el('rank').onkeydown=e=>{if(e.key==='Enter')pick()};
+el('go').onclick=pick;
+el('prev').onclick=()=>{--n;draw()};
+el('next').onclick=()=>{++n;draw()};
+el('end').onchange=()=>{goal=el('end').selectedIndex;draw()};
+el('random').onclick=()=>{n=1+Math.floor(Math.random()*both[goal].total);draw()};
+el('slot').onchange=()=>{slot=Number(el('slot').value);draw()};
+function turn(d){
+  const {option,count,select}=both[goal].stretch(n,slot);
+  n=select((option+count+d)%count);
+  draw();
+}
+el('back').onclick=()=>turn(-1);
+el('forward').onclick=()=>turn(1);
+draw();
+if(parent!==window){
+  const resize=()=>parent.postMessage({type:'moat-bypass-height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+  new ResizeObserver(resize).observe(document.body);
+  resize();
+}
+</script>
+</body>
+</html>

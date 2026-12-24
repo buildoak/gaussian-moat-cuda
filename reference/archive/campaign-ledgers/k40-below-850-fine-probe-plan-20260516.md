@@ -167,7 +167,7 @@ per-row stdout/stderr
 driver.log
 git commit/status
 GPU metadata
-local artifact mirror under pratchett-os/data/vast/
+local artifact mirror under local-workspace/data/vast/
 reference doc update with the final table
 ```
 
@@ -288,7 +288,7 @@ Remote run:
 Local artifact mirror:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-below850-w524288-adaptive-20260517/
+/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-below850-w524288-adaptive-20260517/
 ```
 
 Generator:
@@ -506,7 +506,7 @@ per-row stdout/stderr
 driver.log
 git commit/status
 GPU metadata
-local artifact mirror under pratchett-os/data/vast/
+local artifact mirror under local-workspace/data/vast/
 reference doc update with final table or compact ranges
 ```
 
@@ -539,7 +539,7 @@ Remote run:
 Local artifact mirror:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-dense300800-and-840-followup-20260517/
+/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-dense300800-and-840-followup-20260517/
 ```
 
 Generator:
@@ -615,7 +615,7 @@ Remote run:
 Local artifact mirror:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-dense70-300-w524288-20260517/
+/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-dense70-300-w524288-20260517/
 ```
 
 Generator:
@@ -763,6 +763,6 @@ per-row stdout/stderr
 driver.log
 git commit/status
 GPU metadata
-local artifact mirror under pratchett-os/data/vast/
+local artifact mirror under local-workspace/data/vast/
 reference doc update with final table or compact branch point
 ```

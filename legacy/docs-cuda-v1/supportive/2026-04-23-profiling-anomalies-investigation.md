@@ -14,6 +14,8 @@ refs:
 
 PASS for Issue 1. FAIL for Issue 2.
 
+> **Archive note.** The links open the current source files. For the cited line numbers, use the same paths from the repository root at `6915b09` (see [revision lookup](../../README.md#looking-up-an-old-file)). The `/workspace/` paths refer to the remote profiling machine.
+
 ## Findings
 
 ### critical
@@ -39,15 +41,15 @@ Evidence:
 
   failed the same way after `11.4s`, with no stdout emitted before abort.
 
-- The failure happens before any summary print because `campaign_main_cuda` prints only at the end, after grid enumeration, CUDA dispatch, compositor, and snapshot write: [campaign_main_cuda.cpp](../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp) lines 427-518.
+- The failure happens before any summary print because `campaign_main_cuda` prints only at the end, after grid enumeration, CUDA dispatch, compositor, and snapshot write: [campaign_main_cuda.cpp](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp) lines 427-518.
 
 - The first unbounded host allocation is the full active-tile vector:
-  - [grid.cpp](../../tiles-maxxing/cpp-campaign-v2/src/grid.cpp) lines 515-535: `Grid::enumerate_active_tiles()` does `out.reserve(total_tiles)` and then pushes every tile.
-  - [campaign_main_cuda.cpp](../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp) line 428 stores that whole vector in `active_tiles`.
+  - [grid.cpp](../../../tiles-maxxing/cpp-campaign-v2/src/grid.cpp) lines 515-535: `Grid::enumerate_active_tiles()` does `out.reserve(total_tiles)` and then pushes every tile.
+  - [campaign_main_cuda.cpp](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp) line 428 stores that whole vector in `active_tiles`.
 
 - The next unbounded host allocation is the full output `TileOp` vector:
-  - [campaign_main_cuda.cpp](../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp) lines 436-443.
-  - [host_driver.cpp](../../tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp) lines 1268-1276: `dispatch_tile_batch(...)` allocates `std::vector<campaign::TileOp> output(tiles.size())`.
+  - [campaign_main_cuda.cpp](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp) lines 436-443.
+  - [host_driver.cpp](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp) lines 1268-1276: `dispatch_tile_batch(...)` allocates `std::vector<campaign::TileOp> output(tiles.size())`.
 
 - The `--chunk-size` setting does **not** prevent this. It only chunks GPU dispatch after those host vectors already exist.
 
@@ -55,11 +57,11 @@ Evidence:
 
 Evidence:
 
-- [compositor.h](../../tiles-maxxing/cpp-campaign-v2/include/campaign/compositor.h) lines 49-53 document the precondition:
+- [compositor.h](../../../tiles-maxxing/cpp-campaign-v2/include/campaign/compositor.h) lines 49-53 document the precondition:
 
   - `grid.total_tiles <= (2^32 / 128)` aka about `33,554,432` tiles.
 
-- [compositor.cpp](../../tiles-maxxing/cpp-campaign-v2/src/compositor.cpp) lines 239-245 enforce the cap via:
+- [compositor.cpp](../../../tiles-maxxing/cpp-campaign-v2/src/compositor.cpp) lines 239-245 enforce the cap via:
 
   - `total_groups = total_tiles * 128`
   - reject if `total_groups > uint32_t::max()`
@@ -135,7 +137,7 @@ at the same `R_inner = 80,000,000`.
 
 That is not a `0.01% radius perturbation` in the quantity that controls work. It is an `~92.6%` increase in shell width, so an `~89%` increase in tile count is physically plausible and matches the shell-area model.
 
-The “8.17M looks like `8192^2 / 8`” observation is a coincidence. The code does not derive tile count from shell width squared. Tile count comes from `Grid::build(...)` producing `j_low/j_high/tower_offset`, then `Grid::enumerate_active_tiles()` enumerating exactly `total_tiles` active tile coordinates in canonical order: [grid.cpp](../../tiles-maxxing/cpp-campaign-v2/src/grid.cpp) lines 565 onward and 515-535.
+The “8.17M looks like `8192^2 / 8`” observation is a coincidence. The code does not derive tile count from shell width squared. Tile count comes from `Grid::build(...)` producing `j_low/j_high/tower_offset`, then `Grid::enumerate_active_tiles()` enumerating exactly `total_tiles` active tile coordinates in canonical order: [grid.cpp](../../../tiles-maxxing/cpp-campaign-v2/src/grid.cpp) lines 565 onward and 515-535.
 
 ### Issue 2: `std::bad_alloc` at `R=90M`
 
@@ -184,7 +186,7 @@ So the current driver is only viable because the validated `R≈80M` moat runs a
 
 The GPU driver itself is slabbed correctly. The GPU workspace scales with `device_slab_tiles`, not with total campaign tiles:
 
-- [host_driver.cpp](../../tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp) lines 223-283 compute slab budgeting from `cudaMemGetInfo`.
+- [host_driver.cpp](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp) lines 223-283 compute slab budgeting from `cudaMemGetInfo`.
 - `phase1_bytes_for_tiles()` and `phase2_bytes_for_tiles()` at lines 481-526 show per-tile slab costs.
 
 Current per-tile GPU slab costs are approximately:
@@ -237,12 +239,12 @@ This needs an architectural change, not a tuning pass.
   - `r80015782_spanning.log`
   - `r80015790_moat.log`
   - `r90m_profile.log`
-- Remote repro of the `R=90M` command on `ssh4.vast.ai`.
+- Remote repro of the `R=90M` command on `compute.invalid`.
 - Local code paths:
-  - [campaign_main_cuda.cpp](../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp)
-  - [host_driver.cpp](../../tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp)
-  - [grid.cpp](../../tiles-maxxing/cpp-campaign-v2/src/grid.cpp)
-  - [compositor.cpp](../../tiles-maxxing/cpp-campaign-v2/src/compositor.cpp)
+  - [campaign_main_cuda.cpp](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/apps/campaign_main_cuda.cpp)
+  - [host_driver.cpp](../../../tiles-maxxing/cuda-campaign-v2-sqrt-36/src/host_driver.cpp)
+  - [grid.cpp](../../../tiles-maxxing/cpp-campaign-v2/src/grid.cpp)
+  - [compositor.cpp](../../../tiles-maxxing/cpp-campaign-v2/src/compositor.cpp)
 - Shell-area sanity calculations for `R_outer = 80,008,192`, `80,015,782`, `80,015,790`, and `90,000,000`.
 
 ## Assumptions

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="996" height="282" viewBox="0 0 996 282" role="img" aria-labelledby="title desc">
+<title id="title">Effect of column order on the number of waiting reports</title><desc id="desc">The same seven columns arrive in three orders. The largest numbers of reports waiting before processing are 5, 9 and 28. The underlined delivery first permits a positive answer.</desc>
+<rect x="0" y="0" width="996" height="282" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="225" y="20" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">Reports waiting after each delivery</text>
+<text x="771" y="20" fill="#111111" font-size="19" font-weight="700" text-anchor="middle">First delivery that permits a decision</text>
+<path d="M 582,27 L 960,27" stroke="#1D1D1D" stroke-width="2.3"  fill="none"/>
+<g transform="translate(0,40)">
+<text x="164.5" y="21" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">In order</text>
+<path d="M 14,173 L 315,173" stroke="#787878" stroke-width="1.4"  fill="none"/>
+<rect x="21.5" y="156.4" width="28" height="16.599999999999994" fill="#315978"/>
+<text x="35.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="35.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">0</text>
+<rect x="64.5" y="156.4" width="28" height="16.599999999999994" fill="#315978"/>
+<text x="78.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="78.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<rect x="107.5" y="156.4" width="28" height="16.599999999999994" fill="#315978"/>
+<text x="121.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="121.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">2</text>
+<rect x="150.5" y="156.4" width="28" height="16.599999999999994" fill="#1D1D1D"/>
+<text x="164.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="164.5" y="199" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<path d="M 155.5,205 L 173.5,205" stroke="#1D1D1D" stroke-width="2.8"  fill="none"/>
+<rect x="193.5" y="152.25" width="28" height="20.75" fill="#315978"/>
+<text x="207.5" y="144.25" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">5</text>
+<text x="207.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">4</text>
+<rect x="236.5" y="156.4" width="28" height="16.599999999999994" fill="#315978"/>
+<text x="250.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="250.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<rect x="279.5" y="160.55" width="28" height="12.449999999999989" fill="#315978"/>
+<text x="293.5" y="152.55" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<text x="293.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">6</text>
+<text x="164.5" y="232" fill="#111111" font-size="18" font-weight="400" text-anchor="middle">Column delivered</text>
+<text x="500.5" y="21" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">In reversed pairs</text>
+<path d="M 350,173 L 651,173" stroke="#787878" stroke-width="1.4"  fill="none"/>
+<path d="M 333,3 L 333,208" stroke="#CCCCCC" stroke-width="1.2"  fill="none"/>
+<rect x="357.5" y="156.4" width="28" height="16.599999999999994" fill="#315978"/>
+<text x="371.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="371.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<rect x="400.5" y="139.8" width="28" height="33.19999999999999" fill="#315978"/>
+<text x="414.5" y="131.8" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">8</text>
+<text x="414.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">0</text>
+<rect x="443.5" y="156.4" width="28" height="16.599999999999994" fill="#315978"/>
+<text x="457.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="457.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">3</text>
+<rect x="486.5" y="139.8" width="28" height="33.19999999999999" fill="#1D1D1D"/>
+<text x="500.5" y="131.8" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">8</text>
+<text x="500.5" y="199" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<path d="M 491.5,205 L 509.5,205" stroke="#1D1D1D" stroke-width="2.8"  fill="none"/>
+<rect x="529.5" y="156.4" width="28" height="16.599999999999994" fill="#315978"/>
+<text x="543.5" y="148.4" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">4</text>
+<text x="543.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<rect x="572.5" y="135.65" width="28" height="37.349999999999994" fill="#315978"/>
+<text x="586.5" y="127.65" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">9</text>
+<text x="586.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">4</text>
+<rect x="615.5" y="160.55" width="28" height="12.449999999999989" fill="#315978"/>
+<text x="629.5" y="152.55" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<text x="629.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">6</text>
+<text x="500.5" y="232" fill="#111111" font-size="18" font-weight="400" text-anchor="middle">Column delivered</text>
+<text x="836.5" y="21" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">Backwards</text>
+<path d="M 686,173 L 987,173" stroke="#787878" stroke-width="1.4"  fill="none"/>
+<path d="M 669,3 L 669,208" stroke="#CCCCCC" stroke-width="1.2"  fill="none"/>
+<rect x="693.5" y="160.55" width="28" height="12.449999999999989" fill="#315978"/>
+<text x="707.5" y="152.55" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<text x="707.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">6</text>
+<rect x="736.5" y="143.95" width="28" height="29.05000000000001" fill="#315978"/>
+<text x="750.5" y="135.95" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">7</text>
+<text x="750.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<rect x="779.5" y="123.19999999999999" width="28" height="49.80000000000001" fill="#315978"/>
+<text x="793.5" y="115.19999999999999" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">12</text>
+<text x="793.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">4</text>
+<rect x="822.5" y="106.6" width="28" height="66.4" fill="#315978"/>
+<text x="836.5" y="98.6" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">16</text>
+<text x="836.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">3</text>
+<rect x="865.5" y="90" width="28" height="83" fill="#315978"/>
+<text x="879.5" y="82" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">20</text>
+<text x="879.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">2</text>
+<rect x="908.5" y="73.39999999999999" width="28" height="99.60000000000001" fill="#315978"/>
+<text x="922.5" y="65.39999999999999" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">24</text>
+<text x="922.5" y="199" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<rect x="951.5" y="56.79999999999998" width="28" height="116.20000000000002" fill="#1D1D1D"/>
+<text x="965.5" y="48.79999999999998" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">28</text>
+<text x="965.5" y="199" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">0</text>
+<path d="M 956.5,205 L 974.5,205" stroke="#1D1D1D" stroke-width="2.8"  fill="none"/>
+<text x="836.5" y="232" fill="#111111" font-size="18" font-weight="400" text-anchor="middle">Column delivered</text>
+</g>
+</g></svg>

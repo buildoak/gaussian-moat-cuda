@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Can the impala save a jump? · TileOp</title>
+<style>
+:root{--ink:#172f40;--muted:#445b68;--blue:#204e9c;--green:#006e61;--orange:#b13805;--rule:#c5d1d4;--warm:#fbf9f3;--haze:#e6f0f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--warm);color:var(--ink);font:18px/1.44 Georgia,'Times New Roman',serif}
+main,header,footer{max-width:1060px;width:93%;margin:auto}
+header{padding:23px 0 17px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+header,.tag,button,figcaption,.formula,.jump,summary{font:600 15px/1.35 system-ui,'Helvetica Neue',Arial,sans-serif}
+header,.tag{font-size:13px;color:var(--green);letter-spacing:.065em;text-transform:uppercase}
+header span:last-child{color:var(--muted)}
+h1,h2,p,figure{margin:0}
+h1{font-size:44px;line-height:1.1;margin:21px 0 9px;font-weight:500;letter-spacing:-.025em}
+h2{font-size:28px;font-weight:500;line-height:1.13;margin:11px 0 9px}
+.lead{font-size:20px;max-width:44em}
+article{display:grid;grid-template-columns:1.09fr 1fr;gap:4.6%;align-items:start;margin:22px 0 25px}
+figure{background:#fff;border:1px solid var(--rule)}
+svg{display:block;width:100%;height:auto}
+figcaption{padding:11px 14px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted);font-weight:500}
+button,input{cursor:pointer;accent-color:var(--green)}
+button{background:white;color:var(--ink);padding:9px 12px;border:1px solid #83969d;border-radius:4px;touch-action:manipulation;min-height:43px}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button:disabled{cursor:default;color:#73828a;border-color:var(--rule);background:transparent}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+button:not([disabled]):hover{box-shadow:0 0 0 2px #72b3aa}
+button:hover:not([aria-pressed=true]):not([disabled]){color:var(--green)}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.row button{flex:1;padding:8px 6px}
+#switch{border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:13px}
+#switch button{font-size:16px}
+#switch button[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+fieldset{margin:0;border:0;padding:0;min-width:0}
+#below{border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
+.formula{color:var(--green);margin-top:13px;font-size:21px;font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:8px;align-items:center;margin:10px 0}
+.steps button{font-size:21px;padding:4px;min-width:43px}
+.steps input{min-width:0;flex:1;margin:0 3px;width:100%;height:34px}
+.jump{color:var(--blue);line-height:1.43;font-variant-numeric:tabular-nums}
+#detail{font-size:17px;color:var(--muted);margin-top:6px}
+#reset{margin-top:12px}
+footer{padding-bottom:2em}
+footer p{max-width:50em;margin:9px 0}
+details{border-top:1px solid var(--rule);padding:12px 0 9px}
+summary{cursor:pointer;color:var(--green);padding:4px 0}
+code{font-size:.86em;overflow-wrap:anywhere}
+#status{font-size:15px;color:var(--muted);margin:16px 0 0}
+#status.alert{color:var(--orange);font-weight:bold}
+@media(max-width:760px){
+body{font-size:17px}header{font-size:11px;padding:15px 0 12px}h1{font-size:33px;margin-top:15px}.lead{font-size:17px}
+article{display:flex;gap:0;flex-direction:column;align-items:stretch;margin-top:16px}
+section{display:contents}#switch{order:1;padding-bottom:8px;margin-bottom:9px}#select{order:2;margin-bottom:9px}
+figure{order:3}#copy{order:4}#below{order:5}button,#switch button{font-size:14px}
+.row{gap:5px}h2{font-size:24px}.formula{font-size:19px}
+svg{max-height:46vh}
+}
+@media print{body{background:white}#switch,#select,.steps,#reset,details{display:none}article{grid-template-columns:1fr 1fr;gap:3%}}
+</style>
+</head>
+<body>
+<header><span>TileOp &nbsp; / &nbsp; The two farmers</span><span>§3.2.3 &nbsp;·&nbsp; §F.4</span></header>
+<main>
+<h1>Can the impala save a jump?</h1>
+<p class="lead">The first farmer connects ports five and six. The second connects six and seven. They agree on the prime <i>R</i> which identifies the sixth port. Must the impala ever land on it?</p>
+<noscript>Enable JavaScript to compare the walks. Figure 43 in §F.4 shows the three routes.</noscript>
+<article>
+<figure>
+<svg id="chart" role="img" viewBox="0 0 480 480" aria-label="The two paths and their common strip" xmlns="http://www.w3.org/2000/svg"></svg>
+<figcaption id="note">Each jump has length at most six.</figcaption>
+</figure>
+<section aria-label="Compare the walks and the proof">
+<div class="row" role="group" id="switch" aria-label="What to show">
+<button type="button" id="walk" aria-pressed="true">Try the walk</button>
+<button type="button" id="proof" aria-pressed="false">Prove the minimum</button>
+</div>
+<div id="select" class="row" role="group" aria-label="Choose a walk">
+<button type="button" id="one">Figure 17</button>
+<button type="button" id="two">Skip A</button>
+<button type="button" id="three">Visit R</button>
+</div>
+<div id="copy" aria-live="polite" aria-atomic="true">
+<h2 id="heading"></h2>
+<p id="why"></p>
+<p id="total" class="formula"></p>
+</div>
+<div id="below">
+<label class="tag" id="where" for="step">Follow one jump</label>
+<div class="steps">
+<button type="button" id="prev" aria-label="One step back">−</button>
+<input type="range" min="0" max="20" value="11" id="step">
+<button type="button" id="next" aria-label="One step forward">+</button>
+</div>
+<div aria-live="polite" aria-atomic="true"><p class="jump" id="stats"></p><p id="detail"></p></div>
+<button type="button" id="reset">Return to X</button>
+</div>
+</section>
+</article>
+</main>
+<footer>
+<details>
+<summary>Why can we omit A if the three green jumps were necessary?</summary>
+<p>Fix A and Y. They are twelve units apart. With two jumps of length at most six, the only possible landing is the midpoint M. In the original coordinates it is (20,000,000, 70,207,035). Both coordinates are divisible by five. It is no Gaussian prime.</p>
+<p>Now take one step back to X. We are free to enter the shared group at a different prime. From X we can get straight to the first green landing. Three jumps were necessary <em>between A and Y</em>. We need only the last two once we choose a different place to enter.</p>
+</details>
+<details>
+<summary>How can we know the impala has no shorter route elsewhere?</summary>
+<p>Let one impala start at five and another at seven. Allow each up to nine jumps, in any direction. On a walk of eighteen jumps or fewer they could meet. But among the 52 places the first can reach and the 45 the second can reach there is no common prime. One more jump joins the two lists. Try the same test separately from five to R and from R to seven.</p>
+<p>For each point from which a jump remains, we test all 112 possible nonzero displacements. The search has no fence, tile boundary or annular cutoff. The 97 primes and 2,609 excluded sites are enough for all three tests. The distance claims concern these particular representatives at <i>K</i> = 36.</p>
+</details>
+<details>
+<summary>Where are we in the actual calculation?</summary>
+<p>Add 20,000,000 and 70,206,976 to the two coordinates shown. The start is (−1, 38), the finish (3, 74) and R is (1, 54) in this drawing. We are using two adjacent tiles of side 256 near radius 73 million. The 256-byte letters establish the connection. To count the jumps we have gone back to the primes.</p>
+<p>The page checks the arithmetic in its own copy of the data. An independent calculation in <code>paper/evidence/bridge/check.py</code> uses the same small certificate. The Lean proof in <code>formal/farm/Bridge.lean</code> works from the two full surveys.</p>
+</details>
+<p id="status" role="status">Checking the landings…</p>
+</footer>
+<script>/*PROGRAM*/</script>
+</body>
+</html>

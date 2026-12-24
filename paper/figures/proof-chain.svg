@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="381" viewBox="0 0 1000 381" role="img" aria-labelledby="title desc">
+<title id="title">Four equivalent crossing tests and the strict bound</title><desc id="desc">The second panel enlarges the crossing after reflection in the imaginary axis. Its first prime moves from (−15, 32) to (15, 32). The two marked groups meet at the first port on the common face. After column 3 the crossing flag stays true. At outer radius 48 the final flag is false, so every point reachable from zero has radius less than 46.</desc>
+<rect x="0" y="0" width="1000" height="381" fill="white" stroke="none" stroke-width="1.5"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="110" y="26" font-size="23" text-anchor="middle" font-weight="700" fill="#111111">Full annulus</text>
+<path d="M9,41L211,41" stroke="#CDCDCD" stroke-width="1.5" fill="none"/>
+<text x="360" y="26" font-size="23" text-anchor="middle" font-weight="700" fill="#111111">Reflected path</text>
+<path d="M259,41L461,41" stroke="#CDCDCD" stroke-width="1.5" fill="none"/>
+<text x="616" y="26" font-size="23" text-anchor="middle" font-weight="700" fill="#111111">Tile reports</text>
+<path d="M515,41L717,41" stroke="#CDCDCD" stroke-width="1.5" fill="none"/>
+<text x="882" y="26" font-size="23" text-anchor="middle" font-weight="700" fill="#111111">Column sweep</text>
+<path d="M781,41L983,41" stroke="#CDCDCD" stroke-width="1.5" fill="none"/>
+<circle cx="110" cy="154" r="94" fill="#E7EBEF" stroke="#1D1D1D" stroke-width="1.8"/>
+<circle cx="110" cy="154" r="90" fill="white" stroke="#787878" stroke-width="1"/>
+<circle cx="110" cy="154" r="74" fill="#E7EBEF" stroke="#787878" stroke-width="1"/>
+<circle cx="110" cy="154" r="70" fill="white" stroke="#1D1D1D" stroke-width="1.8"/>
+<path d="M180,154L204,154" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M159.49747468305833,203.49747468305833L176.4680374315355,220.46803743153546" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M110,224L110,248" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M60.50252531694168,203.49747468305833L43.531962568464536,220.4680374315355" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M40,154L16,154" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M60.502525316941664,104.50252531694167L43.53196256846452,87.53196256846454" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M109.99999999999999,84L109.99999999999999,60" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M159.49747468305833,104.50252531694167L176.46803743153544,87.53196256846452" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M80,90L80,86L78,84L74,84L74,80L76,78L76,74L76,70" stroke="#315978" stroke-width="4.5" fill="none"/>
+<circle cx="80" cy="90" r="4.5" fill="#315978" stroke="white" stroke-width="1"/>
+<circle cx="76" cy="70" r="4.5" fill="#315978" stroke="white" stroke-width="1"/>
+<text x="110" y="149" font-size="19" text-anchor="middle" font-weight="400" fill="#111111">Radii</text>
+<text x="110" y="175" font-size="20" text-anchor="middle" font-weight="700" fill="#111111">35 and 47</text>
+<defs><clipPath id="detail"><rect x="278" y="57" width="164" height="194" fill="white" stroke="none" stroke-width="1.5"/>
+</clipPath></defs>
+<g clip-path="url(#detail)">
+<path d="M269,168.4466804319146A481,481 0 0 1 451,258.2242045990746L451,292.03644508490413A455,455 0 0 0 269,195.30010234251816Z" stroke="none" stroke-width="0" fill="#E7EBEF"/>
+<path d="M269,195.30010234251816A455,455 0 0 1 451,292.03644508490413" stroke="#1D1D1D" stroke-width="1.4" fill="none"/>
+<path d="M269,168.4466804319146A481,481 0 0 1 451,258.2242045990746" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M269,35.30674507711858A611,611 0 0 1 451,102.15856017010091L451,132.1839302488434A585,585 0 0 0 269,61.81940018873635Z" stroke="none" stroke-width="0" fill="#E7EBEF"/>
+<path d="M269,61.81940018873635A585,585 0 0 1 451,132.1839302488434" stroke="#787878" stroke-width="1.4" fill="none"/>
+<path d="M269,35.30674507711858A611,611 0 0 1 451,102.15856017010091" stroke="#1D1D1D" stroke-width="1.4" fill="none"/>
+<circle cx="477" cy="297" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="477" cy="271" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="451" cy="245" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="529" cy="245" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="412" cy="232" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="490" cy="232" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="542" cy="232" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="451" cy="219" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="503" cy="219" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="412" cy="206" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="516" cy="206" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="568" cy="206" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="269" cy="193" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="295" cy="193" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="425" cy="193" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="529" cy="193" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="178" cy="180" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="256" cy="180" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="438" cy="180" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="464" cy="180" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="490" cy="180" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="165" cy="167" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="217" cy="167" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="399" cy="167" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="529" cy="167" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="178" cy="154" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="256" cy="154" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="516" cy="154" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="191" cy="141" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="243" cy="141" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="321" cy="141" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="347" cy="141" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="451" cy="141" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="477" cy="141" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="282" cy="128" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="360" cy="128" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="165" cy="115" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="191" cy="115" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="295" cy="115" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="451" cy="115" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="204" cy="102" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="334" cy="102" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="412" cy="102" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="217" cy="89" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="321" cy="89" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="152" cy="76" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="256" cy="76" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="282" cy="76" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="308" cy="76" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="269" cy="63" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="347" cy="63" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="178" cy="50" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="256" cy="50" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="217" cy="37" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="152" cy="24" r="3.5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<path d="M347,219L347,193L360,180L386,180L386,154L373,141L373,115L373,89" stroke="#315978" stroke-width="3.5" fill="none"/>
+<circle cx="347" cy="219" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+<circle cx="347" cy="193" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+<circle cx="360" cy="180" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+<circle cx="386" cy="180" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+<circle cx="386" cy="154" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+<circle cx="373" cy="141" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+<circle cx="373" cy="115" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+<circle cx="373" cy="89" r="5.7" fill="#315978" stroke="white" stroke-width="1.2"/>
+</g>
+<rect x="278" y="57" width="164" height="194" fill="none" stroke="#CDCDCD" stroke-width="1"/>
+<text x="380" y="233" font-size="21" text-anchor="middle" font-weight="700" fill="#111111">I</text>
+<text x="395" y="96" font-size="21" text-anchor="middle" font-weight="700" fill="#111111">O</text>
+<path d="M565,81L565,125" stroke="#1D1D1D" stroke-width="2.5" fill="none"/>
+<path d="M565,125L565,183" stroke="#315978" stroke-width="2.6" fill="none" stroke-dasharray="6 6"/>
+<path d="M565,183L565,227" stroke="#1D1D1D" stroke-width="2.5" fill="none"/>
+<circle cx="565" cy="81" r="22" fill="#E7EBEF" stroke="#315978" stroke-width="2.5"/>
+<text x="565" y="88" font-size="21" text-anchor="middle" font-weight="700" fill="#111111">O</text>
+<text x="647" y="88" font-size="19" text-anchor="middle" font-weight="400" fill="#111111">Tile (3, 7)</text>
+<circle cx="565" cy="227" r="22" fill="#E7EBEF" stroke="#315978" stroke-width="2.5"/>
+<text x="565" y="234" font-size="21" text-anchor="middle" font-weight="700" fill="#111111">I</text>
+<text x="647" y="234" font-size="19" text-anchor="middle" font-weight="400" fill="#111111">Tile (3, 6)</text>
+<rect x="529" y="110" width="72" height="30" fill="white" stroke="#1D1D1D" stroke-width="2"/>
+<text x="565" y="132" font-size="19" text-anchor="middle" font-weight="400" fill="#111111">Port 1</text>
+<rect x="529" y="168" width="72" height="30" fill="white" stroke="#1D1D1D" stroke-width="2"/>
+<text x="565" y="190" font-size="19" text-anchor="middle" font-weight="400" fill="#111111">Port 1</text>
+<text x="660" y="150" font-size="19" text-anchor="middle" font-weight="400" fill="#111111">Same</text>
+<text x="660" y="174" font-size="19" text-anchor="middle" font-weight="400" fill="#111111">primes</text>
+<text x="839" y="81" font-size="19" text-anchor="middle" font-weight="700" fill="#111111">Column</text>
+<text x="937" y="81" font-size="19" text-anchor="middle" font-weight="700" fill="#111111">Flag</text>
+<path d="M789,96L976,96" stroke="#787878" stroke-width="1.5" fill="none"/>
+<text x="839" y="127" font-size="21" text-anchor="middle" font-weight="400" fill="#111111">0–2</text>
+<text x="937" y="127" font-size="21" text-anchor="middle" font-weight="400" fill="#111111">0</text>
+<path d="M789,144L976,144" stroke="#CDCDCD" stroke-width="1.5" fill="none"/>
+<rect x="789" y="144" width="187" height="48" fill="#E7EBEF" stroke="none" stroke-width="1.5"/>
+<text x="839" y="175" font-size="21" text-anchor="middle" font-weight="700" fill="#111111">3</text>
+<text x="937" y="175" font-size="21" text-anchor="middle" font-weight="700" fill="#111111">1</text>
+<path d="M789,192L976,192" stroke="#CDCDCD" stroke-width="1.5" fill="none"/>
+<text x="839" y="223" font-size="21" text-anchor="middle" font-weight="400" fill="#111111">4–6</text>
+<text x="937" y="223" font-size="21" text-anchor="middle" font-weight="400" fill="#111111">1</text>
+<path d="M789,240L976,240" stroke="#CDCDCD" stroke-width="1.5" fill="none"/>
+<path d="M216,151L254,151" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M216,157L254,157" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M245,144l10 10 -10 10" stroke="#315978" stroke-width="2.5" fill="none"/>
+<path d="M225,144l-10 10 10 10" stroke="#315978" stroke-width="2.5" fill="none"/>
+<path d="M471,151L509,151" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M471,157L509,157" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M500,144l10 10 -10 10" stroke="#315978" stroke-width="2.5" fill="none"/>
+<path d="M480,144l-10 10 10 10" stroke="#315978" stroke-width="2.5" fill="none"/>
+<path d="M728,151L766,151" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M728,157L766,157" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M757,144l10 10 -10 10" stroke="#315978" stroke-width="2.5" fill="none"/>
+<path d="M737,144l-10 10 10 10" stroke="#315978" stroke-width="2.5" fill="none"/>
+<text x="110" y="280" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">A path joins</text>
+<text x="110" y="305" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">the two collars.</text>
+<text x="360" y="280" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">A path joins</text>
+<text x="360" y="305" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">I to O.</text>
+<text x="616" y="280" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">One component</text>
+<text x="616" y="305" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">has both marks.</text>
+<text x="882" y="280" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">The final flag</text>
+<text x="882" y="305" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">is set.</text>
+<path d="M9,325L991,325" stroke="#1D1D1D" stroke-width="1.5" fill="none"/>
+<text x="16" y="364" font-size="21" text-anchor="start" font-weight="700" fill="#111111">Outer radius 48</text>
+<text x="296" y="364" font-size="20" text-anchor="middle" font-weight="400" fill="#111111">Final flag = 0</text>
+<path d="M382,354L420,354" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M382,360L420,360" stroke="#315978" stroke-width="2" fill="none"/>
+<path d="M411,347l10 10 -10 10" stroke="#315978" stroke-width="2.5" fill="none"/>
+<text x="452" y="364" font-size="20" text-anchor="start" font-weight="400" fill="#111111">Every point reachable from 0 has radius below 46.</text>
+</g></svg>

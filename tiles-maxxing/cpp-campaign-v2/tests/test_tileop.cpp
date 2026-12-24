@@ -144,7 +144,7 @@ TEST(TileOp, FaceStripUfHandCaseOnFaceI) {
   EXPECT_EQ(op.face_groups[2], 3);
 }
 
-TEST(TileOp, PortSortTiedInputDeterminism) {
+TEST(TileOp, InputPermutationPreservesEncoding) {
   std::vector<campaign::Prime> primes = {
       make_prime(11, 1), make_prime(11, 4), make_prime(11, 7),
       make_prime(20, 1), make_prime(20, 5), make_prime(30, 1),

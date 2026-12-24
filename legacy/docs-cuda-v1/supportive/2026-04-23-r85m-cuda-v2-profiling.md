@@ -20,7 +20,7 @@ A completed full-octant run at these radii is not practical with the current dri
 
 Artifacts are in `tiles-maxxing/cuda-campaign-v2-sqrt-36/artifacts/profiling-2026-04-23/`.
 
-Instance: vast.ai `35468412`, RTX 4090, CUDA 12.4 PyTorch image, SSH `ssh6.vast.ai:28412`. Instance intentionally left running for phase 2.
+Instance: vast.ai `35468412`, RTX 4090, CUDA 12.4 PyTorch image, SSH `compute.invalid:28412`. Instance intentionally left running for phase 2.
 
 ## Build and Verification
 

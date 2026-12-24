@@ -277,7 +277,7 @@ manifested tile samples:
 
 ```text
 remote_run=/workspace/runs/k40-w262144-870m-audit-20260514-r2
-local_artifacts=/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-w262144-870m-audit-20260514-r2/
+local_artifacts=/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-w262144-870m-audit-20260514-r2/
 commit=7ddbc3f25d7fe268399cf0a9f7ee7f55c378c950
 R_outer=870262144
 verdict=MOAT
@@ -300,7 +300,7 @@ run as a full audit row:
 
 ```text
 remote_run=/workspace/runs/k40-w524288-fine-and-w262144-855000001-audit-20260516
-local_artifacts=/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-w524288-fine-and-w262144-855000001-audit-20260516/
+local_artifacts=/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-w524288-fine-and-w262144-855000001-audit-20260516/
 commit=7ddbc3f25d7fe268399cf0a9f7ee7f55c378c950
 R_inner=855000001
 R_outer=855262145
@@ -355,7 +355,7 @@ The `2026-05-17` adaptive scout did that for `W=524288`:
 
 ```text
 remote_run=/workspace/runs/k40-below850-w524288-adaptive-20260517
-local_artifacts=/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-below850-w524288-adaptive-20260517/
+local_artifacts=/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-below850-w524288-adaptive-20260517/
 commit=0bacf34b4888a6954641acc49f8de6cffb3530e4
 rows=20
 early_span_clean=19
@@ -388,7 +388,7 @@ The follow-up `2026-05-17` dense scout and long candidate row then found:
 
 ```text
 remote_run=/workspace/runs/k40-dense300800-and-840-followup-20260517
-local_artifacts=/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-dense300800-and-840-followup-20260517/
+local_artifacts=/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-dense300800-and-840-followup-20260517/
 commit=c9b93f7eb5410cf851029cdac018c04c4b423915
 ```
 
@@ -426,7 +426,7 @@ The same dense `W=524288`, `500k`-step logic was then extended downward:
 
 ```text
 remote_run=/workspace/runs/k40-dense70-300-w524288-20260517
-local_artifacts=/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-dense70-300-w524288-20260517/
+local_artifacts=/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-dense70-300-w524288-20260517/
 commit=c9b93f7eb5410cf851029cdac018c04c4b423915
 ```
 
@@ -458,7 +458,7 @@ The next wider sparse scout was run on Vast instance `36747212`:
 
 ```text
 remote_run=/workspace/runs/k40-wider-lower-sparse-scout-20260517
-local_artifacts=/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-wider-lower-sparse-scout-20260517/
+local_artifacts=/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-wider-lower-sparse-scout-20260517/
 commit=0eab4a6a19e1d97a0e98ed9f3b218751a748acb5
 rows=6
 early_span_clean=5
@@ -484,7 +484,7 @@ A no-internal-timeout lower-width follow-up was then run:
 
 ```text
 remote_run=/workspace/runs/k40-w720896-840m-clean-run-20260518
-local_artifacts=/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-k40-w720896-840m-clean-run-20260518/
+local_artifacts=/local/home/thinking/local-workspace/data/vast/instance-36747212-k40-w720896-840m-clean-run-20260518/
 commit=0eab4a6a19e1d97a0e98ed9f3b218751a748acb5
 ```
 
@@ -516,7 +516,7 @@ The final full `/workspace/runs` snapshot for instance `36747212` was mirrored
 before destruction under:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/vast/instance-36747212-final-runs-snapshot-20260519/
+/local/home/thinking/local-workspace/data/vast/instance-36747212-final-runs-snapshot-20260519/
 ```
 
 ## Interpretation

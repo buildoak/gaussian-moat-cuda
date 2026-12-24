@@ -24,8 +24,8 @@ monotonicity is the correct falsifier.
 
 Pulled local evidence mirror:
 
-- `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k38-bracket-diag-20260504T163900Z`
-- `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k36-same-annulus-control-20260504T165239Z`
+- `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k38-bracket-diag-20260504T163900Z`
+- `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k36-same-annulus-control-20260504T165239Z`
 
 Remote K38 diagnostic tag:
 
@@ -80,7 +80,7 @@ For the exact annulus where K38 reports `SPANNING`, K40 also reports
 
 Pulled local evidence mirror:
 
-- `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k40-same-annulus-control-20260504T170020Z`
+- `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/remote/k40-same-annulus-control-20260504T170020Z`
 
 This passes the paired monotonicity implication:
 
@@ -183,6 +183,6 @@ Remote verification:
 - negative guard build: `FACE_ENCODE_BLOCK_THREADS=96` failed at the expected
   static assertion: `face encode needs one full warp per face`.
 - negative guard logs:
-  `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/face-encode-guard-96.configure.log`
+  `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/face-encode-guard-96.configure.log`
   and
-  `/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/face-encode-guard-96.build.log`
+  `/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-04-4090-results/face-encode-guard-96.build.log`

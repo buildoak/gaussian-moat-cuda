@@ -1,10 +1,6 @@
-// tests/test_golden_5tile.cpp
-//
-// PLACEHOLDER - historical/local 5-tile regression fixture outside the compact
-// verification spine.
-
 #include <gtest/gtest.h>
 
-TEST(Golden5Tile, Placeholder) {
-  EXPECT_EQ(1, 1);
+TEST(Golden5Tile, HistoricalGridOffset) {
+  GTEST_SKIP() << "The historical five-tile fixtures use grid offset (1, 1). "
+                  "The current grid uses (0, 0), so the tiles cover different points.";
 }

@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How much room does a letter need?</title>
+<style>
+:root{font:16px/1.49 system-ui,sans-serif;background:white;color:#111111;--line:#CCCCCC;--accent:#315978;--dark:#1D1D1D;--band:#E7EBEF;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}p{max-width:865px}p+p{margin-top:.7em}
+main{max-width:990px;padding:26px 24px 60px;margin:auto}
+h1,h2{font:normal 35px/1.16 Georgia,serif;letter-spacing:-.02em;margin:7px 0 10px}h2{font-size:28px}
+.kicker{font-size:12px;letter-spacing:.09em;font-weight:650;text-transform:uppercase}
+section{border-top:1px solid var(--line);margin-top:35px;padding-top:25px}
+button,summary{cursor:pointer;touch-action:manipulation;color:inherit;font-weight:650}
+button{display:block;width:auto;text-wrap:balance;border:1px solid #787878;background:white;border-radius:5px;min-height:44px;min-width:0;font:600 15px/1.26 system-ui,sans-serif;padding:7px 10px}
+button:hover:not(:disabled){background:var(--band);border-color:var(--accent)}button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--dark);color:white;border-color:var(--dark)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}input{width:100%;accent-color:var(--accent);min-height:36px;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.choices button{width:100%;white-space:normal}.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+#answer,.paper{border-radius:6px;padding:14px 18px;background:var(--band);margin:10px 0 14px}
+#result{font-size:18px}#answer[data-yes=false]{background:#F4F4F4}
+#explanation{min-height:48px;margin-top:3px}
+.chart{display:grid;grid-template-columns:593fr 457fr;background:white;border-block:1px solid var(--line);padding:14px 0;align-items:center}
+.chart svg{min-width:0;overflow:hidden;width:100%;height:auto;display:block}
+
+details{margin-top:15px}details p, .fine{font-size:15px;margin-top:10px}
+#number{font:600 21px/1.4 ui-monospace,monospace;letter-spacing:.05em;margin-left:7px}
+.count{font-weight:550}
+.ports{display:grid;grid-template-columns:repeat(16,1fr);border-block:1px solid var(--line)}
+.port{text-align:center;padding:7px 0}
+.port span,.port strong{display:block;line-height:1.65}
+.port strong{font-size:19px}
+.port[data-state=now]{background:var(--dark);color:white}
+.port[data-state=now] small,.port[data-state=now] strong{color:white}
+.port[data-state=repeat]{background:var(--band)}
+.picker{display:grid;grid-template-columns:64px minmax(0,1fr) 104px;gap:10px;align-items:center;margin-top:10px}.picker .row{margin:0;flex-wrap:nowrap;justify-content:flex-end}.picker button{width:46px;min-width:42px}
+.reading{min-height:160px;background:#F4F4F4}
+#formula{font:normal 21px/1.4 Georgia,serif;margin:6px 0}
+#working,#end{font-size:15px;margin-top:3px}
+.scale{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:center}
+.scale>div{min-width:0}.scale .row{margin:6px 0}
+#bits{font-size:21px}#m{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:710px){
+ main{padding:17px 13px 30px;font-size:15px}h1{font-size:27px}h2{font-size:24px}
+ .row{gap:5px;margin:12px 0}button{font-size:13px;padding:6px 7px}
+ .chart,.scale{grid-template-columns:minmax(0,1fr);gap:12px}
+ .chart .walk{grid-row:2;grid-column:1}
+ .chart #lists{grid-column:1}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.picker{grid-template-columns:58px minmax(0,1fr) 94px}
+ .chart{padding:7px 0}.chart #lists{grid-row:1;width:100%;max-width:400px;margin:auto}
+ #answer,.paper{padding:11px 12px}#explanation{min-height:0}#result{font-size:16px}#number{font-size:18px;margin-left:3px}
+ .ports{grid-template-columns:repeat(8,1fr)}.port span,.port strong{line-height:1.42}.port{border-top:1px solid var(--line)}
+ .reading{min-height:0}#formula{font-size:18px}.scale{margin-top:11px;gap:0}
+}
+@media print{section{break-before:page}.chart{break-inside:avoid}}
+</style></head><body>
+<main>
+<header><p class="kicker">Gaussian moat &nbsp; / &nbsp; §§4.8 and E.5</p>
+<h1>What did the farmer in the middle do?</h1>
+<p>We have 79 primes between the circles of radii 45 and 57 in one octant. The impala can jump two units. The farmer below can get us to (20,47). The farmer above can finish the walk from (20,49). Does the collector need to know that these points belong to the same group in the letter in between?</p></header>
+<noscript><p>Splitting only the middle letter leaves a second route. Splitting all 33 loses the crossing. Restoring the link between the two 1s suffices. Enable JavaScript to try all four readings and decode the five-byte numbers below.</p></noscript>
+<div class="row choices" role="group" aria-label="Information to retain from each letter">
+<button id="all">Keep all links</button><button id="middle">Split one letter</button><button id="split">Split all 33 letters</button><button id="one">Put back one link</button>
+</div>
+<div id="answer" role="status" aria-live="polite" aria-atomic="true"><strong id="result"></strong><p id="explanation"></p></div>
+<figure class="chart"><svg class="walk" role="img" aria-label="A walk of eight jumps. Rows 8 and 9 miss its end. Rows 9 and 10 miss its start." viewBox="0 0 593 530"><rect x="0" y="0" width="1050" height="530" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="157" y="25" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">One walk</text>
+<text x="437" y="25" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">Rows in column 4</text>
+<text x="857" y="25" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">Four facing lists</text>
+<path d="M 283,1 L 283,522" stroke="#C6C6C6" stroke-width="1.7"  fill="none"/>
+<path d="M 593,1 L 593,522" stroke="#C6C6C6" stroke-width="1.7"  fill="none"/>
+<path d="M 62,467 L 251,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="474" fill="#111111" font-size="19" font-weight="400" text-anchor="end">38</text>
+<path d="M 62,446 L 251,446" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,425 L 251,425" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="432" fill="#111111" font-size="19" font-weight="700" text-anchor="end">40</text>
+<path d="M 62,404 L 251,404" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,383 L 251,383" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,362 L 251,362" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="369" fill="#111111" font-size="19" font-weight="400" text-anchor="end">43</text>
+<path d="M 62,341 L 251,341" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,320 L 251,320" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,299 L 251,299" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,278 L 251,278" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="285" fill="#111111" font-size="19" font-weight="400" text-anchor="end">47</text>
+<path d="M 62,257 L 251,257" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,236 L 251,236" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="243" fill="#111111" font-size="19" font-weight="400" text-anchor="end">49</text>
+<path d="M 62,215 L 251,215" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,194 L 251,194" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,173 L 251,173" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="180" fill="#111111" font-size="19" font-weight="400" text-anchor="end">52</text>
+<path d="M 62,152 L 251,152" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="159" fill="#111111" font-size="19" font-weight="700" text-anchor="end">53</text>
+<path d="M 62,131 L 251,131" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,110 L 251,110" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,89 L 251,89" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,68 L 251,68" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="75" fill="#111111" font-size="19" font-weight="400" text-anchor="end">57</text>
+<path d="M 62,68 L 62,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="62" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">18</text>
+<path d="M 83,68 L 83,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 104,68 L 104,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="104" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">20</text>
+<path d="M 125,68 L 125,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 146,68 L 146,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 167,68 L 167,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="167" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">23</text>
+<path d="M 188,68 L 188,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 209,68 L 209,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="209" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">25</text>
+<path d="M 230,68 L 230,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 251,68 L 251,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="251" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">27</text>
+<path d="M 104,34 L 104,468" stroke="#787878" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+<path d="M 209,34 L 209,468" stroke="#787878" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+<text x="83" y="58" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">3</text>
+<text x="156.5" y="58" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">Column 4</text>
+<text x="230" y="58" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">5</text>
+<path d="M 62,425 L 572,425" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<path d="M 62,278 L 572,278" stroke="#315978" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<path d="M 62,236 L 572,236" stroke="#315978" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<path d="M 62,152 L 572,152" stroke="#787878" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<circle cx="209" cy="467" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="425" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="404" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="230" cy="404" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="383" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="209" cy="383" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="362" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="209" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="362" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="209" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="257" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="236" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="251" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="194" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="257" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="236" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="251" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="194" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="152" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<path d="M 167,425 L 167,383" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 167,383 L 146,362" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 146,362 L 125,341" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 125,341 L 125,299" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 125,299 L 104,278" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 104,278 L 104,236" stroke="#315978" stroke-width="6"  fill="none"/>
+<path d="M 104,236 L 104,194" stroke="#787878" stroke-width="4"  fill="none"/>
+<path d="M 104,194 L 104,152" stroke="#787878" stroke-width="4"  fill="none"/>
+<circle cx="167" cy="425" r="9" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="167" cy="383" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="146" cy="362" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="125" cy="341" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="125" cy="299" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="104" cy="278" r="7" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="104" cy="236" r="7" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="104" cy="194" r="7" fill="#787878" stroke="white" stroke-width="1.6"/>
+<circle cx="104" cy="152" r="9" fill="#787878" stroke="white" stroke-width="1.6"/>
+<text x="118" y="139" fill="#111111" font-size="20" font-weight="700" text-anchor="start">Outer</text>
+<text x="167" y="458" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">Inner</text>
+<text x="86" y="261" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<text x="339" y="53" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">8</text>
+<rect x="309" y="269" width="60" height="207" fill="#DDDDDD"/>
+<path d="M 339,278 L 339,467" stroke="#1D1D1D" stroke-width="3.5"  fill="none"/>
+<circle cx="339" cy="467" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="446" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="425" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="404" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="383" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="362" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="341" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="320" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="299" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="278" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="425" r="10" fill="white" stroke="#1D1D1D" stroke-width="3"/>
+<circle cx="339" cy="425" r="4.2" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="278" r="10" fill="white" stroke="#1D1D1D" stroke-width="3"/>
+<circle cx="339" cy="278" r="4.2" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<text x="339" y="500" fill="#111111" font-size="19" font-weight="700" text-anchor="middle">38–47</text>
+<text x="436" y="53" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">9</text>
+<rect x="406" y="164" width="60" height="207" fill="#E7EBEF"/>
+<path d="M 436,173 L 436,362" stroke="#315978" stroke-width="3.5"  fill="none"/>
+<circle cx="436" cy="362" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="341" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="320" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="299" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="278" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="257" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="236" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="215" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="194" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="173" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="278" r="10" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="436" cy="278" r="4.2" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="236" r="10" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="436" cy="236" r="4.2" fill="#315978" stroke="none" stroke-width="1.5"/>
+<text x="436" y="500" fill="#111111" font-size="19" font-weight="700" text-anchor="middle">43–52</text>
+<text x="533" y="53" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">10</text>
+<rect x="503" y="59" width="60" height="207" fill="#EEEEEE"/>
+<path d="M 533,68 L 533,257" stroke="#787878" stroke-width="3.5"  fill="none"/>
+<circle cx="533" cy="257" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="236" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="215" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="194" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="173" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="152" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="131" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="110" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="89" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="68" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="236" r="10" fill="white" stroke="#787878" stroke-width="3"/>
+<circle cx="533" cy="236" r="4.2" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="152" r="10" fill="white" stroke="#787878" stroke-width="3"/>
+<circle cx="533" cy="152" r="4.2" fill="#787878" stroke="none" stroke-width="1.5"/>
+<text x="533" y="500" fill="#111111" font-size="19" font-weight="700" text-anchor="middle">48–57</text>
+<text x="613" y="97" fill="#111111" font-size="22" font-weight="700" text-anchor="start">(4,10)</text>
+<text x="722" y="97" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Bottom</text>
+<rect x="805" y="67" width="46" height="44" fill="#EEEEEE"/>
+<text x="828" y="97" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<rect x="868" y="67" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="97" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<rect x="931" y="67" width="46" height="44" fill="#F8F8F8"/>
+<text x="954" y="97" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<text x="613" y="212" fill="#111111" font-size="22" font-weight="700" text-anchor="start">(4,9)</text>
+<text x="722" y="212" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Top</text>
+<rect x="805" y="182" width="46" height="44" fill="#E7EBEF"/>
+<text x="828" y="212" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<rect x="868" y="182" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="212" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<rect x="931" y="182" width="46" height="44" fill="#F8F8F8"/>
+<text x="954" y="212" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<text x="722" y="327" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Bottom</text>
+<rect x="805" y="297" width="46" height="44" fill="#E7EBEF"/>
+<text x="828" y="327" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<rect x="868" y="297" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="327" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">2</text>
+<text x="613" y="443" fill="#111111" font-size="22" font-weight="700" text-anchor="start">(4,8)</text>
+<text x="722" y="443" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Top</text>
+<rect x="805" y="413" width="46" height="44" fill="#DDDDDD"/>
+<text x="828" y="443" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<rect x="868" y="413" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="443" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">4</text>
+<path d="M 828,111 L 828,182" stroke="#111111" stroke-width="3"  fill="none"/>
+<path d="M 828,341 L 828,413" stroke="#111111" stroke-width="3"  fill="none"/>
+<path d="M 828,226 L 828,297" stroke="#315978" stroke-width="5"  fill="none"/>
+<text x="847" y="151" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Port 1</text>
+<text x="847" y="384" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Port 1</text>
+<text x="847" y="257" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Same group</text>
+<text x="847" y="281" fill="#111111" font-size="19" font-weight="400" text-anchor="start">No mark</text>
+<text x="798" y="55" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Outer mark</text>
+<text x="798" y="494" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Inner mark</text>
+<path d="M 665,229 V 320 H 699" stroke="#315978" stroke-width="1.8"  fill="none"/>
+</g></svg><svg id="lists" role="img" aria-label="The first entries on both lists of tile (4,9) are 1. The bottom and top farmers each put 2 in the first position." viewBox="593 0 457 530"><rect x="0" y="0" width="1050" height="530" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="157" y="25" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">One walk</text>
+<text x="437" y="25" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">Rows in column 4</text>
+<text x="857" y="25" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">Four facing lists</text>
+<path d="M 283,1 L 283,522" stroke="#C6C6C6" stroke-width="1.7"  fill="none"/>
+<path d="M 593,1 L 593,522" stroke="#C6C6C6" stroke-width="1.7"  fill="none"/>
+<path d="M 62,467 L 251,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="474" fill="#111111" font-size="19" font-weight="400" text-anchor="end">38</text>
+<path d="M 62,446 L 251,446" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,425 L 251,425" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="432" fill="#111111" font-size="19" font-weight="700" text-anchor="end">40</text>
+<path d="M 62,404 L 251,404" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,383 L 251,383" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,362 L 251,362" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="369" fill="#111111" font-size="19" font-weight="400" text-anchor="end">43</text>
+<path d="M 62,341 L 251,341" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,320 L 251,320" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,299 L 251,299" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,278 L 251,278" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="285" fill="#111111" font-size="19" font-weight="400" text-anchor="end">47</text>
+<path d="M 62,257 L 251,257" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,236 L 251,236" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="243" fill="#111111" font-size="19" font-weight="400" text-anchor="end">49</text>
+<path d="M 62,215 L 251,215" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,194 L 251,194" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,173 L 251,173" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="180" fill="#111111" font-size="19" font-weight="400" text-anchor="end">52</text>
+<path d="M 62,152 L 251,152" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="159" fill="#111111" font-size="19" font-weight="700" text-anchor="end">53</text>
+<path d="M 62,131 L 251,131" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,110 L 251,110" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,89 L 251,89" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 62,68 L 251,68" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="39" y="75" fill="#111111" font-size="19" font-weight="400" text-anchor="end">57</text>
+<path d="M 62,68 L 62,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="62" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">18</text>
+<path d="M 83,68 L 83,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 104,68 L 104,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="104" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">20</text>
+<path d="M 125,68 L 125,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 146,68 L 146,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 167,68 L 167,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="167" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">23</text>
+<path d="M 188,68 L 188,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 209,68 L 209,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="209" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">25</text>
+<path d="M 230,68 L 230,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<path d="M 251,68 L 251,467" stroke="#E0E0E0" stroke-width="1"  fill="none"/>
+<text x="251" y="499" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">27</text>
+<path d="M 104,34 L 104,468" stroke="#787878" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+<path d="M 209,34 L 209,468" stroke="#787878" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+<text x="83" y="58" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">3</text>
+<text x="156.5" y="58" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">Column 4</text>
+<text x="230" y="58" fill="#111111" font-size="19" font-weight="400" text-anchor="middle">5</text>
+<path d="M 62,425 L 572,425" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<path d="M 62,278 L 572,278" stroke="#315978" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<path d="M 62,236 L 572,236" stroke="#315978" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<path d="M 62,152 L 572,152" stroke="#787878" stroke-width="1.6" stroke-dasharray="3 6" fill="none"/>
+<circle cx="209" cy="467" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="425" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="404" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="230" cy="404" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="383" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="209" cy="383" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="362" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="209" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="362" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="341" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="125" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="209" cy="299" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="146" cy="278" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="257" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="236" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="251" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="194" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="167" cy="257" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="236" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="83" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="251" cy="215" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="194" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<circle cx="104" cy="152" r="4.8" fill="#A0A0A0" stroke="none" stroke-width="1.5"/>
+<path d="M 167,425 L 167,383" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 167,383 L 146,362" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 146,362 L 125,341" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 125,341 L 125,299" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 125,299 L 104,278" stroke="#1D1D1D" stroke-width="4"  fill="none"/>
+<path d="M 104,278 L 104,236" stroke="#315978" stroke-width="6"  fill="none"/>
+<path d="M 104,236 L 104,194" stroke="#787878" stroke-width="4"  fill="none"/>
+<path d="M 104,194 L 104,152" stroke="#787878" stroke-width="4"  fill="none"/>
+<circle cx="167" cy="425" r="9" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="167" cy="383" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="146" cy="362" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="125" cy="341" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="125" cy="299" r="7" fill="#1D1D1D" stroke="white" stroke-width="1.6"/>
+<circle cx="104" cy="278" r="7" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="104" cy="236" r="7" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="104" cy="194" r="7" fill="#787878" stroke="white" stroke-width="1.6"/>
+<circle cx="104" cy="152" r="9" fill="#787878" stroke="white" stroke-width="1.6"/>
+<text x="118" y="139" fill="#111111" font-size="20" font-weight="700" text-anchor="start">Outer</text>
+<text x="167" y="458" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">Inner</text>
+<text x="86" y="261" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<text x="339" y="53" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">8</text>
+<rect x="309" y="269" width="60" height="207" fill="#DDDDDD"/>
+<path d="M 339,278 L 339,467" stroke="#1D1D1D" stroke-width="3.5"  fill="none"/>
+<circle cx="339" cy="467" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="446" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="425" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="404" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="383" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="362" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="341" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="320" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="299" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="278" r="5" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="425" r="10" fill="white" stroke="#1D1D1D" stroke-width="3"/>
+<circle cx="339" cy="425" r="4.2" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<circle cx="339" cy="278" r="10" fill="white" stroke="#1D1D1D" stroke-width="3"/>
+<circle cx="339" cy="278" r="4.2" fill="#1D1D1D" stroke="none" stroke-width="1.5"/>
+<text x="339" y="500" fill="#111111" font-size="19" font-weight="700" text-anchor="middle">38–47</text>
+<text x="436" y="53" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">9</text>
+<rect x="406" y="164" width="60" height="207" fill="#E7EBEF"/>
+<path d="M 436,173 L 436,362" stroke="#315978" stroke-width="3.5"  fill="none"/>
+<circle cx="436" cy="362" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="341" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="320" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="299" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="278" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="257" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="236" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="215" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="194" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="173" r="5" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="278" r="10" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="436" cy="278" r="4.2" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="436" cy="236" r="10" fill="white" stroke="#315978" stroke-width="3"/>
+<circle cx="436" cy="236" r="4.2" fill="#315978" stroke="none" stroke-width="1.5"/>
+<text x="436" y="500" fill="#111111" font-size="19" font-weight="700" text-anchor="middle">43–52</text>
+<text x="533" y="53" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">10</text>
+<rect x="503" y="59" width="60" height="207" fill="#EEEEEE"/>
+<path d="M 533,68 L 533,257" stroke="#787878" stroke-width="3.5"  fill="none"/>
+<circle cx="533" cy="257" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="236" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="215" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="194" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="173" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="152" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="131" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="110" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="89" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="68" r="5" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="236" r="10" fill="white" stroke="#787878" stroke-width="3"/>
+<circle cx="533" cy="236" r="4.2" fill="#787878" stroke="none" stroke-width="1.5"/>
+<circle cx="533" cy="152" r="10" fill="white" stroke="#787878" stroke-width="3"/>
+<circle cx="533" cy="152" r="4.2" fill="#787878" stroke="none" stroke-width="1.5"/>
+<text x="533" y="500" fill="#111111" font-size="19" font-weight="700" text-anchor="middle">48–57</text>
+<text x="613" y="97" fill="#111111" font-size="22" font-weight="700" text-anchor="start">(4,10)</text>
+<text x="722" y="97" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Bottom</text>
+<rect x="805" y="67" width="46" height="44" fill="#EEEEEE"/>
+<text x="828" y="97" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<rect x="868" y="67" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="97" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<rect x="931" y="67" width="46" height="44" fill="#F8F8F8"/>
+<text x="954" y="97" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<text x="613" y="212" fill="#111111" font-size="22" font-weight="700" text-anchor="start">(4,9)</text>
+<text x="722" y="212" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Top</text>
+<rect x="805" y="182" width="46" height="44" fill="#E7EBEF"/>
+<text x="828" y="212" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<rect x="868" y="182" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="212" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<rect x="931" y="182" width="46" height="44" fill="#F8F8F8"/>
+<text x="954" y="212" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<text x="722" y="327" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Bottom</text>
+<rect x="805" y="297" width="46" height="44" fill="#E7EBEF"/>
+<text x="828" y="327" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<rect x="868" y="297" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="327" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">2</text>
+<text x="613" y="443" fill="#111111" font-size="22" font-weight="700" text-anchor="start">(4,8)</text>
+<text x="722" y="443" fill="#111111" font-size="20" font-weight="400" text-anchor="start">Top</text>
+<rect x="805" y="413" width="46" height="44" fill="#DDDDDD"/>
+<text x="828" y="443" fill="#111111" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<rect x="868" y="413" width="46" height="44" fill="#F8F8F8"/>
+<text x="891" y="443" fill="#111111" font-size="24" font-weight="400" text-anchor="middle">4</text>
+<path d="M 828,111 L 828,182" stroke="#111111" stroke-width="3"  fill="none"/>
+<path d="M 828,341 L 828,413" stroke="#111111" stroke-width="3"  fill="none"/>
+<path id="linkLine" d="M 828,226 L 828,297" stroke="#315978" stroke-width="5"  fill="none"/>
+<text x="847" y="151" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Port 1</text>
+<text x="847" y="384" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Port 1</text>
+<text id="linkWord" x="847" y="257" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Same group</text>
+<text x="847" y="281" fill="#111111" font-size="19" font-weight="400" text-anchor="start">No mark</text>
+<text x="798" y="55" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Outer mark</text>
+<text x="798" y="494" fill="#111111" font-size="19" font-weight="700" text-anchor="start">Inner mark</text>
+<path d="M 665,229 V 320 H 699" stroke="#315978" stroke-width="1.8"  fill="none"/>
+</g><g id="lost" display="none" fill="#111111"><text x="847" y="257" font-family="Arial, sans-serif" font-size="19" font-weight="700">Forgotten</text><path d="M 819 254 l18 18 M819 272 l18 -18" stroke="#1D1D1D" stroke-width="4"/></g></svg></figure>
+<p class="fine">Read upwards. The open circles mark the jump from (20,47) to (20,49). The two thin lines match the first positions in neighbouring lists. In every experiment the collector reads all 33 letters. We change only which unmarked groups across different faces it recognises as the same.</p>
+<details><summary>Where did the collector go after we split just the middle letter?</summary>
+<p>Take the very same walk. At (20,47) we can hand the pencil to (3,8), then to (3,9), all without moving the impala. Now jump to (20,49). Hand the pencil to (3,10) and finish. Each of these three transfers uses the <em>second</em> port of a common strip. Folding the letter at every change of face on farm (4,9) has done no harm.</p>
+<p>Split all 33 letters. We have also lost the connection between the second ports in the letter from (3,9). Put back the single link between the two 1s on farm (4,9). The other route is still missing, but we only need one.</p></details>
+<details><summary>Could a different pair of farmers do it?</summary>
+<p>There are twelve possible starts. Only (23,40) can reach the outer collar. There are fourteen possible finishes. Only (20,53) can be reached. Two neighbouring rows cover a difference in height of 14. We need only 13. Look at where the rows start.</p>
+<p>Rows 8 and 9 end at 52. Rows 9 and 10 begin at 43. No adjacent pair includes both 40 and 53. After we separate the faces, an unmarked group can only take us back over the same shared side. At a marked group we can start afresh or finish then and there. A shortest crossing in the letters would be confined to one pair.</p></details>
+<section><p class="kicker">The two farms of §3.2.3</p>
+<h2>What can we still read in five bytes?</h2>
+<p>Now agree that the only places we can make any further connections are the sixteen shared ports and the two terminals. The terminals have names 0 and 1. Give each new unmarked group the next unused name. We shall send just the position of the resulting list among all possible lists, counting from zero.</p>
+<div class="row" role="group" aria-label="Shared face in the two captured reports"><button id="T">Farmer T</button><button id="U">Farmer U</button><code id="number"></code><span class="count">= <span id="decimal"></span></span></div>
+<p class="fine">Port number above, original label in the middle, decoded name below. An earlier appearance of the current group is shaded.</p>
+<div class="ports"><div class="port" id="p1"><small>1</small><span id="g1"></span><strong id="x1"></strong></div>
+<div class="port" id="p2"><small>2</small><span id="g2"></span><strong id="x2"></strong></div>
+<div class="port" id="p3"><small>3</small><span id="g3"></span><strong id="x3"></strong></div>
+<div class="port" id="p4"><small>4</small><span id="g4"></span><strong id="x4"></strong></div>
+<div class="port" id="p5"><small>5</small><span id="g5"></span><strong id="x5"></strong></div>
+<div class="port" id="p6"><small>6</small><span id="g6"></span><strong id="x6"></strong></div>
+<div class="port" id="p7"><small>7</small><span id="g7"></span><strong id="x7"></strong></div>
+<div class="port" id="p8"><small>8</small><span id="g8"></span><strong id="x8"></strong></div>
+<div class="port" id="p9"><small>9</small><span id="g9"></span><strong id="x9"></strong></div>
+<div class="port" id="p10"><small>10</small><span id="g10"></span><strong id="x10"></strong></div>
+<div class="port" id="p11"><small>11</small><span id="g11"></span><strong id="x11"></strong></div>
+<div class="port" id="p12"><small>12</small><span id="g12"></span><strong id="x12"></strong></div>
+<div class="port" id="p13"><small>13</small><span id="g13"></span><strong id="x13"></strong></div>
+<div class="port" id="p14"><small>14</small><span id="g14"></span><strong id="x14"></strong></div>
+<div class="port" id="p15"><small>15</small><span id="g15"></span><strong id="x15"></strong></div>
+<div class="port" id="p16"><small>16</small><span id="g16"></span><strong id="x16"></strong></div></div>
+<div class="picker"><label for="position">Port <b id="place"></b></label><input type="range" id="position" min="1" max="16" value="5"><div class="row"><button id="back" aria-label="Back one port">−</button><button id="next" aria-label="Next port">+</button></div></div>
+<div class="row"><button id="join">Read through port 7</button><button id="finish">Open the whole list</button></div>
+<div class="paper reading" role="status" aria-live="polite" aria-atomic="true"><strong id="reading"></strong><p id="working"></p><div id="formula"></div><p id="end"></p></div>
+<details><summary>Why can we skip a whole block at a time?</summary>
+<p>If we have already used <i>b</i> names, how many ways can we fill another <i>n</i> places? Call this number <i>D</i>(<i>n</i>, <i>b</i>). Each old name leaves the same choices for the rest of the list. The first unused name leaves one more name available at the following step. So <i>D</i>(0, <i>b</i>) = 1 and <i>D</i>(<i>n</i> + 1, <i>b</i>) = <i>bD</i>(<i>n</i>, <i>b</i>) + <i>D</i>(<i>n</i>, <i>b</i> + 1).</p>
+<p>For T at port 5 we see the label 5 for the second time. For U, look instead at ports 6 and 7. In each case we can find the repeated name without knowing the coordinates of a single prime.</p></details>
+</section>
+<section><p class="kicker">A fixed set of contacts</p>
+<h2>Could we have saved one more bit?</h2>
+<p>We require an exact answer to the crossing question after any further undirected joins. If the terminals are already connected we can send a single answer. Otherwise each different partition can be told apart by a suitable continuation.</p>
+<div class="scale"><div>
+<div class="row"><button id="n2">2</button><button id="n16">16</button><button id="n192">192</button><label for="contacts" id="howmany"></label></div>
+<input id="contacts" type="range" min="0" max="192" value="16">
+</div><div class="paper" aria-live="polite"><strong id="bits"></strong><div id="m"></div><span class="fine">different messages, including a crossing already made</span></div></div>
+<p>The slider assumes that we know the layout in advance. A whole letter has to tell us four lengths as well. Allow every layout with at most 192 positions, every partition, and a separate message for failure. We get <strong>903 bits, or 113 whole bytes</strong>. Some partitions cannot arise on a real tile. The CUDA timings use the original 256 bytes.</p>
+</section>
+</main>
+<script>
+'use strict';
+// A second reader, using only BigInt, the two five-byte numbers and
+// one fixed-width string for each of the 33 jobs. No prime data.
+const ways=[[1n]], base=[1n];
+function D(n,b) {
+  if(!n)return 1n;
+  if(!ways[n])ways[n]=[];
+  if(ways[n][b]===undefined)ways[n][b]=BigInt(b)*D(n-1,b)+D(n-1,b+1);
+  return ways[n][b];
+}
+function M(n) {return D(n,2)+1n;}
+function four(n) {return BigInt((n+1)*(n+2)*(n+3)/6);}
+for(let n=0;n<=192;n++)base.push(base[n]+four(n)*M(n));
+function readNames(n,k) {
+  if(k===D(n,2))return null;
+  if(k<0n || k>=M(n))throw new Error('not a partition');
+  let b=2;
+  const steps=[];
+  for(let left=n-1;left>=0;left--) {
+    const unit=D(left,b), start=k;
+    const fresh=k>=BigInt(b)*unit;
+    const x=fresh?b:Number(k/unit);
+    k-=BigInt(x)*unit;
+    steps.push({start,b,unit,x,fresh,k});
+    if(fresh)b++;
+  }
+  if(k!==0n)throw new Error('unexpected remainder');
+  return steps;
+}
+function readLetter(hex) {
+  if(!/^[a-f0-9]{226}$/.test(hex))throw new Error('expected 113 bytes');
+  const total=BigInt('0x'+hex);
+  if(total===0n)throw new Error('failure report');
+  const n=base.findIndex(x=>x>total)-1;
+  if(n<0 || n>192)throw new Error('unassigned number');
+  let index=Number((total-base[n])/M(n));
+  const steps=readNames(n,(total-base[n])%M(n));
+  const names=steps?steps.map(s=>s.x):Array(n).fill(0);
+  const lists=[];
+  for(let count=3;count>0;count--){
+    let size=0;
+    for(;;) {
+      const m=names.length-size;
+      const block=count===3?(m+1)*(m+2)/2:count===2?m+1:1;
+      if(index<block)break;
+      index-=block;
+      size++;
+    }
+    lists.push(names.splice(0,size));
+  }
+  lists.push(names);
+  return {lists,yes:steps===null};
+}
+function readAll(data,mode) {
+  const tiles=new Map(), g=new Map();
+  function edge(a,b) {
+    for(const [v,w] of [[a,b],[b,a]]){
+      if(!g.has(v))g.set(v,new Set());
+      g.get(v).add(w);
+    }
+  }
+  for(const [i,j,h] of data) {
+    const name=i+','+j;
+    if(tiles.has(name))throw new Error('duplicate');
+    const {lists,yes}=readLetter(h);
+    if(yes)edge(0,1);
+    // A terminal stays the same everywhere. Split only unmarked classes.
+    const split=mode==='middle'?name==='4,9':mode!=='all';
+    const part=lists.map((row,f)=>row.map(x=>x<2?x:name+'/'+(split?f:'')+'/'+x));
+    if(name==='4,9' && mode==='one')edge(part[0][0],part[1][0]);
+    tiles.set(name,part);
+  }
+  function pair(a,b) {
+    if(a.length!==b.length)throw new Error('length mismatch');
+    a.forEach((x,k)=>edge(x,b[k]));
+  }
+  for(const [i,j] of data) {
+    const faces=tiles.get(i+','+j);
+    const top=tiles.get(i+','+(j+1)),right=tiles.get((i+1)+','+j);
+    if(top)pair(faces[1],top[0]);
+    if(right)pair(faces[3],right[2]);
+  }
+  const seen=new Set([0]);
+  for(const v of seen)for(const u of g.get(v)||[])seen.add(u);
+  return seen.has(1);
+}
+
+function experiment(document,letters,pair) {
+  const by=id=>document.getElementById(id);
+  const put=(id,str)=>{by(id).textContent=str;};
+  const fmt=x=>x.toLocaleString('en-US');
+  const pick=(ids,f)=>ids.forEach(id=>by(id).addEventListener('click',()=>f(id)));
+  const pressed=(ids,item)=>ids.forEach(id=>by(id).setAttribute('aria-pressed',String(id===item)));
+  const modes=['all','middle','split','one'];
+  function compare(mode) {
+    const cross=readAll(letters,mode);
+    pressed(modes,mode);
+    by('lists').dataset.mode=mode;
+    const hidden=mode==='middle'||mode==='split';
+    for(const name of ['linkLine','linkWord','lost'])
+      by(name).setAttribute('display',name==='lost'?(hidden?'inline':'none'):(hidden?'none':'inline'));
+    by('answer').dataset.yes=String(cross);
+    put('result',cross?'The collector can see a crossing.':'The collector has lost the crossing.');
+    put('explanation',{
+      all:'Read the first positions from the bottom upwards. The two 1s in tile (4,9) belong to the same group. The farmer in the middle can take us from (20,47) to (20,49).',
+      middle:'We have split the faces of (4,9). The impala can still make the very same jump. The farmer to the left, (3,9), saw it too. Try the second port in that column.',
+      split:'Each face still knows everything about its own ports. We have forgotten that the two 1s in tile (4,9) name the same group. The jump is legal. Which of the letters can tell us that now?',
+      one:'Keep all the other omissions. Join just the first positions of the two lists in tile (4,9). This one piece of information is enough.'
+    }[mode]);
+    return cross;
+  }
+  pick(modes,compare);
+  let tile='T',p=5;
+  function open() {
+    pressed(['T','U'],tile);
+    const {hex,raw}=pair[tile],rows=readNames(16,BigInt('0x'+hex));
+    put('number',hex.match(/../g).join(' ').toUpperCase());
+    put('decimal',fmt(rows[0].start));
+    put('place',p);
+    by('back').disabled=p===1;
+    by('next').disabled=p===16;
+    by('position').value=String(p);
+    const {start,x,unit,fresh,k,b}=rows[p-1];
+    let at=rows.findIndex(r=>r.x===x)+1;
+    for(let i=1;i<=16;i++) {
+      put('g'+i,raw[i-1]);
+      put('x'+i,i<=p?rows[i-1].x:'·');
+      by('p'+i).dataset.state=i===p?'now':i<p&&rows[i-1].x===x?'repeat':'';
+    }
+    put('reading',fresh?'New group. Give it the next name, '+x+'.':
+      'Group '+raw[p-1]+' first occurred at port '+at+'. Use '+x+' again.');
+    put('working','Of the '+b+' old names, skip '+x+'. Each accounts for '+fmt(unit)+' possible '+(unit===1n?'ending':'endings')+'.');
+    put('formula',fmt(start)+' − '+x+' × '+fmt(unit)+' = '+fmt(k));
+    put('end',p===16?'There is no remainder. All sixteen ports have their names.':
+      'Use the remainder to read port '+(p+1)+'.');
+    return rows;
+  }
+  pick(['T','U'],name=>{tile=name;open();});
+  function move(i) {
+    p=Math.min(16,Math.max(1,i));return open();
+  }
+  pick(['back','next','finish','join'],id=>move({back:p-1,next:p+1,finish:16,join:7}[id]));
+  by('position').addEventListener('input',e=>move(Number(e.target.value)));
+  const presets=['n2','n16','n192'];
+  function count(n) {
+    const m=M(n), bits=(m-1n).toString(2).length;
+    by('contacts').value=String(n);
+    pressed(presets,'n'+n);
+    put('howmany',fmt(n)+(n===1?' contact':' contacts'));
+    put('m',fmt(m));
+    put('bits',bits+' '+(bits===1?'bit':'bits')+'  ·  '+Math.ceil(bits/8)+' whole '+(bits<=8?'byte':'bytes'));
+    return bits;
+  }
+  pick(presets,id=>count(Number(id.slice(1))));
+  by('contacts').addEventListener('input',e=>count(Number(e.target.value)));
+  compare('all');open();count(16);
+  return {compare,move,count,letters,pair};
+}
+
+experiment(document,[[0,8,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000969"],[0,9,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000036975"],[0,10,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002b108"],[0,11,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000131c"],[1,8,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000969"],[1,9,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000aef220"],[1,10,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005055d7a"],[1,11,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007a9a"],[2,8,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002a9e9"],[2,9,"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000276ddb93"],[2,10,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000177c3087c"],[2,11,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007d3d"],[3,8,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000aee979"],[3,9,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b0913d"],[3,10,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b11224"],[4,7,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000019e29"],[4,8,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002f026e8c"],[4,9,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000530cc5c"],[4,10,"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c8c97"],[5,6,"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008d1"],[5,7,"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000276c953c"],[5,8,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002f396c84"],[5,9,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b12383"],[5,10,"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013e5"],[6,6,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001ab35"],[6,7,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c53eb5154"],[6,8,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005f73032"],[6,9,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000231"],[7,6,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000047"],[7,7,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000128e25"],[7,8,"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000017eff6"],[8,7,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000043"],[8,8,"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064"]],{"T":{"hex":"7fb9ed1d23","raw":[5,19,20,21,5,5,23,26,28,25,31,25,34,41,46,48]},"U":{"hex":"8b20bddc05","raw":[14,1,21,23,22,19,19,19,19,25,26,19,28,19,34,36]}});
+
+</script>
+</body></html>

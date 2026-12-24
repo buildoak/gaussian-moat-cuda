@@ -1,0 +1,390 @@
+import @M@Table
+
+/-!
+# The @SEATS@ ports of tile @TILE@
+
+The report carries no coordinates. Which primes does a slot stand for?
+Take a prime in the corner. It belongs to both strips, even when it
+lies outside the proper square.
+-/
+
+namespace TileOp.@M@
+open Radial
+set_option Elab.async false
+set_option maxRecDepth 8192
+
+variable {f : Grid.Face} {i j k : Nat} {p : Point}
+
+/-! ## Take a fresh look at each face -/
+
+private def inStrip (f : Grid.Face) (i : Nat) : Prop :=
+  Grid.Strip shell.S 6 tile.col tile.row f (x i) (y i)
+
+local instance (f : Grid.Face) (i : Nat) : Decidable (inStrip f i) := by
+  cases f <;> unfold inStrip Grid.Strip Grid.Halo Grid.WideBand <;>
+    simp only [Grid.Near] <;> infer_instance
+
+private def placed (f : Grid.Face) (i : Nat) : Bool :=
+  decide ((inStrip f i ↔ port f i ≠ 0) ∧ port f i ≤ count f)
+
+private def sitesOn (f : Grid.Face) :=
+  (List.range @N@).filter fun i => decide (port f i ≠ 0)
+
+private theorem mem_sitesOn :
+    i ∈ sitesOn f ↔ i < @N@ ∧ port f i ≠ 0 := by
+  simp only [sitesOn, List.mem_filter, List.mem_range, decide_eq_true_eq]
+
+private def group (f : Grid.Face) (k : Nat) :=
+  (sitesOn f).filter fun i => port f i == k
+
+private theorem mem_group :
+    i ∈ group f k ↔ i ∈ sitesOn f ∧ port f i = k := by
+  simp only [group, List.mem_filter, beq_iff_eq]
+
+private def slots (f : Grid.Face) := (List.range (count f)).map Nat.succ
+
+private theorem mem_slots :
+    k ∈ slots f ↔ 1 ≤ k ∧ k ≤ count f := by
+  rw [slots,List.mem_map]
+  constructor
+  · rintro ⟨j,hj,rfl⟩
+    exact ⟨by omega,List.mem_range.mp hj⟩
+  · intro h
+    exact ⟨k-1,List.mem_range.mpr (by omega),by omega⟩
+
+/-! ## Order the representatives along the face, breaking ties by depth -/
+
+local instance (p q : Point) : Decidable (Survey.lex p q) := by
+  unfold Survey.lex
+  infer_instance
+
+private def named (f : Grid.Face) (k : Nat) : Bool :=
+  let r := rep f k
+  decide (r < @N@ ∧ port f r = k) &&
+    (group f k).all fun i => decide (r = i ∨ Survey.lex (key f (point r)) (key f (point i)))
+
+private def inOrder (f : Grid.Face) (j : Nat) : Bool :=
+  (slots f).all fun k => decide (j < k →
+    Survey.lex (key f (point (rep f j))) (key f (point (rep f k))))
+
+/-! ## No jump within the strip changes the port number
+
+Compare each unordered pair once. A gap of seven in either coordinate
+already rules out a jump. For closer pairs with different port numbers
+we must check the squared distance.
+-/
+
+private def apart (f : Grid.Face) (i j : Nat) : Bool :=
+  decide (x i + 6 < x j ∨ x j + 6 < x i ∨ y i + 6 < y j ∨ y j + 6 < y i ∨
+    port f i = port f j ∨ 36 < distSq (point i) (point j))
+
+private def separated (f : Grid.Face) : List Nat → Bool
+  | [] => true
+  | i::is => is.all (apart f i) && separated f is
+
+/-! ## Every member can be reached from the representative
+
+Read the proposed members along the face, back, then forward again.
+Mark the representative. Mark a site if it is one jump from a marked
+site. Three sweeps happen to suffice for these @SEATS@ components. We check
+the final list, so we need no such bound for other strips.
+-/
+
+private def visit : List Nat → List Nat → List Nat
+  | seen,[] => seen
+  | seen,i::is =>
+    let hit := seen.any fun j => decide (point j ≠ point i ∧ distSq (point j) (point i) ≤ 36)
+    visit (if hit then i::seen else seen) is
+
+/-- The list for a single component is short. Insertion sort leaves
+    the whole calculation reducible in the kernel. -/
+private def place (f : Grid.Face) (i : Nat) : List Nat → List Nat
+  | [] => [i]
+  | j::js =>
+    if Survey.lex (key f (point i)) (key f (point j)) then i::j::js else j::place f i js
+
+private def scanOrder (f : Grid.Face) : List Nat → List Nat
+  | [] => []
+  | i::is => place f i (scanOrder f is)
+
+private theorem mem_place {is : List Nat} :
+    j ∈ place f i is ↔ j = i ∨ j ∈ is := by
+  induction is with
+  | nil => simp [place]
+  | cons k ks ih =>
+    rw [place]
+    split
+    · exact List.mem_cons
+    · rw [List.mem_cons,ih,List.mem_cons,or_left_comm]
+
+private theorem mem_scanOrder {is : List Nat} :
+    i ∈ scanOrder f is ↔ i ∈ is := by
+  induction is with
+  | nil => exact Iff.rfl
+  | cons j js ih => rw [scanOrder,mem_place,ih,List.mem_cons]
+
+private def visited (f : Grid.Face) (k : Nat) : List Nat :=
+  let ids := scanOrder f (group f k)
+  let there := visit [rep f k] ids
+  let back := visit there ids.reverse
+  visit back ids
+
+private def connected (f : Grid.Face) (k : Nat) : Bool :=
+  (group f k).all fun i => (visited f k).contains i
+
+/-! ## Run the checks together so they can share the decoded site list -/
+
+set_option maxHeartbeats 10000000 in
+private theorem checked (f : Grid.Face) :
+    (List.range @N@).all (placed f) = true ∧
+    (slots f).all (named f) = true ∧
+    (slots f).all (inOrder f) = true ∧
+    separated f (sitesOn f) = true ∧
+    (slots f).all (connected f) = true := by
+  cases f <;> decide +kernel
+
+/-! ## Recover the geometry and order of the @SEATS@ slots -/
+
+theorem members (h : Sites) : Members := by
+  intro f i hi
+  have site := (h _).mpr ⟨i,hi,rfl⟩
+  have check := of_decide_eq_true (List.all_eq_true.mp (checked f).1 i (List.mem_range.mpr hi))
+  have eq : shell.graph.strip tile f (point i) ↔ inStrip f i := by
+    change Grid.Strip shell.S shell.C tile.col tile.row f (x i) (y i) ↔ inStrip f i
+    rw [margin]
+    exact Iff.rfl
+  exact ⟨⟨fun s => check.1.mp (eq.mp s.2),fun m => ⟨site.1,eq.mpr (check.1.mpr m)⟩⟩,check.2⟩
+
+theorem first : First := by
+  intro f k lo hi
+  have result := List.all_eq_true.mp (checked f).2.1 k (mem_slots.mpr ⟨lo,hi⟩)
+  rw [named,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at result
+  refine ⟨result.1.1,result.1.2,?_⟩
+  intro i hi eq
+  have g := mem_group.mpr ⟨mem_sitesOn.mpr ⟨hi,by omega⟩,eq⟩
+  exact of_decide_eq_true (result.2 i g)
+
+theorem sequence : Sequence := by
+  intro f j k lo lt hi
+  have result := List.all_eq_true.mp (checked f).2.2.1 j (mem_slots.mpr ⟨lo,by omega⟩)
+  rw [inOrder,List.all_eq_true] at result
+  exact of_decide_eq_true (result k (mem_slots.mpr ⟨by omega,hi⟩)) lt
+
+/-! ## A walk in one strip keeps its port number -/
+
+private theorem apart_sound (ok : apart f i j = true)
+    (near : distSq (point i) (point j) ≤ 36) : port f i = port f j := by
+  have b := bounds_of_distSq (C := 6) (by decide) (by decide) near
+  simp only [point] at b
+  rw [apart,decide_eq_true_eq] at ok
+  omega
+
+private theorem separated_sound {is : List Nat} (ok : separated f is = true)
+    (hi : i ∈ is) (hj : j ∈ is) (near : distSq (point i) (point j) ≤ 36) :
+    port f i = port f j := by
+  induction is with
+  | nil => contradiction
+  | cons k ks ih =>
+    rw [separated,Bool.and_eq_true,List.all_eq_true] at ok
+    rcases List.mem_cons.mp hi with rfl|mi <;> rcases List.mem_cons.mp hj with rfl|mj
+    · rfl
+    · exact apart_sound (ok.1 _ mj) near
+    · rw [distSq_symm] at near
+      exact (apart_sound (ok.1 _ mi) near).symm
+    · exact ih ok.2 mi mj
+
+private theorem on_strip (h : Sites) (hi : i ∈ sitesOn f) : strip f (point i) :=
+  let m := mem_sitesOn.mp hi
+  (members h f i m.1).1.mpr m.2
+
+private theorem along_strip (h : Sites) (hi : i ∈ sitesOn f)
+    (path : Reach (Edge (strip f) 36) (point i) p) :
+    ∀ j ∈ sitesOn f, point j = p → port f i = port f j := by
+  induction path with
+  | refl =>
+    intro j hj eq
+    apply separated_sound (checked f).2.2.2.1 hi hj
+    rw [eq]
+    simp [distSq]
+  | step _ edge ih =>
+    intro j hj eq
+    obtain ⟨k,hk,rfl⟩ := (h _).mp ⟨edge.1.1,shell.valid.strip_inside _ _ _ edge.1.2⟩
+    have hk' := mem_sitesOn.mpr ⟨hk,(members h f k hk).1.mp edge.1⟩
+    rw [ih k hk' rfl]
+    apply separated_sound (checked f).2.2.2.1 hk' hj
+    rw [eq]
+    exact edge.2.2.2
+
+/-! ## A walk to the representative connects any two sites with the same number -/
+
+private def Linked (f : Grid.Face) (k : Nat) (is : List Nat) :=
+  ∀ i ∈ is, strip f (point i) ∧
+    Reach (Edge (strip f) 36) (point (rep f k)) (point i)
+
+private theorem visit_sound {is seen : List Nat}
+    (valid : ∀ i ∈ is, strip f (point i)) (steps : Linked f k seen) :
+    Linked f k (visit seen is) := by
+  induction is generalizing seen with
+  | nil => exact steps
+  | cons i is ih =>
+    rw [visit]
+    apply ih (fun _ m => valid _ (List.mem_cons_of_mem _ m))
+    split
+    · rename_i hit
+      obtain ⟨j,hj,jump⟩ := List.any_eq_true.mp hit
+      have prev := steps j hj
+      have site := valid i List.mem_cons_self
+      intro b hb
+      rcases List.mem_cons.mp hb with rfl|old
+      · exact ⟨site,prev.2.step ⟨prev.1,site,of_decide_eq_true jump⟩⟩
+      · exact steps _ old
+    · exact steps
+
+private theorem from_first (h : Sites) (hi : i ∈ sitesOn f) :
+    Reach (Edge (strip f) 36) (point (rep f (port f i))) (point i) := by
+  let k := port f i
+  have m := mem_sitesOn.mp hi
+  have lo : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr m.2
+  have upper : k ≤ count f := (members h f i m.1).2
+  obtain ⟨hr,eq,_⟩ := first f k lo upper
+  have start : Linked f k [rep f k] := by
+    intro j hj
+    rw [List.mem_singleton] at hj
+    subst j
+    exact ⟨on_strip h (mem_sitesOn.mpr ⟨hr,by omega⟩),.refl⟩
+  have valid : ∀ j ∈ scanOrder f (group f k), strip f (point j) := by
+    intro j hj
+    rw [mem_scanOrder] at hj
+    exact on_strip h (mem_group.mp hj).1
+  have there := visit_sound valid start
+  have back := visit_sound (fun j hj => valid j (List.mem_reverse.mp hj)) there
+  have done : Linked f k (visited f k) := visit_sound valid back
+  have ok := List.all_eq_true.mp (checked f).2.2.2.2 k (mem_slots.mpr ⟨lo,upper⟩)
+  rw [connected,List.all_eq_true] at ok
+  have found := ok i (mem_group.mpr ⟨hi,rfl⟩)
+  exact (done i (List.contains_iff_mem.mp found)).2
+
+theorem contacts (h : Sites) : Contacts := by
+  intro f i j hi hj pi pj
+  have a := mem_sitesOn.mpr ⟨hi,pi⟩
+  have b := mem_sitesOn.mpr ⟨hj,pj⟩
+  refine ⟨fun path => along_strip h a path j b rfl,?_⟩
+  intro eq
+  have path := from_first h a
+  rw [eq] at path
+  exact (path.symm (edge_symm _ _)).trans (from_first h b)
+
+/-! ## Count a corner prime once as a point and twice on the faces -/
+
+/-- Exhibit all the objects, with no duplicates and no omissions. -/
+def HasSize {α : Type} (P : α → Prop) (n : Nat) : Prop :=
+  ∃ xs : List α, xs.Nodup ∧ (∀ a, a ∈ xs ↔ P a) ∧ xs.length = n
+
+private def faces : List Grid.Face := [.bottom,.top,.left,.right]
+
+private theorem all_faces (f : Grid.Face) : f ∈ faces := by cases f <;> decide
+
+private def horizontals (i : Nat) := port .bottom i != 0 || port .top i != 0
+private def verticals (i : Nat) := port .left i != 0 || port .right i != 0
+private def rim (i : Nat) := horizontals i || verticals i
+private def corner (i : Nat) := horizontals i && verticals i
+
+set_option maxHeartbeats 10000000 in
+private theorem lengths :
+    (sitesOn .bottom).length = @B@ ∧ (sitesOn .top).length = @T@ ∧
+    (sitesOn .left).length = @L@ ∧ (sitesOn .right).length = @R@ ∧
+    ((List.range @N@).filter rim).length = @RIM@ ∧
+    ((List.range @N@).filter corner).length = @TWICE@ := by
+  decide +kernel
+
+private def Enumerates (is : List Nat) (P : Point → Prop) :=
+  (is.map point).Nodup ∧ ∀ p, p ∈ is.map point ↔ P p
+
+private theorem filtered (h : Sites) (o : Ordered) {P : Point → Prop} {test : Nat → Bool}
+    (sub : ∀ p, P p → inside p)
+    (ok : ∀ i, i < @N@ → (test i = true ↔ P (point i))) :
+    Enumerates ((List.range @N@).filter test) P := by
+  constructor
+  · apply List.pairwise_map.mpr
+    apply List.pairwise_filter.mpr
+    apply List.Pairwise.imp_of_mem _ List.pairwise_lt_range
+    intro i j _ hj lt _ _ eq
+    have strict := o i j lt (List.mem_range.mp hj)
+    simp only [point,x,y,Prod.mk.injEq] at eq
+    omega
+  · intro p
+    simp only [List.mem_map,List.mem_filter,List.mem_range]
+    constructor
+    · rintro ⟨i,⟨hi,hit⟩,rfl⟩
+      exact (ok i hi).mp hit
+    · intro hp
+      obtain ⟨i,hi,rfl⟩ := (h p).mp (sub p hp)
+      exact ⟨i,⟨hi,(ok i hi).mpr hp⟩,rfl⟩
+
+private theorem measured {is : List Nat} {P : Point → Prop} {n : Nat}
+    (table : Enumerates is P) (size : is.length = n) : HasSize P n :=
+  ⟨is.map point,table.1,table.2,(List.length_map point).trans size⟩
+
+private theorem in_halo (hp : strip f p) : inside p :=
+  ⟨hp.1,shell.valid.strip_inside _ _ _ hp.2⟩
+
+private theorem face_sites (h : Sites) (o : Ordered) (f : Grid.Face) :
+    Enumerates (sitesOn f) (strip f) := by
+  apply filtered h o (fun _ hp => in_halo hp)
+  intro i hi
+  rw [decide_eq_true_eq,(members h f i hi).1]
+
+private theorem tags (h : Sites) (o : Ordered) :
+    HasSize (fun entry : Grid.Face × Point => strip entry.1 entry.2) @TAGS@ := by
+  refine ⟨faces.flatMap (fun f => ((sitesOn f).map point).map fun p => (f,p)),?_,?_,?_⟩
+  · apply List.pairwise_flatMap.mpr
+    constructor
+    · intro f _
+      apply List.pairwise_map.mpr
+      exact (face_sites h o f).1.imp fun ne eq => ne (congrArg Prod.snd eq)
+    · have diff : faces.Nodup := by decide
+      apply List.Pairwise.imp _ diff
+      intro f g ne a ha b hb eq
+      obtain ⟨p,_,rfl⟩ := List.mem_map.mp ha
+      obtain ⟨q,_,rfl⟩ := List.mem_map.mp hb
+      exact ne (congrArg Prod.fst eq)
+  · rintro ⟨f,p⟩
+    rw [List.mem_flatMap]
+    constructor
+    · rintro ⟨g,_,hit⟩
+      obtain ⟨q,hq,eq⟩ := List.mem_map.mp hit
+      obtain ⟨rfl,rfl⟩ := Prod.mk.inj eq
+      exact ((face_sites h o _).2 _).mp hq
+    · intro hp
+      exact ⟨f,all_faces f,List.mem_map.mpr ⟨p,((face_sites h o f).2 p).mpr hp,rfl⟩⟩
+  · obtain ⟨b,t,l,r,_⟩ := lengths
+    simp only [faces,List.flatMap_cons,List.flatMap_nil,List.length_append,
+      List.length_map,List.length_nil,b,t,l,r]
+
+theorem strip_counts (h : Sites) (o : Ordered) :
+    HasSize (strip .bottom) @B@ ∧ HasSize (strip .top) @T@ ∧
+    HasSize (strip .left) @L@ ∧ HasSize (strip .right) @R@ ∧
+    HasSize (fun entry : Grid.Face × Point => strip entry.1 entry.2) @TAGS@ ∧
+    HasSize (fun p => ∃ f, strip f p) @RIM@ ∧
+    HasSize (fun p => (strip .bottom p ∨ strip .top p) ∧ (strip .left p ∨ strip .right p)) @TWICE@ := by
+  obtain ⟨b,t,l,r,any,two⟩ := lengths
+  refine ⟨measured (face_sites h o _) b,measured (face_sites h o _) t,
+    measured (face_sites h o _) l,measured (face_sites h o _) r,tags h o,
+    measured (filtered h o ?_ ?_) any,measured (filtered h o ?_ ?_) two⟩
+  · rintro p ⟨_,hp⟩
+    exact in_halo hp
+  · intro i hi
+    simp only [rim,horizontals,verticals,Bool.or_eq_true,bne_iff_ne,
+      ← (members h .bottom i hi).1,← (members h .top i hi).1,
+      ← (members h .left i hi).1,← (members h .right i hi).1]
+    constructor
+    · rintro ((p|p)|(p|p)) <;> exact ⟨_,p⟩
+    · rintro ⟨f,hf⟩
+      cases f <;> simp only [hf, true_or, or_true]
+  · rintro p ⟨hp|hp,_⟩ <;> exact in_halo hp
+  · intro i hi
+    simp only [corner,horizontals,verticals,Bool.and_eq_true,Bool.or_eq_true,bne_iff_ne,
+      (members h .bottom i hi).1,(members h .top i hi).1,
+      (members h .left i hi).1,(members h .right i hi).1]
+
+end TileOp.@M@

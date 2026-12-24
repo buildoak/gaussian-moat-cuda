@@ -59,6 +59,13 @@ add_library(campaign_cuda STATIC
   src/kernel_face_sort_pack.cu
   src/host_driver.cpp
 )
+
+# The ordinary 256-byte wire stays unchanged. The diagnostic builds a
+# second record stream and is dormant until --source32 is requested.
+if(SOURCE32)
+  target_sources(campaign_cuda PRIVATE src/source32.cu)
+  target_compile_definitions(campaign_cuda PUBLIC SOURCE32=1)
+endif()
 target_include_directories(campaign_cuda
   PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -198,6 +205,15 @@ target_compile_definitions(cuda_golden_dump
 
 enable_testing()
 
+add_executable(test_sample_rank tests/test_sample_rank.cpp)
+target_include_directories(test_sample_rank PRIVATE include)
+add_test(NAME test_sample_rank COMMAND test_sample_rank)
+find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME test_integer_bz
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_integer_bz.py)
+endif()
+
 add_library(k3k4_parity_support STATIC
   tests/support/k3k4_parity_support.cpp
 )
@@ -263,7 +279,10 @@ foreach(k5_test
 endforeach()
 
 add_test(NAME test_stub_roundtrip COMMAND test_stub_roundtrip)
-add_test(NAME cuda_vs_cpu_diff_one_tile COMMAND cuda_vs_cpu_diff --r-inner 100 --r-outer 500 --limit 1)
+# The axis tile has different CPU sieve and bitmap compact orders. It
+# exercises the index conversion before comparing the two parent arrays.
+add_test(NAME cuda_vs_cpu_diff_one_tile COMMAND cuda_vs_cpu_diff
+  --r-inner 80000000 --r-outer 80015782 --tile 0,312499)
 add_test(NAME cuda_vs_cpu_diff_parse_options
   COMMAND cuda_vs_cpu_diff
     --self-test-parse
@@ -277,6 +296,11 @@ add_test(NAME cuda_vs_cpu_diff_parse_options
     --m4
     --k5
     --verbose)
+add_test(NAME campaign_main_cuda_reject_lost_prime
+  COMMAND campaign_main_cuda --k-sq=${K_SQ}
+    --r-inner 99 --r-outer 478 --region full-octant)
+set_tests_properties(campaign_main_cuda_reject_lost_prime PROPERTIES
+  PASS_REGULAR_EXPRESSION "CUDA sieve requires R_inner >= 100")
 add_test(NAME campaign_main_cuda_small_octant
   COMMAND campaign_main_cuda
     --k-sq=${K_SQ}
@@ -291,7 +315,7 @@ add_test(NAME campaign_main_cuda_small_octant_snapshot
     --r-inner 100
     --r-outer 500
     --region full-octant
-    --snapshot-out /tmp/campaign_main_cuda_small_octant.bin
+    --snapshot-out "${CMAKE_CURRENT_BINARY_DIR}/campaign_main_cuda_small_octant.bin"
     --chunk-size 64)
 
 add_executable(test_k1_overflow_spanning
@@ -348,3 +372,18 @@ foreach(k3k4_test
   endif()
   add_test(NAME ${k3k4_test} COMMAND ${k3k4_test})
 endforeach()
+
+# Optional paper diagnostic. Its fixed fixtures use a jump length of six.
+if(K_SQ STREQUAL "36")
+  add_executable(cuda_tile_capture EXCLUDE_FROM_ALL apps/cuda_tile_capture.cpp)
+  target_link_libraries(cuda_tile_capture PRIVATE k5_parity_support)
+  target_compile_definitions(cuda_tile_capture PRIVATE
+    GAUSSIAN_MOAT_GIT_COMMIT="${GAUSSIAN_MOAT_GIT_COMMIT}"
+    GAUSSIAN_MOAT_CUDA_ARCH="${CMAKE_CUDA_ARCHITECTURES}"
+  )
+endif()
+# These tests return 77 only after their CPU checks pass and the GPU
+# comparison is unavailable. Never count an absent comparison as a pass.
+set_tests_properties(
+  test_k3k4_parent_parity test_dense_remap_adversarial test_full_tileop_parity
+  PROPERTIES SKIP_RETURN_CODE 77)

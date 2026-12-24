@@ -33,7 +33,7 @@ git status --short --branch
 2. Create a full local backup outside the repo:
 
 ```bash
-cd /Users/otonashi/thinking/building
+cd /local/home/thinking/building
 BACKUP="gaussian-moat-cuda.backup.$(date +%Y%m%d-%H%M%S)"
 cp -a gaussian-moat-cuda "$BACKUP"
 git -C "$BACKUP" status --short --branch
@@ -42,7 +42,7 @@ git -C "$BACKUP" status --short --branch
 3. Create a rescue bundle:
 
 ```bash
-cd /Users/otonashi/thinking/building/gaussian-moat-cuda
+cd /local/home/thinking/building/gaussian-moat-cuda
 mkdir -p ../repo-backups
 git bundle create ../repo-backups/gaussian-moat-cuda-before-filter-$(date +%Y%m%d-%H%M%S).bundle --all
 ```

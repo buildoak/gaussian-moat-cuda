@@ -207,9 +207,24 @@ a source/origin run, but it is still a non-claim surface. It is not TileOp/CUDA
 fed at campaign scale, it does not process side-boundary separator state, and it
 does not emit an accepted `SOURCE_DEAD_CERT`.
 
-## Local Gate
+## Try one local example
 
-From the repo root:
+From the root of the restored distribution or a Git checkout, use CMake
+3.22 or later and a C++20 compiler. This example runs on a CPU.
+
+```sh
+cmake -S tiles-maxxing/lb-source-propagation -B build/source -DCMAKE_BUILD_TYPE=Release
+cmake --build build/source --parallel 2 --target source_prop_cpu_tileop_smoke
+ctest --test-dir build/source -R '^source_prop_cpu_tileop_smoke$' --output-on-failure --no-tests=error
+```
+
+## Historical branch checks
+
+The commands below describe checks made on the development branch. The
+first two compare against Git commit `2720059`. A distribution archive,
+even after a local snapshot, does not include that history.
+
+The original development commands ran from the repository root.
 
 ```bash
 tiles-maxxing/lb-source-propagation/scripts/check_phase1_local_gates.sh

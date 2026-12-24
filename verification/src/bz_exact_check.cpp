@@ -17,14 +17,6 @@ struct Args {
   bool json = false;
 };
 
-bool parse_u64(const std::string& s, std::uint64_t& out) {
-  char* end = nullptr;
-  const unsigned long long value = std::strtoull(s.c_str(), &end, 10);
-  if (end == nullptr || *end != '\0') return false;
-  out = static_cast<std::uint64_t>(value);
-  return true;
-}
-
 Args parse_args(int argc, char** argv) {
   Args args;
   for (int i = 1; i < argc; ++i) {
@@ -40,7 +32,7 @@ Args parse_args(int argc, char** argv) {
       } else {
         return false;
       }
-      if (!parse_u64(v, dst)) throw std::runtime_error("invalid integer for " + f);
+      if (!moat_verify::parse_decimal_u64(v, dst)) throw std::runtime_error("invalid integer for " + f);
       return true;
     };
 
@@ -50,7 +42,7 @@ Args parse_args(int argc, char** argv) {
     } else if (take("--r-outer", value)) {
       args.r_outer = value;
     } else if (take("--k-sq", value)) {
-      args.k_sq = static_cast<std::uint32_t>(value);
+      args.k_sq = moat_verify::checked_k(value);
     } else if (a == "--json") {
       args.json = true;
     } else if (a == "--help" || a == "-h") {
@@ -66,47 +58,25 @@ Args parse_args(int argc, char** argv) {
   return args;
 }
 
-bool is_square_u32(std::uint32_t n, std::uint64_t& root) {
-  root = moat_verify::isqrt_u64(n);
-  return root * root == n;
-}
-
-bool in_bz_i(std::uint64_t n, std::uint64_t r, std::uint64_t s) {
-  const unsigned __int128 upper = u128(r + s) * u128(r + s);
-  if (u128(n) > upper) return false;
-
-  const unsigned __int128 base = u128(r) * u128(r) - 1 + u128(s) * u128(s);
-  if (u128(n) <= base) return false;
-  const unsigned __int128 x = u128(n) - base;
-  return x * x > 4 * u128(s) * u128(s) * (u128(r) * u128(r) - 1);
-}
-
-bool in_bz_o(std::uint64_t n, std::uint64_t r, std::uint64_t s) {
-  const unsigned __int128 lower = u128(r - s) * u128(r - s);
-  if (u128(n) < lower) return false;
-
-  const unsigned __int128 base = u128(r) * u128(r) + 1 + u128(s) * u128(s);
-  if (u128(n) >= base) return false;
-  const unsigned __int128 x = base - u128(n);
-  return x * x > 4 * u128(s) * u128(s) * (u128(r) * u128(r) + 1);
-}
-
-std::vector<std::uint64_t> candidate_i(std::uint64_t r, std::uint64_t s) {
-  const std::uint64_t upper = (r + s) * (r + s);
-  std::vector<std::uint64_t> out;
-  for (std::uint64_t n = upper - 8; n <= upper; ++n) {
-    if (in_bz_i(n, r, s)) out.push_back(n);
-    if (n == std::numeric_limits<std::uint64_t>::max()) break;
+// q(x) = floor(sqrt(4 K x)), including irrational step lengths.
+// With K < 2^32 and x < 2^64 the radicand is less than 2^98.
+std::uint64_t q(std::uint64_t x, std::uint32_t k) {
+  const auto radicand = 4 * u128(k) * x;
+  std::uint64_t lo = 0, hi = std::uint64_t{1} << 49;
+  while (hi - lo > 1) {
+    const auto mid = lo + (hi - lo) / 2;
+    if (u128(mid) * mid <= radicand) lo = mid;
+    else hi = mid;
   }
-  return out;
+  return lo;
 }
 
-std::vector<std::uint64_t> candidate_o(std::uint64_t r, std::uint64_t s) {
-  const std::uint64_t lower = (r - s) * (r - s);
-  std::vector<std::uint64_t> out;
-  for (std::uint64_t n = lower; n <= lower + 8; ++n) {
-    if (in_bz_o(n, r, s)) out.push_back(n);
+std::vector<std::uint64_t> interval(unsigned __int128 lo, unsigned __int128 hi) {
+  if (hi > std::numeric_limits<std::uint64_t>::max()) {
+    throw std::overflow_error("BZ candidate norm exceeds uint64");
   }
+  std::vector<std::uint64_t> out;
+  for (auto n = lo; n <= hi; ++n) out.push_back(static_cast<std::uint64_t>(n));
   return out;
 }
 
@@ -115,15 +85,16 @@ std::vector<std::uint64_t> candidate_o(std::uint64_t r, std::uint64_t s) {
 int main(int argc, char** argv) {
   try {
     const Args args = parse_args(argc, argv);
-    std::uint64_t s = 0;
-    if (!is_square_u32(args.k_sq, s)) {
-      std::cerr << "ERROR: exact integer BZ checker currently requires square K; got "
-                << args.k_sq << "\n";
-      return 2;
-    }
-
-    const std::vector<std::uint64_t> cand_i = candidate_i(args.r_inner, s);
-    const std::vector<std::uint64_t> cand_o = candidate_o(args.r_outer, s);
+    const auto k = args.k_sq;
+    const auto a = moat_verify::radius_sq(args.r_inner);
+    const auto b = moat_verify::radius_sq(args.r_outer);
+    if (a < k) throw std::invalid_argument("BZ check requires r_inner >= sqrt(K)");
+    const auto root = moat_verify::isqrt_u64(k);
+    const bool square = root * root == k;
+    // Appendix E. The inner real interval is open on the left, the
+    // outer one on the right. These integer endpoints are inclusive.
+    const auto cand_i = interval(u128(a) + k + q(a - 1, k), u128(a) + k + q(a, k));
+    const auto cand_o = interval(u128(b) + k - q(b, k), u128(b) + k - q(b + 1, k));
     std::vector<std::pair<std::string, std::uint64_t>> bad;
     for (const std::uint64_t n : cand_i) {
       if (gaussian_prime_norm(n)) bad.push_back({"BZ_I", n});
@@ -137,7 +108,7 @@ int main(int argc, char** argv) {
                 << "\"k_sq\":" << args.k_sq
                 << ",\"r_inner\":" << args.r_inner
                 << ",\"r_outer\":" << args.r_outer
-                << ",\"sqrt_k\":" << s
+                << ",\"sqrt_k\":" << (square ? std::to_string(root) : "null")
                 << ",\"bz_clean\":" << (bad.empty() ? "true" : "false")
                 << ",\"bz_i_candidate_count\":" << cand_i.size()
                 << ",\"bz_o_candidate_count\":" << cand_o.size()
@@ -147,7 +118,7 @@ int main(int argc, char** argv) {
       std::cout << "BZ exact check: R_inner=" << args.r_inner
                 << " R_outer=" << args.r_outer
                 << " K=" << args.k_sq
-                << " sqrt_K=" << s << "\n";
+                << " sqrt_K=" << (square ? std::to_string(root) : "irrational") << "\n";
       std::cout << "BZ_I: candidate_count=" << cand_i.size() << " candidates=[";
       for (std::size_t i = 0; i < cand_i.size(); ++i) {
         if (i != 0) std::cout << ",";

@@ -18,7 +18,7 @@ source-connected Tsuchimura-style upper bound, and not an exact global threshold
 Local mirror:
 
 ```text
-/Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-05-k36-lower-verification
+/local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-05-k36-lower-verification
 ```
 
 Remote source:
@@ -78,7 +78,7 @@ cmake -S verification -B verification/build
 cmake --build verification/build -j
 ctest --test-dir verification/build --output-on-failure
 python3 tiles-maxxing/cuda-campaign-v2-sqrt-36/scripts/validate_campaign_run.py \
-  /Users/otonashi/thinking/pratchett-os/data/pratchett-os/research-assets/gaussian-moat-cuda/2026-05-05-k36-lower-verification \
+  /local/home/thinking/local-workspace/data/local-workspace/research-assets/gaussian-moat-cuda/2026-05-05-k36-lower-verification \
   --expected-k 36 \
   --require-profile-bz \
   --allow-spanning-without-path \

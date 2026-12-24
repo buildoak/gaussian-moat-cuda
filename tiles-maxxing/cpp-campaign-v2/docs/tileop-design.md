@@ -10,8 +10,8 @@ refs:
 
 # TileOp Pipeline Design
 
-Historical design note. Current authority is
-`methodology/tile-operator-definition-v-claude.md`.
+Historical design note. See the [current CPU report rules](../README.md#read-a-tile-report)
+for changes to §§1–4, 6 and 7, and the [tile operator definition](../../../methodology/tile-operator-definition-v-claude.md) for the method.
 
 Binding specification for the Phase 2 `process_tile` / TileOp encoder
 worker (plan M4). All sections below are load-bearing: a deviation

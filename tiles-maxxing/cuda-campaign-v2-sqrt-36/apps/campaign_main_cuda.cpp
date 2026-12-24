@@ -43,8 +43,14 @@
 #include "campaign/snapshot.h"
 #include "campaign/streaming_compositor.h"
 #include "campaign/tileop.h"
+#include "cuda_campaign/constants.cuh"
 #include "cuda_campaign/host_driver.h"
+#include "cuda_campaign/integer_bz.h"
+#include "cuda_campaign/sample_rank.h"
 #include "tileop_internal.h"
+#ifdef SOURCE32
+#include "source32_run.h"
+#endif
 
 #ifndef GAUSSIAN_MOAT_GIT_COMMIT
 #define GAUSSIAN_MOAT_GIT_COMMIT "unknown"
@@ -100,6 +106,22 @@ struct BzRecord {
   std::uint64_t bz_i_candidate_count = 0;
   std::uint64_t bz_o_candidate_count = 0;
   std::uint64_t bad_norm_count = 0;
+  std::optional<cuda_campaign::integer_bz::Bands> exact;
+
+  nlohmann::json json() const {
+    nlohmann::json out = {
+        {"checked", checked}, {"clean", clean}, {"override_used", override_used},
+        {"bz_i_candidate_count", bz_i_candidate_count},
+        {"bz_o_candidate_count", bz_o_candidate_count},
+        {"bad_norm_count", bad_norm_count}};
+    if (sqrt_k != 0) out["sqrt_k"] = sqrt_k;
+    if (exact) {
+      out["method"] = "exact-integer-bz";
+      out["bz_i_candidates"] = exact->inner;
+      out["bz_o_candidates"] = exact->outer;
+    }
+    return out;
+  }
 };
 
 struct ColumnBatch {
@@ -323,6 +345,9 @@ struct RunStats {
   std::uint64_t tile_samples_written = 0;
   bool early_exit_taken = false;
   AnalyticalTileStats analytical;
+#ifdef SOURCE32
+  std::unique_ptr<source32::Run> census;
+#endif
   cuda_campaign::DispatchStats dispatch;
 };
 
@@ -332,6 +357,9 @@ struct SampleCandidate {
   std::uint64_t pressure_score = 0;
   campaign::TileCoord coord{};
   campaign::TileOp tileop{};
+#ifdef SOURCE32
+  std::shared_ptr<const campaign::Source32Tile> census;
+#endif
 };
 
 struct SampleClassCompare {
@@ -353,10 +381,17 @@ class SampleReservoir {
  public:
   explicit SampleReservoir(std::size_t capacity) : capacity_(capacity) {}
 
-  void consider(const SampleCandidate& candidate) {
+  void consider(const SampleCandidate& candidate
+#ifdef SOURCE32
+                , const campaign::Source32Tile* census
+#endif
+                ) {
     if (capacity_ == 0) return;
     if (heap_.size() < capacity_) {
       heap_.push_back(candidate);
+#ifdef SOURCE32
+      if (census) heap_.back().census = std::make_shared<campaign::Source32Tile>(*census);
+#endif
       std::push_heap(heap_.begin(), heap_.end(), SampleClassCompare{});
       return;
     }
@@ -364,6 +399,9 @@ class SampleReservoir {
     if (!better(candidate, heap_.front())) return;
     std::pop_heap(heap_.begin(), heap_.end(), SampleClassCompare{});
     heap_.back() = candidate;
+#ifdef SOURCE32
+    if (census) heap_.back().census = std::make_shared<campaign::Source32Tile>(*census);
+#endif
     std::push_heap(heap_.begin(), heap_.end(), SampleClassCompare{});
   }
 
@@ -393,8 +431,10 @@ void print_help(const char* prog) {
       << "Options:\n"
       << "  --help                 Show this help and exit\n"
       << "  --k-sq=N               Squared step bound K (must match compile-time K_SQ)\n"
-      << "  --r-inner=R            Inner radius of the annulus (positive integer)\n"
-      << "  --r-outer=R            Outer radius of the annulus (> R_inner)\n"
+      << "  --r-inner=R            Inner radius (integer >= "
+      << cuda_campaign::MIN_SIEVE_RADIUS << ")\n"
+      << "  --r-outer=R            Outer radius (R_inner < R <= "
+      << cuda_campaign::MAX_SIEVE_RADIUS << ")\n"
       << "  --region <spec>        'full-octant' or a path to a region JSON file\n"
       << "  --snapshot-out <path>  Optional output snapshot.bin path\n"
       << "  --out <path>           Alias for --snapshot-out\n"
@@ -409,12 +449,17 @@ void print_help(const char* prog) {
       << "  --trace-spanning-path  Reconstruct first SPANNING stitch path\n"
       << "  --stats-level <level>  Legacy alias: profile maps to telemetry profile\n"
       << "  --emit-span-cert <p>   Emit coordinate span cert from reconstructed trace\n"
+      << "  --emit-span-cert-if-spanning <p>  Require a path on SPANNING, leave no file on MOAT\n"
       << "  --sample-manifest <p>  Record production sample manifest path\n"
       << "  --tile-sample-out <p>  Write sampled production TileOps as JSONL\n"
       << "  --tile-sample-count=N  Stratified audit sample target; default 512\n"
       << "  --sample-seed=N        Override deterministic sample seed\n"
+      << "  --exact-integer-bz     Require an exact clean boundary check for any K\n"
+#ifdef SOURCE32
+      << "  --source32 --source32-out <path>  Count from the checked K32 disk (diagnostic)\n"
+#endif
       << "  --allow-uncertified-boundary-band\n"
-      << "                         Allow accepted output without clean BZ record\n"
+      << "                         Allow diagnostics without a clean BZ record\n"
       << "  --overflow-diagnostics Capture first overflow tiles in profile output\n"
       << "  --threads=N            Accepted for CPU CLI compatibility; ignored\n"
       << "\n"
@@ -431,6 +476,8 @@ void print_help(const char* prog) {
 }
 
 bool parse_uint64(const std::string& s, std::uint64_t& out) {
+  // stoull accepts a minus sign and applies unsigned negation.
+  if (s.find_first_not_of("0123456789") != std::string::npos) return false;
   try {
     std::size_t pos = 0;
     unsigned long long v = std::stoull(s, &pos);
@@ -495,12 +542,30 @@ bool in_bz_o(std::uint64_t n, std::uint64_t r, std::uint64_t sqrt_k) {
 BzRecord compute_bz_record(std::uint64_t k_sq,
                            std::uint64_t r_inner,
                            std::uint64_t r_outer,
-                           bool override_used) {
+                           bool override_used,
+                           bool exact_integer_bz) {
   BzRecord record;
+  if (exact_integer_bz) {
+    if (override_used) {
+      throw std::invalid_argument(
+          "--exact-integer-bz is incompatible with "
+          "--allow-uncertified-boundary-band");
+    }
+    record.exact = cuda_campaign::integer_bz::check(k_sq, r_inner, r_outer);
+    std::uint64_t root;
+    if (is_square_u64(k_sq, root)) record.sqrt_k = root;
+    record.bz_i_candidate_count = record.exact->inner.size();
+    record.bz_o_candidate_count = record.exact->outer.size();
+    record.bad_norm_count = record.exact->bad_norm_count;
+    record.checked = true;
+    record.clean = record.bad_norm_count == 0;
+    return record;
+  }
+
+  // Preserve the historical square-only gate for existing campaign scripts.
   record.override_used = override_used;
   if (!is_square_u64(k_sq, record.sqrt_k)) {
-    record.checked = false;
-    record.clean = false;
+    record.sqrt_k = 0;  // A floor is not a square root for the profile.
     return record;
   }
   record.checked = true;
@@ -774,6 +839,9 @@ void accumulate_stage_timings(
   dst.face_sort_pack_seconds += src.face_sort_pack_seconds;
   dst.overflow_summary_seconds += src.overflow_summary_seconds;
   dst.d2h_seconds += src.d2h_seconds;
+#ifdef SOURCE32
+  dst.source32_seconds += src.source32_seconds;
+#endif
 }
 
 std::int64_t milliseconds(Duration duration) {
@@ -888,24 +956,6 @@ std::uint64_t deterministic_string_hash(const std::string& s) {
   return h;
 }
 
-std::uint64_t sample_hash(const campaign::TileCoord& coord,
-                          std::uint64_t r_inner,
-                          std::uint64_t r_outer,
-                          std::uint64_t seed,
-                          SampleClass sample_class) {
-  std::uint64_t h = 0x9e3779b97f4a7c15ULL;
-  const auto mix = [&](std::uint64_t v) {
-    h ^= v + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
-  };
-  mix(seed);
-  mix(static_cast<std::uint64_t>(sample_class));
-  mix(static_cast<std::uint64_t>(static_cast<std::uint32_t>(coord.i)));
-  mix(static_cast<std::uint64_t>(static_cast<std::uint32_t>(coord.j)));
-  mix(r_inner);
-  mix(r_outer);
-  return h;
-}
-
 std::uint64_t default_sample_seed(std::uint64_t k_sq,
                                   std::uint64_t r_inner,
                                   std::uint64_t r_outer,
@@ -983,7 +1033,11 @@ class StratifiedTileSampler {
                 bool has_i,
                 bool has_o,
                 std::uint64_t r_inner,
-                std::uint64_t r_outer) {
+                std::uint64_t r_outer
+#ifdef SOURCE32
+                , const campaign::Source32Tile* census
+#endif
+                ) {
     const std::uint64_t pressure = tile_pressure_score(op);
     std::array<bool, static_cast<std::size_t>(SampleClass::kCount)> member{};
     member[static_cast<std::size_t>(SampleClass::kGeoI)] = has_i;
@@ -1001,11 +1055,17 @@ class StratifiedTileSampler {
       ++population_counts_[idx];
       reservoirs_[idx]->consider(SampleCandidate{
           sample_class,
-          sample_hash(coord, r_inner, r_outer, seed_, sample_class),
+          cuda_campaign::sample_rank(coord.i, coord.j, r_inner, r_outer, seed_,
+                                     static_cast<std::uint64_t>(sample_class)),
           pressure,
           coord,
           op,
+#ifdef SOURCE32
+          {},
+      }, census);
+#else
       });
+#endif
     }
   }
 
@@ -1129,7 +1189,11 @@ void account_tile_stats_and_samples(
     if (has_i) ++stats.geo_i_tiles;
     if (has_o) ++stats.geo_o_tiles;
     if (sampler != nullptr) {
-      sampler->consider(coord, op, has_i, has_o, r_inner, r_outer);
+      sampler->consider(coord, op, has_i, has_o, r_inner, r_outer
+#ifdef SOURCE32
+                        , stats.census ? &stats.census->record(idx) : nullptr
+#endif
+                        );
     }
   }
 }
@@ -1516,6 +1580,10 @@ void write_span_certificate(const std::filesystem::path& path,
                              path.string());
   }
   out << cert.dump(2) << "\n";
+  out.close();
+  if (!out) {
+    throw std::runtime_error("could not write span certificate " + path.string());
+  }
 }
 
 void write_sample_artifacts(
@@ -1558,6 +1626,7 @@ void write_sample_artifacts(
         {"telemetry_level", telemetry_level_name(sampler.level())},
         {"sample_plan",
          {{"seed", sampler.seed()},
+          {"rank_algorithm", "tile-rank-v2"},
           {"target_count", sampler.target_count()},
           {"quotas", sampler.quotas_json()}}},
         {"sample_class", sample_class_name(sample.sample_class)},
@@ -1593,8 +1662,10 @@ void write_sample_artifacts(
     const std::size_t quota = quotas.at(name).get<std::size_t>();
     const std::size_t population = populations.at(name).get<std::size_t>();
     const std::size_t emitted = class_counts.at(name).get<std::size_t>();
-    const bool exhausted =
-        emitted < quota && (population <= emitted || global_population_exhausted);
+    // When the grid has fewer than 512 jobs we may have taken the whole
+    // population even if the fallback stratum exceeded its own quota.
+    const bool exhausted = global_population_exhausted ||
+                           (emitted < quota && population <= emitted);
     quota_status[name] = {
         {"quota", quota},
         {"population", population},
@@ -1631,6 +1702,7 @@ void write_sample_artifacts(
       {"telemetry_level", telemetry_level_name(sampler.level())},
       {"sample_plan",
        {{"seed", sampler.seed()},
+        {"rank_algorithm", "tile-rank-v2"},
         {"target_count", sampler.target_count()},
         {"classes",
          {"geo_I", "geo_O", "axis", "diagonal", "high_pressure",
@@ -1754,14 +1826,7 @@ void write_profile_json(const std::filesystem::path& path,
       {"early_exit_enabled", early_exit_enabled},
       {"early_exit_taken", stats.early_exit_taken},
       {"verdict", verdict_name(verdict)},
-      {"bz",
-       {{"checked", bz_record.checked},
-        {"clean", bz_record.clean},
-        {"override_used", bz_record.override_used},
-        {"sqrt_k", bz_record.sqrt_k},
-        {"bz_i_candidate_count", bz_record.bz_i_candidate_count},
-        {"bz_o_candidate_count", bz_record.bz_o_candidate_count},
-        {"bad_norm_count", bz_record.bad_norm_count}}},
+      {"bz", bz_record.json()},
       {"chunk",
        {{"target_tiles", chunk_size},
         {"app_batches", stats.app_batches},
@@ -1961,9 +2026,16 @@ bool flush_batch(ColumnBatch& batch,
 
   std::vector<campaign::TileOp> tileops(batch.tiles.size());
   cuda_campaign::DispatchStats batch_stats;
+#ifdef SOURCE32
+  auto* census = stats.census ? stats.census->begin_batch(batch.tiles.size()) : nullptr;
+#endif
   auto cuda_start = Clock::now();
   dispatcher.dispatch(batch.tiles.data(), batch.tiles.size(), tileops.data(),
-                      &batch_stats);
+                      &batch_stats
+#ifdef SOURCE32
+                      , census
+#endif
+                      );
   timings.cuda += Clock::now() - cuda_start;
 
   stats.produced_tiles += static_cast<std::uint64_t>(batch.tiles.size());
@@ -1981,6 +2053,9 @@ bool flush_batch(ColumnBatch& batch,
     const std::span<const campaign::TileOp> column_tileops(
         tileops.data() + static_cast<std::ptrdiff_t>(offset),
         column.tile_count);
+#ifdef SOURCE32
+    if (stats.census) stats.census->ingest(column.i, column_tileops, offset);
+#endif
 
     auto comp_start = Clock::now();
     compositor.ingest_column(column.i, column_tileops);
@@ -2166,8 +2241,13 @@ int main(int argc, char** argv) {
   std::optional<std::string> stats_level;
   std::optional<TelemetryLevel> telemetry_level_arg;
   std::optional<std::string> span_cert_path;
+  bool span_cert_if_spanning = false;
   std::optional<std::string> sample_manifest_path;
   std::optional<std::string> tile_sample_path;
+#ifdef SOURCE32
+  bool source32_enabled = false;
+  std::optional<std::string> source32_path;
+#endif
   std::optional<std::uint64_t> sample_seed_arg;
   std::optional<std::size_t> tile_sample_count_arg;
   std::size_t chunk_size = kDefaultChunkSize;
@@ -2177,6 +2257,7 @@ int main(int argc, char** argv) {
   bool overlap_compositor = false;
   bool overflow_diagnostics = false;
   bool allow_uncertified_boundary_band = false;
+  bool exact_integer_bz = false;
   bool trace_spanning = false;
   bool trace_spanning_path = false;
   bool timing = false;
@@ -2242,6 +2323,14 @@ int main(int argc, char** argv) {
       chunk_size = static_cast<std::size_t>(v);
     } else if (a == "--no-early-exit") {
       no_early_exit = true;
+#ifdef SOURCE32
+    } else if (a == "--source32") {
+      if (source32_enabled) return 2;
+      source32_enabled = true;
+    } else if (take_val("--source32-out", val)) {
+      if (source32_path || val.empty()) return 2;
+      source32_path = val;
+#endif
     } else if (a == "--overlap-compositor") {
       overlap_compositor = true;
     } else if (a == "--overflow-diagnostics") {
@@ -2270,7 +2359,14 @@ int main(int argc, char** argv) {
       }
       stats_level = val;
       legacy_stats_level_profile = true;
-    } else if (take_val("--emit-span-cert", val)) {
+    } else if (take_val("--emit-span-cert", val) ||
+               take_val("--emit-span-cert-if-spanning", val)) {
+      if (span_cert_path || val.empty() || val.rfind("--", 0) == 0) {
+        std::cerr << "Error: provide exactly one span certificate option and output path\n";
+        return 2;
+      }
+      span_cert_if_spanning = a == "--emit-span-cert-if-spanning" ||
+                              a.rfind("--emit-span-cert-if-spanning=", 0) == 0;
       span_cert_path = val;
       trace_spanning = true;
       trace_spanning_path = true;
@@ -2295,6 +2391,8 @@ int main(int argc, char** argv) {
         return 2;
       }
       sample_seed_arg = v;
+    } else if (a == "--exact-integer-bz") {
+      exact_integer_bz = true;
     } else if (a == "--allow-uncertified-boundary-band") {
       allow_uncertified_boundary_band = true;
     } else if (take_val("--threads", val)) {
@@ -2310,6 +2408,14 @@ int main(int argc, char** argv) {
     }
   }
 
+
+#ifdef SOURCE32
+  if (source32_enabled != source32_path.has_value() ||
+      (source32_enabled && (!k_sq || !r_inner || !r_outer || !region_spec))) {
+    std::cerr << "Error: source32 requires both options and a complete geometry\n";
+    return 2;
+  }
+#endif
   if (!k_sq.has_value() && !r_inner.has_value() && !r_outer.has_value() &&
       !region_spec.has_value() && !snapshot_out_path.has_value() &&
       !out_alias_path.has_value() && !profile_path.has_value()) {
@@ -2382,6 +2488,52 @@ int main(int argc, char** argv) {
   const std::optional<std::string> snapshot_path =
       snapshot_out_path.has_value() ? snapshot_out_path : out_alias_path;
 
+  if (span_cert_if_spanning) {
+    // A pre-existing certificate would make a later MOAT result ambiguous.
+    // Also keep other writers from creating a file at the reserved path.
+    try {
+      namespace fs = std::filesystem;
+      const fs::path target(*span_cert_path);
+      if (target.filename().empty() || fs::exists(fs::symlink_status(target)) ||
+          (target.has_parent_path() && !fs::is_directory(target.parent_path()))) {
+        std::cerr << "Error: conditional span certificate needs a fresh output path\n";
+        return 2;
+      }
+      const auto reserved = fs::weakly_canonical(fs::absolute(target));
+      for (const auto& other : {snapshot_path, profile_path, sample_manifest_path,
+                                tile_sample_path}) {
+        if (other && fs::weakly_canonical(fs::absolute(*other)) == reserved) {
+          std::cerr << "Error: span certificate output conflicts with another artifact\n";
+          return 2;
+        }
+      }
+    } catch (const std::filesystem::filesystem_error& e) {
+      std::cerr << "Error checking span certificate output: " << e.what() << "\n";
+      return 2;
+    }
+  }
+
+
+#ifdef SOURCE32
+  if (source32_enabled) {
+    if (*k_sq != 32 || *r_inner != 101 || *r_outer < 478 || *r_outer > 2823061 ||
+        *region_spec != "full-octant" || !no_early_exit || snapshot_path ||
+        telemetry_level != TelemetryLevel::kAudit || !profile_path ||
+        tile_sample_count != 512 || !exact_integer_bz || allow_uncertified_boundary_band) {
+      std::cerr << "Error: source32 requires K32, [101, R] with 478 <= R <= 2823061, "
+                << "full-octant, --no-early-exit, --profile, --exact-integer-bz, "
+                << "512 audit samples and no snapshot\n";
+      return 2;
+    }
+    try {
+      source32::check_output(*source32_path, {profile_path, tile_sample_path,
+                                               sample_manifest_path, span_cert_path});
+    } catch (const std::exception& e) {
+      std::cerr << "Error: " << e.what() << "\n";
+      return 2;
+    }
+  }
+#endif
   if (overlap_compositor && snapshot_path.has_value()) {
     std::cerr << "Error: --overlap-compositor cannot be used with "
               << "--snapshot-out/--out; snapshot mode is serial\n";
@@ -2401,8 +2553,21 @@ int main(int argc, char** argv) {
     return 2;
   }
 
-  if (static_cast<std::uint32_t>(*k_sq) !=
-      static_cast<std::uint32_t>(campaign::k_sq_value)) {
+  if (*r_inner == 0 || *r_outer <= *r_inner) {
+    std::cerr << "Error: require 0 < R_inner < R_outer\n";
+    return 2;
+  }
+  if (*r_inner < cuda_campaign::MIN_SIEVE_RADIUS) {
+    std::cerr << "Error: CUDA sieve requires R_inner >= "
+              << cuda_campaign::MIN_SIEVE_RADIUS << "\n";
+    return 2;
+  }
+  if (*r_outer > cuda_campaign::MAX_SIEVE_RADIUS) {
+    std::cerr << "Error: R_outer exceeds the int32 CUDA sieve halo limit ("
+              << cuda_campaign::MAX_SIEVE_RADIUS << ")\n";
+    return 2;
+  }
+  if (*k_sq != static_cast<std::uint64_t>(campaign::k_sq_value)) {
     std::cerr << "Error: --k-sq=" << *k_sq
               << " does not match compile-time K_SQ=" << campaign::k_sq_value
               << "\n";
@@ -2431,8 +2596,20 @@ int main(int argc, char** argv) {
     return 3;
   }
 
-  const BzRecord bz_record = compute_bz_record(
-      *k_sq, *r_inner, *r_outer, allow_uncertified_boundary_band);
+  BzRecord bz_record;
+  try {
+    bz_record = compute_bz_record(*k_sq, *r_inner, *r_outer,
+                                  allow_uncertified_boundary_band, exact_integer_bz);
+  } catch (const std::invalid_argument& e) {
+    std::cerr << "Error: " << e.what() << "\n";
+    return 2;
+  }
+  if (exact_integer_bz && !bz_record.clean) {
+    std::cerr << "ERROR: exact integer boundary check found "
+              << bz_record.bad_norm_count << " Gaussian prime norm(s): "
+              << bz_record.json() << "\n";
+    return 3;
+  }
   if (!bz_record.clean && !allow_uncertified_boundary_band) {
     std::cerr << "ERROR: boundary band is not BZ-clean or exact BZ check is "
               << "unsupported for K=" << *k_sq << ". Use "
@@ -2497,6 +2674,10 @@ int main(int argc, char** argv) {
   campaign::ComponentCensus component_census;
 
   try {
+
+#ifdef SOURCE32
+    if (source32_enabled) run_stats.census = std::make_unique<source32::Run>(grid);
+#endif
     cuda_campaign::DispatchConfig config;
     config.host_chunk_tiles = chunk_size;
     config.overflow_diagnostics = overflow_diagnostics;
@@ -2646,6 +2827,10 @@ int main(int argc, char** argv) {
                                          : compositor.finalize();
     spanning_trace = compositor.spanning_trace();
     component_census = compositor.component_census();
+    if (span_cert_if_spanning && verdict == campaign::Verdict::kMoat) {
+      // Profile fields identify files actually written, not requested paths.
+      span_cert_path.reset();
+    }
     if (span_cert_path.has_value()) {
       if (verdict != campaign::Verdict::kSpanning) {
         throw std::runtime_error("--emit-span-cert requested for non-SPANNING run");
@@ -2660,6 +2845,22 @@ int main(int argc, char** argv) {
                              *k_sq, *r_inner, *r_outer, *region_spec,
                              run_stats);
     }
+#ifdef SOURCE32
+    if (run_stats.census) {
+      const auto& d = run_stats.dispatch;
+      const auto count = static_cast<std::uint64_t>(grid.total_tiles);
+      if (run_stats.produced_tiles != count || run_stats.ingested_tiles != count ||
+          d.tiles != count || run_stats.emitted_overflow_tileops ||
+          d.k1_cand_overflow_count || d.k4_prime_overflow_count ||
+          d.k4_group_overflow_count || d.k5_port_overflow_count ||
+          (verdict != campaign::Verdict::kMoat && verdict != campaign::Verdict::kSpanning))
+        throw std::runtime_error("incomplete or overflowing source32 run");
+      run_stats.census->write(*source32_path, *r_outer, count,
+                              verdict == campaign::Verdict::kSpanning,
+                              d.stage_timings.source32_seconds,
+                              sampler->selected_samples());
+    }
+#endif
   } catch (const std::exception& e) {
     std::cerr << "Error in CUDA streaming campaign: " << e.what() << "\n";
     return 5;

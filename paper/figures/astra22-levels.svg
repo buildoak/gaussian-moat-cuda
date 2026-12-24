@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="294" viewBox="0 0 940 294" role="img" aria-labelledby="title desc">
+<title id="title">Three successive expansions of a schematic graph</title><desc id="desc">Shading marks two retained levels. Expand the square nodes to find newly ringed vertices in the next column. The third expansion finds no new neighbours.</desc>
+<rect x="0" y="0" width="940" height="294" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="154" y="26" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">Expand level 1</text>
+<rect x="16" y="43" width="132" height="170" fill="#E7EBEF"/>
+<text x="46" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">0</text>
+<text x="118" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">1</text>
+<text x="190" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<text x="262" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<path d="M 46,142 L 118,103" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 46,142 L 118,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 118,103 L 118,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 118,103 L 190,103" stroke="#315978" stroke-width="3.8"  fill="none"/>
+<path d="M 118,103 L 190,181" stroke="#315978" stroke-width="3.8"  fill="none"/>
+<path d="M 118,181 L 190,181" stroke="#315978" stroke-width="3.8"  fill="none"/>
+<path d="M 190,103 L 190,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 190,103 L 262,103" stroke="#BEBEBE" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+<path d="M 190,181 L 262,103" stroke="#BEBEBE" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+<path d="M 190,181 L 262,181" stroke="#BEBEBE" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+<path d="M 262,103 L 262,181" stroke="#BEBEBE" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+<circle cx="46" cy="142" r="18" fill="#787878" stroke="none" stroke-width="1.5"/>
+<text x="46" y="149" fill="white" font-size="21" font-weight="700" text-anchor="middle">s</text>
+<rect x="100" y="85" width="36" height="36" fill="#444444"/>
+<text x="118" y="110" fill="white" font-size="21" font-weight="700" text-anchor="middle">a</text>
+<rect x="100" y="163" width="36" height="36" fill="#444444"/>
+<text x="118" y="188" fill="white" font-size="21" font-weight="700" text-anchor="middle">b</text>
+<circle cx="190" cy="103" r="18" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="190" cy="103" r="22" fill="none" stroke="#315978" stroke-width="2"/>
+<text x="190" y="110" fill="white" font-size="21" font-weight="700" text-anchor="middle">c</text>
+<circle cx="190" cy="181" r="18" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="190" cy="181" r="22" fill="none" stroke="#315978" stroke-width="2"/>
+<text x="190" y="188" fill="white" font-size="21" font-weight="700" text-anchor="middle">d</text>
+<circle cx="262" cy="103" r="18" fill="white" stroke="#787878" stroke-width="2"/>
+<text x="262" y="110" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">e</text>
+<circle cx="262" cy="181" r="18" fill="white" stroke="#787878" stroke-width="2"/>
+<text x="262" y="188" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<text x="154" y="245" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">Hold levels 0 and 1</text>
+<text x="154" y="277" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">Add c and d once each</text>
+<text x="469" y="26" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">Expand level 2</text>
+<rect x="403" y="43" width="132" height="170" fill="#E7EBEF"/>
+<text x="361" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">0</text>
+<text x="433" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">1</text>
+<text x="505" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<text x="577" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<path d="M 361,142 L 433,103" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 361,142 L 433,181" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 433,103 L 433,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 433,103 L 505,103" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 433,103 L 505,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 433,181 L 505,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 505,103 L 505,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 505,103 L 577,103" stroke="#315978" stroke-width="3.8"  fill="none"/>
+<path d="M 505,181 L 577,103" stroke="#315978" stroke-width="3.8"  fill="none"/>
+<path d="M 505,181 L 577,181" stroke="#315978" stroke-width="3.8"  fill="none"/>
+<path d="M 577,103 L 577,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<circle cx="361" cy="142" r="18" fill="#E3E3E3" stroke="none" stroke-width="1.5"/>
+<text x="361" y="149" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">s</text>
+<circle cx="433" cy="103" r="18" fill="#787878" stroke="none" stroke-width="1.5"/>
+<text x="433" y="110" fill="white" font-size="21" font-weight="700" text-anchor="middle">a</text>
+<circle cx="433" cy="181" r="18" fill="#787878" stroke="none" stroke-width="1.5"/>
+<text x="433" y="188" fill="white" font-size="21" font-weight="700" text-anchor="middle">b</text>
+<rect x="487" y="85" width="36" height="36" fill="#444444"/>
+<text x="505" y="110" fill="white" font-size="21" font-weight="700" text-anchor="middle">c</text>
+<rect x="487" y="163" width="36" height="36" fill="#444444"/>
+<text x="505" y="188" fill="white" font-size="21" font-weight="700" text-anchor="middle">d</text>
+<circle cx="577" cy="103" r="18" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="577" cy="103" r="22" fill="none" stroke="#315978" stroke-width="2"/>
+<text x="577" y="110" fill="white" font-size="21" font-weight="700" text-anchor="middle">e</text>
+<circle cx="577" cy="181" r="18" fill="#315978" stroke="none" stroke-width="1.5"/>
+<circle cx="577" cy="181" r="22" fill="none" stroke="#315978" stroke-width="2"/>
+<text x="577" y="188" fill="white" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<text x="469" y="245" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">Hold levels 1 and 2</text>
+<text x="469" y="277" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">Add e and f once each</text>
+<text x="784" y="26" fill="#111111" font-size="23" font-weight="700" text-anchor="middle">Expand level 3</text>
+<rect x="790" y="43" width="132" height="170" fill="#E7EBEF"/>
+<text x="676" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">0</text>
+<text x="748" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">1</text>
+<text x="820" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<text x="892" y="67" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<path d="M 676,142 L 748,103" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 676,142 L 748,181" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 748,103 L 748,181" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 748,103 L 820,103" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 748,103 L 820,181" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 748,181 L 820,181" stroke="#D6D6D6" stroke-width="2"  fill="none"/>
+<path d="M 820,103 L 820,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 820,103 L 892,103" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 820,181 L 892,103" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 820,181 L 892,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<path d="M 892,103 L 892,181" stroke="#787878" stroke-width="2"  fill="none"/>
+<circle cx="676" cy="142" r="18" fill="#E3E3E3" stroke="none" stroke-width="1.5"/>
+<text x="676" y="149" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">s</text>
+<circle cx="748" cy="103" r="18" fill="#E3E3E3" stroke="none" stroke-width="1.5"/>
+<text x="748" y="110" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">a</text>
+<circle cx="748" cy="181" r="18" fill="#E3E3E3" stroke="none" stroke-width="1.5"/>
+<text x="748" y="188" fill="#111111" font-size="21" font-weight="700" text-anchor="middle">b</text>
+<circle cx="820" cy="103" r="18" fill="#787878" stroke="none" stroke-width="1.5"/>
+<text x="820" y="110" fill="white" font-size="21" font-weight="700" text-anchor="middle">c</text>
+<circle cx="820" cy="181" r="18" fill="#787878" stroke="none" stroke-width="1.5"/>
+<text x="820" y="188" fill="white" font-size="21" font-weight="700" text-anchor="middle">d</text>
+<rect x="874" y="85" width="36" height="36" fill="#444444"/>
+<text x="892" y="110" fill="white" font-size="21" font-weight="700" text-anchor="middle">e</text>
+<rect x="874" y="163" width="36" height="36" fill="#444444"/>
+<text x="892" y="188" fill="white" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<text x="784" y="245" fill="#111111" font-size="20" font-weight="400" text-anchor="middle">Hold levels 2 and 3</text>
+<text x="784" y="277" fill="#111111" font-size="20" font-weight="700" text-anchor="middle">Level 4 is empty. Stop.</text>
+</g></svg>

@@ -8,19 +8,21 @@ scope: tiles-maxxing/cuda-campaign-v2-sqrt-36
 
 # Poster 3 Source: TileOp Math to CUDA Engineering Synthesis
 
+> **Historical poster source, May 2026.** The local theorem numbers refer to the [TileOp notes](../tile-operator-definition-v-claude.md). For the assumptions and proofs see [Paper §4](../../paper/editions/04-correctness.md). The grid proof uses integer points in closed squares with zero offset and nonnegative indices. A jump across a circle has its annular endpoint in the corresponding radial collar. The converse fails even with both BZ intervals clear. See [the two examples](../../paper/editions/appendix-e-proof-details.md) and [the formal proof](../../formal/TileOp/Boundary.lean). A valid complete negative bounds origin reach. A crossing alone does not establish origin reachability.
+
 ## Authority And Evidence Boundary
 
 This poster-source synthesizes the two existing source artifacts:
 
-- `/Users/otonashi/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
-- `/Users/otonashi/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
+- `methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
+- `methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
 
 Original canon/source paths cited by those artifacts:
 
-- math canon: `/Users/otonashi/thinking/building/gaussian-moat-cuda/methodology/tile-operator-definition-v-claude.md`
-- active CUDA implementation surface: `/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/cuda-campaign-v2-sqrt-36/`
-- CPU reference implementation surface: `/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/cpp-campaign-v2/`
-- repo operating instruction: `/Users/otonashi/thinking/building/gaussian-moat-cuda/AGENTS.md`
+- math canon: `methodology/tile-operator-definition-v-claude.md`
+- active CUDA implementation surface: `tiles-maxxing/cuda-campaign-v2-sqrt-36/`
+- CPU reference implementation surface: `tiles-maxxing/cpp-campaign-v2/`
+- repo operating instruction: `AGENTS.md`
 
 Status labels used here:
 
@@ -129,7 +131,7 @@ This is the poster's exact engineering+math crosswalk:
 | Closed snapped tile grid | `Grid`, `TileCoord[]` | CPU grid build, region clip, canonical tile enumeration | grid invariants; stable tile order | defensive Lemma 4 prerequisite checks |
 | Halo prime set `V(G_tile)` | `d_bitmap`, `d_prime_pos[]`, `d_prime_count[]` | K1 sieve, K2 MR, K3 compaction | FJ64 hash; CPU/CUDA prime-stream parity | MR hot path specialization; memory overlay |
 | Local connectivity `ufs_local` | `d_parent[]`, `d_wire_label_by_raw_root[]` | K4 backward-offset UF, path compression, dense remap | parent/debug parity; deterministic dense labels | evidence-led UF tuning only if labels stay byte-stable |
-| Boundary sets `geo_I`, `geo_O` | `d_prime_geo_bits`, `d_group_flags`, TileOp flag bitsets | K4 norm-form geo tests; K5 flag unpack | parity and BZ deployment awareness | make boundary reconciliation more visible in run artifacts |
+| Boundary sets `geo_I`, `geo_O` | `d_prime_geo_bits`, `d_group_flags`, TileOp flag bitsets | K4 norm-form geo tests; K5 flag unpack | parity on both radial tests | show exact inner and outer inequalities |
 | Face-strip ports | `d_face_reps`, `d_face_rep_counts` | K5a face filtering, mini-DSU, representative selection | deterministic port ordinals | specialize face encode without changing port semantics |
 | `TileOp_T` | 256-byte `TileOp` | K5b sort and pack | layout asserts; full byte parity; snapshot SHA | keep capacity docs aligned with current caps and overflow behavior |
 | `G_ports_grid` verdict | CPU compositor DSU | CPU column ingest, shared-face bridges, finalize | Tsuchimura known-answer gate | overlap compositor with GPU slabs while preserving canonical order |
@@ -139,7 +141,7 @@ This is the poster's exact engineering+math crosswalk:
 | Math concept | Canon obligation | Data structure / code surface | Implementation evidence | Validation gate |
 |---|---|---|---|---|
 | `G_full` over octant annulus | Gaussian-prime graph with edges `||p-q||^2 <= K`; verdict concerns `geo_I !~ geo_O` | `CampaignConstants`, annulus/radius fields | `apps/campaign_main_cuda.cpp:264-389`; `include/cuda_campaign/campaign_constants.cuh:10-33` | input validation; static constant checks; known-answer gate |
-| `geo_I`, `geo_O` | Boundary bands are norm-form tests on primes, later reconciled per deployment with witness form | `d_prime_geo_bits`, `d_group_flags`, `inner_flags`, `outer_flags` | K4 geo bits: `src/kernel_uf_v2.cu:84-125`, `276-285`; K5 flag unpack: `src/kernel_face_encode_v2.cu:20-41` | CPU/CUDA parity; no exposed-face shortcut; BZ reconciliation remains deployment-sensitive |
+| `geo_I`, `geo_O` | Boundary bands are radial tests on annular primes. For the polynomial forms assume `R_inner >= sqrt(K)` and adequate integer width | `d_prime_geo_bits`, `d_group_flags`, `inner_flags`, `outer_flags` | K4 geo bits: `src/kernel_uf_v2.cu:84-125`, `276-285`; K5 flag unpack: `src/kernel_face_encode_v2.cu:20-41` | CPU/CUDA parity; no exposed-face shortcut; BZ intervals are a separate diagnostic |
 | Closed snapped tiles and halos | Proper tile is closed; collar `C=floor(sqrt(K))` preserves neighbors of proper-region primes | `Grid`, `TileCoord`, compile-time `S`, `C`, `SIDE_EXP` | grid construction: `apps/campaign_main_cuda.cpp:400-433`; constants: `include/cuda_campaign/constants.cuh:9-80` | grid invariants; static asserts for K-specific geometry |
 | Active towers | Active tiles form contiguous towers with no diagonal orphan gaps | `Grid` tower offsets and sorted active tile stream | CPU grid/reference surface: `cpp-campaign-v2/include/campaign/grid.h:48-167` | canonical tile order; methodology I1-I4 obligations |
 | `G_tile` | Local graph uses primes in a tile halo and edges inherited from `G_full` | `d_bitmap`, `d_prime_pos`, `d_prime_count` | K1/K2/K3 pipeline: `src/kernel_sieve.cu`, `src/kernel_mr.cu`, `src/kernel_compact.cu` | FJ64 witness hash; candidate/bitmap/prime-stream parity |
@@ -147,8 +149,8 @@ This is the poster's exact engineering+math crosswalk:
 | Face-strip ports | Ports are connected components of each face-strip graph, not arbitrary boundary bins | `d_face_indices`, `d_face_roots`, `d_face_reps`, `d_face_rep_counts` | K5a: `src/kernel_face_encode_v2.cu:237-355`; CPU reference: `cpp-campaign-v2/src/tileop.cpp:86-155` | deterministic representative selection and ordering |
 | `face_f_groups[p]` | Port stores the local `G_tile` UF group label, not the face-strip label | `TileOp.face_groups` | K5b pack: `src/kernel_face_sort_pack.cu:52-151`; `include/cuda_campaign/tileop.cuh:11-31` | full TileOp byte parity; zeroed unused bytes |
 | Shared-face stitching | Same snapped physical face has identical ordered ports on both neighboring tiles | compositor bridge logic over canonical TileOp stream | CPU compositor surface cited in Poster 1; campaign ingest: `apps/campaign_main_cuda.cpp:450-469` | snapshot SHA and known-answer gates; B16 defensive assertion remains an improvement area |
-| Theorem 11 verdict | Moat iff no stitched port component carries both inner and outer flags | CPU compositor verdict | CPU owns final stitching/verdict; CUDA returns only TileOps | Tsuchimura K=36 known-answer gate: `80,015,782` spans, `80,015,790` moats |
-| Conservative overflow | Engineering caps are not math constraints; overflow must not create false moat optimism | `OVERFLOW_BIT` TileOp, zero payload | K1/K4/K5 overflow paths; `test_k1_overflow_spanning.cpp:41-63` | compositor returns conservative `SPANNING` on overflow |
+| Theorem 11 verdict | No radial crossing iff no stitched port component carries both inner and outer flags | CPU compositor verdict | CPU owns final stitching/verdict; CUDA returns only TileOps | At K=36 and inner radius 80,000,000, `80,015,782` spans and `80,015,790` does not |
+| Conservative overflow | Engineering caps are not math constraints; overflow must not create false moat optimism | `OVERFLOW_BIT` TileOp, zero payload | K1/K4/K5 overflow paths; `test_k1_overflow_spanning.cpp:41-63` | overflow can set `SPANNING` and invalidates the verdict |
 
 ## Seven-Panel Poster Plan
 
@@ -165,7 +167,7 @@ Math copy:
 ```text
 G_full = Gaussian primes in R
 E = { {p,q} : ||p-q||^2 <= K }
-Moat iff geo_I !~ geo_O
+No radial crossing iff geo_I !~ geo_O
 ```
 
 Implementation bridge:
@@ -322,7 +324,7 @@ Math copy:
 
 ```text
 Theorem 9: port paths agree with prime paths for port primes
-Theorem 11: no mixed I/O port component iff moat
+Theorem 11: no mixed I/O port component iff no radial crossing
 Theorem 12: octant verdict folds to full annulus by D4 symmetry
 ```
 
@@ -385,7 +387,7 @@ Caption:
 | Boundary flags on groups | Interior boundary-band primes must not be lost | K4 geo bits and group flags; K5 flag unpack | Exposed face class is explanatory, not the verdict definition |
 | Diagonal transition closure | Whole-grid graph uses face bridges, not diagonal bridges | Grid topology/tower obligations inherited from canon | I4/Lemma 8 must remain visible in proof-facing explanations |
 | Conservative overflow | Caps must not create false moat results | zero-payload `OVERFLOW_BIT`; compositor treats overflow as spanning | Capacity is engineering, not mathematical truth |
-| D4 full-annulus closure | One octant must represent the full annulus | CPU campaign semantics and Theorem 12 framing | Side-exposed faces are handled by symmetry, not ordinary moat boundaries |
+| D4 full-annulus closure | One octant must represent the full annulus | CPU campaign semantics and Theorem 12 framing | Keep exposed ports and group marks. Folding applies to prime paths |
 
 ## Callout Library
 
@@ -437,7 +439,7 @@ static_assert layout
 ```
 
 6. **Caution badges:** small red annotations for open/proof-hardening issues:
-   BZ reconciliation, non-square K prefilter, deterministic stitching
+   radial and witness semantics, non-square K prefilter, deterministic stitching
    prerequisite, engineering caps, and tower/corner proof notes.
 
 ## Improvement Areas Without Weakening Correctness
@@ -485,7 +487,7 @@ clarify only after the same gates still pass.
 6. **Defensive proof-to-code assertions**
 
    Poster 2 notes that stitching should explicitly assert Lemma 4's uniform
-   snapped-grid prerequisite, and future deployments must rerun BZ reconciliation.
+   snapped-grid prerequisite. Record the two BZ interval checks separately.
    These are strengthening moves: they make assumptions executable or visible
    without changing the theorem.
 
@@ -493,14 +495,14 @@ clarify only after the same gates still pass.
 
 Primary source artifacts:
 
-- `/Users/otonashi/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
-- `/Users/otonashi/thinking/building/gaussian-moat-cuda/methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
+- `methodology/supportive/2026-05-01-cuda-v2-engineering-poster-source.md`
+- `methodology/supportive/2026-05-01-tile-operator-math-poster-source.md`
 
 Original canon/source anchors:
 
-- `/Users/otonashi/thinking/building/gaussian-moat-cuda/methodology/tile-operator-definition-v-claude.md`
-- `/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/cuda-campaign-v2-sqrt-36/`
-- `/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/cpp-campaign-v2/`
+- `methodology/tile-operator-definition-v-claude.md`
+- `tiles-maxxing/cuda-campaign-v2-sqrt-36/`
+- `tiles-maxxing/cpp-campaign-v2/`
 
 High-value implementation refs inherited from Poster 1:
 

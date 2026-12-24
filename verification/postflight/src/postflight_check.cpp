@@ -81,7 +81,8 @@ const nlohmann::json& required_object(const nlohmann::json& parent,
 std::optional<std::uint64_t> maybe_u64(const nlohmann::json& j,
                                        const std::string& key) {
   if (!j.contains(key) || j.at(key).is_null()) return std::nullopt;
-  if (!j.at(key).is_number_unsigned() && !j.at(key).is_number_integer()) {
+  if (j.at(key).is_number_unsigned()) return j.at(key).get<std::uint64_t>();
+  if (!j.at(key).is_number_integer()) {
     throw std::runtime_error("field is not an integer: " + key);
   }
   const auto value = j.at(key).get<std::int64_t>();
@@ -149,9 +150,11 @@ std::optional<std::string> row_string_from(const nlohmann::json& j,
 Row parse_row(const nlohmann::json& row_json) {
   Row row;
   row.claim_id = require_string(row_json, "claim_id");
-  row.k_sq = static_cast<std::uint32_t>(require_u64(row_json, "k_sq"));
+  row.k_sq = moat_verify::checked_k(require_u64(row_json, "k_sq"));
   row.r_inner = require_u64(row_json, "r_inner");
   row.r_outer = require_u64(row_json, "r_outer");
+  moat_verify::radius_sq(row.r_inner);
+  moat_verify::radius_sq(row.r_outer);
   row.width = require_u64(row_json, "width");
   row.region = require_string(row_json, "region");
   row.verdict = require_string(row_json, "verdict");
@@ -313,6 +316,7 @@ bool acceptance_row(const Row& row) {
 
 void check_row_contract(CheckResult& result, const Row& row) {
   if (row.k_sq == 0) add_error(result, "k_sq must be positive");
+  if (row.r_inner == 0) add_error(result, "r_inner must be positive");
   if (row.r_outer <= row.r_inner) add_error(result, "r_outer must exceed r_inner");
   if (row.width != row.r_outer - row.r_inner) {
     add_error(result, "width must equal r_outer - r_inner");
@@ -1101,7 +1105,13 @@ bool check_sample_audit(CheckResult& result, const Row& row, const nlohmann::jso
 }
 
 Point parse_point(const nlohmann::json& item) {
-  return Point{item.at("a").get<std::int64_t>(), item.at("b").get<std::int64_t>()};
+  const auto a = require_u64(item, "a");
+  const auto b = require_u64(item, "b");
+  // Every admissible point has both coordinates at most the outer radius.
+  if (a > UINT32_MAX || b > UINT32_MAX) {
+    throw std::runtime_error("span certificate coordinate exceeds uint32");
+  }
+  return Point{static_cast<std::int64_t>(a), static_cast<std::int64_t>(b)};
 }
 
 bool check_span_certificate(CheckResult& result,
@@ -1165,7 +1175,7 @@ bool check_span_certificate(CheckResult& result,
                             std::to_string(i));
     }
     if (i != 0 && !moat_verify::within_k(points[i - 1], p, row.k_sq)) {
-      add_error(result, "certificate step exceeds K at index " + std::to_string(i));
+      add_error(result, "certificate step is zero or exceeds K at index " + std::to_string(i));
     }
     (void)n;
   }

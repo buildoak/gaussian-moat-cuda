@@ -396,11 +396,11 @@ int main(int argc, char** argv) {
     // Write CSV
     char csv_path[4096];
     std::snprintf(csv_path, sizeof(csv_path),
-                  "/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/census_output/census_R%lld_T%d.csv",
+                  "/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/census_output/census_R%lld_T%d.csv",
                   static_cast<long long>(R), num_towers);
 
     // Ensure output directory exists
-    mkdirs("/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/census_output");
+    mkdirs("/local/home/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/census_output");
 
     FILE* csv = std::fopen(csv_path, "w");
     if (!csv) {

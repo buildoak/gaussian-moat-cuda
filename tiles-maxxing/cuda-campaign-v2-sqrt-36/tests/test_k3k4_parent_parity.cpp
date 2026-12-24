@@ -38,6 +38,7 @@ int main() {
   }
 #else
   cuda_campaign::test_support::print_pending_gpu_api("test_k3k4_parent_parity");
+  return 77;  // CTest skip after checking the CPU fixture.
 #endif
 
   return 0;

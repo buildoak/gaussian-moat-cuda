@@ -1,5 +1,7 @@
 # Gaussian Moat Reference Map
 
+For the [TileOp paper](../paper/), begin with [the history of the construction](tileop-history.md), [the reproducible records](../paper/evidence/) and [the Lean statements](../formal/Read.lean). The campaign notes below preserve what was known at the time of each experiment. The paper identifies which runs were repeated and which measurements depend on earlier code.
+
 This directory is for compact operational references. Historical plans, campaign
 ledgers, and long evidence reports live under `reference/archive/` so they can
 be cited without competing with the current verification doctrine.

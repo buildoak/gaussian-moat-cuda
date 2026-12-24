@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One more jump</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#142f39;background:#fcfdfa;font-variant-numeric:tabular-nums;--sub:#415963;--edge:#cedbd9;--teal:#006958;--rust:#94360f;--blue:#225996}
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}main{max-width:950px;margin:0 auto;padding:24px 20px 54px}
+h1,h2{font:normal 34px/1.2 Georgia,serif;letter-spacing:-.02em;margin:7px 0}h2{font-size:23px}
+.label{color:var(--teal);text-transform:uppercase;font-size:12px;letter-spacing:.08em;font-weight:600}
+.pins{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:16px 0}
+button{display:block;width:100%;min-height:44px;font:600 15px/1.2 system-ui,sans-serif;border-radius:5px;border:1px solid #8da4a9;background:white;color:#183840;cursor:pointer;touch-action:manipulation;min-width:0;padding:6px 2px}
+button:hover{border-color:var(--teal);background:#eaf6f2}button[aria-pressed=true]{background:#183943;color:white;border-color:#183943}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+#info{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0;border-block:1px solid var(--edge);margin-bottom:11px}
+#info>p{padding-left:16px;border-left:1px solid var(--edge)}
+#info>p:first-child{border:0;padding-left:0}
+#info b{display:block;font-size:22px}
+#info span,.hint{color:var(--sub);font-size:14px}
+main header p{max-width:880px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{padding:10px 14px;border:1px solid var(--edge);background:#fff;border-radius:6px}
+svg{display:block;margin:auto;max-width:100%;height:auto;aspect-ratio:280/288}
+figcaption{display:flex;justify-content:space-between;font-size:17px;gap:5px;font-weight:600;flex-wrap:wrap}
+#firstcount{color:var(--teal)}#length{color:var(--blue)}
+.hint{margin:7px 0 0}
+#why{padding:12px 16px;border-radius:5px;background:#e6f3ee;margin:13px 0}
+details{padding:10px 0;border-top:1px solid var(--edge)}summary{font-weight:600;cursor:pointer}details p{margin:9px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
+th,td{border-bottom:1px solid var(--edge);text-align:left;vertical-align:top;padding:7px 5px}
+th:first-child{width:80px}th:nth-child(2){width:70px}td span{display:inline-block;width:132px}
+samp{color:var(--rust)}
+@media(max-width:650px){
+ main{padding:15px 12px 30px}h1{font-size:27px}body{font-size:15px}
+ .pins{grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.pins button:first-child{grid-column:span 3}.pins button{font-size:13px}
+ #info>p{padding-left:6px}#info b{font-size:17px}#info span{display:block;font-size:12px;max-width:70px;min-height:36px;line-height:1.3}
+ .pair{gap:5px}figure{padding:6px 3px}figcaption{font-size:13px;gap:0;padding:0 4px}figcaption span,figcaption strong{width:100%}
+ .hint{font-size:13px}#why{padding:10px 12px}
+ table{font-size:13px}td,th{padding:7px 3px}th:first-child{width:62px}th:nth-child(2){width:50px}td span{max-width:100%}
+}
+</style>
+</head>
+<body><main>
+<header><p class="label">Gaussian moat &nbsp; / &nbsp; §§1.5 &amp; 7.4 &nbsp; / &nbsp; The last letter</p>
+<h1>Can the collector count the jumps?</h1>
+<p>Take two copies of the ring from 46 to 58. Put a pin through one of the six primes on our first walk. The number is still prime. On the second board the impala may no longer land there. Which letters do we have to rewrite?</p></header>
+<noscript><p>With a pin at (19, 46) the two boards need five and six jumps. The entire post is identical. Enable JavaScript to try the other landings.</p></noscript>
+<div role="group" aria-label="Cover one landing on the second board" class="pins"><!--BUTTONS--></div>
+<div id="info" aria-live="polite" aria-atomic="true">
+<p><span>Landings left</span><b id="inventory"></b></p>
+<p><span>Letters changed</span><b id="touched"></b></p>
+<p><span>Bytes changed</span><b id="count"></b></p>
+<p><span>Can we cross?</span><b id="verdict"></b></p>
+</div>
+<div class="pair">
+<figure><figcaption><span>First board</span><strong id="firstcount"></strong></figcaption><div id="original"></div></figure>
+<figure><figcaption><span id="flag"></span><strong id="length" aria-live="polite"></strong></figcaption><div id="second"></div></figure>
+</div>
+<p class="hint">Squares mark possible starts. A circle marks a finish. Each line is one possible jump. A heavy line follows a shortest crossing. We show the only group that crosses on the first board. All 34 surveys run each time.</p>
+<p id="why" aria-live="polite"></p>
+<details id="details"><summary id="caption"></summary>
+<p>Compare the 256 bytes in each letter with what the same farmer wrote on the first board. We count from byte zero. The two digits on either side of the arrow are the old and new values in hexadecimal.</p>
+<table><thead><tr><th>Tile</th><th>Bytes</th><th>Position &nbsp; Before → After</th></tr></thead><tbody id="edits"></tbody></table></details>
+<details><summary>Follow the walks</summary><p>On the first board</p><p id="firstwalk"></p><p>On the second board</p><p id="secondwalk"></p></details>
+<details><summary>How do we know?</summary>
+<p>Each farmer takes a square of side five with a margin of two on all sides. The farmer can look at the primes in that square and its margin. The collector sees only the letters and their addresses. He joins the corresponding groups from neighbouring letters to answer the crossing question.</p>
+<p>To count the jumps we need a different calculation. Start from all the primes in the inner collar. Give every prime one jump away a 1, all those two jumps away a 2, and so on. Stop when a prime on the outer collar gets a number or when we run out of primes to number.</p>
+<p>On this page we run both calculations and compare the two answers about crossing. Try (19, 46) and then (20, 53). What would you have to add to the letter if you wanted the collector to tell us how short the walk could be?</p>
+</details>
+</main>
+<script>/*CODE*/</script>
+</body>
+</html>

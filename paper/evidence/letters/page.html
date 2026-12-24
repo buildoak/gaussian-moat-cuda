@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>What does a tile report contain?</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:16px/1.5 system-ui,sans-serif;color:var(--ink);--ink:#111111;--dark:#1D1D1D;--blue:#315978;--border:#CCCCCC;--band:#E7EBEF;background:white;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}
+main{max-width:1000px;margin:auto;padding:15px}
+header,.modes,.chooser,.footer,.row,.choice{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;flex-wrap:wrap;align-items:baseline}
+header p{font-size:14px;color:var(--ink)}
+h1,h2{font:normal 30px/1.2 Georgia,serif;letter-spacing:-.02em}
+h2{font-size:25px;margin-bottom:10px}
+h3{font-size:16px}
+p+p{margin-top:10px}
+button{background:white;color:var(--ink);min-height:44px;border:1px solid #787878;border-radius:5px;cursor:pointer;font:600 15px/1.2 system-ui,sans-serif;touch-action:manipulation;padding:6px 12px}
+button:hover:enabled:not([aria-pressed=true]){background:var(--band)}
+button[aria-pressed=true],button.next,button.next:hover:enabled{background:var(--blue);color:white;border-color:var(--blue)}
+button.next:hover:enabled{background:var(--dark)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.modes{gap:4px;background:#F4F4F4;border-radius:8px;padding:4px;margin:16px 0 12px}
+.modes button{flex:1;background:transparent;border:0}
+.modes button[aria-pressed=true]{background:var(--blue)}
+.modes b{padding-right:5px;font-weight:500}
+.choice{justify-content:space-between;flex-wrap:wrap;min-height:46px}
+.choice strong{font-size:15px}
+.chooser{gap:5px;flex-wrap:wrap}
+.chooser button{min-width:44px}
+#move .row{flex-wrap:wrap;gap:6px}
+#move .row button{min-width:44px}
+#work{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(290px,1fr);align-items:center;gap:18px;padding:12px 0}
+#work.run{grid-template-columns:minmax(0,1fr) minmax(310px,1.12fr)}
+svg{width:100%;height:auto;display:block}
+#map{margin:auto;width:100%;max-width:628px}
+#panel{font-size:16px}
+#panel p{margin:9px 0}
+#panel .callout{border-left:3px solid var(--blue);padding:4px 0 4px 12px}
+table{border-collapse:collapse;width:100%;text-align:left;margin:10px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--border);padding:5px;text-align:center;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+td{font-weight:520}
+th{font-weight:650;font-size:14px}
+th[scope=row]{font-weight:500}
+td:nth-child(2){font-variant-numeric:tabular-nums}
+.tag{display:inline-block;min-width:27px;padding:0 4px;line-height:27px;text-align:center;border-radius:4px;background:#F4F4F4;margin-right:3px;font-weight:650}
+.tag:last-child{margin:0}
+.c1,.c2{background:white;line-height:23px;border:2px solid var(--blue)}
+.c2{border:2px dashed var(--dark)}
+.c3,.hot{color:white;background:var(--dark)}
+.repeat{background:var(--band)}
+.letter{font-family:ui-monospace,monospace;font-weight:600}
+.bits{font-family:ui-monospace,monospace;letter-spacing:.05em}
+.sub{font-size:14px;color:var(--ink)}
+#credits{padding:14px 0;border-top:1px solid var(--border)}
+#note{font-size:15px}
+#answer{font:bold 18px/1.35 Georgia,serif;margin:10px 0 0;color:var(--ink)}
+.footer{justify-content:space-between;gap:16px;border-top:1px solid var(--border);padding:14px 0;align-items:flex-start}
+.footer button{flex:0 0 auto}
+.footer p{max-width:69ch}
+details{padding:3px 0;border-top:1px solid var(--border)}
+summary{font-weight:650;color:var(--ink);cursor:pointer;padding:10px 0}
+.records{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+pre{background:#F4F4F4;color:var(--ink);padding:9px 12px;overflow:auto;font:13px/1.5 ui-monospace,monospace;border-radius:5px}
+pre b{color:var(--ink)}
+pre .hot{font-weight:700;text-decoration:underline}
+#plain{display:none}
+#plain p{margin:10px 0}
+#desk{display:grid;grid-template-columns:minmax(264px,0.92fr) minmax(304px,1.08fr);gap:clamp(14px,3vw,42px);padding:10px 0 18px}
+#desk .farms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+#desk .farms button{display:grid;align-content:center;gap:8px;padding:14px 6px;min-height:130px;font-size:14px}
+#desk .farms b{font:normal 29px/1 Georgia,serif}
+#desk .farms small{font-size:13px;font-weight:400}
+#desk button[aria-pressed=false]{border:1px dashed #787878;background:#F4F4F4;color:var(--ink)}
+#desk button[aria-pressed=false]:hover{border-color:var(--ink);color:var(--ink);background:var(--band)}
+#desk button[aria-pressed=true]:hover{background:var(--dark)}
+#desk .stack{display:block;width:100%;margin-bottom:12px}
+#desk .sample{display:flex;gap:6px;flex-wrap:wrap}
+#desk .sample button{padding:6px 11px;font-size:14px}
+#desk p{max-width:34em}
+#desk #mailCount{font-size:15px;color:var(--ink);font-weight:bold;margin-bottom:6px}
+#desk details{margin:1em 0 .4em;border-top:1px solid var(--border);padding-top:.6em}
+#desk details p{font-size:15px}
+#desk summary{margin-bottom:10px}
+@media(max-width:726px){#desk{grid-template-columns:1fr}#desk .farms button{min-height:99px;gap:5px;padding:10px 4px}}
+@media(max-width:420px){.modes button{min-width:0!important;padding:4px 1px!important;font-size:13px!important}.modes{gap:1px!important}}
+@media(max-width:800px){.records{grid-template-columns:1fr}#work,#work.run{gap:8px;grid-template-columns:1fr}#map{max-width:460px}.choice strong{font-size:14px}.footer{display:block}.footer button{margin-top:13px;width:100%}.chooser{gap:4px}h1{font-size:26px}}
+@media(max-width:520px){main{padding:11px 8px}.modes b{display:none}.modes{gap:2px}.modes button{font-size:14px;padding:6px 3px}th,td{font-size:14px;padding:4px 2px}pre{font-size:12px}#panel{padding:0 4px}}
+@media print{.live{display:none!important}#plain{display:block}}
+</style>
+<noscript><style>.live{display:none}#plain{display:block}</style></noscript>
+<main>
+<header><h1>What does a tile report contain?</h1><p>Jump limit 2 &nbsp; · &nbsp; Square side 5 &nbsp; · &nbsp; Margin 2</p></header>
+<div class="live">
+<nav class="modes" aria-label="Read the two reports">
+<button data-step="0"><b>1</b> Strip</button><button data-step="1"><b>2</b> Detour</button>
+<button data-step="2"><b>3</b> Reports</button><button data-step="3"><b>4</b> Sweep</button>
+<button data-step="4"><b>5</b> Pick</button>
+</nav>
+<div class="choice"><strong id="ask"></strong>
+<div class="chooser" id="ports" role="group" aria-label="Select a port">
+<button data-port="0">All</button><button data-port="1">1</button><button data-port="2">2</button><button data-port="3">3</button>
+</div>
+<div id="radii" role="group" aria-label="Choose the outer radius">
+<button data-radius="47">35 → 47</button> <button data-radius="48">35 → 48</button>
+</div>
+</div>
+<section id="work" aria-label="Pictures and reports">
+<div id="map"></div>
+<div>
+<div id="move" hidden><div class="row"><button id="back" aria-label="Previous column">←</button><strong id="col"></strong><button id="forth" aria-label="Next column">→</button><button id="reset">First</button></div></div>
+<div id="panel" aria-live="polite" aria-atomic="true"></div>
+</div></section>
+<section id="desk" hidden aria-label="Choose the reports to open">
+<div>
+<div class="farms" role="group" aria-label="Toggle individual reports">
+<button data-tile="C"><b>C</b><span>(2, 7) · group 2</span><small></small></button>
+<button data-tile="A"><b>A</b><span>(3, 7) · group 2</span><small></small></button>
+<button data-tile="D"><b>D</b><span>(2, 6) · group 1</span><small></small></button>
+<button data-tile="B"><b>B</b><span>(3, 6) · group 2</span><small></small></button>
+</div>
+<button class="stack" id="pile"></button>
+<div class="sample">
+<button data-pick="AB">Two</button>
+<button data-pick="BCD+">All except A</button>
+<button data-pick="AD">Two corners</button>
+<button data-pick="">Clear</button>
+</div>
+</div>
+<div>
+<div aria-live="polite" aria-atomic="true">
+<p id="mailCount"></p>
+<h2 id="mailTitle"></h2>
+<p id="mailText"></p>
+</div>
+<p>All four halos contain (15, 34). Each button names the corresponding local group. Selecting a tile includes the entire report, with all its other groups.</p>
+<details><summary>Which reports do I need?</summary>
+<p>At 47, matching B with A suffices to reach the inner band. D also has the inner mark. To pass it to A without B, include C.</p>
+<p>Try taking away A. Read every other report. The halo of C contains the finish at (17, 42). But on C that prime is in group 3. We need the detour on A to connect it to (15, 34).</p>
+<p>In short, A with B, or A with both C and D. Try moving the circle out by one unit.</p>
+</details>
+</div>
+</section>
+<details id="bytes" hidden><summary>Inspect both reports, 256 bytes each, in hexadecimal.</summary>
+<div id="hex"></div>
+</details>
+<div class="footer"><p id="note"></p><button class="next" id="next">Follow the detour →</button></div>
+<p class="sub" id="credits">Only land on Gaussian primes. The inner band runs from 35 to 37. The outer band is the last two units before the outer circle. Endpoints count. The two tile indices are (2, 7) and (3, 7), numbering from zero.</p>
+</div>
+<section id="plain">
+<!--STATIC-->
+<p>Both tiles independently number the same three ports. A path in the right halo joins the first port to the second. The right report therefore lists the same label twice.</p>
+<p>The reports in the picture have just one byte apiece that changes when the outer radius moves from 47 to 48. All their local connections survive. The marks for the outer band disappear. Other reports change too.</p>
+</section>
+</main>
+<script>
+/*SCRIPT*/
+</script>
+</html>

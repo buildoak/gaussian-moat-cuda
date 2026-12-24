@@ -1,0 +1,6 @@
+name = "tileop"
+defaultTargets = ["TileOp"]
+
+[[lean_lib]]
+name = "TileOp"
+globs = ["TileOp.*"]

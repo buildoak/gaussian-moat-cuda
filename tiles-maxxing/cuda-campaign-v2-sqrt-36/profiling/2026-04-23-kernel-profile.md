@@ -11,7 +11,7 @@ refs: [tiles-maxxing/cuda-campaign-v2-sqrt-36]
 
 ## Run Context
 
-- Host: vast.ai `ssh -p 28412 root@ssh6.vast.ai`
+- Host: vast.ai `ssh -p 28412 user@compute.invalid
 - GPU: NVIDIA GeForce RTX 4090, driver 580.126.09, 24,564 MiB
 - Build: `tiles-maxxing/cuda-campaign-v2-sqrt-36/build-k36/campaign_main_cuda`
 - Geometry: `K_SQ=36`, `R_inner=85,000,000`, `R_outer=85,008,192`, `--region full-octant`

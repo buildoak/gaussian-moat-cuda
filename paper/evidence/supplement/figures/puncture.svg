@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="415" viewBox="0 0 1000 415" role="img" aria-labelledby="title desc">
+<title id="title">One hole or eleven</title><desc id="desc">One component reflected across the vertical axis. Filled circles are coloured sites. Empty circles are uncoloured. Erasing the middle axis prime makes five legal jumps across the boundary. Erasing this whole component repairs the boundary test.</desc>
+<rect x="0" y="0" width="1000" height="415" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="177" y="30" fill="#172F40" font-size="23" font-weight="700" text-anchor="middle">All eleven coloured</text>
+<path d="M 189,54 L 189,381" stroke="#9AAFB7" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+<text x="141" y="82.8" fill="#627684" font-size="18" font-weight="400" text-anchor="end">66,899,423</text>
+<path d="M 147,76.8 L 176,76.8" stroke="#627684" stroke-width="1.3"  fill="none"/>
+<text x="141" y="154" fill="#627684" font-size="18" font-weight="400" text-anchor="end">66,899,419</text>
+<path d="M 147,148 L 176,148" stroke="#627684" stroke-width="1.3"  fill="none"/>
+<text x="141" y="367.6" fill="#627684" font-size="18" font-weight="400" text-anchor="end">66,899,407</text>
+<path d="M 147,361.6 L 176,361.6" stroke="#627684" stroke-width="1.3"  fill="none"/>
+<path d="M 189,148 L 171.2,237" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 189,148 L 171.2,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 189,148 L 189,76.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 189,148 L 206.8,237" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 189,148 L 206.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 171.2,237 L 171.2,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 171.2,237 L 206.8,237" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 171.2,237 L 135.6,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 171.2,237 L 242.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 171.2,130.2 L 189,76.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 171.2,130.2 L 206.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 189,76.8 L 206.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 206.8,237 L 206.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 206.8,237 L 135.6,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 206.8,237 L 242.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 135.6,308.20000000000005 L 242.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 135.6,308.20000000000005 L 100,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 135.6,308.20000000000005 L 189,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 242.4,308.20000000000005 L 189,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 242.4,308.20000000000005 L 278,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 100,343.8 L 189,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 189,361.6 L 278,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<circle cx="189" cy="148" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="189" cy="148" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="171.2" cy="237" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="171.2" cy="237" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="171.2" cy="130.2" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="171.2" cy="130.2" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="189" cy="76.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="189" cy="76.8" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="206.8" cy="237" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="206.8" cy="237" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="206.8" cy="130.2" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="206.8" cy="130.2" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="135.6" cy="308.20000000000005" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="135.6" cy="308.20000000000005" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="242.4" cy="308.20000000000005" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="242.4" cy="308.20000000000005" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="100" cy="343.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="100" cy="343.8" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="189" cy="361.6" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="189" cy="361.6" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="278" cy="343.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="278" cy="343.8" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<text x="177" y="404" fill="#08776B" font-size="20" font-weight="700" text-anchor="middle">No jump changes colour</text>
+<text x="507" y="30" fill="#172F40" font-size="23" font-weight="700" text-anchor="middle">Erase just one</text>
+<path d="M 519,54 L 519,381" stroke="#9AAFB7" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+<path d="M 501.2,237 L 501.2,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 501.2,237 L 536.8,237" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 501.2,237 L 465.6,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 501.2,237 L 572.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 501.2,130.2 L 519,76.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 501.2,130.2 L 536.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 519,76.8 L 536.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 536.8,237 L 536.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 536.8,237 L 465.6,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 536.8,237 L 572.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 465.6,308.20000000000005 L 572.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 465.6,308.20000000000005 L 430,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 465.6,308.20000000000005 L 519,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 572.4,308.20000000000005 L 519,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 572.4,308.20000000000005 L 608,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 430,343.8 L 519,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 519,361.6 L 608,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 519,148 L 501.2,237" stroke="#BC5029" stroke-width="4.5"  fill="none"/>
+<path d="M 519,148 L 501.2,130.2" stroke="#BC5029" stroke-width="4.5"  fill="none"/>
+<path d="M 519,148 L 519,76.8" stroke="#BC5029" stroke-width="4.5"  fill="none"/>
+<path d="M 519,148 L 536.8,237" stroke="#BC5029" stroke-width="4.5"  fill="none"/>
+<path d="M 519,148 L 536.8,130.2" stroke="#BC5029" stroke-width="4.5"  fill="none"/>
+<circle cx="519" cy="148" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="519" cy="148" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="501.2" cy="237" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="501.2" cy="237" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="501.2" cy="130.2" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="501.2" cy="130.2" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="519" cy="76.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="519" cy="76.8" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="536.8" cy="237" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="536.8" cy="237" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="536.8" cy="130.2" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="536.8" cy="130.2" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="465.6" cy="308.20000000000005" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="465.6" cy="308.20000000000005" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="572.4" cy="308.20000000000005" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="572.4" cy="308.20000000000005" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="430" cy="343.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="430" cy="343.8" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="519" cy="361.6" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="519" cy="361.6" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<circle cx="608" cy="343.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="608" cy="343.8" r="6" fill="#08776B" stroke="#08776B" stroke-width="2.7"/>
+<text x="507" y="404" fill="#BC5029" font-size="20" font-weight="700" text-anchor="middle">5 jumps change colour</text>
+<text x="841" y="30" fill="#172F40" font-size="23" font-weight="700" text-anchor="middle">Uncolour all eleven</text>
+<path d="M 853,54 L 853,381" stroke="#9AAFB7" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+<path d="M 853,148 L 835.2,237" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 853,148 L 835.2,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 853,148 L 853,76.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 853,148 L 870.8,237" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 853,148 L 870.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 835.2,237 L 835.2,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 835.2,237 L 870.8,237" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 835.2,237 L 799.6,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 835.2,237 L 906.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 835.2,130.2 L 853,76.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 835.2,130.2 L 870.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 853,76.8 L 870.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 870.8,237 L 870.8,130.2" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 870.8,237 L 799.6,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 870.8,237 L 906.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 799.6,308.20000000000005 L 906.4,308.20000000000005" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 799.6,308.20000000000005 L 764,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 799.6,308.20000000000005 L 853,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 906.4,308.20000000000005 L 853,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 906.4,308.20000000000005 L 942,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 764,343.8 L 853,361.6" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<path d="M 853,361.6 L 942,343.8" stroke="#7C919D" stroke-width="2"  fill="none"/>
+<circle cx="853" cy="148" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="853" cy="148" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="835.2" cy="237" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="835.2" cy="237" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="835.2" cy="130.2" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="835.2" cy="130.2" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="853" cy="76.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="853" cy="76.8" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="870.8" cy="237" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="870.8" cy="237" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="870.8" cy="130.2" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="870.8" cy="130.2" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="799.6" cy="308.20000000000005" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="799.6" cy="308.20000000000005" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="906.4" cy="308.20000000000005" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="906.4" cy="308.20000000000005" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="764" cy="343.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="764" cy="343.8" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="853" cy="361.6" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="853" cy="361.6" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<circle cx="942" cy="343.8" r="8.6" fill="white" stroke="none" stroke-width="1.5"/>
+<circle cx="942" cy="343.8" r="6" fill="white" stroke="#172F40" stroke-width="2.7"/>
+<text x="841" y="404" fill="#08776B" font-size="20" font-weight="700" text-anchor="middle">No jump changes colour</text>
+<path d="M340 12 V406" stroke="#D1DBDE" stroke-width="1.5"  fill="none"/>
+<path d="M673 12 V406" stroke="#D1DBDE" stroke-width="1.5"  fill="none"/>
+</g></svg>

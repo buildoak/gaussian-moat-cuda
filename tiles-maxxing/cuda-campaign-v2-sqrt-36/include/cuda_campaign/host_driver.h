@@ -9,6 +9,9 @@
 #include "campaign/campaign_constants.h"
 #include "campaign/grid.h"
 #include "campaign/tileop.h"
+#ifdef SOURCE32
+#include "campaign/source32.h"
+#endif
 
 namespace cuda_campaign {
 
@@ -31,6 +34,9 @@ struct DispatchStats {
     double mr_seconds = 0.0;
     double compact_seconds = 0.0;
     double uf_seconds = 0.0;
+#ifdef SOURCE32
+    double source32_seconds = 0.0;
+#endif
     double face_encode_seconds = 0.0;
     double face_sort_pack_seconds = 0.0;
     double overflow_summary_seconds = 0.0;
@@ -79,7 +85,12 @@ class TileBatchDispatcher {
   void dispatch(const campaign::TileCoord* tiles,
                 std::size_t count,
                 campaign::TileOp* output_tileops,
+#ifdef SOURCE32
+                DispatchStats* stats = nullptr,
+                campaign::Source32Tile* source32 = nullptr);
+#else
                 DispatchStats* stats = nullptr);
+#endif
 
  private:
   class Impl;

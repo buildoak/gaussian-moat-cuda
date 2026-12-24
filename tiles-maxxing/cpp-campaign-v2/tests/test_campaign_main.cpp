@@ -248,6 +248,23 @@ TEST(CampaignMain, ThicknessFailExitsOneWithClearError) {
   EXPECT_FALSE(std::filesystem::exists(snapshot));
 }
 
+TEST(CampaignMain, RejectsNumericAliasesAndReversedRadiiBeforeExecution) {
+  const auto dir = temp_dir_for("numeric_range");
+  const auto check = [&](const std::string& k, const std::string& inner,
+                         const std::string& outer) {
+    const auto cmd = shell_quote(CAMPAIGN_MAIN_PATH) + " --k-sq=" + k +
+                     " --r-inner=" + inner + " --r-outer=" + outer +
+                     " --region full-octant";
+    const auto result = run_command(cmd, dir, "range");
+    EXPECT_EQ(result.exit_code, 2) << result.err;
+    EXPECT_EQ(result.out.find("VERDICT:"), std::string::npos);
+  };
+  const auto k = std::to_string(campaign::k_sq_value);
+  check(std::to_string((1ULL << 32) + campaign::k_sq_value), "1000", "1600");
+  check(k, "-18446744073709550616", "1600");  // stoull wraps to 1000.
+  check(k, "1600", "1000");
+}
+
 TEST(CampaignMain, ThreadingDeterminismOneVsTwelve) {
   const auto dir = temp_dir_for("threads");
   const auto region = write_region3(dir);

@@ -1,0 +1,5518 @@
+[
+  {
+    "id": "P-89b9e00ada52",
+    "series": [
+      "calibration"
+    ],
+    "source_sha256": {
+      "bundle": "903f5da3338df8ba2ec829c8f55ef18a6c39008758d39415761ff7fea455c885",
+      "report": "dd59c9feae3c82916aa7ffbd701d35a261a1d40aeda558e110f4b67b7b80532d",
+      "profile": "89b9e00ada5205785f5d1b2312726762f055ba8bff1d2513628114f9762062a2",
+      "sample_manifest": "0c39c780982eebb7e70af3e4ef9474701348d062e879b247075ddd7852abcae7",
+      "tile_samples": "cd0aeb5aa21581dd58e5260e5179d994ab528b2b286a485df34db7a230e3474b",
+      "span_certificate": "50baed6d8e78f25c5a905c656aa772af4b1d081e4ce38d36e5ec7b369446a4a2"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782,
+      "width": 15782
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 78,
+      "dispatcher_chunks": 78,
+      "dispatcher_slabs": 927,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 15444897,
+      "columns_ingested": 221015,
+      "ingested": 15444897,
+      "produced": 15444897
+    },
+    "timings_seconds": {
+      "compositor": 75.2214677,
+      "cuda_k1_k5": 147.403309206,
+      "grid": 0.25474157,
+      "snapshot": 0.0,
+      "total": 256.438228716
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.8036799705028532,
+      "d2h": 0.21832380832731726,
+      "face_encode": 17.83971284675598,
+      "face_sort_pack": 0.1759934736043215,
+      "h2d": 0.03930252800136805,
+      "k1_sieve": 21.954586875915528,
+      "mr": 56.51712511825559,
+      "overflow_summary": 0.003694847987266258,
+      "uf": 24.14053816604614
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "constants_hash": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "grid": "8862948e03fed36694db4f2a48166bae01545fc406ff79909fb2cc7666151b41",
+      "grid_hash": "8862948e03fed36694db4f2a48166bae01545fc406ff79909fb2cc7666151b41",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80015782",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--no-early-exit",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k36_r80000000_w15782.sample-manifest.json",
+      "--tile-sample-out",
+      "k36_r80000000_w15782.tiles.jsonl",
+      "--emit-span-cert",
+      "k36_r80000000_w15782.span-cert.json",
+      "--profile",
+      "k36_r80000000_w15782.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 83,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "SPAN_PROOF_PASS",
+      "row_class": "accepted",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked",
+        "span_certificate.binding missing; skeleton checked coordinates only"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80015782,
+        "region": "full-octant",
+        "width": 15782
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w15782",
+      "sample_seed": "16743928031223673783",
+      "witness": "witnesses/k36-r80000000-w15782.json",
+      "witness_points": 10332
+    }
+  },
+  {
+    "id": "P-394b895796c0",
+    "series": [
+      "calibration",
+      "width series"
+    ],
+    "source_sha256": {
+      "bundle": "bb5b25decf435579103375db893e91caa4a3e16e99a7dfc18b19aec9143874cc",
+      "report": "3f983f548ad0c17ee6f6905a7a54b13326d005e20bce1417d49040768baff900",
+      "profile": "394b895796c0e693fc164728eddaba3e0cbb0187572b439d65b8ac805b0b4ec9",
+      "sample_manifest": "e3a456b5645486dd3ff7801b2ec9409cfd65fb274e6e9609246f5dd9ba8d0c0a",
+      "tile_samples": "d3f4058025ea919c974e192cb12ce4aa80732d797c0510cc6dfdaf9cd98d3e37",
+      "log": "04de1c1b46a5177b0786e9880acd7422dc9b6464897f234321e8ff9dd23bf3c2"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015790,
+      "width": 15790
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 78,
+      "dispatcher_chunks": 78,
+      "dispatcher_slabs": 928,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 15452696,
+      "columns_ingested": 221015,
+      "ingested": 15452696,
+      "produced": 15452696
+    },
+    "timings_seconds": {
+      "compositor": 36.77666314,
+      "cuda_k1_k5": 146.982147232,
+      "grid": 0.191166048,
+      "snapshot": 0.0,
+      "total": 194.408368598
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.8037152983248235,
+      "d2h": 0.22030291219800707,
+      "face_encode": 17.847693532466888,
+      "face_sort_pack": 0.17609433738142258,
+      "h2d": 0.03922700805217029,
+      "k1_sieve": 21.951269622802734,
+      "mr": 56.525417144775375,
+      "overflow_summary": 0.0036907199907582253,
+      "uf": 24.148961728096005
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "f7b4a309a09b8cc97943e8c64711955ce6acd54bb40e3f59cdfc57cd7417000d",
+      "constants_hash": "f7b4a309a09b8cc97943e8c64711955ce6acd54bb40e3f59cdfc57cd7417000d",
+      "grid": "ed53ef372169399d5b0d7b5e69262320e533da03087483cb8defa99d64bff6b6",
+      "grid_hash": "ed53ef372169399d5b0d7b5e69262320e533da03087483cb8defa99d64bff6b6",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80015790",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--no-early-exit",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count",
+      "512",
+      "--sample-manifest",
+      "k36_r80000000_w15790.sample-manifest.json",
+      "--tile-sample-out",
+      "k36_r80000000_w15790.tiles.jsonl",
+      "--profile",
+      "k36_r80000000_w15790.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 83,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80015790,
+        "region": "full-octant",
+        "width": 15790
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w15790",
+      "sample_seed": "16743928031225207182"
+    }
+  },
+  {
+    "id": "P-1d6d2cd44f29",
+    "series": [
+      "lower search"
+    ],
+    "source_sha256": {
+      "profile": "1d6d2cd44f29034f27c3e4bf89aff03ae6f70d94483aa9de874c5c9ff3b7a692",
+      "generator": "d65de3932047603354700055fd0e2fdb142060be8a8b11357f7ab761041a34a9",
+      "sample_manifest": "8c7591aca0a2a682b8dac0bd410272a72c3e23008c70a1ab6aeec57973604d97",
+      "tile_samples": "6f242e13063b2c9c9692b557d0c23fc026a284a63ddbb7c0007b220f3d98b1fa"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72739496,
+      "r_outer": 72772264,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 28855472,
+      "columns_ingested": 201007,
+      "ingested": 28855472,
+      "produced": 28855472
+    },
+    "timings_seconds": {
+      "compositor": 54.799788979,
+      "cuda_k1_k5": 251.782123236,
+      "grid": 0.459185542,
+      "snapshot": 0.0,
+      "total": 318.454641014
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.563545573413372,
+      "d2h": 0.5704253444969652,
+      "face_encode": 37.069351812362676,
+      "face_sort_pack": 0.31312204663455484,
+      "h2d": 0.06789404803514483,
+      "k1_sieve": 42.813889402389535,
+      "mr": 107.43298505020141,
+      "overflow_summary": 0.0,
+      "uf": 46.920798521041874
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "566efeba3b42df3e8cc4046e46d4a12f1e77d5aec48d19454dd4f8008ad95bc9",
+      "constants_hash": "566efeba3b42df3e8cc4046e46d4a12f1e77d5aec48d19454dd4f8008ad95bc9",
+      "grid": "6f41f199bc5fbac1a84074eacf04fdba281db75e6e6a0b621dcf420c82d08c36",
+      "grid_hash": "6f41f199bc5fbac1a84074eacf04fdba281db75e6e6a0b621dcf420c82d08c36",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=36",
+      "--r-inner=72739496",
+      "--r-outer=72772264",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "entry_refine64_72739496_.sample-manifest.json",
+      "--tile-sample-out",
+      "entry_refine64_72739496_.samples.jsonl",
+      "--overflow-diagnostics",
+      "--profile",
+      "entry_refine64_72739496_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k36-r72739496-w32768",
+      "sample_seed": "16743410050704285615"
+    }
+  },
+  {
+    "id": "P-140d5eca2c0a",
+    "series": [
+      "lower search"
+    ],
+    "source_sha256": {
+      "profile": "140d5eca2c0aa549172732acdcdec704c9b7e9c521d2c4291503d33afcbcf78e",
+      "generator": "d65de3932047603354700055fd0e2fdb142060be8a8b11357f7ab761041a34a9",
+      "sample_manifest": "80056b58458f7bc02bbd223baadead79e05db945d25e3345030f2da734b21a28",
+      "tile_samples": "38ce4902258816f3362daa5adb0dd2225b7639f0f0bd6eb9f096d9bb37a873d0"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72739560,
+      "r_outer": 72772328,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855587,
+      "columns_ingested": 201008,
+      "ingested": 28855587,
+      "produced": 28855587
+    },
+    "timings_seconds": {
+      "compositor": 54.58587985,
+      "cuda_k1_k5": 251.87567784,
+      "grid": 0.458906031,
+      "snapshot": 0.0,
+      "total": 318.397060258
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.5633347260355952,
+      "d2h": 0.5705049921870234,
+      "face_encode": 37.08655461120604,
+      "face_sort_pack": 0.3132111033797262,
+      "h2d": 0.0680383359901607,
+      "k1_sieve": 42.816711299896234,
+      "mr": 107.49583703613285,
+      "overflow_summary": 0.0,
+      "uf": 46.949331054687484
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "constants_hash": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "grid": "2823e3c4e7be092a66cfd7f682e2fd10cd2169273fdf36420364f73afe8b4c6f",
+      "grid_hash": "2823e3c4e7be092a66cfd7f682e2fd10cd2169273fdf36420364f73afe8b4c6f",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=36",
+      "--r-inner=72739560",
+      "--r-outer=72772328",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "entry_refine128_72739560_.sample-manifest.json",
+      "--tile-sample-out",
+      "entry_refine128_72739560_.samples.jsonl",
+      "--overflow-diagnostics",
+      "--profile",
+      "entry_refine128_72739560_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k36-r72739560-w32768",
+      "sample_seed": "16743409553296819216"
+    }
+  },
+  {
+    "id": "P-91a76af18f01",
+    "series": [
+      "lower search"
+    ],
+    "source_sha256": {
+      "profile": "91a76af18f0199cbe3f7f2d46645a9c38d052fdf6739243e007a7d9af3268a5b",
+      "generator": "d65de3932047603354700055fd0e2fdb142060be8a8b11357f7ab761041a34a9",
+      "sample_manifest": "60e8af32630f664e62332800d8e62ae0aeaae2836b2941e6513ad25082413b51",
+      "tile_samples": "fb1d293486a9f0a190bfbf580bf26612310886c91db709d8b0e44fd3a5cb0eb9"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72739688,
+      "r_outer": 72772456,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855631,
+      "columns_ingested": 201008,
+      "ingested": 28855631,
+      "produced": 28855631
+    },
+    "timings_seconds": {
+      "compositor": 54.648587767,
+      "cuda_k1_k5": 251.719316016,
+      "grid": 0.463253821,
+      "snapshot": 0.0,
+      "total": 318.259396258
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.563224357783795,
+      "d2h": 0.570845728725195,
+      "face_encode": 37.05555442237855,
+      "face_sort_pack": 0.3131078067719936,
+      "h2d": 0.06803635203465819,
+      "k1_sieve": 42.81048575973513,
+      "mr": 107.39476457977295,
+      "overflow_summary": 0.0,
+      "uf": 46.90861838150026
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "f45549638b2b9ed523a7ea93f1a9dafa4a0948c8243d6303a9bd1c86cac3353d",
+      "constants_hash": "f45549638b2b9ed523a7ea93f1a9dafa4a0948c8243d6303a9bd1c86cac3353d",
+      "grid": "144693b132757c7e0b2dabfe3d47dc2fcc9d3a434031e68d72ee45da29b6094e",
+      "grid_hash": "144693b132757c7e0b2dabfe3d47dc2fcc9d3a434031e68d72ee45da29b6094e",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=36",
+      "--r-inner=72739688",
+      "--r-outer=72772456",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "entry_refine8192_72739688_.sample-manifest.json",
+      "--tile-sample-out",
+      "entry_refine8192_72739688_.samples.jsonl",
+      "--overflow-diagnostics",
+      "--profile",
+      "entry_refine8192_72739688_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k36-r72739688-w32768",
+      "sample_seed": "16743410054080716805"
+    }
+  },
+  {
+    "id": "P-a46bee95f2c8",
+    "series": [
+      "lower search"
+    ],
+    "source_sha256": {
+      "profile": "a46bee95f2c849049b7b5d25f2ef0fe22c7ea170f5940c603a6d3c22e2a82cec",
+      "generator": "d65de3932047603354700055fd0e2fdb142060be8a8b11357f7ab761041a34a9",
+      "sample_manifest": "bf804c23190a7d8d2191a7ce5749282c6b657ec2106b5ef55c3623260ac24ffe",
+      "tile_samples": "6c89305dc95d7e89910eeea8134696d77beacc955d5a6371ccbb54cd2f656ae1"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72740584,
+      "r_outer": 72773352,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855924,
+      "columns_ingested": 201010,
+      "ingested": 28855924,
+      "produced": 28855924
+    },
+    "timings_seconds": {
+      "compositor": 54.633863095,
+      "cuda_k1_k5": 251.892410481,
+      "grid": 0.459958745,
+      "snapshot": 0.0,
+      "total": 318.36598296
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.5633690293431286,
+      "d2h": 0.5702888002693653,
+      "face_encode": 37.08918410873412,
+      "face_sort_pack": 0.3132045431286095,
+      "h2d": 0.06789088004454966,
+      "k1_sieve": 42.81075467681883,
+      "mr": 107.48215462112425,
+      "overflow_summary": 0.0,
+      "uf": 46.95746069908141
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "5c1234bf9616bf0fbe04646079c48f2088265b9a6ba45d25f180db76bac301ed",
+      "constants_hash": "5c1234bf9616bf0fbe04646079c48f2088265b9a6ba45d25f180db76bac301ed",
+      "grid": "2efdda38a985e026fe4f8149f001d7cca382369310561a7ae732e3f075188277",
+      "grid_hash": "2efdda38a985e026fe4f8149f001d7cca382369310561a7ae732e3f075188277",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=36",
+      "--r-inner=72740584",
+      "--r-outer=72773352",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "exit_refine1024_72740584_.sample-manifest.json",
+      "--tile-sample-out",
+      "exit_refine1024_72740584_.samples.jsonl",
+      "--overflow-diagnostics",
+      "--profile",
+      "exit_refine1024_72740584_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k36-r72740584-w32768",
+      "sample_seed": "16743409317002190220"
+    }
+  },
+  {
+    "id": "P-65a3a1a6e17e",
+    "series": [
+      "lower search"
+    ],
+    "source_sha256": {
+      "profile": "65a3a1a6e17e13a96d672ef594d9054010153124248c11af6796699e763ad468",
+      "generator": "d65de3932047603354700055fd0e2fdb142060be8a8b11357f7ab761041a34a9",
+      "sample_manifest": "e24b95b66453805c3097d0b227b28b7c8b6e41989c0c5e276ac4b2cbb2eec6b1",
+      "tile_samples": "e49c178702794f8ffdc26f8fa74b265dffda7c86eb838119e0a44203ee428c8f"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72740648,
+      "r_outer": 72773416,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855937,
+      "columns_ingested": 201011,
+      "ingested": 28855937,
+      "produced": 28855937
+    },
+    "timings_seconds": {
+      "compositor": 54.620245347,
+      "cuda_k1_k5": 251.887775141,
+      "grid": 0.462937603,
+      "snapshot": 0.0,
+      "total": 318.334336734
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.5631900203227989,
+      "d2h": 0.5702657932043075,
+      "face_encode": 37.09169038963317,
+      "face_sort_pack": 0.3132244155108929,
+      "h2d": 0.06796380803361533,
+      "k1_sieve": 42.80929830741885,
+      "mr": 107.47982369232179,
+      "overflow_summary": 0.0,
+      "uf": 46.95760657691959
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "8fe5df528a918ff3d7ff7fe4c2f8e6ac4ffbf711b6195e6137c270f24e266e58",
+      "constants_hash": "8fe5df528a918ff3d7ff7fe4c2f8e6ac4ffbf711b6195e6137c270f24e266e58",
+      "grid": "0ae3686650d4a2e64527b7874cc3a70efcd82e2f55961f01e32e4a376d1db2e6",
+      "grid_hash": "0ae3686650d4a2e64527b7874cc3a70efcd82e2f55961f01e32e4a376d1db2e6",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=36",
+      "--r-inner=72740648",
+      "--r-outer=72773416",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "exit_refine64_72740648_.sample-manifest.json",
+      "--tile-sample-out",
+      "exit_refine64_72740648_.samples.jsonl",
+      "--overflow-diagnostics",
+      "--profile",
+      "exit_refine64_72740648_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k36-r72740648-w32768",
+      "sample_seed": "16743409540894826934"
+    }
+  },
+  {
+    "id": "P-8689079f2947",
+    "series": [
+      "lower search"
+    ],
+    "source_sha256": {
+      "profile": "8689079f29477662ad86e0f0f0f86f97a734df76677c78dd03c0403ebb3ea6c0",
+      "generator": "d65de3932047603354700055fd0e2fdb142060be8a8b11357f7ab761041a34a9",
+      "sample_manifest": "426e4d9ffe77632e7a8e915b08cc9ddfb440be0b2fcec7867dd41d462c0b07c4",
+      "tile_samples": "c5c0d699a78f9eb936a68db637191a9d6f6dae9e2802134cf0b96aeec93e0420"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72740712,
+      "r_outer": 72773480,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 28856164,
+      "columns_ingested": 201011,
+      "ingested": 28856164,
+      "produced": 28856164
+    },
+    "timings_seconds": {
+      "compositor": 54.633465315,
+      "cuda_k1_k5": 251.640225468,
+      "grid": 0.45769784,
+      "snapshot": 0.0,
+      "total": 318.115911459
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.5632041987180707,
+      "d2h": 0.5709735366404057,
+      "face_encode": 37.07931482887268,
+      "face_sort_pack": 0.3131976954191922,
+      "h2d": 0.06786860799789432,
+      "k1_sieve": 42.810351968765254,
+      "mr": 107.42928888702396,
+      "overflow_summary": 0.0,
+      "uf": 46.929814083099394
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "a731a0a77a06ed461d2bd9cdb3461b614e5954327d2b5a2de6eff4e8527ed0c7",
+      "constants_hash": "a731a0a77a06ed461d2bd9cdb3461b614e5954327d2b5a2de6eff4e8527ed0c7",
+      "grid": "278bb862a0ae7ce911e69d4567e44827b373d18b9b2b1caa503e8302220f0166",
+      "grid_hash": "278bb862a0ae7ce911e69d4567e44827b373d18b9b2b1caa503e8302220f0166",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=36",
+      "--r-inner=72740712",
+      "--r-outer=72773480",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "exit_refine128_72740712_.sample-manifest.json",
+      "--tile-sample-out",
+      "exit_refine128_72740712_.samples.jsonl",
+      "--overflow-diagnostics",
+      "--profile",
+      "exit_refine128_72740712_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k36-r72740712-w32768",
+      "sample_seed": "16743409554788583825"
+    }
+  },
+  {
+    "id": "P-35091daa5e91",
+    "series": [
+      "width series"
+    ],
+    "source_sha256": {
+      "bundle": "9b7dd51d74447f4645a3d5862da4495c4faa174d3bed6ec474f72ddc0de5a3bb",
+      "report": "1d1158020887a9940b99b52a12fa3c4583384ecf9a2085d8705e8090b5f52743",
+      "profile": "35091daa5e915e05cdfbbdfc93f69cfd9cc3d6d3c0823b9b886b12b520a9c111",
+      "sample_manifest": "950e0821c67f88abc5ca7d4f285fbd3c8d152fe7297738194a0ae52f65bdad0d",
+      "tile_samples": "90567bb4c44bb62c6e28bc7bc47ab17aedaa60c227579d750d04335c2acaf3bf",
+      "log": "e33c90a65e5bbba43fce22024a6fcebbaa76384b6984ac464b0a8b6d81cce60e"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80017000,
+      "width": 17000
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 84,
+      "dispatcher_chunks": 84,
+      "dispatcher_slabs": 997,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 16613072,
+      "columns_ingested": 221018,
+      "ingested": 16613072,
+      "produced": 16613072
+    },
+    "timings_seconds": {
+      "compositor": 39.625761814,
+      "cuda_k1_k5": 158.904954828,
+      "grid": 0.17392492,
+      "snapshot": 0.0,
+      "total": 209.69775795
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.8674911034703254,
+      "d2h": 0.3385416955053808,
+      "face_encode": 19.245121435165405,
+      "face_sort_pack": 0.1899657288342714,
+      "h2d": 0.05439942396059632,
+      "k1_sieve": 23.65680810546874,
+      "mr": 60.89526094055175,
+      "overflow_summary": 0.004142815971747042,
+      "uf": 26.02495601081848
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "0627c08a497ac1561903925780930b6bf8162ab84b60494093db58e14fcdad18",
+      "constants_hash": "0627c08a497ac1561903925780930b6bf8162ab84b60494093db58e14fcdad18",
+      "grid": "6fdd6db161146420e29c14725d153dbd6e9fecde9d48f79fd1470a8b5e7085e7",
+      "grid_hash": "6fdd6db161146420e29c14725d153dbd6e9fecde9d48f79fd1470a8b5e7085e7",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80017000",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--no-early-exit",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count",
+      "512",
+      "--sample-manifest",
+      "k36_r80000000_w17000.sample-manifest.json",
+      "--tile-sample-out",
+      "k36_r80000000_w17000.tiles.jsonl",
+      "--profile",
+      "k36_r80000000_w17000.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 84,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80017000,
+        "region": "full-octant",
+        "width": 17000
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w17000",
+      "sample_seed": "16743928031502236896"
+    }
+  },
+  {
+    "id": "P-0ca01c439520",
+    "series": [
+      "width series"
+    ],
+    "source_sha256": {
+      "bundle": "45a69db8f6e378b8a6b1733009da8617bc6cacf314e03942e737687147c6478f",
+      "report": "112a27568f5795d217a0044ca9305f786516c4d7076349c63d13b00f5d797042",
+      "profile": "0ca01c439520bfefecde4e8316a516f72664b130e60285be91bd6f921d1bbf30",
+      "sample_manifest": "a4789ba8978122f88ecec5a73b117eb87491a9ca0eeffb0df8c6815ab2e16698",
+      "tile_samples": "a8a74aec279e7482a11b1e174ae7c2cf44f62a738767d6b9a070f15cd25d2afe",
+      "log": "7d5c561bdf83bd5950ceb1c218663769eb211e2de82619bae6b685cf595e6e11"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80018000,
+      "width": 18000
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 88,
+      "dispatcher_chunks": 88,
+      "dispatcher_slabs": 1055,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 17572143,
+      "columns_ingested": 221021,
+      "ingested": 17572143,
+      "produced": 17572143
+    },
+    "timings_seconds": {
+      "compositor": 42.040446852,
+      "cuda_k1_k5": 166.888701821,
+      "grid": 0.248764001,
+      "snapshot": 0.0,
+      "total": 220.78221491
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.9192613451480863,
+      "d2h": 0.3563293123394251,
+      "face_encode": 20.384512059211733,
+      "face_sort_pack": 0.2010276490524411,
+      "h2d": 0.0571525439582765,
+      "k1_sieve": 25.034809693336488,
+      "mr": 64.47239043045045,
+      "overflow_summary": 0.004378463977947833,
+      "uf": 27.560905738830566
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "fb4de2b42420effd1ac77e5c13307ebcd8a3bf42c66ea3bd72485aeacc53d33d",
+      "constants_hash": "fb4de2b42420effd1ac77e5c13307ebcd8a3bf42c66ea3bd72485aeacc53d33d",
+      "grid": "10fa1dce6695b1113c90ca32bc1331aad52acd52b3a08caf20e7a3ffbbdb65a4",
+      "grid_hash": "10fa1dce6695b1113c90ca32bc1331aad52acd52b3a08caf20e7a3ffbbdb65a4",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80018000",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--no-early-exit",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count",
+      "512",
+      "--sample-manifest",
+      "k36_r80000000_w18000.sample-manifest.json",
+      "--tile-sample-out",
+      "k36_r80000000_w18000.tiles.jsonl",
+      "--profile",
+      "k36_r80000000_w18000.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80018000,
+        "region": "full-octant",
+        "width": 18000
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w18000",
+      "sample_seed": "16743928030702600063"
+    }
+  },
+  {
+    "id": "P-bf03d1db1b5e",
+    "series": [
+      "width series"
+    ],
+    "source_sha256": {
+      "bundle": "71c95be953a5b13b05d0c2827f7b37f9a8f2f7b3e21acbfa5686812012226849",
+      "report": "34c91c3dfb0a9b59028fbc08598fdc305d701712c0de085efd826c644b0e1b29",
+      "profile": "bf03d1db1b5ec9731e0bbf520b9e367f34f2c8032250c81fe41c33c6b630e53b",
+      "sample_manifest": "22ce1e6110ab3c2c41d9dc310c234842a4a90a672ced9ac80dec4eb28ca5565e",
+      "tile_samples": "bbd11eae74d1a8c7ccd32cb7a7e9654f4b668789354bfd27dada55ac71503b20",
+      "log": "ae14ebb298203440c62af7220c94a1ecd33e56f0610223f6d3f024c002d38724"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80019000,
+      "width": 19000
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 93,
+      "dispatcher_chunks": 93,
+      "dispatcher_slabs": 1113,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 18531125,
+      "columns_ingested": 221024,
+      "ingested": 18531125,
+      "produced": 18531125
+    },
+    "timings_seconds": {
+      "compositor": 44.622289907,
+      "cuda_k1_k5": 176.12676632,
+      "grid": 0.24891601,
+      "snapshot": 0.0,
+      "total": 233.163732396
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.9697687675617637,
+      "d2h": 0.26187721646856515,
+      "face_encode": 21.516356150031097,
+      "face_sort_pack": 0.2118083529490977,
+      "h2d": 0.04667558402288704,
+      "k1_sieve": 26.38821869635581,
+      "mr": 68.05815790843963,
+      "overflow_summary": 0.004428063986822962,
+      "uf": 29.094320334672922
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "ec3e761d1548d275483998f2bba9ea6034740eda77558b541d8341fbbaa183be",
+      "constants_hash": "ec3e761d1548d275483998f2bba9ea6034740eda77558b541d8341fbbaa183be",
+      "grid": "950caefd949e6218ed45d160fd32eeee073ef57c111fa099bcc8b554b302a3ea",
+      "grid_hash": "950caefd949e6218ed45d160fd32eeee073ef57c111fa099bcc8b554b302a3ea",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80019000",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--no-early-exit",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count",
+      "512",
+      "--sample-manifest",
+      "k36_r80000000_w19000.sample-manifest.json",
+      "--tile-sample-out",
+      "k36_r80000000_w19000.tiles.jsonl",
+      "--profile",
+      "k36_r80000000_w19000.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80019000,
+        "region": "full-octant",
+        "width": 19000
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w19000",
+      "sample_seed": "16743926252995415555"
+    }
+  },
+  {
+    "id": "P-08e08f50738a",
+    "series": [
+      "width series"
+    ],
+    "source_sha256": {
+      "bundle": "a40db72ebd52d0382424a9893539e702fbc26d51617aac446e82dded192520cd",
+      "report": "2f73ed1b640cccf1dfc36b13b79b337339eb893cd4bbeb7baf4983dead7fdebd",
+      "profile": "08e08f50738a896f4e1e7b39e78cd71f6e800eff8daa63068ba8cd816f00e642",
+      "sample_manifest": "34d420ac02eaaf143b3fdd540e44e9ad1a8c07c25efdea19c9d814cadb8fcca7",
+      "tile_samples": "82d7901e3dd9e713185bb5f604bbbb89dc86a3fbab4b3026abc2c8855983f0f4",
+      "log": "d2eb698899652ad30929b2974b78d30394db70de74f47d46442c7d479e2140c6"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80020000,
+      "width": 20000
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 98,
+      "dispatcher_chunks": 98,
+      "dispatcher_slabs": 1170,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 19489984,
+      "columns_ingested": 221027,
+      "ingested": 19489984,
+      "produced": 19489984
+    },
+    "timings_seconds": {
+      "compositor": 46.852460274,
+      "cuda_k1_k5": 184.862600723,
+      "grid": 0.226419022,
+      "snapshot": 0.0,
+      "total": 245.033858109
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.0216503967046737,
+      "d2h": 0.401320415735245,
+      "face_encode": 22.649469876289377,
+      "face_sort_pack": 0.22303785742074247,
+      "h2d": 0.06393385598063471,
+      "k1_sieve": 27.77412433528899,
+      "mr": 71.6217921104431,
+      "overflow_summary": 0.004868735969066623,
+      "uf": 30.6236061000824
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "a1e61db364fef45baf32e2e2a1608f1df64aedab8c07159dc69060ae407dbc6b",
+      "constants_hash": "a1e61db364fef45baf32e2e2a1608f1df64aedab8c07159dc69060ae407dbc6b",
+      "grid": "3fc0b8a654a0004a63922ebf28aa10bdff4a9fe1bcab5458580475ba75b17446",
+      "grid_hash": "3fc0b8a654a0004a63922ebf28aa10bdff4a9fe1bcab5458580475ba75b17446",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80020000",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--no-early-exit",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count",
+      "512",
+      "--sample-manifest",
+      "k36_r80000000_w20000.sample-manifest.json",
+      "--tile-sample-out",
+      "k36_r80000000_w20000.tiles.jsonl",
+      "--profile",
+      "k36_r80000000_w20000.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80020000,
+        "region": "full-octant",
+        "width": 20000
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w20000",
+      "sample_seed": "16743926253260354113"
+    }
+  },
+  {
+    "id": "P-56a88b134069",
+    "series": [
+      "width series"
+    ],
+    "source_sha256": {
+      "bundle": "734a01367c06c962e9e85eadbce0120856013d7f291ebecb5ebdbca7e4f8d4aa",
+      "report": "4aa4e77617fbaca4936821a46040aea11dbbdb3da3824d3fdb76bc5324b866f8",
+      "profile": "56a88b1340692cf9dd5acb2c4088f46033f663a254c1895983ecb99c8e282fab",
+      "sample_manifest": "28e565a74283e8195f1df390d909f887f6b5230ca55dbe385eff86cacfdc3609",
+      "tile_samples": "39359b7223ef16be3c141240a502a8adab99d34ae835a10c2450545115ab383c",
+      "log": "49a45be938eb48beb59659821fdc277c1526265a5faec2d5e56f1c4723a2f2ef"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80032768,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 159,
+      "dispatcher_chunks": 159,
+      "dispatcher_slabs": 1905,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 31735020,
+      "columns_ingested": 221062,
+      "ingested": 31735020,
+      "produced": 31735020
+    },
+    "timings_seconds": {
+      "compositor": 75.811521306,
+      "cuda_k1_k5": 302.273639453,
+      "grid": 0.251058641,
+      "snapshot": 0.0,
+      "total": 398.857301487
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.6747105297446259,
+      "d2h": 0.6356426555514335,
+      "face_encode": 37.11069275379182,
+      "face_sort_pack": 0.3642427884340285,
+      "h2d": 0.10248668796196587,
+      "k1_sieve": 45.23909413146975,
+      "mr": 116.01677415847783,
+      "overflow_summary": 0.00786985595687293,
+      "uf": 50.17215779304503
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "62c7db0ee65db1a5fbe752f10071f7e769cb37d2b154730954897a34a8777c1b",
+      "constants_hash": "62c7db0ee65db1a5fbe752f10071f7e769cb37d2b154730954897a34a8777c1b",
+      "grid": "1b6b38f4cdc88345092d0a5c7abeff6a388c23649e64077f1d0606410ffd7c68",
+      "grid_hash": "1b6b38f4cdc88345092d0a5c7abeff6a388c23649e64077f1d0606410ffd7c68",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80032768",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--no-early-exit",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count",
+      "512",
+      "--sample-manifest",
+      "k36_r80000000_w32768.sample-manifest.json",
+      "--tile-sample-out",
+      "k36_r80000000_w32768.tiles.jsonl",
+      "--profile",
+      "k36_r80000000_w32768.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80032768,
+        "region": "full-octant",
+        "width": 32768
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w32768",
+      "sample_seed": "16743928009465933270"
+    }
+  },
+  {
+    "id": "P-e81190713695",
+    "series": [
+      "lower repeat"
+    ],
+    "source_sha256": {
+      "bundle": "450f9c9016c4d12ce85f9ab931236ce73eabcfc6664104bf30c0b997249fb2ab",
+      "report": "73235deef21efc2a2f8e2b680806021d5f3bfe6202d7db01e17c117d5e627f5d",
+      "profile": "e811907136951b9b98af1b017445809ee81cc55ab90651f89cffd73a8e166238",
+      "sample_manifest": "9c1a0d95e34e069c33f973072639056ac2549b314ec30ee305b27604cf6fbe0c",
+      "tile_samples": "38ce4902258816f3362daa5adb0dd2225b7639f0f0bd6eb9f096d9bb37a873d0",
+      "log": "4dd5f66d45bebf7bbf717b6f46bddc70839da4b274b28a4fbfc177de352101ee",
+      "time": "72ec61d3356a9804f9efd296970a4078c7528ea4603dffca66acdc3bc33483ec"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "87e4a4cec2d9e571f20aaef056fd7def1b1d6885",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:87e4a4cec2d9e571f20aaef056fd7def1b1d6885:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72739560,
+      "r_outer": 72772328,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855587,
+      "columns_ingested": 201008,
+      "ingested": 28855587,
+      "produced": 28855587
+    },
+    "timings_seconds": {
+      "compositor": 69.204722382,
+      "cuda_k1_k5": 263.307444991,
+      "grid": 0.228189782,
+      "snapshot": 0.0,
+      "total": 351.761350234
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.5290257862210272,
+      "d2h": 0.48101264013350015,
+      "face_encode": 33.94987371063233,
+      "face_sort_pack": 0.3308642895966768,
+      "h2d": 0.08893167997896667,
+      "k1_sieve": 41.198662784576406,
+      "mr": 104.53906825256342,
+      "overflow_summary": 0.007447135933674877,
+      "uf": 45.70411211204529
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "constants_hash": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "grid": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "72739560",
+      "--r-outer",
+      "72772328",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "audit",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--tile-sample-count",
+      "512",
+      "--sample-seed",
+      "16743409553296819216",
+      "--sample-manifest",
+      "samples.manifest.json",
+      "--tile-sample-out",
+      "samples.tiles.jsonl"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": 332648,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 72739560,
+        "r_outer": 72772328,
+        "region": "full-octant",
+        "width": 32768
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r72739560-w32768",
+      "sample_seed": "16743409553296819216"
+    }
+  },
+  {
+    "id": "P-a3f62b821a57",
+    "series": [
+      "lower repeat"
+    ],
+    "source_sha256": {
+      "bundle": "c7a49b6d444b8eb71f52bd17db9ee7e6d894863b723f57583a8d58e64bd03e5a",
+      "report": "73235deef21efc2a2f8e2b680806021d5f3bfe6202d7db01e17c117d5e627f5d",
+      "profile": "a3f62b821a57848040b9ca0c33b23216b7f1e2cdd59de9550c666baae4c1eece",
+      "sample_manifest": "ffcc514a1fa14d9ad50c8dd33879be6210e0b094521f9f6df320642ec3c3c3a8",
+      "tile_samples": "38ce4902258816f3362daa5adb0dd2225b7639f0f0bd6eb9f096d9bb37a873d0",
+      "log": "ab9fcc94910f3606dbff7d2da1802997aecaa2ed13127687112d2d9ba868b2c3",
+      "time": "62fb2b04941b6b05e874c807a9821ad4ee0b0591166a8568dac2baefe5b143ba"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "3f424f9db5099a36ea71fc98bcbad1be1d5537b5",
+      "cuda_arch": "sm_86",
+      "identity": "campaign_main_cuda:3f424f9db5099a36ea71fc98bcbad1be1d5537b5:sm_86"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 3090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72739560,
+      "r_outer": 72772328,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855587,
+      "columns_ingested": 201008,
+      "ingested": 28855587,
+      "produced": 28855587
+    },
+    "timings_seconds": {
+      "compositor": 48.062098009,
+      "cuda_k1_k5": 501.852449466,
+      "grid": 0.127733966,
+      "snapshot": 0.0,
+      "total": 561.411249128
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.59621961593628,
+      "d2h": 0.43989977571368216,
+      "face_encode": 77.72210375595095,
+      "face_sort_pack": 0.734978203564883,
+      "h2d": 0.08837619202397763,
+      "k1_sieve": 45.32494919967653,
+      "mr": 247.93754564666742,
+      "overflow_summary": 0.008237951846327638,
+      "uf": 103.28758791732785
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "constants_hash": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "grid": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "72739560",
+      "--r-outer",
+      "72772328",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "audit",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--tile-sample-count",
+      "512",
+      "--sample-seed",
+      "16743409553296819216",
+      "--sample-manifest",
+      "samples.manifest.json",
+      "--tile-sample-out",
+      "samples.tiles.jsonl"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": 333540,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 72739560,
+        "r_outer": 72772328,
+        "region": "full-octant",
+        "width": 32768
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r72739560-w32768",
+      "sample_seed": "16743409553296819216"
+    }
+  },
+  {
+    "id": "P-9a30903af391",
+    "series": [
+      "lower repeat"
+    ],
+    "source_sha256": {
+      "bundle": "c9ef4b979c43e335b1859541e45889ad7dac50a0d30c713534faa6de093ba573",
+      "report": "73235deef21efc2a2f8e2b680806021d5f3bfe6202d7db01e17c117d5e627f5d",
+      "profile": "9a30903af391a650d1204441e8881a34ae0ff63f43d67320db1c1db157b6dd46",
+      "sample_manifest": "0377f67eb16d236d298e5b173f1e0b2e58330dabce2b35530d3afb85f34da89c",
+      "tile_samples": "38ce4902258816f3362daa5adb0dd2225b7639f0f0bd6eb9f096d9bb37a873d0",
+      "log": "dd57b000ef287bfd1a6535d6c3e2d667a43c95f8be5256e5d49d94bb9c058e31",
+      "time": "6a81cfab500a15eed3bd8d94f3cccbb4a4b52faf1aac7b78b0ed0378c73f994b"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72739560,
+      "r_outer": 72772328,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855587,
+      "columns_ingested": 201008,
+      "ingested": 28855587,
+      "produced": 28855587
+    },
+    "timings_seconds": {
+      "compositor": 51.066091063,
+      "cuda_k1_k5": 332.432732307,
+      "grid": 0.204246128,
+      "snapshot": 0.0,
+      "total": 396.497546816
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.9366469764113426,
+      "d2h": 0.17119372802972793,
+      "face_encode": 50.23603989410399,
+      "face_sort_pack": 0.4661035199016329,
+      "h2d": 0.048299520006403356,
+      "k1_sieve": 27.228073287963873,
+      "mr": 157.12718180847173,
+      "overflow_summary": 0.009844063948839899,
+      "uf": 73.0410437736511
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "constants_hash": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "grid": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "72739560",
+      "--r-outer",
+      "72772328",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "audit",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--tile-sample-count",
+      "512",
+      "--sample-seed",
+      "16743409553296819216",
+      "--sample-manifest",
+      "samples.manifest.json",
+      "--tile-sample-out",
+      "samples.tiles.jsonl"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": 343176,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 72739560,
+        "r_outer": 72772328,
+        "region": "full-octant",
+        "width": 32768
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r72739560-w32768",
+      "sample_seed": "16743409553296819216"
+    }
+  },
+  {
+    "id": "P-0be02cf1fd95",
+    "series": [
+      "lower repeat"
+    ],
+    "source_sha256": {
+      "bundle": "123e04b9dbc58ae15047159bfb47efff3843a0f749211a7ea69343287bdcecbb",
+      "report": "73235deef21efc2a2f8e2b680806021d5f3bfe6202d7db01e17c117d5e627f5d",
+      "profile": "0be02cf1fd95f06630bf30ac82b0498ebfc25b7f4cf70e6f85b35d8bd72228bf",
+      "sample_manifest": "0377f67eb16d236d298e5b173f1e0b2e58330dabce2b35530d3afb85f34da89c",
+      "tile_samples": "38ce4902258816f3362daa5adb0dd2225b7639f0f0bd6eb9f096d9bb37a873d0",
+      "log": "9ef283e1ef0b9b9c4de9409acf3d0ca55085a82887fdb546c5615b0510d463b2",
+      "time": "1eec5009a5e5e40421af5815c0405fae1b322ff3d9079b3073011a56ed20ad19"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_80",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_80"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA A100-SXM4-80GB",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 72739560,
+      "r_outer": 72772328,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 145,
+      "dispatcher_chunks": 145,
+      "dispatcher_slabs": 1732,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 28855587,
+      "columns_ingested": 201008,
+      "ingested": 28855587,
+      "produced": 28855587
+    },
+    "timings_seconds": {
+      "compositor": 68.244331793,
+      "cuda_k1_k5": 512.659841738,
+      "grid": 0.233536293,
+      "snapshot": 0.0,
+      "total": 599.152108053
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 1.5832753279805178,
+      "d2h": 0.4532070083171131,
+      "face_encode": 80.26006988906857,
+      "face_sort_pack": 0.7048054406940935,
+      "h2d": 0.14637180792912846,
+      "k1_sieve": 39.6972452106476,
+      "mr": 243.1993729858399,
+      "overflow_summary": 0.014701056005433198,
+      "uf": 110.12173341751104
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "constants_hash": "0aa52012bd28ba00391204af530870ad862c1e9834739b19a5d86449d61c12a8",
+      "grid": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash": "7b93a0489a4b5bfe265a8e879bfdaec37f3cb660df29c3954d6911b5c5bd7382",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "72739560",
+      "--r-outer",
+      "72772328",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "audit",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--tile-sample-count",
+      "512",
+      "--sample-seed",
+      "16743409553296819216",
+      "--sample-manifest",
+      "samples.manifest.json",
+      "--tile-sample-out",
+      "samples.tiles.jsonl"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 41,
+      "total_port_counts": 116
+    },
+    "rss_kib": 339972,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 72739560,
+        "r_outer": 72772328,
+        "region": "full-octant",
+        "width": 32768
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r72739560-w32768",
+      "sample_seed": "16743409553296819216"
+    }
+  },
+  {
+    "id": "P-aa8e8640bca9",
+    "series": [
+      "calibration repeat"
+    ],
+    "source_sha256": {
+      "bundle": "b0a4670f52b344ff4d59d26f5a38e44a79f3e9a67cd25d9f7e8e9945334b1f5c",
+      "report": "3eefc8b25f9226595b7d89a90d961a784840179336d43b1074ec5140a93f5d50",
+      "profile": "aa8e8640bca91935715a4130cbd405760b01534058fef396bf3d3cb761cb4540",
+      "sample_manifest": "0eb7047531049209fd5b8dd50f0cd59a1c4b2d3b04d281dcbb8bc4798b478adb",
+      "tile_samples": "cd0aeb5aa21581dd58e5260e5179d994ab528b2b286a485df34db7a230e3474b",
+      "span_certificate": "50baed6d8e78f25c5a905c656aa772af4b1d081e4ce38d36e5ec7b369446a4a2",
+      "log": "8acab075a620b4d8733647168d666e3da1362da801ea9d021c7c8f75dca2ccbd",
+      "time": "134bbc3ebac3ce39df133ebbe747520da36f900c04cbc8274b76c0999b8f5ee5"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "87e4a4cec2d9e571f20aaef056fd7def1b1d6885",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:87e4a4cec2d9e571f20aaef056fd7def1b1d6885:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782,
+      "width": 15782
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 78,
+      "dispatcher_chunks": 78,
+      "dispatcher_slabs": 927,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 15444897,
+      "columns_ingested": 221015,
+      "ingested": 15444897,
+      "produced": 15444897
+    },
+    "timings_seconds": {
+      "compositor": 81.678552035,
+      "cuda_k1_k5": 140.563619265,
+      "grid": 0.197232142,
+      "snapshot": 0.0,
+      "total": 264.581935401
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.8054568634629251,
+      "d2h": 0.2577609600871801,
+      "face_encode": 17.812269203186034,
+      "face_sort_pack": 0.17648505711555476,
+      "h2d": 0.0478237759806216,
+      "k1_sieve": 22.06646623420715,
+      "mr": 56.411633995056164,
+      "overflow_summary": 0.003973855965072288,
+      "uf": 24.084191925048824
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "constants_hash": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "grid": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80015782",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "audit",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--tile-sample-count",
+      "512",
+      "--sample-seed",
+      "16743928031223673783",
+      "--sample-manifest",
+      "samples.manifest.json",
+      "--tile-sample-out",
+      "samples.tiles.jsonl",
+      "--emit-span-cert",
+      "span-cert.json"
+    ],
+    "observed_max": {
+      "group_counts": 83,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": 10938360,
+    "postflight": {
+      "status": "SPAN_PROOF_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked",
+        "span_certificate.binding missing; skeleton checked coordinates only"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80015782,
+        "region": "full-octant",
+        "width": 15782
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w15782",
+      "sample_seed": "16743928031223673783",
+      "witness": "witnesses/k36-r80000000-w15782.json",
+      "witness_points": 10332
+    }
+  },
+  {
+    "id": "P-d7b356d7f4c2",
+    "series": [
+      "calibration repeat"
+    ],
+    "source_sha256": {
+      "bundle": "595b0ab0b3b6911eda8f482d1df1321f4a3b87f0a683e5cc75fda179551b40eb",
+      "report": "3eefc8b25f9226595b7d89a90d961a784840179336d43b1074ec5140a93f5d50",
+      "profile": "d7b356d7f4c278c214956aa20bbf3df99b1d44a089d083041bc07b4b78df8412",
+      "sample_manifest": "e92f47451deb3498e358c33337b57d067d69b25c2d40e8601f6e6d72844b34f1",
+      "tile_samples": "cd0aeb5aa21581dd58e5260e5179d994ab528b2b286a485df34db7a230e3474b",
+      "span_certificate": "50baed6d8e78f25c5a905c656aa772af4b1d081e4ce38d36e5ec7b369446a4a2",
+      "log": "d8ba4f587953c9840902149a76d524f7e670458cf1e7cac696e3df6d5d95d667",
+      "time": "da67669a7658c5d849b2c2b30766e84bf8bd8d5051f38cfcdc2fc176adf54d5e"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782,
+      "width": 15782
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 78,
+      "dispatcher_chunks": 78,
+      "dispatcher_slabs": 927,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 15444897,
+      "columns_ingested": 221015,
+      "ingested": 15444897,
+      "produced": 15444897
+    },
+    "timings_seconds": {
+      "compositor": 58.153394193,
+      "cuda_k1_k5": 177.566419278,
+      "grid": 0.215823673,
+      "snapshot": 0.0,
+      "total": 260.987480161
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.4930806403756141,
+      "d2h": 0.09124703997373577,
+      "face_encode": 26.34965367889404,
+      "face_sort_pack": 0.24899830369651316,
+      "h2d": 0.025881504004821178,
+      "k1_sieve": 14.57354233837128,
+      "mr": 84.73063504791259,
+      "overflow_summary": 0.005257023965008558,
+      "uf": 38.46333363342283
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "constants_hash": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "grid": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80015782",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "audit",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--tile-sample-count",
+      "512",
+      "--sample-seed",
+      "16743928031223673783",
+      "--sample-manifest",
+      "samples.manifest.json",
+      "--tile-sample-out",
+      "samples.tiles.jsonl",
+      "--emit-span-cert",
+      "span-cert.json"
+    ],
+    "observed_max": {
+      "group_counts": 83,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": 10946036,
+    "postflight": {
+      "status": "SPAN_PROOF_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked",
+        "span_certificate.binding missing; skeleton checked coordinates only"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80015782,
+        "region": "full-octant",
+        "width": 15782
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w15782",
+      "sample_seed": "16743928031223673783",
+      "witness": "witnesses/k36-r80000000-w15782.json",
+      "witness_points": 10332
+    }
+  },
+  {
+    "id": "P-03774410a905",
+    "series": [
+      "calibration repeat"
+    ],
+    "source_sha256": {
+      "bundle": "d0feb4202613ce8801534de9694eec2cfc9ce79cef1c100ba819482165cb88b8",
+      "report": "3eefc8b25f9226595b7d89a90d961a784840179336d43b1074ec5140a93f5d50",
+      "profile": "03774410a905df1c2404238a2f5699096a002c83a9440b219ec7a85b1e4bca6e",
+      "sample_manifest": "e92f47451deb3498e358c33337b57d067d69b25c2d40e8601f6e6d72844b34f1",
+      "tile_samples": "cd0aeb5aa21581dd58e5260e5179d994ab528b2b286a485df34db7a230e3474b",
+      "span_certificate": "50baed6d8e78f25c5a905c656aa772af4b1d081e4ce38d36e5ec7b369446a4a2",
+      "log": "9bae33295737fcc1196dafdad7297087210e60aba7d80b0974aabf29e6cffd39",
+      "time": "e43467f845b15c6be064eb0a344e00d009ae9b5702f972328fd0e772a9f08fc1"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_80",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_80"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA A100-SXM4-80GB",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782,
+      "width": 15782
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 78,
+      "dispatcher_chunks": 78,
+      "dispatcher_slabs": 927,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 15444897,
+      "columns_ingested": 221015,
+      "ingested": 15444897,
+      "produced": 15444897
+    },
+    "timings_seconds": {
+      "compositor": 67.523181681,
+      "cuda_k1_k5": 273.135266642,
+      "grid": 0.193161809,
+      "snapshot": 0.0,
+      "total": 371.171912046
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.8358200955986979,
+      "d2h": 0.24385952024161817,
+      "face_encode": 42.06388545608521,
+      "face_sort_pack": 0.37640032020211217,
+      "h2d": 0.07712838398665192,
+      "k1_sieve": 21.27728682708741,
+      "mr": 131.29349005126952,
+      "overflow_summary": 0.007850432008504868,
+      "uf": 57.987067138671875
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "constants_hash": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "grid": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80015782",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "audit",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--tile-sample-count",
+      "512",
+      "--sample-seed",
+      "16743928031223673783",
+      "--sample-manifest",
+      "samples.manifest.json",
+      "--tile-sample-out",
+      "samples.tiles.jsonl",
+      "--emit-span-cert",
+      "span-cert.json"
+    ],
+    "observed_max": {
+      "group_counts": 83,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": 10939004,
+    "postflight": {
+      "status": "SPAN_PROOF_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked",
+        "span_certificate.binding missing; skeleton checked coordinates only"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80015782,
+        "region": "full-octant",
+        "width": 15782
+      }
+    },
+    "assets": {
+      "sample_set": "k36-r80000000-w15782",
+      "sample_seed": "16743928031223673783",
+      "witness": "witnesses/k36-r80000000-w15782.json",
+      "witness_points": 10332
+    }
+  },
+  {
+    "id": "P-8ead76e4b060",
+    "series": [
+      "K40 search"
+    ],
+    "source_sha256": {
+      "bundle": "531ee2daea10f9e7bebf2e344f664e1be53cefa1d47a4ececdccdeeffcf8b881",
+      "report": "4775294285cddedcdf24f39449979030f3f8078eaf8856d1e11d450cd80246fd",
+      "profile": "8ead76e4b060b47881d111b877114d5619e0f671dd4ce35e8f305712941120fc",
+      "sample_manifest": "efb8acf2b72e8cc66a9ee9685c311f92fd6039234910197eca4d657c11acb881",
+      "tile_samples": "603b1bbafb3a5aaaa89d5eed731e39bf328c0c582a4e7f13149a16bb26f122a4",
+      "bz_log": "8d5e836a4e14179e5adc6565c79e6c918cd37ff934988dc9e8686420107da568",
+      "log": "307242e9b597d2ba59f7f499ab83befc212edbb1bf1bedc4dce08396bb522c64",
+      "generator": "5a74a4abd2cf00c7b232c3a0b4b991d144fce802ce5093a93672f6d02a5235d2"
+    },
+    "generator_commit": "7ddbc3f25d7fe268399cf0a9f7ee7f55c378c950",
+    "build": {
+      "commit": "7ddbc3f25d7f",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:7ddbc3f25d7f:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 855000001,
+      "r_outer": 855262145,
+      "width": 262144
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 13488,
+      "dispatcher_chunks": 13488,
+      "dispatcher_slabs": 161849,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 2689814835,
+      "columns_ingested": 2362351,
+      "ingested": 2689814835,
+      "produced": 2689814835
+    },
+    "timings_seconds": {
+      "compositor": 6297.730187776,
+      "cuda_k1_k5": 25007.044383893,
+      "grid": 3.835752888,
+      "snapshot": 0.0,
+      "total": 32931.842617948
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 126.69419032132666,
+      "d2h": 53.83538343369975,
+      "face_encode": 2525.140050427444,
+      "face_sort_pack": 30.152462326854597,
+      "h2d": 7.506402945417925,
+      "k1_sieve": 3983.8276670532077,
+      "mr": 10596.900428878786,
+      "overflow_summary": 0.6425964144321756,
+      "uf": 4227.237316020961
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "dae40d1b60e006f16eb8d01f68069244357b75b92ab842649b746981c8529f44",
+      "constants_hash": "dae40d1b60e006f16eb8d01f68069244357b75b92ab842649b746981c8529f44",
+      "grid": "e8ac657a69f5340578d98bb04fab3d59107d318b63093a92b04f88676c5e7443",
+      "grid_hash": "e8ac657a69f5340578d98bb04fab3d59107d318b63093a92b04f88676c5e7443",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=40",
+      "--r-inner=855000001",
+      "--r-outer=855262145",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "w262144_855000001_audit.sample-manifest.json",
+      "--tile-sample-out",
+      "w262144_855000001_audit.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--profile",
+      "w262144_855000001_audit.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 84,
+      "max_face_port_counts": 39,
+      "total_port_counts": 113
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 40,
+        "override_used": false,
+        "r_inner": 855000001,
+        "r_outer": 855262145,
+        "region": "full-octant",
+        "source": "external_bz_check",
+        "width": 262144
+      }
+    },
+    "assets": {
+      "external_bz": "summaries/k40-r855000001-w262144.bz.txt",
+      "sample_set": "k40-r855000001-w262144",
+      "sample_seed": "17682479778664839762"
+    }
+  },
+  {
+    "id": "P-ea0901d2d125",
+    "series": [
+      "K40 search"
+    ],
+    "source_sha256": {
+      "bundle": "754fe842f2befd8b844306b0203b5ff2b22b0855c3ce06fda3464fc25fad76af",
+      "report": "16bb3ccf6efd15397aac8214e8277596ed0dbe8be87598da193a3859a079f9f3",
+      "profile": "ea0901d2d125cdaa7ce7fe8b5a837ecc5a8a216c362ecc7a4937094f829b0761",
+      "sample_manifest": "321cbb56cd803bd9c4fc8657e02046d26dadb4753abc3f52cc17fc785f60af2e",
+      "tile_samples": "de8efa571d0abdc8c8fd0cbf86561d12c227e6620d686df0e5cc5fa2eed9f27f",
+      "bz_log": "8080a63e0d3cc099a1478707960c3bb18a7fe7faad5e7fb21a9505c576360e62",
+      "log": "3de8d3fbf65548731822a10977edddfb3a16cd3440b2eb041606a48ff9cb698c",
+      "generator": "1c2aa071d57d4883512b924ad5ad4fd61efb83dd76fab2a570664ded160367f3"
+    },
+    "generator_commit": "7ddbc3f25d7fe268399cf0a9f7ee7f55c378c950",
+    "build": {
+      "commit": "7ddbc3f25d7f",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:7ddbc3f25d7f:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 870000000,
+      "r_outer": 870262144,
+      "width": 262144
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 13725,
+      "dispatcher_chunks": 13725,
+      "dispatcher_slabs": 164689,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 2736997077,
+      "columns_ingested": 2403783,
+      "ingested": 2736997077,
+      "produced": 2736997077
+    },
+    "timings_seconds": {
+      "compositor": 6216.620946036,
+      "cuda_k1_k5": 25189.211825699,
+      "grid": 4.237027342,
+      "snapshot": 0.0,
+      "total": 33062.774255095
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 128.51676296876562,
+      "d2h": 54.72331919456455,
+      "face_encode": 2563.9426155122464,
+      "face_sort_pack": 30.672096904565667,
+      "h2d": 6.789177923571295,
+      "k1_sieve": 4043.49376740878,
+      "mr": 10669.02169184892,
+      "overflow_summary": 0.654317694416743,
+      "uf": 4295.1356578558625
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "f7a19ca2270bfb5f877062d0b1e96d37370b26a590483f0a2bb4ab13fdda34ab",
+      "constants_hash": "f7a19ca2270bfb5f877062d0b1e96d37370b26a590483f0a2bb4ab13fdda34ab",
+      "grid": "f9e516e85b9b3677b80b153c0e5f8b2db466fcd9847296c790c994836cfb48bc",
+      "grid_hash": "f9e516e85b9b3677b80b153c0e5f8b2db466fcd9847296c790c994836cfb48bc",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=40",
+      "--r-inner=870000000",
+      "--r-outer=870262144",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k40_w262144_870000000_audit.sample-manifest.json",
+      "--tile-sample-out",
+      "k40_w262144_870000000_audit.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--profile",
+      "k40_w262144_870000000_audit.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 84,
+      "max_face_port_counts": 40,
+      "total_port_counts": 113
+    },
+    "rss_kib": null,
+    "postflight": {
+      "status": "TILE_SAMPLE_AUDIT_PASS",
+      "row_class": "audit",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 40,
+        "override_used": false,
+        "r_inner": 870000000,
+        "r_outer": 870262144,
+        "region": "full-octant",
+        "source": "external_bz_check",
+        "width": 262144
+      }
+    },
+    "assets": {
+      "external_bz": "summaries/k40-r870000000-w262144.bz.txt",
+      "sample_set": "k40-r870000000-w262144",
+      "sample_seed": "17677585224472716790"
+    }
+  },
+  {
+    "id": "P-ff6d6e255393",
+    "series": [
+      "K40 search"
+    ],
+    "source_sha256": {
+      "profile": "ff6d6e255393b3ac4818557ae5e2720a00f7bfe7157a9fc6c9d43c78bd9562ce",
+      "generator": "26e2140d7f0c994810cdfc9bb38d35290a8449c1df0cdea31f0edabd5247759e",
+      "sample_manifest": "7f94a32a3af88db09c92a95e719f77a5567f4158d2cd1fc5e0fbe6987a9d2995",
+      "tile_samples": "6b253fadecf2ef8ab171ed25dbed134498b0626b2d90b08a02ad038329f62526"
+    },
+    "generator_commit": "0dd7e3219f3965f7e18de1fb3c08ba4bae5a4242",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 979000000,
+      "r_outer": 979032768,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 1943,
+      "dispatcher_chunks": 1943,
+      "dispatcher_slabs": 23306,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 388283856,
+      "columns_ingested": 2704222,
+      "ingested": 388283856,
+      "produced": 388283856
+    },
+    "timings_seconds": {
+      "compositor": 683.144779488,
+      "cuda_k1_k5": 3382.850782372,
+      "grid": 6.455725633,
+      "snapshot": 0.0,
+      "total": 4223.401066503
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 18.418976946026092,
+      "d2h": 7.684672742530698,
+      "face_encode": 388.8823779296875,
+      "face_sort_pack": 4.077400716714549,
+      "h2d": 0.9199713600948457,
+      "k1_sieve": 575.9183777666085,
+      "mr": 1572.2830645866416,
+      "overflow_summary": 0.0,
+      "uf": 615.2836809320454
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "bb55fba7c7ebf924b1c26e19eb0545a7795b0643502aef1cbd6c73beadc43129",
+      "constants_hash": "bb55fba7c7ebf924b1c26e19eb0545a7795b0643502aef1cbd6c73beadc43129",
+      "grid": "5a3097db585acfe9369d4fc2b00941a0412f1448e11afbc6fa5e999090ab3570",
+      "grid_hash": "5a3097db585acfe9369d4fc2b00941a0412f1448e11afbc6fa5e999090ab3570",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=40",
+      "--r-inner=979000000",
+      "--r-outer=979032768",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k40_979m_midpoint.sample-manifest.json",
+      "--tile-sample-out",
+      "k40_979m_midpoint.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--overflow-diagnostics",
+      "--profile",
+      "k40_979m_midpoint.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 82,
+      "max_face_port_counts": 39,
+      "total_port_counts": 110
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k40-r979000000-w32768",
+      "sample_seed": "16848316142901741102"
+    }
+  },
+  {
+    "id": "P-8742ecd0e0d8",
+    "series": [
+      "K40 search"
+    ],
+    "source_sha256": {
+      "profile": "8742ecd0e0d81e3779173a73c2c8a7618809a62707ac1a493d2c906c36588336",
+      "generator": "15649c137f7b53dbd9b6868cf768145a6803c4d12d04a571350ade00abe9c335",
+      "sample_manifest": "b05f8cc22e73d19e13e318879c14d2077e919d87c4b584e3f8271fd235d3cb51",
+      "tile_samples": "ea81b3c3e1bc5cd9d51130d1e774f9d86fe03a7a80850fe500ce0e0a06283386"
+    },
+    "generator_commit": "0dd7e3219f3965f7e18de1fb3c08ba4bae5a4242",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 979500000,
+      "r_outer": 979532768,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 1944,
+      "dispatcher_chunks": 1944,
+      "dispatcher_slabs": 23318,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 388482002,
+      "columns_ingested": 2705603,
+      "ingested": 388482002,
+      "produced": 388482002
+    },
+    "timings_seconds": {
+      "compositor": 682.884853539,
+      "cuda_k1_k5": 3369.691976117,
+      "grid": 6.444706797,
+      "snapshot": 0.0,
+      "total": 4210.14376498
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 18.411815177425726,
+      "d2h": 7.688300616420804,
+      "face_encode": 388.30575157976125,
+      "face_sort_pack": 4.073423311196263,
+      "h2d": 0.9208940157815829,
+      "k1_sieve": 575.6441423211093,
+      "mr": 1558.4364248104073,
+      "overflow_summary": 0.0,
+      "uf": 614.6006889657981
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "4afcbb585e45072dfaeedbe98f7c2d1d46ee6e22bbe814ed6bd74e48489a3df8",
+      "constants_hash": "4afcbb585e45072dfaeedbe98f7c2d1d46ee6e22bbe814ed6bd74e48489a3df8",
+      "grid": "10e629b267ca140d88c49fd7c2b117a2151fdcf01fa4bea9f716dc23f7cc1187",
+      "grid_hash": "10e629b267ca140d88c49fd7c2b117a2151fdcf01fa4bea9f716dc23f7cc1187",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=40",
+      "--r-inner=979500000",
+      "--r-outer=979532768",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k40_979500k_.sample-manifest.json",
+      "--tile-sample-out",
+      "k40_979500k_.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--overflow-diagnostics",
+      "--profile",
+      "k40_979500k_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 81,
+      "max_face_port_counts": 40,
+      "total_port_counts": 111
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k40-r979500000-w32768",
+      "sample_seed": "16848371362084200076"
+    }
+  },
+  {
+    "id": "P-b90752804710",
+    "series": [
+      "K40 search"
+    ],
+    "source_sha256": {
+      "profile": "b907528047105d20d7a3648b304696cce72336ec407bb0eb8491a243588efd93",
+      "generator": "8a04c72553ea793e463db43115f21c331cee380de745c46ada01f4ab13524474",
+      "sample_manifest": "e443b4b1846b9e6c3f1ae71a3ce8425c5501932add78cf135c3e99f54bbf0265",
+      "tile_samples": "4b92e008c6e1a58a8b02d42ebe58653759207278009a3104b45c7cbb17277bb3"
+    },
+    "generator_commit": "0dd7e3219f3965f7e18de1fb3c08ba4bae5a4242",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 937500000,
+      "r_outer": 937549152,
+      "width": 49152
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 2782,
+      "dispatcher_chunks": 2782,
+      "dispatcher_slabs": 33373,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 555909868,
+      "columns_ingested": 2589639,
+      "ingested": 555909868,
+      "produced": 555909868
+    },
+    "timings_seconds": {
+      "compositor": 985.024553111,
+      "cuda_k1_k5": 4836.823447669,
+      "grid": 6.131176048,
+      "snapshot": 0.0,
+      "total": 6043.409410911
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 26.519463170319817,
+      "d2h": 10.999281192988157,
+      "face_encode": 560.3395290536881,
+      "face_sort_pack": 5.839465369597063,
+      "h2d": 1.3175450556054709,
+      "k1_sieve": 824.6619781837471,
+      "mr": 2233.3965465183246,
+      "overflow_summary": 0.0,
+      "uf": 885.2464633331306
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "d60a40aa613241e2708ae73a979c77be413a10e92bb650e1cb3c0c16cb0c592f",
+      "constants_hash": "d60a40aa613241e2708ae73a979c77be413a10e92bb650e1cb3c0c16cb0c592f",
+      "grid": "b08017831b7be739ccc97b92f091f609960495c030bdd5d24049aae247693258",
+      "grid_hash": "b08017831b7be739ccc97b92f091f609960495c030bdd5d24049aae247693258",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=40",
+      "--r-inner=937500000",
+      "--r-outer=937549152",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k40_bisect_2_937500000_.sample-manifest.json",
+      "--tile-sample-out",
+      "k40_bisect_2_937500000_.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--overflow-diagnostics",
+      "--profile",
+      "k40_bisect_2_937500000_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 82,
+      "max_face_port_counts": 40,
+      "total_port_counts": 111
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k40-r937500000-w49152",
+      "sample_seed": "16848170140138567069"
+    }
+  },
+  {
+    "id": "P-9896d1e9a293",
+    "series": [
+      "K40 search"
+    ],
+    "source_sha256": {
+      "profile": "9896d1e9a293a206a67cece9366d1dd5a42d9421beae3f7f95a8dff679a25b61",
+      "generator": "8a04c72553ea793e463db43115f21c331cee380de745c46ada01f4ab13524474",
+      "sample_manifest": "ea47001a92401957c11a82f0ad14784aac5d0ea8fad1956f580ab8ca499c725f",
+      "tile_samples": "451e6debae63180b5c4b372461b6706dc9c6e7279a6ab860e8a03262d6d6d4a6"
+    },
+    "generator_commit": "0dd7e3219f3965f7e18de1fb3c08ba4bae5a4242",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 940625000,
+      "r_outer": 940674152,
+      "width": 49152
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 2791,
+      "dispatcher_chunks": 2791,
+      "dispatcher_slabs": 33484,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 557762500,
+      "columns_ingested": 2598270,
+      "ingested": 557762500,
+      "produced": 557762500
+    },
+    "timings_seconds": {
+      "compositor": 983.754213205,
+      "cuda_k1_k5": 4860.077155469,
+      "grid": 6.159890455,
+      "snapshot": 0.0,
+      "total": 6063.850587766
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 26.582578684747222,
+      "d2h": 11.033494349747922,
+      "face_encode": 561.9486884346004,
+      "face_sort_pack": 5.859071033701303,
+      "h2d": 1.3191239360086597,
+      "k1_sieve": 826.499278608323,
+      "mr": 2251.6437407951285,
+      "overflow_summary": 0.0,
+      "uf": 888.1211981639839
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "56313846e1e609f30af7f9c26110d88981bf0049e50ec8f574dfc6c0b494c0cc",
+      "constants_hash": "56313846e1e609f30af7f9c26110d88981bf0049e50ec8f574dfc6c0b494c0cc",
+      "grid": "e657345943f16b06068d23cce69fa29a9fb161e31fed467aca5525722acd9b84",
+      "grid_hash": "e657345943f16b06068d23cce69fa29a9fb161e31fed467aca5525722acd9b84",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=40",
+      "--r-inner=940625000",
+      "--r-outer=940674152",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k40_bisect_4_940625000_.sample-manifest.json",
+      "--tile-sample-out",
+      "k40_bisect_4_940625000_.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--overflow-diagnostics",
+      "--profile",
+      "k40_bisect_4_940625000_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 86,
+      "max_face_port_counts": 40,
+      "total_port_counts": 117
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k40-r940625000-w49152",
+      "sample_seed": "16850142065135583534"
+    }
+  },
+  {
+    "id": "P-9f4545bb30ac",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "04097d685b7241eb5102faddde022d79e2edfc2c0d1053c76a945e866e3a1073",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "9f4545bb30acac49bdb2b3a353b9cefd32b6812116b3433748af54593ae9bbfd",
+      "log": "9c85e961c02edb3c39e3e270c5f5f68ecbd04a439f5546de6b406cf40786d45a",
+      "time": "16e0e5464438accfe19c043796ab10fce3927288bf3e6c69de7963f0dd25880b"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 26,
+      "r_inner": 1015639,
+      "r_outer": 1038321,
+      "width": 22682
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 2,
+      "dispatcher_chunks": 2,
+      "dispatcher_slabs": 17,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 283219,
+      "columns_ingested": 2868,
+      "ingested": 283219,
+      "produced": 283219
+    },
+    "timings_seconds": {
+      "compositor": 0.559669947,
+      "cuda_k1_k5": 3.189221216,
+      "grid": 0.013634924,
+      "snapshot": 0.0,
+      "total": 4.209824799
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.012099231958389283,
+      "d2h": 0.0016401919946074485,
+      "face_encode": 0.583224100112915,
+      "face_sort_pack": 0.004673471987247466,
+      "h2d": 0.00045916800014674663,
+      "k1_sieve": 0.26425488090515137,
+      "mr": 1.2662074279785154,
+      "overflow_summary": 9.740799991413951e-05,
+      "uf": 0.7562625541687013
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "7bb72dad3a2eaabeacfd62ba151a9cddd4d93beeaef3cbaff8f8b9a4c275980d",
+      "constants_hash": "7bb72dad3a2eaabeacfd62ba151a9cddd4d93beeaef3cbaff8f8b9a4c275980d",
+      "grid": "04791f054e4a8369fc93fbcc64b0b984bf2b6b893bd90ce0a0a7472535249d0b",
+      "grid_hash": "04791f054e4a8369fc93fbcc64b0b984bf2b6b893bd90ce0a0a7472535249d0b",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "26",
+      "--r-inner",
+      "1015639",
+      "--r-outer",
+      "1038321",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 84,
+      "max_face_port_counts": 39,
+      "total_port_counts": 120
+    },
+    "rss_kib": 332372,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 26,
+        "override_used": true,
+        "r_inner": 1015639,
+        "r_outer": 1038321,
+        "region": "full-octant",
+        "width": 22682
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-686b836fc07c",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "10bdd8754c497c1370af63e01bda574895b838386efee547179737f7a9e4635f",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "686b836fc07c0b78f3f853b224fd1b1edd7d9310958a8b6c099bca2bf27e3eac",
+      "log": "d9d4e768470924e28dcaa65d8bf96d2e452e9249b3212203c4a77f419575d602",
+      "time": "16d302a68d726ac8d1e9660681779cd14c8344ca724fe0752fc2c067d88d8810"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 26,
+      "r_inner": 1015639,
+      "r_outer": 1038321,
+      "width": 22682
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 1,
+      "dispatcher_chunks": 1,
+      "dispatcher_slabs": 12,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": true,
+    "early_exit_taken": true,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 283219,
+      "columns_ingested": 155,
+      "ingested": 13874,
+      "produced": 199968
+    },
+    "timings_seconds": {
+      "compositor": 0.027903978,
+      "cuda_k1_k5": 2.207731645,
+      "grid": 0.026152439,
+      "snapshot": 0.0,
+      "total": 2.711750368
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.008547424077987672,
+      "d2h": 0.001131871998310089,
+      "face_encode": 0.4118527965545654,
+      "face_sort_pack": 0.0033087679743766785,
+      "h2d": 0.0003264639992266894,
+      "k1_sieve": 0.18652915287017827,
+      "mr": 0.8950459442138672,
+      "overflow_summary": 7.155199954286218e-05,
+      "uf": 0.5345672607421875
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "7bb72dad3a2eaabeacfd62ba151a9cddd4d93beeaef3cbaff8f8b9a4c275980d",
+      "constants_hash": "7bb72dad3a2eaabeacfd62ba151a9cddd4d93beeaef3cbaff8f8b9a4c275980d",
+      "grid": "04791f054e4a8369fc93fbcc64b0b984bf2b6b893bd90ce0a0a7472535249d0b",
+      "grid_hash": "04791f054e4a8369fc93fbcc64b0b984bf2b6b893bd90ce0a0a7472535249d0b",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "26",
+      "--r-inner",
+      "1015639",
+      "--r-outer",
+      "1038321",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 84,
+      "max_face_port_counts": 38,
+      "total_port_counts": 120
+    },
+    "rss_kib": 332188,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 26,
+        "override_used": true,
+        "r_inner": 1015639,
+        "r_outer": 1038321,
+        "region": "full-octant",
+        "width": 22682
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-5ace5d5966d6",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "d083669bae7960e789cf7f8855e125e2181df138ba294200ef556e52eb0dca03",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "5ace5d5966d6d637ca46e9211b0d482970b6eec1bce5fb368630fc8af672084d",
+      "log": "e3bf1b7ae3111c1935b7594791f63eabc8e07a58b0fade656012ae2128ca5287",
+      "time": "5798a35440b9d2e7538070bbecc7f4d5ea9c38debb933a7c1374f0f5a8af6fef"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2823055,
+      "r_outer": 2873167,
+      "width": 50112
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 9,
+      "dispatcher_chunks": 9,
+      "dispatcher_slabs": 104,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 1721784,
+      "columns_ingested": 7937,
+      "ingested": 1721784,
+      "produced": 1721784
+    },
+    "timings_seconds": {
+      "compositor": 3.381836579,
+      "cuda_k1_k5": 19.137127525,
+      "grid": 0.012587122,
+      "snapshot": 0.0,
+      "total": 23.793643007
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.06868985603749753,
+      "d2h": 0.010038464002311228,
+      "face_encode": 3.133404260635376,
+      "face_sort_pack": 0.028456192031502726,
+      "h2d": 0.0029626880027353764,
+      "k1_sieve": 1.60651570892334,
+      "mr": 8.10960622215271,
+      "overflow_summary": 0.000598175996914506,
+      "uf": 4.790704963684082
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "32a260a9e3a5ae74f7d8c2bcfd8360bbbb80bb1529b4a5159fa7437ae7ac00d2",
+      "constants_hash": "32a260a9e3a5ae74f7d8c2bcfd8360bbbb80bb1529b4a5159fa7437ae7ac00d2",
+      "grid": "af105b0d469143cd31966076898a6a105658704971a28036168bac052551e117",
+      "grid_hash": "af105b0d469143cd31966076898a6a105658704971a28036168bac052551e117",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "32",
+      "--r-inner",
+      "2823055",
+      "--r-outer",
+      "2873167",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 86,
+      "max_face_port_counts": 39,
+      "total_port_counts": 120
+    },
+    "rss_kib": 334552,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 32,
+        "override_used": true,
+        "r_inner": 2823055,
+        "r_outer": 2873167,
+        "region": "full-octant",
+        "width": 50112
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-11a1b2580061",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "c87dff8843e6d4f5be20bfe9f471e15d153f50a495c0d92b182345604d80155f",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "11a1b2580061f4db27f6f52ebcc52ff915e80301c38d77d65281ef3a8b853ed2",
+      "log": "7507f9f0b3d0785f6d9b68d8f52477253313ed3c2e9d78eeaf7788d8ccfe43ad",
+      "time": "4ccfe911f53571612da8ad90fa7de8211a3049a405f51349cb8f22ab61067741"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 2823055,
+      "r_outer": 2873167,
+      "width": 50112
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 3,
+      "dispatcher_chunks": 3,
+      "dispatcher_slabs": 36,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": true,
+    "early_exit_taken": true,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 1721784,
+      "columns_ingested": 2468,
+      "ingested": 489915,
+      "produced": 599461
+    },
+    "timings_seconds": {
+      "compositor": 0.958508517,
+      "cuda_k1_k5": 6.648261428,
+      "grid": 0.011448673,
+      "snapshot": 0.0,
+      "total": 8.217932523
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.023934239983558654,
+      "d2h": 0.003479936003684998,
+      "face_encode": 1.0924500198364258,
+      "face_sort_pack": 0.009890336066484451,
+      "h2d": 0.0010278400089591742,
+      "k1_sieve": 0.5593112630844117,
+      "mr": 2.826255783081055,
+      "overflow_summary": 0.0002063999995589256,
+      "uf": 1.6691410903930664
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "32a260a9e3a5ae74f7d8c2bcfd8360bbbb80bb1529b4a5159fa7437ae7ac00d2",
+      "constants_hash": "32a260a9e3a5ae74f7d8c2bcfd8360bbbb80bb1529b4a5159fa7437ae7ac00d2",
+      "grid": "af105b0d469143cd31966076898a6a105658704971a28036168bac052551e117",
+      "grid_hash": "af105b0d469143cd31966076898a6a105658704971a28036168bac052551e117",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "32",
+      "--r-inner",
+      "2823055",
+      "--r-outer",
+      "2873167",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 38,
+      "total_port_counts": 120
+    },
+    "rss_kib": 332488,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 32,
+        "override_used": true,
+        "r_inner": 2823055,
+        "r_outer": 2873167,
+        "region": "full-octant",
+        "width": 50112
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-df3c8a840269",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "239df7ba383070139904a1145befd252008c6717edbf825c07419e22f2616dc5",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "df3c8a840269438887c5b65e8f705b2a38a74f43850a0c833a2d0a0d46f410cf",
+      "log": "6b8896e8dd432805cd40dce90745840d47e4cd7ec3427651338a91785e34c21b",
+      "time": "d0ec72748bfd55e772447fe92f51f95fef98b029c1b07a4f14631376a14dd597"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 34,
+      "r_inner": 79999488,
+      "r_outer": 80000512,
+      "width": 1024
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 7,
+      "dispatcher_chunks": 7,
+      "dispatcher_slabs": 78,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 1294191,
+      "columns_ingested": 220973,
+      "ingested": 1294191,
+      "produced": 1294191
+    },
+    "timings_seconds": {
+      "compositor": 2.181955015,
+      "cuda_k1_k5": 12.07288918,
+      "grid": 0.190423137,
+      "snapshot": 0.0,
+      "total": 15.396962073
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.031662112087011335,
+      "d2h": 0.007485216025263071,
+      "face_encode": 1.2389142417907715,
+      "face_sort_pack": 0.01958713595569134,
+      "h2d": 0.002114912003278732,
+      "k1_sieve": 1.2079813108444215,
+      "mr": 6.1139274635314935,
+      "overflow_summary": 0.0004393599983304739,
+      "uf": 2.363806751251221
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "5ba7cf0ca52abe57b4bf82aed626f21808cc6f45ad6ba7df9778413eff662888",
+      "constants_hash": "5ba7cf0ca52abe57b4bf82aed626f21808cc6f45ad6ba7df9778413eff662888",
+      "grid": "511b07e3704857c7ced7f4df47cd462e05ba308ac73be9f508a16dfc23acac42",
+      "grid_hash": "511b07e3704857c7ced7f4df47cd462e05ba308ac73be9f508a16dfc23acac42",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "34",
+      "--r-inner",
+      "79999488",
+      "--r-outer",
+      "80000512",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 90,
+      "max_face_port_counts": 39,
+      "total_port_counts": 114
+    },
+    "rss_kib": 343764,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 34,
+        "override_used": true,
+        "r_inner": 79999488,
+        "r_outer": 80000512,
+        "region": "full-octant",
+        "width": 1024
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-0097341a4b4a",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "83224dbb8fd678b36dc52ef821e7067e2ed79dbe99e03caf5012da18951ef70f",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "0097341a4b4a5887e183ebe271be5600d1a65814ef7049cf4425d29524e28aaa",
+      "log": "b2176871ab95412929a987f3a5c5c9e41ffd56221d19795ab19d45027820ecff",
+      "time": "3d956d58442a6d7d8944d3ec378df93e531c4877a3e0a38480c7e00c5937675e"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 34,
+      "r_inner": 79999488,
+      "r_outer": 80000512,
+      "width": 1024
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 1,
+      "dispatcher_chunks": 1,
+      "dispatcher_slabs": 12,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": true,
+    "early_exit_taken": true,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 1294191,
+      "columns_ingested": 11701,
+      "ingested": 58743,
+      "produced": 199996
+    },
+    "timings_seconds": {
+      "compositor": 0.104028318,
+      "cuda_k1_k5": 1.919311938,
+      "grid": 0.240141012,
+      "snapshot": 0.0,
+      "total": 2.646564174
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.005151167988777161,
+      "d2h": 0.0011373439952731134,
+      "face_encode": 0.20033277130126953,
+      "face_sort_pack": 0.0031118400394916533,
+      "h2d": 0.00032905600219964985,
+      "k1_sieve": 0.18650051116943359,
+      "mr": 0.9939105300903321,
+      "overflow_summary": 7.142399949952959e-05,
+      "uf": 0.3787627811431885
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "5ba7cf0ca52abe57b4bf82aed626f21808cc6f45ad6ba7df9778413eff662888",
+      "constants_hash": "5ba7cf0ca52abe57b4bf82aed626f21808cc6f45ad6ba7df9778413eff662888",
+      "grid": "511b07e3704857c7ced7f4df47cd462e05ba308ac73be9f508a16dfc23acac42",
+      "grid_hash": "511b07e3704857c7ced7f4df47cd462e05ba308ac73be9f508a16dfc23acac42",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "34",
+      "--r-inner",
+      "79999488",
+      "--r-outer",
+      "80000512",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 85,
+      "max_face_port_counts": 36,
+      "total_port_counts": 112
+    },
+    "rss_kib": 344696,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 34,
+        "override_used": true,
+        "r_inner": 79999488,
+        "r_outer": 80000512,
+        "region": "full-octant",
+        "width": 1024
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-0680a6738811",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "4faab94daec8e1fc9fc8561d04a97238a4d1a7b71215c9f38c61dc3105feb487",
+      "report": "2331bc5c8c8a91df19f4a0426bdcf65735957c18d4d1a010dcf1a4941390875a",
+      "profile": "0680a6738811988b262f14d3b199ac3895a72b5db000bd880d2593452739ae63",
+      "log": "eb3b2f63eddc1ca2089fb3c06a445d5c1e1e39b75e9061b9c24ee7f90e979d6b",
+      "time": "27fe1df63c5ac369a3f10ddcc24c8bd8f8fc5a3b832c337750330bbdeaa3ae5b"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782,
+      "width": 15782
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 78,
+      "dispatcher_chunks": 78,
+      "dispatcher_slabs": 927,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 15444897,
+      "columns_ingested": 221015,
+      "ingested": 15444897,
+      "produced": 15444897
+    },
+    "timings_seconds": {
+      "compositor": 27.325707337,
+      "cuda_k1_k5": 177.35959218,
+      "grid": 0.232640702,
+      "snapshot": 0.0,
+      "total": 211.285763508
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.4931879361271859,
+      "d2h": 0.09124310393631456,
+      "face_encode": 26.354940235137942,
+      "face_sort_pack": 0.24917129600048066,
+      "h2d": 0.025540735986083748,
+      "k1_sieve": 14.572679847717282,
+      "mr": 84.73782617187499,
+      "overflow_summary": 0.005344863968901336,
+      "uf": 38.463327564239506
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "constants_hash": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "grid": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80015782",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--no-early-exit"
+    ],
+    "observed_max": {
+      "group_counts": 83,
+      "max_face_port_counts": 40,
+      "total_port_counts": 118
+    },
+    "rss_kib": 344684,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80015782,
+        "region": "full-octant",
+        "width": 15782
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-6f0aa6588351",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "edee478f50d30f98dad93cc2b29c5bfdce57573280c1ec4aeee153ecb5ae087a",
+      "report": "2331bc5c8c8a91df19f4a0426bdcf65735957c18d4d1a010dcf1a4941390875a",
+      "profile": "6f0aa65883513df056cc807250e0af6b795edb6fa5dfd3495fe7b36b49c161b1",
+      "log": "3c716eddab3aeab3a3a4c44921bc78d1f9279856a63b20764c2201ba3e26f45c",
+      "time": "e1a914d38d4df4ecb4e73677e9fc1aafc7acbdbd9bc042ecef7e6f4364d2fe8b"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 36,
+      "r_inner": 80000000,
+      "r_outer": 80015782,
+      "width": 15782
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 9,
+      "dispatcher_chunks": 9,
+      "dispatcher_slabs": 108,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": true,
+    "early_exit_taken": true,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 15444897,
+      "columns_ingested": 26203,
+      "ingested": 1644732,
+      "produced": 1799777
+    },
+    "timings_seconds": {
+      "compositor": 2.896552654,
+      "cuda_k1_k5": 20.759018496,
+      "grid": 0.184255061,
+      "snapshot": 0.0,
+      "total": 24.942598654
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.057725216001272193,
+      "d2h": 0.010458400048315527,
+      "face_encode": 3.083002758026123,
+      "face_sort_pack": 0.029025376081466676,
+      "h2d": 0.002921536002308131,
+      "k1_sieve": 1.6985528259277343,
+      "mr": 9.919821166992188,
+      "overflow_summary": 0.0006188479950651526,
+      "uf": 4.494808502197266
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "constants_hash": "b6ee55c3e655c8f70f1b10cbf2ed69ff9c5a2315467ce8ca0f1f7b2686a4da22",
+      "grid": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash": "8e173224131232a3f32ac5f99e372d6d146fea7793c8d0635f3f8bfdc75dca1d",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 2,
+      "bz_o_candidate_count": 1,
+      "checked": true,
+      "clean": true,
+      "override_used": false,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "36",
+      "--r-inner",
+      "80000000",
+      "--r-outer",
+      "80015782",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 81,
+      "max_face_port_counts": 40,
+      "total_port_counts": 111
+    },
+    "rss_kib": 346244,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": true,
+        "clean": true,
+        "k_sq": 36,
+        "override_used": false,
+        "r_inner": 80000000,
+        "r_outer": 80015782,
+        "region": "full-octant",
+        "width": 15782
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-631a930de834",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "4d8de81de4d3e48445af0d81696a0646d8348c3fac861e7afa074eb0da3f47d1",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "631a930de8348ba3693ca0a82549ada7b0a838026e054d93f993991c0cf19085",
+      "log": "14e13a7687123bf382bef7da30935c82c3b194988b75ce10ed336bf66ec551b9",
+      "time": "2254360f19e67549033ecf0d091f72d90cf23206267ace923ec8ddfcc7fd43a5"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 60000000,
+      "r_outer": 60032768,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 120,
+      "dispatcher_chunks": 120,
+      "dispatcher_slabs": 1429,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 23802929,
+      "columns_ingested": 165819,
+      "ingested": 23802929,
+      "produced": 23802929
+    },
+    "timings_seconds": {
+      "compositor": 32.029047159,
+      "cuda_k1_k5": 282.611945323,
+      "grid": 0.213416719,
+      "snapshot": 0.0,
+      "total": 324.185544306
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.782197215288878,
+      "d2h": 0.14102838410437107,
+      "face_encode": 42.56841991233825,
+      "face_sort_pack": 0.3480778559595345,
+      "h2d": 0.03917542405426502,
+      "k1_sieve": 22.461971679687505,
+      "mr": 128.02130525588993,
+      "overflow_summary": 0.008176031956449151,
+      "uf": 69.27726124954224
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "3bb228c9a10f9877832186ca312eb07360ffd0b9e537a57d3e79f126c5f0f28e",
+      "constants_hash": "3bb228c9a10f9877832186ca312eb07360ffd0b9e537a57d3e79f126c5f0f28e",
+      "grid": "48c5d750ebc2e2f285c34baf9a0390be0a9cd14080026fef80f10e8adafaa052",
+      "grid_hash": "48c5d750ebc2e2f285c34baf9a0390be0a9cd14080026fef80f10e8adafaa052",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "40",
+      "--r-inner",
+      "60000000",
+      "--r-outer",
+      "60032768",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--no-early-exit",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 56,
+      "max_face_port_counts": 35,
+      "total_port_counts": 96
+    },
+    "rss_kib": 341676,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 40,
+        "override_used": true,
+        "r_inner": 60000000,
+        "r_outer": 60032768,
+        "region": "full-octant",
+        "width": 32768
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-290458b79dfb",
+    "series": [
+      "early exit pairs"
+    ],
+    "source_sha256": {
+      "bundle": "679effa0354e534947aee110f7d2e7036a7024ad03cb127db7a8019bfab8d608",
+      "report": "3b86a02e0d32dd7bb8779bfbad2d2bb3011bc8052fbaa4f902b6f75a7728d48a",
+      "profile": "290458b79dfb9582c64508a983f7d5ab66e5e238793b059fcac213784d6aa970",
+      "log": "4c1eb1de838950b67fd3bea52000e424032f43b9b28826d3005e3156157aa497",
+      "time": "8960d9eab0bdec193234d3129e41e591021cb9571272bfd0ec67b5833bbf9d6a"
+    },
+    "generator_commit": null,
+    "build": {
+      "commit": "59c23d623800f6dba793414a18c32c95b944e7af",
+      "cuda_arch": "sm_90",
+      "identity": "campaign_main_cuda:59c23d623800f6dba793414a18c32c95b944e7af:sm_90"
+    },
+    "device": {
+      "device_slab_tiles": 16782,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA H100 NVL",
+      "phase1_peak_bytes": 1262946192,
+      "phase2_peak_bytes": 8017281642,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 40,
+      "r_inner": 60000000,
+      "r_outer": 60032768,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 1,
+      "dispatcher_chunks": 1,
+      "dispatcher_slabs": 12,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": true,
+    "early_exit_taken": true,
+    "telemetry_level": "profile",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 23802929,
+      "columns_ingested": 2,
+      "ingested": 259,
+      "produced": 199958
+    },
+    "timings_seconds": {
+      "compositor": 0.000483308,
+      "cuda_k1_k5": 2.367485294,
+      "grid": 0.161892014,
+      "snapshot": 0.0,
+      "total": 2.992411759
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.006598432004451753,
+      "d2h": 0.0011277760043740272,
+      "face_encode": 0.3581214408874512,
+      "face_sort_pack": 0.0029378559887409217,
+      "h2d": 0.00031484799645841116,
+      "k1_sieve": 0.18860118389129635,
+      "mr": 1.0784761810302737,
+      "overflow_summary": 7.174399960786104e-05,
+      "uf": 0.5831096687316895
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "3bb228c9a10f9877832186ca312eb07360ffd0b9e537a57d3e79f126c5f0f28e",
+      "constants_hash": "3bb228c9a10f9877832186ca312eb07360ffd0b9e537a57d3e79f126c5f0f28e",
+      "grid": "48c5d750ebc2e2f285c34baf9a0390be0a9cd14080026fef80f10e8adafaa052",
+      "grid_hash": "48c5d750ebc2e2f285c34baf9a0390be0a9cd14080026fef80f10e8adafaa052",
+      "grid_hash_schema": "tower_table_v1",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 6
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq",
+      "40",
+      "--r-inner",
+      "60000000",
+      "--r-outer",
+      "60032768",
+      "--region",
+      "full-octant",
+      "--chunk-size",
+      "200000",
+      "--telemetry",
+      "profile",
+      "--profile",
+      "profile.json",
+      "--allow-uncertified-boundary-band"
+    ],
+    "observed_max": {
+      "group_counts": 52,
+      "max_face_port_counts": 32,
+      "total_port_counts": 87
+    },
+    "rss_kib": 342304,
+    "postflight": {
+      "status": "REJECT",
+      "row_class": "sweep",
+      "warnings": [
+        "profile.stats_v2.distributions.candidate_counts is null; distribution not checked",
+        "profile.stats_v2.distributions.gaussian_prime_counts is null; distribution not checked"
+      ],
+      "errors": [
+        "bz.checked must be true",
+        "bz.clean must be true",
+        "bz.override_used must be false",
+        "profile.stats_v2.sample_manifest_path must not be empty",
+        "profile.stats_v2.tile_sample_path must not be empty"
+      ],
+      "selected_bz": {
+        "bad_norm_count": 0,
+        "checked": false,
+        "clean": false,
+        "k_sq": 40,
+        "override_used": true,
+        "r_inner": 60000000,
+        "r_outer": 60032768,
+        "region": "full-octant",
+        "width": 32768
+      }
+    },
+    "assets": {}
+  },
+  {
+    "id": "P-13c41ea8ea0b",
+    "series": [
+      "radius diagnostics"
+    ],
+    "source_sha256": {
+      "profile": "13c41ea8ea0b04154822c4e0d845dc15934f0bbb4790ab0d3eb6b9e6ec1adcb3",
+      "generator": "9c60a2010792098d27f4b96c62e6bab631398162d4fd62f3527aac53ab137c5d",
+      "sample_manifest": "cdaf17dae97405db4e7fbf0a5f8b4d0462bfeffd395bf5ee5e0d0b57891a5783",
+      "tile_samples": "e8f31b3448cc3c5b36b24c351a53bd1ca95cc7bf704939ccd626742f0340340a"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 323055,
+      "r_outer": 384495,
+      "width": 61440
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 2,
+      "dispatcher_chunks": 2,
+      "dispatcher_slabs": 16,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "SPANNING",
+    "tiles": {
+      "active": 262136,
+      "columns_ingested": 1063,
+      "ingested": 262136,
+      "produced": 262136
+    },
+    "timings_seconds": {
+      "compositor": 0.430897858,
+      "cuda_k1_k5": 2.399304071,
+      "grid": 0.003645115,
+      "snapshot": 0.0,
+      "total": 3.086336305
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.01991193622350693,
+      "d2h": 0.005175903916358948,
+      "face_encode": 0.47141798591613765,
+      "face_sort_pack": 0.002703583985567093,
+      "h2d": 0.0006152640022337437,
+      "k1_sieve": 0.3852423667907715,
+      "mr": 0.7613593673706055,
+      "overflow_summary": 0.0,
+      "uf": 0.5542801570892335
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "de38c9da6032cc598068fb91e961958c84e532e93e173f8a94c966b7d6c37152",
+      "constants_hash": "de38c9da6032cc598068fb91e961958c84e532e93e173f8a94c966b7d6c37152",
+      "grid": "6ecf97dbcd08f4c2d0c0aedc0dfaa78c308f9373c2bc188bd5022656efa35732",
+      "grid_hash": "6ecf97dbcd08f4c2d0c0aedc0dfaa78c308f9373c2bc188bd5022656efa35732",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=32",
+      "--r-inner=323055",
+      "--r-outer=384495",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k32_k32_deep_span_.sample-manifest.json",
+      "--tile-sample-out",
+      "k32_k32_deep_span_.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--overflow-diagnostics",
+      "--profile",
+      "k32_k32_deep_span_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 56,
+      "max_face_port_counts": 34,
+      "total_port_counts": 100
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k32-r323055-w61440",
+      "sample_seed": "17361188029348336289"
+    }
+  },
+  {
+    "id": "P-021d72d76abc",
+    "series": [
+      "radius diagnostics"
+    ],
+    "source_sha256": {
+      "profile": "021d72d76abccf91a1bd49883a731c785db17452b68913e4b1afb831d15664d2",
+      "generator": "9c60a2010792098d27f4b96c62e6bab631398162d4fd62f3527aac53ab137c5d",
+      "sample_manifest": "07de8848555269b39574cf2a0fe77c559b26fe0c8edeb42d74235a6158c88b44",
+      "tile_samples": "2ce9f1822f3a4798bbc7dd84e41ee2c8381544ffa90c06a019397bb51c6153b3"
+    },
+    "generator_commit": "fc52edce6f48d312220f1f4082fc17dee332be56",
+    "build": {
+      "commit": "unknown",
+      "cuda_arch": "sm_89",
+      "identity": "campaign_main_cuda:unknown:sm_89"
+    },
+    "device": {
+      "device_slab_tiles": 16785,
+      "host_chunk_tiles": 200000,
+      "name": "NVIDIA GeForce RTX 4090",
+      "phase1_peak_bytes": 1261963440,
+      "phase2_peak_bytes": 8017439175,
+      "pinned_host_bytes": 168000000,
+      "stream_count": 3
+    },
+    "radii": {
+      "k_sq": 32,
+      "r_inner": 4823055,
+      "r_outer": 4855823,
+      "width": 32768
+    },
+    "region": "full-octant",
+    "chunk": {
+      "app_batches": 10,
+      "dispatcher_chunks": 10,
+      "dispatcher_slabs": 116,
+      "max_overshoot_tiles": 0,
+      "target_tiles": 200000,
+      "total_overshoot_tiles": 0
+    },
+    "early_exit_enabled": false,
+    "early_exit_taken": false,
+    "telemetry_level": "audit",
+    "verdict": "MOAT",
+    "tiles": {
+      "active": 1919509,
+      "columns_ingested": 13413,
+      "ingested": 1919509,
+      "produced": 1919509
+    },
+    "timings_seconds": {
+      "compositor": 4.066291077,
+      "cuda_k1_k5": 16.011500685,
+      "grid": 0.039061444,
+      "snapshot": 0.0,
+      "total": 21.01857703
+    },
+    "cuda_stage_timings_seconds": {
+      "compact": 0.12017305676639081,
+      "d2h": 0.037942048143595454,
+      "face_encode": 2.39986012673378,
+      "face_sort_pack": 0.02174736009910703,
+      "h2d": 0.004508576009422541,
+      "k1_sieve": 2.8016208386421204,
+      "mr": 6.306260325431824,
+      "overflow_summary": 0.0,
+      "uf": 3.2952242560386655
+    },
+    "overflow_counters": {
+      "k1_cand_overflow_count": 0,
+      "k4_group_overflow_count": 0,
+      "k4_prime_overflow_count": 0,
+      "k5_port_overflow_count": 0
+    },
+    "host_tileop_counters": {
+      "emitted_overflow_bit_count": 0
+    },
+    "hashes": {
+      "constants": "c13a185cf47e92522f5628f553c5c36cf9b264962fa4fd8a247be2a62f432b5f",
+      "constants_hash": "c13a185cf47e92522f5628f553c5c36cf9b264962fa4fd8a247be2a62f432b5f",
+      "grid": "1596e86b8b4b84a6866d34d2a53fcd1b04b6ffd3ffbe1c3163564cbebd3195a0",
+      "grid_hash": "1596e86b8b4b84a6866d34d2a53fcd1b04b6ffd3ffbe1c3163564cbebd3195a0",
+      "mr_witness": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c",
+      "mr_witness_hash": "92b8b0ea7ae8703a3fae4f7a1581dd0d04e041bde4eb1d23621a8f39846e909c"
+    },
+    "bz": {
+      "bad_norm_count": 0,
+      "bz_i_candidate_count": 0,
+      "bz_o_candidate_count": 0,
+      "checked": false,
+      "clean": false,
+      "override_used": true,
+      "sqrt_k": 5
+    },
+    "argv_basenames": [
+      "campaign_main_cuda",
+      "--k-sq=32",
+      "--r-inner=4823055",
+      "--r-outer=4855823",
+      "--region",
+      "full-octant",
+      "--chunk-size=200000",
+      "--no-early-exit",
+      "--timing",
+      "--telemetry",
+      "audit",
+      "--tile-sample-count=512",
+      "--sample-manifest",
+      "k32_k32_outward_moat_.sample-manifest.json",
+      "--tile-sample-out",
+      "k32_k32_outward_moat_.samples.jsonl",
+      "--allow-uncertified-boundary-band",
+      "--overflow-diagnostics",
+      "--profile",
+      "k32_k32_outward_moat_.profile.json"
+    ],
+    "observed_max": {
+      "group_counts": 91,
+      "max_face_port_counts": 41,
+      "total_port_counts": 121
+    },
+    "rss_kib": null,
+    "postflight": null,
+    "assets": {
+      "sample_set": "k32-r4823055-w32768",
+      "sample_seed": "17337084207175632396"
+    }
+  }
+]

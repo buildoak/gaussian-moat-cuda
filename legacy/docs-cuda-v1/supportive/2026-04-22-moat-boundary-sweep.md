@@ -11,7 +11,7 @@ refs: [tiles-maxxing/cuda-campaign-v2-sqrt-36, methodology/lemmas_v2/campaign-bl
 
 ## Setup
 
-- Instance: vast.ai ID 35378303, `ssh8.vast.ai:18302`
+- Instance: vast.ai ID 35378303, `compute.invalid:18302`
 - GPU: NVIDIA GeForce RTX 4090, compute capability 8.9
 - Code: commit `92b3c9a` (`Conservatively propagate K1 sieve overflow`)
 - Build: `cmake -S . -B build-k36-sm89 -DK_SQ=36 -DCMAKE_CUDA_ARCHITECTURES=89 -DCMAKE_BUILD_TYPE=Release`

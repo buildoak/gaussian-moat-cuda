@@ -235,7 +235,7 @@ wait_for_ssh_ready() {
     if [[ -n "$host" && -n "$port" ]]; then
       echo "SSH_PROBE id=${instance_id} state=${state:-unknown} actual=${actual:-unknown} host=${host} port=${port} status_msg=${status_msg:-none}"
       if ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-          -o ConnectTimeout=8 -p "$port" "root@${host}" \
+          -o ConnectTimeout=8 -p "$port" "user@compute.invalid" \
           'echo SSH_READY && hostname' >/dev/null; then
         echo "SSH_READY id=${instance_id} host=${host} port=${port}"
         printf '%s %s\n' "$host" "$port"
@@ -254,7 +254,7 @@ run_campaign_on_instance() {
   local instance_id="$1"
   local host="$2"
   local port="$3"
-  local ssh_cmd=(ssh -o StrictHostKeyChecking=accept-new -p "$port" "root@${host}")
+  local ssh_cmd=(ssh -o StrictHostKeyChecking=accept-new -p "$port" "user@compute.invalid")
 
   rm -rf "$pull_dir"
   mkdir -p "$pull_dir"

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Can I split the jump?</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#163341;--rule:#c7d8db;--dim:#415d6b;--hot:#a13b19;--ok:#066b60}
+*{box-sizing:border-box}
+header,h1,p,h2,figure,body{margin:0}
+body{background:white}
+main{max-width:900px;margin:auto;padding:clamp(10px,2vw,22px);font-variant-numeric:tabular-nums}
+h1,h2{font:600 clamp(1.55rem,3vw,2.1rem)/1.23 Georgia,serif}
+h2{font-size:1.25rem;margin-bottom:.35em}
+header p{margin:.3em 0 .9em}
+.row{display:flex;align-items:center;gap:7px}
+button,select{border:1px solid #95abb2;background:white;font:600 .98rem/1.2 system-ui,sans-serif;color:inherit;border-radius:6px;min-height:42px;padding:.47em .55em;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:#00675e;background:#ebf6f4}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#086c61;color:white;border-color:#086c61}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #cf521e;outline-offset:3px}
+.row>*{flex:1}
+.pane{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:3%;margin:.95em 0 .4em}
+figure{min-width:0}
+svg{display:block;margin:auto;width:100%;max-width:460px;touch-action:manipulation}
+svg [data-i]{cursor:pointer}
+svg [data-i]:hover rect{fill:#f8ce9c}
+label{display:block;font-weight:600;margin:.6em 0 .3em}
+select{width:100%;min-width:0;text-overflow:ellipsis}
+#key,#explain,details,.detail{color:var(--dim);font-size:.93rem}
+#key{text-align:center}
+#verdict{margin:.7em 0 .45em;color:var(--hot);font-weight:650}
+#verdict[data-yes=true]{color:var(--ok)}
+#rule{padding-top:.4em}
+#product{font-size:.98rem;font-weight:650;overflow-wrap:anywhere;line-height:1.6;margin:.4em 0 .6em}
+#summary{font-size:1rem;margin-top:.75em}
+#summary strong{color:var(--ok)}
+#limits button{min-width:36px;padding-inline:.18em}
+#check{width:100%;margin-top:.8em;color:var(--ok)}
+summary{font-weight:600;cursor:pointer}
+details{border-top:1px solid var(--rule);margin-top:.8em;padding:.7em 0}
+details p{margin-top:.65em}
+@media(max-width:650px){.pane{display:flex;flex-direction:column;gap:.9em}.pane>*{width:100%}svg{max-width:365px}.row{gap:5px}select{font-size:1rem}header p{margin-bottom:.65em}}
+@media(max-width:355px){button{font-size:.91rem}#product{font-size:.91rem}}
+@media print{.pane{display:grid;grid-template-columns:1fr 1fr}button,select,label{display:none}}
+</style>
+<main>
+<header>
+<h1>Can I split the jump?</h1>
+<p>From U, six to the left and two down to V. You are allowed to jump six. Something will have to give.</p>
+<div class="row" role="group" aria-label="Number of jumps">
+<button id="split" aria-pressed="true">Two jumps</button>
+<button id="many" aria-pressed="false">As many as you like</button>
+</div>
+</header>
+<div class="pane">
+<figure>
+<svg id="board" viewBox="0 0 420 420" role="img" aria-label="U and V on the square lattice"></svg>
+<figcaption id="key"></figcaption>
+</figure>
+<div>
+<h2 id="title">Where do we land first?</h2>
+<p id="ask"></p>
+<div id="budget" hidden>
+<label id="cap">Squared jump limit</label>
+<div class="row" id="limits" role="group" aria-labelledby="cap">
+<button>36</button><button>37</button><button>38</button><button>39</button><button>40</button>
+</div>
+</div>
+<label id="label" for="pick">Pick a square</label>
+<select id="pick"></select>
+<div class="row" style="margin-top:.45em">
+<button id="back">Previous</button><button id="next">Next</button><button id="mine">Try M</button>
+</div>
+<div aria-live="polite" role="status" aria-atomic="true">
+<p id="rule"></p>
+<p id="verdict"></p>
+<p id="product"></p>
+<p id="explain"></p>
+<p id="summary"></p>
+</div>
+<button id="check">Try all 41</button>
+</div>
+</div>
+<details><summary>How do I check the answer?</summary>
+<p>U is (1479, 66900094) and V is (1473, 66900092). To square the length of a jump, square the horizontal and vertical changes and add. To get the norm of a point, do the same with its coordinates.</p>
+<p>In the first picture you must be able to get from U to your square and from your square to V. There are 41 such squares. In the second we turn round. By what jump can you get <em>out</em> of the group containing V? Any other prime in reach would do.</p>
+<p>The scale changes between drawings. All the dots are far from the axes. A prime here must have prime norm. The divisors and proofs for the five prime norms are in <code>formal/island/shore/Pebble.lean</code>. At squared limit 40 even a step of seven is too far in either coordinate. The entire check fits on squared paper 17 by 17.</p>
+</details>
+<noscript>See Figure 66 in Appendix F.4. The two lists of squares and all the proofs are also in Pebble.lean.</noscript>
+</main>
+<script>
+'use strict';
+const board=[{"p":[1468,66900083],"d":113,"n":4475621107561913,"at":40,"a":242,"b":106},{"p":[1469,66900083],"d":2,"n":4475621107564850,"at":37,"a":221,"b":97},{"p":[1470,66900083],"d":113,"n":4475621107567789,"at":36,"a":202,"b":90},{"p":[1471,66900083],"d":2,"n":4475621107570730,"at":37,"a":185,"b":85},{"p":[1472,66900083],"d":46133,"n":4475621107573673,"at":40,"a":170,"b":82},{"p":[1467,66900084],"d":3,"n":4475621241359145,"at":34,"a":244,"b":100},{"p":[1468,66900084],"d":2,"n":4475621241362080,"at":29,"a":221,"b":89},{"p":[1469,66900084],"d":205417,"n":4475621241365017,"at":26,"a":200,"b":80},{"p":[1470,66900084],"d":2,"n":4475621241367956,"at":25,"a":181,"b":73},{"p":[1471,66900084],"d":1061,"n":4475621241370897,"at":26,"a":164,"b":68},{"p":[1472,66900084],"d":2,"n":4475621241373840,"at":29,"a":149,"b":65},{"p":[1473,66900084],"d":3,"n":4475621241376785,"at":34,"a":136,"b":64},{"p":[1466,66900085],"d":1621,"n":4475621375156381,"at":32,"a":250,"b":98},{"p":[1467,66900085],"d":2,"n":4475621375159314,"at":25,"a":225,"b":85},{"p":[1468,66900085],"d":13,"n":4475621375162249,"at":20,"a":202,"b":74},{"p":[1469,66900085],"d":2,"n":4475621375165186,"at":17,"a":181,"b":65},{"p":[1470,66900085],"d":5,"n":4475621375168125,"at":16,"a":162,"b":58},{"p":[1471,66900085],"d":2,"n":4475621375171066,"at":17,"a":145,"b":53},{"p":[1472,66900085],"d":173,"n":4475621375174009,"at":20,"a":130,"b":50},{"p":[1473,66900085],"d":2,"n":4475621375176954,"at":25,"a":117,"b":49},{"p":[1474,66900085],"d":181,"n":4475621375179901,"at":32,"a":106,"b":50},{"p":[1465,66900086],"d":13,"n":4475621508953621,"at":32,"a":260,"b":100},{"p":[1466,66900086],"d":2,"n":4475621508956552,"at":25,"a":233,"b":85},{"p":[1467,66900086],"d":5,"n":4475621508959485,"at":18,"a":208,"b":72},{"p":[1468,66900086],"d":2,"n":4475621508962420,"at":13,"a":185,"b":61},{"p":[1469,66900086],"d":109,"n":4475621508965357,"at":10,"a":164,"b":52},{"p":[1470,66900086],"d":2,"n":4475621508968296,"at":9,"a":145,"b":45},{"p":[1471,66900086],"d":2141,"n":4475621508971237,"at":10,"a":128,"b":40},{"p":[1472,66900086],"d":2,"n":4475621508974180,"at":13,"a":113,"b":37},{"p":[1473,66900086],"d":5,"n":4475621508977125,"at":18,"a":100,"b":36},{"p":[1474,66900086],"d":2,"n":4475621508980072,"at":25,"a":89,"b":37},{"p":[1475,66900086],"d":3989,"n":4475621508983021,"at":34,"a":80,"b":40},{"p":[1464,66900087],"d":3,"n":4475621642750865,"at":34,"a":274,"b":106},{"p":[1465,66900087],"d":2,"n":4475621642753794,"at":25,"a":245,"b":89},{"p":[1466,66900087],"d":5,"n":4475621642756725,"at":18,"a":218,"b":74},{"p":[1467,66900087],"d":2,"n":4475621642759658,"at":13,"a":193,"b":61},{"p":[1468,66900087],"d":29,"n":4475621642762593,"at":8,"a":170,"b":50},{"p":[1469,66900087],"d":2,"n":4475621642765530,"at":5,"a":149,"b":41},{"p":[1470,66900087],"d":3,"n":4475621642768469,"at":4,"a":130,"b":34},{"p":[1471,66900087],"d":2,"n":4475621642771410,"at":5,"a":113,"b":29},{"p":[1472,66900087],"d":53,"n":4475621642774353,"at":8,"a":98,"b":26},{"p":[1473,66900087],"d":2,"n":4475621642777298,"at":13,"a":85,"b":25},{"p":[1474,66900087],"d":5,"n":4475621642780245,"at":20,"a":74,"b":26},{"p":[1475,66900087],"d":2,"n":4475621642783194,"at":29,"a":65,"b":29},{"p":[1476,66900087],"d":3,"n":4475621642786145,"at":34,"a":58,"b":34},{"p":[1463,66900088],"d":953,"n":4475621776548113,"at":40,"a":292,"b":116},{"p":[1464,66900088],"d":2,"n":4475621776551040,"at":29,"a":261,"b":97},{"p":[1465,66900088],"d":17,"n":4475621776553969,"at":20,"a":232,"b":80},{"p":[1466,66900088],"d":2,"n":4475621776556900,"at":13,"a":205,"b":65},{"p":[1467,66900088],"d":17794193,"n":4475621776559833,"at":8,"a":180,"b":52},{"p":[1468,66900088],"d":2,"n":4475621776562768,"at":5,"a":157,"b":41},{"p":[1469,66900088],"d":5,"n":4475621776565705,"at":2,"a":136,"b":32},{"p":[1470,66900088],"d":2,"n":4475621776568644,"at":1,"a":117,"b":25},{"p":[1471,66900088],"d":5,"n":4475621776571585,"at":2,"a":100,"b":20},{"p":[1472,66900088],"d":2,"n":4475621776574528,"at":5,"a":85,"b":17},{"p":[1473,66900088],"d":7199429,"n":4475621776577473,"at":10,"a":72,"b":16},{"p":[1474,66900088],"d":2,"n":4475621776580420,"at":17,"a":61,"b":17},{"p":[1475,66900088],"d":1277,"n":4475621776583369,"at":20,"a":52,"b":20},{"p":[1476,66900088],"d":2,"n":4475621776586320,"at":25,"a":45,"b":25},{"p":[1477,66900088],"d":37,"n":4475621776589273,"at":32,"a":40,"b":32},{"p":[1463,66900089],"d":2,"n":4475621910348290,"at":37,"a":281,"b":109},{"p":[1464,66900089],"d":373,"n":4475621910351217,"at":26,"a":250,"b":90},{"p":[1465,66900089],"d":2,"n":4475621910354146,"at":17,"a":221,"b":73},{"p":[1466,66900089],"d":29,"n":4475621910357077,"at":10,"a":194,"b":58},{"p":[1467,66900089],"d":2,"n":4475621910360010,"at":5,"a":169,"b":45},{"p":[1468,66900089],"d":5,"n":4475621910362945,"at":2,"a":146,"b":34},{"p":[1469,66900089],"d":2,"n":4475621910365882,"at":1,"a":125,"b":25},{"p":[1470,66900089],"d":1,"n":4475621910368821,"at":0,"a":106,"b":18},{"p":[1471,66900089],"d":2,"n":4475621910371762,"at":1,"a":89,"b":13},{"p":[1472,66900089],"d":5,"n":4475621910374705,"at":4,"a":74,"b":10},{"p":[1473,66900089],"d":2,"n":4475621910377650,"at":9,"a":61,"b":9},{"p":[1474,66900089],"d":7471417,"n":4475621910380597,"at":10,"a":50,"b":10},{"p":[1475,66900089],"d":2,"n":4475621910383546,"at":13,"a":41,"b":13},{"p":[1476,66900089],"d":13,"n":4475621910386497,"at":18,"a":34,"b":18},{"p":[1477,66900089],"d":2,"n":4475621910389450,"at":25,"a":29,"b":25},{"p":[1478,66900089],"d":5,"n":4475621910392405,"at":34,"a":26,"b":34},{"p":[1463,66900090],"d":2389481,"n":4475622044148469,"at":36,"a":272,"b":104},{"p":[1464,66900090],"d":2,"n":4475622044151396,"at":25,"a":241,"b":85},{"p":[1465,66900090],"d":5,"n":4475622044154325,"at":16,"a":212,"b":68},{"p":[1466,66900090],"d":2,"n":4475622044157256,"at":9,"a":185,"b":53},{"p":[1467,66900090],"d":3,"n":4475622044160189,"at":4,"a":160,"b":40},{"p":[1468,66900090],"d":2,"n":4475622044163124,"at":1,"a":137,"b":29},{"p":[1469,66900090],"d":1,"n":4475622044166061,"at":0,"a":116,"b":20},{"p":[1470,66900090],"d":2,"n":4475622044169000,"at":1,"a":97,"b":13},{"p":[1471,66900090],"d":13,"n":4475622044171941,"at":2,"a":80,"b":8},{"p":[1472,66900090],"d":2,"n":4475622044174884,"at":5,"a":65,"b":5},{"p":[1473,66900090],"d":3,"n":4475622044177829,"at":4,"a":52,"b":4},{"p":[1474,66900090],"d":2,"n":4475622044180776,"at":5,"a":41,"b":5},{"p":[1475,66900090],"d":5,"n":4475622044183725,"at":8,"a":32,"b":8},{"p":[1476,66900090],"d":2,"n":4475622044186676,"at":13,"a":25,"b":13},{"p":[1477,66900090],"d":2861,"n":4475622044189629,"at":20,"a":20,"b":20},{"p":[1478,66900090],"d":2,"n":4475622044192584,"at":29,"a":17,"b":29},{"p":[1479,66900090],"d":3,"n":4475622044195541,"at":40,"a":16,"b":40},{"p":[1463,66900091],"d":2,"n":4475622177948650,"at":37,"a":265,"b":101},{"p":[1464,66900091],"d":17,"n":4475622177951577,"at":26,"a":234,"b":82},{"p":[1465,66900091],"d":2,"n":4475622177954506,"at":17,"a":205,"b":65},{"p":[1466,66900091],"d":13,"n":4475622177957437,"at":10,"a":178,"b":50},{"p":[1467,66900091],"d":2,"n":4475622177960370,"at":5,"a":153,"b":37},{"p":[1468,66900091],"d":5,"n":4475622177963305,"at":2,"a":130,"b":26},{"p":[1469,66900091],"d":2,"n":4475622177966242,"at":1,"a":109,"b":17},{"p":[1470,66900091],"d":7158517,"n":4475622177969181,"at":2,"a":90,"b":10},{"p":[1471,66900091],"d":2,"n":4475622177972122,"at":5,"a":73,"b":5},{"p":[1472,66900091],"d":5,"n":4475622177975065,"at":2,"a":58,"b":2},{"p":[1473,66900091],"d":2,"n":4475622177978010,"at":1,"a":45,"b":1},{"p":[1474,66900091],"d":61,"n":4475622177980957,"at":2,"a":34,"b":2},{"p":[1475,66900091],"d":2,"n":4475622177983906,"at":5,"a":25,"b":5},{"p":[1476,66900091],"d":101,"n":4475622177986857,"at":10,"a":18,"b":10},{"p":[1477,66900091],"d":2,"n":4475622177989810,"at":17,"a":13,"b":17},{"p":[1478,66900091],"d":5,"n":4475622177992765,"at":26,"a":10,"b":26},{"p":[1479,66900091],"d":2,"n":4475622177995722,"at":37,"a":9,"b":37},{"p":[1463,66900092],"d":7,"n":4475622311748833,"at":40,"a":260,"b":100},{"p":[1464,66900092],"d":2,"n":4475622311751760,"at":29,"a":229,"b":81},{"p":[1465,66900092],"d":61,"n":4475622311754689,"at":20,"a":200,"b":64},{"p":[1466,66900092],"d":2,"n":4475622311757620,"at":13,"a":173,"b":49},{"p":[1467,66900092],"d":89,"n":4475622311760553,"at":8,"a":148,"b":36},{"p":[1468,66900092],"d":2,"n":4475622311763488,"at":5,"a":125,"b":25},{"p":[1469,66900092],"d":5,"n":4475622311766425,"at":4,"a":104,"b":16},{"p":[1470,66900092],"d":2,"n":4475622311769364,"at":5,"a":85,"b":9},{"p":[1471,66900092],"d":5,"n":4475622311772305,"at":2,"a":68,"b":4},{"p":[1472,66900092],"d":2,"n":4475622311775248,"at":1,"a":53,"b":1},{"p":[1473,66900092],"d":1,"n":4475622311778193,"at":0,"a":40,"b":0},{"p":[1474,66900092],"d":2,"n":4475622311781140,"at":1,"a":29,"b":1},{"p":[1475,66900092],"d":1061,"n":4475622311784089,"at":4,"a":20,"b":4},{"p":[1476,66900092],"d":2,"n":4475622311787040,"at":9,"a":13,"b":9},{"p":[1477,66900092],"d":7,"n":4475622311789993,"at":16,"a":8,"b":16},{"p":[1478,66900092],"d":2,"n":4475622311792948,"at":25,"a":5,"b":25},{"p":[1479,66900092],"d":5,"n":4475622311795905,"at":36,"a":4,"b":36},{"p":[1464,66900093],"d":3,"n":4475622445551945,"at":34,"a":226,"b":82},{"p":[1465,66900093],"d":2,"n":4475622445554874,"at":25,"a":197,"b":65},{"p":[1466,66900093],"d":5,"n":4475622445557805,"at":18,"a":170,"b":50},{"p":[1467,66900093],"d":2,"n":4475622445560738,"at":13,"a":145,"b":37},{"p":[1468,66900093],"d":17,"n":4475622445563673,"at":10,"a":122,"b":26},{"p":[1469,66900093],"d":2,"n":4475622445566610,"at":9,"a":101,"b":17},{"p":[1470,66900093],"d":3,"n":4475622445569549,"at":4,"a":82,"b":10},{"p":[1471,66900093],"d":2,"n":4475622445572490,"at":1,"a":65,"b":5},{"p":[1472,66900093],"d":1,"n":4475622445575433,"at":0,"a":50,"b":2},{"p":[1473,66900093],"d":2,"n":4475622445578378,"at":1,"a":37,"b":1},{"p":[1474,66900093],"d":5,"n":4475622445581325,"at":2,"a":26,"b":2},{"p":[1475,66900093],"d":2,"n":4475622445584274,"at":5,"a":17,"b":5},{"p":[1476,66900093],"d":3,"n":4475622445587225,"at":10,"a":10,"b":10},{"p":[1477,66900093],"d":2,"n":4475622445590178,"at":17,"a":5,"b":17},{"p":[1478,66900093],"d":557,"n":4475622445593133,"at":26,"a":2,"b":26},{"p":[1479,66900093],"d":2,"n":4475622445596090,"at":37,"a":1,"b":37},{"p":[1465,66900094],"d":29,"n":4475622579355061,"at":32,"a":196,"b":68},{"p":[1466,66900094],"d":2,"n":4475622579357992,"at":25,"a":169,"b":53},{"p":[1467,66900094],"d":5,"n":4475622579360925,"at":20,"a":144,"b":40},{"p":[1468,66900094],"d":2,"n":4475622579363860,"at":17,"a":121,"b":29},{"p":[1469,66900094],"d":17,"n":4475622579366797,"at":10,"a":100,"b":20},{"p":[1470,66900094],"d":2,"n":4475622579369736,"at":5,"a":81,"b":13},{"p":[1471,66900094],"d":1030121,"n":4475622579372677,"at":2,"a":64,"b":8},{"p":[1472,66900094],"d":2,"n":4475622579375620,"at":1,"a":49,"b":5},{"p":[1473,66900094],"d":5,"n":4475622579378565,"at":2,"a":36,"b":4},{"p":[1474,66900094],"d":2,"n":4475622579381512,"at":5,"a":25,"b":5},{"p":[1475,66900094],"d":66288109,"n":4475622579384461,"at":8,"a":16,"b":8},{"p":[1476,66900094],"d":2,"n":4475622579387412,"at":13,"a":9,"b":13},{"p":[1477,66900094],"d":5,"n":4475622579390365,"at":20,"a":4,"b":20},{"p":[1478,66900094],"d":2,"n":4475622579393320,"at":29,"a":1,"b":29},{"p":[1479,66900094],"d":1,"n":4475622579396277,"at":40,"a":0,"b":40},{"p":[1466,66900095],"d":13,"n":4475622713158181,"at":34,"a":170,"b":58},{"p":[1467,66900095],"d":2,"n":4475622713161114,"at":29,"a":145,"b":45},{"p":[1468,66900095],"d":53,"n":4475622713164049,"at":20,"a":122,"b":34},{"p":[1469,66900095],"d":2,"n":4475622713166986,"at":13,"a":101,"b":25},{"p":[1470,66900095],"d":5,"n":4475622713169925,"at":8,"a":82,"b":18},{"p":[1471,66900095],"d":2,"n":4475622713172866,"at":5,"a":65,"b":13},{"p":[1472,66900095],"d":13,"n":4475622713175809,"at":4,"a":50,"b":10},{"p":[1473,66900095],"d":2,"n":4475622713178754,"at":5,"a":37,"b":9},{"p":[1474,66900095],"d":2713,"n":4475622713181701,"at":8,"a":26,"b":10},{"p":[1475,66900095],"d":2,"n":4475622713184650,"at":13,"a":17,"b":13},{"p":[1476,66900095],"d":17,"n":4475622713187601,"at":18,"a":10,"b":18},{"p":[1477,66900095],"d":2,"n":4475622713190554,"at":25,"a":5,"b":25},{"p":[1478,66900095],"d":37,"n":4475622713193509,"at":34,"a":2,"b":34},{"p":[1467,66900096],"d":3,"n":4475622846961305,"at":34,"a":148,"b":52},{"p":[1468,66900096],"d":2,"n":4475622846964240,"at":25,"a":125,"b":41},{"p":[1469,66900096],"d":29,"n":4475622846967177,"at":18,"a":104,"b":32},{"p":[1470,66900096],"d":2,"n":4475622846970116,"at":13,"a":85,"b":25},{"p":[1471,66900096],"d":13,"n":4475622846973057,"at":10,"a":68,"b":20},{"p":[1472,66900096],"d":2,"n":4475622846976000,"at":9,"a":53,"b":17},{"p":[1473,66900096],"d":3,"n":4475622846978945,"at":10,"a":40,"b":16},{"p":[1474,66900096],"d":2,"n":4475622846981892,"at":13,"a":29,"b":17},{"p":[1475,66900096],"d":2310421,"n":4475622846984841,"at":18,"a":20,"b":20},{"p":[1476,66900096],"d":2,"n":4475622846987792,"at":25,"a":13,"b":25},{"p":[1477,66900096],"d":5,"n":4475622846990745,"at":32,"a":8,"b":32},{"p":[1468,66900097],"d":18493,"n":4475622980764433,"at":32,"a":130,"b":50},{"p":[1469,66900097],"d":2,"n":4475622980767370,"at":25,"a":109,"b":41},{"p":[1470,66900097],"d":41,"n":4475622980770309,"at":20,"a":90,"b":34},{"p":[1471,66900097],"d":2,"n":4475622980773250,"at":17,"a":73,"b":29},{"p":[1472,66900097],"d":29,"n":4475622980776193,"at":16,"a":58,"b":26},{"p":[1473,66900097],"d":2,"n":4475622980779138,"at":17,"a":45,"b":25},{"p":[1474,66900097],"d":5,"n":4475622980782085,"at":20,"a":34,"b":26},{"p":[1475,66900097],"d":2,"n":4475622980785034,"at":25,"a":25,"b":29},{"p":[1476,66900097],"d":5,"n":4475622980787985,"at":32,"a":18,"b":34},{"p":[1469,66900098],"d":5,"n":4475623114567565,"at":34,"a":116,"b":52},{"p":[1470,66900098],"d":2,"n":4475623114570504,"at":29,"a":97,"b":45},{"p":[1471,66900098],"d":5,"n":4475623114573445,"at":26,"a":80,"b":40},{"p":[1472,66900098],"d":2,"n":4475623114576388,"at":25,"a":65,"b":37},{"p":[1473,66900098],"d":8363581,"n":4475623114579333,"at":26,"a":52,"b":36},{"p":[1474,66900098],"d":2,"n":4475623114582280,"at":29,"a":41,"b":37},{"p":[1475,66900098],"d":6029,"n":4475623114585229,"at":34,"a":32,"b":40},{"p":[1470,66900099],"d":3,"n":4475623248370701,"at":40,"a":106,"b":58},{"p":[1471,66900099],"d":2,"n":4475623248373642,"at":37,"a":89,"b":53},{"p":[1472,66900099],"d":5,"n":4475623248376585,"at":36,"a":74,"b":50},{"p":[1473,66900099],"d":2,"n":4475623248379530,"at":37,"a":61,"b":49},{"p":[1474,66900099],"d":57815237,"n":4475623248382477,"at":40,"a":50,"b":50}];
+const group=[[1473,66900092],[1469,66900090],[1470,66900089],[1472,66900093]];
+const U=[1479,66900094];
+const V=[1473,66900092];
+const M=[1475,66900094];
+const id=x=>document.getElementById(x);
+const buttons=[...document.querySelectorAll('#limits button')];
+const num=x=>x.toLocaleString('en-US');
+const coord=p=>'('+p[0]+', '+p[1]+')';
+const eq=(p,q)=>p[0]===q[0]&&p[1]===q[1];
+const stones=board.filter(t=>t.a<=36&&t.b<=36);
+const centre=stones.find(t=>eq(t.p,M));
+const goal=board.find(t=>eq(t.p,U));
+const included=()=>board.filter(t=>t.at<=k);
+let many=false, k=36, chosen=centre, reveal=false;
+const list=()=>many?included():stones;
+
+function view(){
+  const cells=list(), selected=chosen.p;
+  const step=many?22:42;
+  const xy=([x,y])=>many?[210+(x-1471)*step,210-(y-66900091)*step]
+                        :[210+(x-1476)*step,210-(y-66900093)*step];
+  const a=xy(U), b=xy(V), h=xy(selected);
+  const line=([x,y],[u,v],c,w,d='')=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+
+      '" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+  const dot=([x,y],r,c,border='none',w=2)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+
+      '" fill="'+c+'" stroke="'+border+'" stroke-width="'+w+'"/>';
+  const label=([x,y],name,colour)=>'<text x="'+x+'" y="'+y+
+      '" fill="'+colour+'" font-size="20" font-weight="650" text-anchor="middle"'+
+      ' paint-order="stroke" stroke="white" stroke-width="4">'+name+'</text>';
+  const tile=([x,y],fill,size)=>'<rect x="'+(x-size/2)+'" y="'+(y-size/2)+
+      '" width="'+size+'" height="'+size+'" rx="2.5" fill="'+fill+'"/>';
+  const blue='#235a97', green='#067565', red='#b43a13', ink='#183849';
+  let layer='',hits='';
+  cells.forEach(({p,d,at},i)=>{
+    const pixel=xy(p);
+    const fill=eq(p,selected)?'#f9d394':many&&at===40?'#fce4d8':'#e3edf1';
+    layer+=tile(pixel,fill,step-1);
+    if(!many||d>1){
+      if(!many&&reveal){
+        const [x,y]=pixel;
+        layer+=line([x-5,y-5],[x+5,y+5],red,2.2)+line([x-5,y+5],[x+5,y-5],red,2.2);
+      }else layer+=dot(pixel,many?2.75:4,'#577c8a');
+    }
+    hits+='<g data-i="'+i+'"><title>'+coord(p)+'</title>'+tile(pixel,'transparent',step)+'</g>';
+  });
+  if(many){
+    for(let i=0;i<group.length;i++)for(const p of group.slice(i+1))
+      layer+=line(xy(group[i]),xy(p),green,3);
+    for(const p of group)layer+=dot(xy(p),7.5,green,'white',1.6);
+    if(k===40)layer+=line(a,b,'white',7)+line(a,b,red,3.5);
+    if(chosen.at>0&&chosen.d>1){
+      const witness=group.find(([x,y])=>(x-selected[0])**2+(y-selected[1])**2===chosen.at);
+      layer+=line(xy(witness),h,ink,2,'4 4');
+    }
+    layer+=dot(a,8,k===40?blue:'white',blue);
+    layer+=label([a[0],a[1]-16],'U',blue);
+  }else{
+    layer+=line(a,b,'white',7)+line(a,b,red,3.5);
+    layer+=line(a,h,ink,3,'7 5')+line(h,b,ink,3,'7 5');
+    layer+=dot(a,9,blue,'white',2)+label([a[0]+32,a[1]+7],'U',blue);
+    layer+=label([b[0]-32,b[1]+7],'V',green);
+  }
+  layer+=dot(b,many?11.5:9,green,'white',1.6);
+  if(many)layer+='<text x="'+b[0]+'" y="'+(b[1]+6)+
+    '" fill="white" font-size="16" font-weight="700" text-anchor="middle">V</text>';
+  layer+=dot(h,many?(eq(selected,V)?13:10):15,'none',ink,many?2.4:3);
+  if(!many)layer+=dot(h,5.5,red,'white',1.5);
+  id('board').innerHTML=layer+hits;
+  id('board').setAttribute('aria-label',(many?'Four primes and the '+cells.length+
+    ' sites within the jump limit.':'41 possible middle squares between U and V.')+
+    ' Selected '+coord(selected)+'. You can use the list below.');
+}
+
+function update(){
+  const points=list(), i=points.indexOf(chosen);
+  const {p,d,n,at,a,b}=chosen;
+  id('split').setAttribute('aria-pressed',String(!many));
+  id('many').setAttribute('aria-pressed',String(many));
+  id('budget').hidden=!many;
+  buttons.forEach(el=>el.setAttribute('aria-pressed',String(+el.textContent===k)));
+  id('title').textContent=many?'How do you get in?':'Where do we land first?';
+  id('ask').textContent=many?
+    'Now you may go anywhere in the plane. You have to get to one of the four green primes. Which prime can you come from?':
+    'Every shaded square is within six of both U and V. Touch any one. Or use the list.';
+  id('key').textContent=many?
+    (k===40?'The eight new squares are orange. U can get to V.':
+     'Every landing within reach of the four, including the four. U is still too far.') :
+    'The dashed route is your proposal. The red jump is too long.';
+  if(id('pick').options.length!==points.length){
+    id('pick').replaceChildren(...points.map(({p},j)=>{
+      const el=document.createElement('option');
+      el.value=j;
+      el.textContent=(j+1)+' / '+points.length+'   '+coord(p);
+      return el;
+    }));
+  }
+  id('pick').value=String(i);
+  id('mine').textContent=many?'Try V':'Try M';
+  id('rule').textContent=many?(at?'Squared distance to the nearest green prime is '+at+'.':
+    'One of the four green primes.'):'Squared jump lengths of '+a+' and '+b+'. Both fit.';
+  const good=d===1;
+  id('verdict').dataset.yes=String(good);
+  id('verdict').textContent=good?(at?'U is prime. We are in.':'Prime. We are already inside.') :
+    'Composite. You can’t land here.';
+  id('product').textContent=good?'Norm '+num(n):num(n)+' = '+num(d)+' × '+num(n/d);
+  id('explain').textContent=eq(p,M)?
+    'Of all the squares we tested this one held out the longest. Try finding a divisor smaller than '+num(d)+'.':
+    good?(at?'From U go six to the left and two down.': 'Each of the four can reach the other three in one jump.'):
+    'Square the two coordinates and add. The number has a proper divisor.';
+  id('check').textContent=many?(k===40?'Go back to six':'Allow √40'):(reveal?'Clear the crosses':'Try all 41');
+  const primeCount=points.filter(t=>t.d===1).length;
+  id('summary').innerHTML=many?'<strong>'+points.length+' sites. '+primeCount+' primes.</strong> '+
+    (k===40?'Only U can get in and only at V. All the other 198 norms are composite.':
+     'All the primes are on the inside. However many jumps you make, you can’t get here from U.'):
+    reveal?'<strong>All 41 fail.</strong> How many squares would we need to check if I gave you an unlimited number of jumps?':'';
+  view();
+  resize();
+}
+function change(m,knew){
+  many=m;k=knew;
+  chosen=many?(k===40?goal:centre):centre;
+  reveal=false;
+  update();
+}
+function select(i){
+  const points=list();
+  chosen=points[(i+points.length)%points.length];
+  update();
+}
+id('board').addEventListener('click',event=>{
+  const node=event.target.closest('[data-i]');
+  if(node)select(+node.dataset.i);
+});
+id('pick').onchange=()=>select(+id('pick').value);
+id('back').onclick=()=>select(list().indexOf(chosen)-1);
+id('next').onclick=()=>select(list().indexOf(chosen)+1);
+id('split').onclick=()=>change(false,36);
+id('many').onclick=()=>change(true,36);
+buttons.forEach(el=>el.onclick=()=>change(true,+el.textContent));
+id('mine').onclick=()=>select(list().findIndex(t=>eq(t.p,many?V:M)));
+id('check').onclick=()=>{
+  if(many)change(true,k===40?36:40);
+  else{reveal=!reveal;update();}
+};
+function resize(){
+  if(parent!==window)parent.postMessage({type:'moat-split-height',
+    height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)},'*');
+}
+if('ResizeObserver'in window)new ResizeObserver(resize).observe(document.querySelector('main'));
+addEventListener('resize',resize);
+addEventListener('load',resize);
+document.querySelector('details').addEventListener('toggle',resize);
+update();
+
+</script>
+</html>

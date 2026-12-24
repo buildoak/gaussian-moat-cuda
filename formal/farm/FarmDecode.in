@@ -1,0 +1,151 @@
+import @M@Packet
+
+/-!
+# What can be recovered from these bytes?
+Given the site and component checks, read the report in both directions.
+-/
+
+namespace TileOp.@M@
+open Radial Local.Packet
+set_option Elab.async false
+set_option maxHeartbeats 800000
+
+theorem clear {p : Point} (hp : inside p) :
+    ¬ shell.inner p ∧ ¬ shell.outer p := by
+  have box := shell.in_bitmap tile p hp.1 hp.2
+  rw [Annulus.base, Annulus.pitch, margin] at box
+  change @X@ ≤ p.1 ∧ p.1 < (@X@ : Int) + 269 ∧
+    70206970 ≤ p.2 ∧ p.2 < (70206970 : Int) + 269 at box
+  have lx := sq_mono (by decide : (0 : Int) ≤ @X@) box.1
+  have ly := sq_mono (by decide : (0 : Int) ≤ 70206970) box.2.2.1
+  have ux := sq_mono (by omega : 0 ≤ p.1) (by omega : p.1 ≤ @FAR@)
+  have uy := sq_mono (by omega : 0 ≤ p.2) (by omega : p.2 ≤ 70207238)
+  have h : @LO@ ≤ normSq p ∧ normSq p ≤ @HI@ := by
+    unfold normSq
+    omega
+  have ri := sq_mono (by decide : (0 : Int) ≤ @GAP@)
+    (show (@GAP@ : Int) ≤ normSq p - 73000000^2 - 36 by omega)
+  have ro := sq_mono (by decide : (0 : Int) ≤ 1000000000000)
+    (show (1000000000000 : Int) ≤ 73008192^2 - normSq p + 36 by omega)
+  have site : Ring (Oct GPrime) 73000000 73008192 p := hp.1
+  change ¬ Inner _ 36 73000000 73008192 p ∧ ¬ Outer _ 36 73000000 73008192 p
+  rw [inner_iff_test site (by decide : (0 : Int) ≤ 36) (by decide),
+      outer_iff_test site (by decide : (0 : Int) ≤ 36) (by decide)]
+  omega
+
+theorem positive (m : Members) {f : Grid.Face} {i : Nat} (hi : i < @N@)
+    (inStrip : strip f (point i)) : label i ≠ 0 :=
+  fun zero => (m f i hi).1.mp inStrip ((row hi).2.2.1 zero f)
+
+theorem same {i j : Nat} (hi : i < @N@) (hj : j < @N@) (pi : label i ≠ 0) :
+    label i = label j ↔ root i = root j := by
+  constructor
+  · intro eq
+    have a := (row hi).2.2.2 pi
+    have b := (row hj).2.2.2 (eq ▸ pi)
+    rw [eq, b] at a
+    exact (Option.some.inj a).symm
+  · intro eq
+    rw [(row hi).1, (row hj).1, eq]
+
+/-- No gaps, ties or arbitrary permutations in the surviving root order. -/
+theorem increasing {i j : Nat} (hi : i < @N@) (hj : j < @N@)
+    (pi : label i ≠ 0) (pj : label j ≠ 0) : label i < label j ↔ root i < root j := by
+  have forward {a b : Nat} (ha : a < @N@) (hb : b < @N@)
+      (pa : label a ≠ 0) (pb : label b ≠ 0) (lt : label a < label b) :
+      root a < root b := by
+    obtain ⟨u,eq⟩ := List.getElem?_eq_some_iff.mp ((row ha).2.2.2 pa)
+    obtain ⟨v,eq'⟩ := List.getElem?_eq_some_iff.mp ((row hb).2.2.2 pb)
+    rw [← eq, ← eq']
+    exact List.pairwise_iff_getElem.mp sorted.2 _ _ u v (by omega)
+  refine ⟨forward hi hj pi pj, ?_⟩
+  intro lt
+  rcases Nat.lt_trichotomy (label i) (label j) with e|e|e
+  · exact e
+  · exact (Nat.ne_of_lt lt ((same hi hj pi).mp e)).elim
+  · exact (Nat.lt_asymm lt (forward hj hi pj pi e)).elim
+
+theorem found (b : First) {f k : Nat} (hk : k < fields.count f) :
+    rep (Annulus.face f) (k+1) < @N@ ∧ port (Annulus.face f) (rep (Annulus.face f) (k+1)) = k+1 :=
+  ⟨(b _ _ (Nat.succ_pos k) hk).1, (b _ _ (Nat.succ_pos k) hk).2.1⟩
+
+/-- Which symbols would an actual reader of the payload encounter? -/
+theorem alphabet (b : First) {n : Nat} :
+    occurs Annulus.face (encode fields) n ↔ 1 ≤ n ∧ n ≤ @KEPT@ := by
+  constructor
+  · rintro ⟨_, k, f, hf, rfl, e⟩
+    obtain ⟨hk,rfl⟩ := (entry_iff fields fits hf k n).mp e
+    obtain ⟨hi,p⟩ := found b hk
+    refine ⟨Nat.pos_of_ne_zero ?_, (row hi).2.1⟩
+    intro zero
+    have h := (row hi).2.2.1 zero (Annulus.face f)
+    rw [p] at h
+    omega
+  · rintro ⟨pos,le⟩
+    obtain ⟨f,k,hf,hk,eq⟩ := displayed pos le
+    exact ⟨_,k,f,hf,rfl,(entry_iff fields fits hf k n).mpr ⟨hk,eq⟩⟩
+
+def visible (p : Point) : Prop :=
+  ∃ q, inside q ∧ Reach (Edge inside 36) p q ∧
+    (shell.inner q ∨ shell.outer q ∨ ∃ f, strip f q)
+
+/-- A retained label has a witness. Conversely any site with an exit
+    passes its nonzero label to its entire halo component. -/
+theorem retained (h : Sites) (r : Roots) (m : Members) (b : First)
+    {i : Nat} (hi : i < @N@) : label i ≠ 0 ↔ visible (point i) := by
+  constructor
+  · intro pos
+    obtain ⟨f,k,_,hk,eq⟩ := displayed (Nat.pos_of_ne_zero pos) (row hi).2.1
+    obtain ⟨hj,p⟩ := found b hk
+    have join := (same hi hj pos).mp eq.symm
+    exact ⟨_, (h _).mpr ⟨_,hj,rfl⟩, (r _ _ hi hj).mpr join, Or.inr (Or.inr
+      ⟨Annulus.face f, (m _ _ hj).1.mpr (by rw [p]; omega)⟩)⟩
+  · rintro ⟨q,hq,path,marks⟩
+    obtain ⟨f,hf⟩ := marks.resolve_left (clear hq).1 |>.resolve_left (clear hq).2
+    obtain ⟨j,hj,rfl⟩ := (h q).mp hq
+    have pos := positive m hj hf
+    rwa [← (same hj hi pos).mpr ((r i j hi hj).mp path).symm]
+
+/-- Walking within one strip is also walking in the whole halo. -/
+theorem liftStrip {f : Grid.Face} {p q : Point}
+    (a : Reach (Edge (strip f) 36) p q) : Reach (Edge inside 36) p q := by
+  have sub (x : Point) (hx : strip f x) : inside x :=
+    ⟨hx.1, shell.valid.strip_inside _ _ x hx.2⟩
+  exact a.map id (fun x y e => .single ⟨sub x e.1,sub y e.2.1,e.2.2⟩)
+
+/-- The field for an exit is right for *every* site on that exit.
+    The packet slot starts at zero and the strip port at one. -/
+theorem readAt (r : Roots) (m : Members) (c : Contacts) (b : First)
+    {f : Grid.Face} {i k n : Nat} (hi : i < @N@) (atPort : port f i = k+1) :
+    slot Annulus.face (encode fields) f k n ↔ label i = n := by
+  have hk := (m f i hi).2
+  rw [atPort] at hk
+  obtain ⟨hj,pj,_⟩ := b f _ (Nat.succ_pos k) hk
+  have pi : port f i ≠ 0 := by omega
+  have route := (c _ _ _ hi hj pi (by omega)).mpr (atPort.trans pj.symm)
+  have pos := positive m hi ((m _ _ hi).1.mpr pi)
+  have eq := (same hi hj pos).mpr ((r _ _ hi hj).mp (liftStrip route))
+  rw [eq]
+  constructor
+  · rintro ⟨j,below,rfl,e⟩
+    exact ((entry_iff fields fits below k n).mp e).2
+  · intro e
+    obtain ⟨j,below,rfl⟩ := Annulus.all_faces f
+    exact ⟨j,below,rfl,(entry_iff fields fits below k n).mpr ⟨hk,e⟩⟩
+
+/-- What the two equal bytes assert. The path can use the entire halo,
+    even when both exits lie on the same face. -/
+theorem decode (r : Roots) (m : Members) (c : Contacts) (b : First)
+    {f g : Grid.Face} {i j k l : Nat} (hi : i < @N@) (hj : j < @N@)
+    (atI : port f i = k+1) (atJ : port g j = l+1) :
+    (∃ n, slot Annulus.face (encode fields) f k n ∧ slot Annulus.face (encode fields) g l n) ↔
+      Reach (Edge inside 36) (point i) (point j) := by
+  have pos := positive m hi ((m f i hi).1.mpr (by omega))
+  rw [r _ _ hi hj, ← same hi hj pos]
+  constructor
+  · rintro ⟨n,a,d⟩
+    exact ((readAt r m c b hi atI).mp a).trans ((readAt r m c b hj atJ).mp d).symm
+  · intro eq
+    exact ⟨label j,(readAt r m c b hi atI).mpr eq,(readAt r m c b hj atJ).mpr rfl⟩
+
+end TileOp.@M@

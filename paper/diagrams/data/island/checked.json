@@ -1,0 +1,8 @@
+{
+  "schema":"folded-cut-check-v1", "k_sq":36, "seed":[40589,66869520],
+  "x_min":0, "x_max":107864, "y_min":66845892, "y_max":66960014,
+  "outline_steps":3367064, "horizontal_events":1659806, "intervals":829875, "area":5391421281,
+  "boundary_sites":17142398, "retained_inside_boundary":689311, "outside_pairs_from_retained":21176032,
+  "tested_sites":27390657, "axis_tests":22, "even_norm_rejections":13344273, "odd_factor_rejections":9768448, "fermat_rejections":3588603, "retained":689311,
+  "result":"SEPARATED"
+}

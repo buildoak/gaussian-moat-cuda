@@ -1,0 +1,60 @@
+[
+  {
+    "contacts": {
+      "6733": 2,
+      "6734": 2,
+      "6735": 2,
+      "6736": 2,
+      "6737": 1,
+      "6738": 1,
+      "6739": 0
+    },
+    "vertices": 529996,
+    "inner_sites": 179,
+    "outer_sites": 1,
+    "start_x_range": [
+      48992438,
+      48994972
+    ],
+    "total_jumps": 662793,
+    "min_jumps": 3409,
+    "max_jumps": 4051,
+    "walk_sha256": "28f6a65e93975d5779958bdb85b6850c4ed3619efbbbb1dd80b334748efdbee4",
+    "site_sha256": "21d445310ef9a4c9926f78523b16662cd1b814a2cf094dba2f51e4e171ad462e",
+    "endpoint": [
+      49000793,
+      63245550
+    ],
+    "last_width": 6738,
+    "joined_from": 6163
+  },
+  {
+    "contacts": {
+      "8071": 12,
+      "8072": 11,
+      "8073": 10,
+      "8074": 8,
+      "8075": 6,
+      "8076": 2,
+      "8077": 0
+    },
+    "vertices": 630215,
+    "inner_sites": 179,
+    "outer_sites": 2,
+    "start_x_range": [
+      50303165,
+      50304452
+    ],
+    "total_jumps": 805872,
+    "min_jumps": 4322,
+    "max_jumps": 4898,
+    "walk_sha256": "5fba0f9bae34df1ed88542a8bf4d8b16315de8e4ec8e50de00212c8f02d38b00",
+    "site_sha256": "64d43808c45bd64738d6a96f5320214bc3f8c990cae6489a36c238242d7ac0e4",
+    "endpoint": [
+      50309944,
+      62210939
+    ],
+    "last_width": 8076,
+    "joined_from": 700
+  }
+]

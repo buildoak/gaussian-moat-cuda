@@ -28,7 +28,7 @@ $VASTAI create instance $OFFER_ID \
   --disk 40 --ssh --onstart-cmd 'apt-get update && apt-get install -y tmux cmake ninja-build rsync'
 
 # Get SSH info once, then pin HOST and PORT for the whole session
-$VASTAI show instances --raw | python3 -c "import sys,json; d=json.load(sys.stdin); [print(f'ID={i[\"id\"]} ssh -p {i[\"ports\"][\"22/tcp\"][0][\"HostPort\"]} root@{i[\"ssh_host\"]}') for i in d]"
+$VASTAI show instances --raw | python3 -c "import sys,json; d=json.load(sys.stdin); [print(f'ID={i[\"id\"]} ssh -p {i[\"ports\"][\"22/tcp\"][0][\"HostPort\"]} user@compute.invalid"ssh_host\"]}') for i in d]"
 
 # Check cost and state
 $VASTAI show instances
@@ -39,7 +39,7 @@ Pin the SSH endpoint at session start:
 ```bash
 HOST=sshX.vast.ai
 PORT=12345
-SSH_CMD="ssh -o StrictHostKeyChecking=accept-new -p $PORT root@$HOST"
+SSH_CMD="ssh -o StrictHostKeyChecking=accept-new -p $PORT user@compute.invalid"
 ```
 
 ## Instance Ownership
@@ -105,7 +105,7 @@ rsync -avz --delete \
   --exclude '**/*.bin' \
   --exclude '**/*.log' \
   -e "ssh -o StrictHostKeyChecking=accept-new -p $PORT" \
-  ./ root@$HOST:$REMOTE/
+  ./ user@compute.invalid:$REMOTE/
 ```
 
 For long transfers or builds, run inside `tmux` on the remote:
@@ -222,7 +222,7 @@ Keep each sweep in a timestamped directory and pull logs/profiles back before de
 mkdir -p tiles-maxxing/cuda-campaign-v2-sqrt-36/artifacts/vast-ai-pull
 rsync -avz \
   -e "ssh -o StrictHostKeyChecking=accept-new -p $PORT" \
-  root@$HOST:/workspace/sweeps/ \
+  user@compute.invalid:/workspace/sweeps/ \
   tiles-maxxing/cuda-campaign-v2-sqrt-36/artifacts/vast-ai-pull/
 ```
 

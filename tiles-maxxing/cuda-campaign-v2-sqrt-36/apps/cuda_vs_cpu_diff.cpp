@@ -182,36 +182,53 @@ bool parse_args(int argc, char** argv, Options* options) {
   return true;
 }
 
-std::vector<std::size_t> select_tile_indices(
-    const Options& options,
-    const std::vector<campaign::TileCoord>& coords) {
-  if (coords.empty()) return {};
+// Invert the column prefix sums without expanding the entire annulus.
+// The last prefix is the tile count, so even a 64-bit index in the last
+// column has a strictly greater sentinel.
+campaign::TileCoord tile_at(const campaign::Grid& grid, std::size_t index) {
+  if (index >= static_cast<std::size_t>(grid.total_tiles)) {
+    throw std::out_of_range("tile index outside grid");
+  }
+  const auto flat = static_cast<std::int64_t>(index);
+  const auto next = std::upper_bound(grid.tower_offset.begin(),
+                                     grid.tower_offset.end(), flat);
+  const auto column =
+      static_cast<std::size_t>(next - grid.tower_offset.begin() - 1);
+  const auto i = grid.i_min + static_cast<std::int32_t>(column);
+  const auto j = static_cast<std::int32_t>(
+      grid.j_low.at(column) + (flat - grid.tower_offset.at(column)));
+  return {i, j,
+          grid.o_x + static_cast<std::int64_t>(grid.S_value) * i,
+          grid.o_y + static_cast<std::int64_t>(grid.S_value) * j};
+}
 
+std::vector<std::size_t> select_tile_indices(
+    const Options& options, const campaign::Grid& grid) {
+  const auto total = static_cast<std::size_t>(grid.total_tiles);
   if (options.tile.has_value()) {
-    const auto [needle_i, needle_j] = *options.tile;
-    for (std::size_t idx = 0; idx < coords.size(); ++idx) {
-      if (coords[idx].i == needle_i && coords[idx].j == needle_j) {
-        return {idx};
-      }
+    const auto [i, j] = *options.tile;
+    const auto index = grid.flat_index(i, j);
+    if (index < 0) {
+      throw std::out_of_range("--tile coordinate is not active in this grid");
     }
-    throw std::out_of_range("--tile coordinate is not active in this grid");
+    return {static_cast<std::size_t>(index)};
   }
 
   if (options.sample.has_value()) {
     if (*options.sample == 0) {
       throw std::invalid_argument("--sample must be greater than zero");
     }
-    const std::size_t count = std::min(*options.sample, coords.size());
+    const std::size_t count = std::min(*options.sample, total);
     std::vector<std::size_t> selected;
     selected.reserve(count);
     if (count == 1) {
-      selected.push_back((coords.size() - 1) / 2);
+      selected.push_back((total - 1) / 2);
       return selected;
     }
     for (std::size_t rank = 0; rank < count; ++rank) {
       const auto numerator =
           static_cast<unsigned __int128>(rank) *
-              static_cast<unsigned __int128>(coords.size() - 1) +
+              static_cast<unsigned __int128>(total - 1) +
           static_cast<unsigned __int128>((count - 1) / 2);
       const std::size_t idx =
           static_cast<std::size_t>(numerator / (count - 1));
@@ -222,11 +239,11 @@ std::vector<std::size_t> select_tile_indices(
     return selected;
   }
 
-  if (options.start_index >= coords.size()) {
+  if (options.start_index >= total) {
     throw std::out_of_range("--start-index is outside the active tile range");
   }
 
-  const std::size_t available = coords.size() - options.start_index;
+  const std::size_t available = total - options.start_index;
   const std::size_t count = std::min(options.limit, available);
   std::vector<std::size_t> selected;
   selected.reserve(count);
@@ -334,7 +351,7 @@ std::vector<campaign::Prime> gpu_compact_primes(
     const std::size_t offset =
             tile_idx * static_cast<std::size_t>(cuda_campaign::MAX_PRIMES_GPU) +
             prime_idx;
-    const std::uint32_t packed_pos = gpu.prime_pos[offset];
+    const std::uint32_t packed_pos = gpu.prime_pos.at(offset);
     const std::int64_t row =
         static_cast<std::int64_t>(packed_pos / cuda_campaign::SIDE_EXP);
     const std::int64_t col =
@@ -389,7 +406,7 @@ int compare_compact_primes(const std::vector<campaign::Prime>& cpu_compact,
                            std::size_t batch_idx,
                            std::size_t tile_idx,
                            const campaign::TileCoord& coord) {
-  const std::uint32_t gpu_count = gpu.prime_count[batch_idx];
+  const std::uint32_t gpu_count = gpu.prime_count.at(batch_idx);
   if (gpu_count != cpu_compact.size()) {
     std::cerr << "diff at tile " << tile_idx << " (i=" << coord.i
               << ", j=" << coord.j << "), compact prime count: cpu="
@@ -403,7 +420,7 @@ int compare_compact_primes(const std::vector<campaign::Prime>& cpu_compact,
         batch_idx * static_cast<std::size_t>(cuda_campaign::MAX_PRIMES_GPU) +
         prime_idx;
     const campaign::Prime cuda_prime =
-        prime_from_packed_pos(coord, gpu.prime_pos[offset]);
+        prime_from_packed_pos(coord, gpu.prime_pos.at(offset));
     const campaign::Prime& cpu_prime = cpu_compact[prime_idx];
     if (cpu_prime.packed_pos == cuda_prime.packed_pos &&
         cpu_prime.a == cuda_prime.a && cpu_prime.b == cuda_prime.b &&
@@ -439,7 +456,7 @@ int compare_geo_flags(const std::vector<campaign::Prime>& cpu_compact,
     const std::uint8_t expected =
         prime_geo_bits(cpu_compact[prime_idx], constants);
     const std::uint8_t actual =
-        gpu.prime_geo_bits[prime_offset + prime_idx] & 0x3U;
+        gpu.prime_geo_bits.at(prime_offset + prime_idx) & 0x3U;
     if (expected == actual) continue;
     std::cerr << "diff at tile " << tile_idx << " (i=" << coord.i
               << ", j=" << coord.j << "), geo_flags prime " << prime_idx
@@ -630,40 +647,15 @@ int dump_tile_debug(const std::vector<campaign::Prime>& primes,
   return 0;
 }
 
-campaign::TileOp build_k5_cpu_tileop_from_gpu_order(
+campaign::TileOp build_k5_cpu_tileop(
+    std::vector<campaign::Prime> primes,
     const campaign::TileCoord& coord,
-    const campaign::CampaignConstants& constants,
-    const cuda_campaign::K1K4DebugDownload& gpu,
-    std::size_t tile_idx) {
-  const std::uint32_t gpu_count = gpu.prime_count[tile_idx];
-  std::vector<campaign::Prime> primes;
-  primes.reserve(gpu_count);
+    const campaign::CampaignConstants& constants) {
   std::vector<campaign::internal::PrimeGeoFlags> flags;
-  flags.reserve(gpu_count);
-
-  for (std::uint32_t prime_idx = 0; prime_idx < gpu_count; ++prime_idx) {
-    const std::size_t offset =
-        tile_idx * static_cast<std::size_t>(cuda_campaign::MAX_PRIMES_GPU) +
-        prime_idx;
-    const std::uint32_t packed_pos = gpu.prime_pos[offset];
-    const std::int64_t row =
-        static_cast<std::int64_t>(packed_pos / cuda_campaign::SIDE_EXP);
-    const std::int64_t col =
-        static_cast<std::int64_t>(packed_pos % cuda_campaign::SIDE_EXP);
-    const std::int64_t a =
-        coord.a_lo + col - static_cast<std::int64_t>(cuda_campaign::C);
-    const std::int64_t b =
-        coord.b_lo + row - static_cast<std::int64_t>(cuda_campaign::C);
-    const auto norm_sq = static_cast<std::uint64_t>(
-        static_cast<__int128>(a) * static_cast<__int128>(a) +
-        static_cast<__int128>(b) * static_cast<__int128>(b));
-    primes.push_back(campaign::Prime{a, b, norm_sq, packed_pos});
-
-    const std::uint8_t bits = gpu.prime_geo_bits[offset] & 0x3U;
-    flags.push_back(campaign::internal::PrimeGeoFlags{
-        (bits & 0x1U) != 0,
-        (bits & 0x2U) != 0,
-    });
+  flags.reserve(primes.size());
+  for (const auto& prime : primes) {
+    const auto bits = prime_geo_bits(prime, constants);
+    flags.push_back({(bits & 0x1U) != 0, (bits & 0x2U) != 0});
   }
 
   return campaign::internal::build_tileop_for_primes_in_input_order(
@@ -724,11 +716,11 @@ int print_array_diff(const char* name,
                      std::size_t tile_idx,
                      const campaign::TileCoord& coord) {
   for (std::size_t i = 0; i < count; ++i) {
-    if (expected[i] == actual[actual_offset + i]) continue;
+    if (expected[i] == actual.at(actual_offset + i)) continue;
     std::cerr << "diff at tile " << tile_idx << " (i=" << coord.i
               << ", j=" << coord.j << "), " << name << "[" << i
               << "]: cpu=" << +expected[i]
-              << " cuda=" << +actual[actual_offset + i] << "\n";
+              << " cuda=" << +actual.at(actual_offset + i) << "\n";
     return 1;
   }
   return 0;
@@ -770,19 +762,17 @@ int main(int argc, char** argv) {
     const auto grid = campaign::Grid::build(
         options.r_inner, options.r_outer,
         static_cast<std::uint32_t>(campaign::k_sq_value));
-    const std::vector<campaign::TileCoord> coords = grid.enumerate_active_tiles();
-
-    if (coords.empty()) {
+    if (grid.total_tiles <= 0) {
       std::cerr << "grid has no active tiles\n";
       return 2;
     }
 
     const std::vector<std::size_t> selected_indices =
-        select_tile_indices(options, coords);
+        select_tile_indices(options, grid);
     std::vector<campaign::TileCoord> batch;
     batch.reserve(selected_indices.size());
     for (const std::size_t global_idx : selected_indices) {
-      batch.push_back(coords[global_idx]);
+      batch.push_back(tile_at(grid, global_idx));
     }
 
     if (batch.empty()) {
@@ -790,42 +780,47 @@ int main(int argc, char** argv) {
       return 0;
     }
 
+    cuda_campaign::K1K5DebugDownload download;
     if (options.k5) {
-      const cuda_campaign::K1K5DebugDownload gpu =
-          cuda_campaign::run_k1_to_k5_debug(batch, constants);
-
-      for (std::size_t batch_idx = 0; batch_idx < batch.size(); ++batch_idx) {
-        const std::size_t global_idx = selected_indices[batch_idx];
-        const campaign::TileCoord& coord = batch[batch_idx];
-        const campaign::TileOp cpu = build_k5_cpu_tileop_from_gpu_order(
-            coord, constants, gpu.k1k4, batch_idx);
-        const campaign::TileOp& cuda = gpu.tileops[batch_idx];
-        if (!same_tileop_bytes(cpu, cuda)) {
-          return print_tileop_diff(cpu, cuda, global_idx, coord,
-                                   options.verbose);
-        }
-      }
-
-      std::cout << "cuda_vs_cpu_diff: " << batch.size()
-                << " tile(s) matched K1-K5 full TileOp parity\n";
-      return 0;
+      download = cuda_campaign::run_k1_to_k5_debug(batch, constants);
+    } else {
+      download.k1k4 = cuda_campaign::run_k1_to_k4_debug(batch, constants);
     }
-
-    const cuda_campaign::K1K4DebugDownload gpu =
-        cuda_campaign::run_k1_to_k4_debug(batch, constants);
+    const auto& gpu = download.k1k4;
 
     for (std::size_t batch_idx = 0; batch_idx < batch.size(); ++batch_idx) {
       const std::size_t global_idx = selected_indices[batch_idx];
       const campaign::TileCoord& coord = batch[batch_idx];
-      const std::vector<campaign::Prime> primes =
-          campaign::sieve_tile(coord, constants);
-
-      const std::uint32_t gpu_count = gpu.prime_count[batch_idx];
-      if (gpu_count != primes.size()) {
-        std::cerr << "diff at tile " << global_idx << " (i=" << coord.i
-                  << ", j=" << coord.j << "), prime count: cpu="
-                  << primes.size() << " cuda=" << gpu_count << "\n";
+      const auto gpu_count = gpu.prime_count.at(batch_idx);
+      const auto candidates = gpu.candidate_count.at(batch_idx);
+      if (gpu_count > cuda_campaign::MAX_PRIMES_GPU ||
+          candidates > cuda_campaign::MAX_CANDIDATES_GPU) {
+        std::cerr << "capacity exceeded at tile " << global_idx << " (i="
+                  << coord.i << ", j=" << coord.j << "): candidates="
+                  << candidates << " primes=" << gpu_count << "\n";
         return 1;
+      }
+
+      // DSU roots name indices. K3 compacts in row-major packed-position
+      // order, whereas the CPU sieve can emit the same points in another
+      // order. Check every index before comparing the corresponding roots.
+      auto primes = cpu_primes_in_compact_order(
+          campaign::sieve_tile(coord, constants));
+      if (compare_compact_primes(primes, gpu, batch_idx, global_idx, coord)) {
+        return 1;
+      }
+
+      if (options.k5) {
+        if (compare_geo_flags(primes, constants, gpu, batch_idx,
+                              global_idx, coord)) {
+          return 1;
+        }
+        const auto cpu = build_k5_cpu_tileop(std::move(primes), coord, constants);
+        const auto& cuda = download.tileops.at(batch_idx);
+        if (!same_tileop_bytes(cpu, cuda)) {
+          return print_tileop_diff(cpu, cuda, global_idx, coord, options.verbose);
+        }
+        continue;
       }
 
       if (options.dump_tile) {
@@ -839,21 +834,15 @@ int main(int argc, char** argv) {
       }
 
       if (options.compact_primes || options.geo_flags) {
-        const std::vector<campaign::Prime> cpu_compact =
-            cpu_primes_in_compact_order(primes);
-        if (compare_compact_primes(cpu_compact, gpu, batch_idx, global_idx,
-                                   coord) != 0) {
-          return 1;
-        }
         if (options.geo_flags &&
-            compare_geo_flags(cpu_compact, constants, gpu, batch_idx,
+            compare_geo_flags(primes, constants, gpu, batch_idx,
                               global_idx, coord) != 0) {
           return 1;
         }
         if (options.verbose) {
           std::cout << "cuda_vs_cpu_diff: tile " << global_idx
                     << " (i=" << coord.i << ", j=" << coord.j
-                    << ") matched " << cpu_compact.size() << " "
+                    << ") matched " << primes.size() << " "
                     << (options.geo_flags ? "compact prime/geo flag"
                                           : "compact prime")
                     << "(s)\n";
@@ -862,10 +851,8 @@ int main(int argc, char** argv) {
       }
 
       if (options.m4) {
-        const std::vector<campaign::Prime> gpu_ordered_primes =
-            gpu_compact_primes(coord, gpu, batch_idx, gpu_count);
         const M4ExpectedTile expected =
-            build_m4_expected_tile(gpu_ordered_primes, constants, coord);
+            build_m4_expected_tile(primes, constants, coord);
         const std::size_t prime_offset =
             batch_idx * static_cast<std::size_t>(cuda_campaign::MAX_PRIMES_GPU);
         const std::size_t group_offset = batch_idx * 256U;
@@ -884,12 +871,12 @@ int main(int argc, char** argv) {
           return 1;
         }
         if (print_scalar_diff("max_label", expected.max_label,
-                              gpu.max_label[batch_idx], global_idx,
+                              gpu.max_label.at(batch_idx), global_idx,
                               coord) != 0) {
           return 1;
         }
         if (print_scalar_diff("overflow", expected.overflow,
-                              gpu.overflow[batch_idx], global_idx,
+                              gpu.overflow.at(batch_idx), global_idx,
                               coord) != 0) {
           return 1;
         }
@@ -908,7 +895,7 @@ int main(int argc, char** argv) {
             batch_idx * static_cast<std::size_t>(cuda_campaign::MAX_PRIMES_GPU) +
             prime_idx;
         const std::int32_t gpu_parent =
-            static_cast<std::int32_t>(gpu.parent[offset]);
+            static_cast<std::int32_t>(gpu.parent.at(offset));
         if (cpu_parent[prime_idx] != gpu_parent) {
           std::cerr << "diff at tile " << global_idx << " (i=" << coord.i
                     << ", j=" << coord.j << "), prime " << prime_idx
@@ -919,6 +906,11 @@ int main(int argc, char** argv) {
       }
     }
 
+    if (options.k5) {
+      std::cout << "cuda_vs_cpu_diff: " << batch.size()
+                << " tile(s) matched K1-K5 full TileOp parity\n";
+      return 0;
+    }
     std::cout << "cuda_vs_cpu_diff: " << batch.size() << " tile(s) matched "
               << (options.dump_tile
                       ? "debug dump"

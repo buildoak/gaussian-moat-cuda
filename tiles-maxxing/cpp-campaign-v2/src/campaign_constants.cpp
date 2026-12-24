@@ -6,6 +6,7 @@
 #include "campaign/campaign_constants.h"
 
 #include <cstdint>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -53,11 +54,12 @@ CampaignConstants CampaignConstants::from_radii(std::uint64_t R_inner,
     throw std::invalid_argument(msg.str());
   }
 
-  // Verify R_outer^2 fits in u64 (simple overflow guard).
-  // At R_outer < 2^32, R_outer^2 < 2^64 — safe for project R ≤ 1e9.
-  if (R_outer > (std::uint64_t{1} << 32)) {
+  // process_tile passes retained norms to the signed 64-bit collar tests.
+  // Check by division before either radius is squared. R_outer > R_inner > 0.
+  constexpr std::uint64_t max_norm = std::numeric_limits<std::int64_t>::max();
+  if (R_outer > max_norm / R_outer) {
     throw std::invalid_argument(
-        "R_outer too large: R_outer^2 must fit in uint64_t (R_outer < 2^32)");
+        "R_outer too large: R_outer^2 must fit in int64_t for collar tests");
   }
 
   CampaignConstants c{};
@@ -109,10 +111,9 @@ CampaignConstants CampaignConstants::from_radii(std::uint64_t R_inner,
   //    machinery. Tiny-radius tests (e.g. R_inner=10000, R_outer=10032
   //    at width 32) exercise the primitives with this relaxed setting.
   //
-  //  * strict=true: enforced library-side (audit rec (3)). Used by
-  //    campaign_main and any other entry point that produces a real
-  //    verdict. Ensures alternative harnesses (CUDA port, integration
-  //    tests that purport to emit verdicts) cannot bypass the gate.
+  //  * strict=true: round both square roots up before multiplying.
+  //    The CPU and CUDA applications check W^2 > 2*S^2 +
+  //    4*S*ceil_isqrt(2*K) + 4*K themselves, then use strict=false.
   if (strict && !c.verify_annulus_thickness()) {
     std::ostringstream msg;
     msg << "annulus too thin: (R_outer - R_inner) = "

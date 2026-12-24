@@ -1,0 +1,91 @@
+import @M@Table
+
+/-!
+# Reading one 256-byte report
+
+The port numbers start again on every side. The group numbers do not.
+The little lists in this file are hints. Each entry must earn its place,
+including each zero in the two masks and every unused label slot.
+-/
+
+namespace TileOp.@M@
+open Radial Local.Packet
+
+set_option Elab.async false
+set_option maxRecDepth 16384
+set_option maxHeartbeats 1200000
+
+def fields : Fields where
+  count f := count (Annulus.face f)
+  label f k := label (rep (Annulus.face f) (k + 1))
+  inner _ := false
+  outer _ := false
+  status := 0
+
+/-- All slots fit into the 192-byte payload and every value in one byte. -/
+theorem fits : Fits fields := by
+  refine ⟨by decide +kernel, ?_⟩
+  intro f k _ _
+  exact Nat.lt_trans (Nat.mod_lt _ (by decide : 0 < 128)) (by decide : 128 < 256)
+
+/-- Counts, occupied and unused payload, both masks, status and padding. -/
+theorem packet : (List.range 256).map (read (encode fields)) = wire := by
+  decide +kernel
+
+theorem good : accepted (encode fields) ∧ ¬ empty (encode fields) := by
+  unfold accepted empty
+  decide +kernel
+
+theorem masks (k : Nat) (hk : k < 128) :
+    bit (encode fields) 196 k = false ∧ bit (encode fields) 212 k = false :=
+  ⟨inner_at fields hk, outer_at fields hk⟩
+
+/-- Root indices in the proposed order of increasing group number. -/
+def kept : List Nat :=
+  @ROOTS@
+
+theorem sorted : kept.length = @KEPT@ ∧ kept.Pairwise (· < ·) := by
+  decide +kernel
+
+private def checkRow (i : Nat) :=
+  decide (label i = label (root i) ∧ label i ≤ @KEPT@ ∧
+    (label i = 0 → port .bottom i = 0 ∧ port .top i = 0 ∧
+                  port .left i = 0 ∧ port .right i = 0) ∧
+    (label i ≠ 0 → kept[label i - 1]? = some (root i)))
+
+private theorem checkedRows : (List.range @N@).all checkRow = true := by
+  decide +kernel
+
+theorem row {i : Nat} (hi : i < @N@) :
+    label i = label (root i) ∧ label i ≤ @KEPT@ ∧
+    (label i = 0 → ∀ f, port f i = 0) ∧
+    (label i ≠ 0 → kept[label i - 1]? = some (root i)) := by
+  have ok := List.all_eq_true.mp checkedRows i (List.mem_range.mpr hi)
+  unfold checkRow at ok
+  obtain ⟨same,le,none,get⟩ := of_decide_eq_true ok
+  refine ⟨same,le,?_,get⟩
+  intro zero f
+  have h := none zero
+  cases f <;> simp only [h.1, h.2.1, h.2.2.1, h.2.2.2]
+
+/-- Give one actual face and slot for each label. Both use zero-based
+    array indices. These witnesses can be checked without a second scan. -/
+private def witness (k : Nat) : Nat × Nat :=
+  ((@WITNESSES@ : List (Nat × Nat))[k]?).getD (4,0)
+
+private def checkSlot (k : Nat) :=
+  let q := witness k
+  decide (q.1 < 4 ∧ q.2 < fields.count q.1 ∧ fields.label q.1 q.2 = k+1)
+
+private theorem checkedSlots : (List.range @KEPT@).all checkSlot = true := by
+  decide +kernel
+
+theorem displayed {n : Nat} (pos : 0 < n) (le : n ≤ @KEPT@) :
+    ∃ f k, f < 4 ∧ k < fields.count f ∧ fields.label f k = n := by
+  have ok := List.all_eq_true.mp checkedSlots (n-1) (List.mem_range.mpr (by omega))
+  refine ⟨(witness (n-1)).1, (witness (n-1)).2, ?_⟩
+  unfold checkSlot at ok
+  dsimp only at ok
+  simpa only [Nat.sub_add_cancel pos] using of_decide_eq_true ok
+
+end TileOp.@M@

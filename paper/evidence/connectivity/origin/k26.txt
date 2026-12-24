@@ -1,0 +1,10 @@
+PASS x=376039 y=943460 norm=1031522101121 jumps=667793 distinct=667793 inward=181747 axis=103
+d2=2 jumps=6597
+d2=4 jumps=16530
+d2=8 jumps=29205
+d2=10 jumps=104372
+d2=16 jumps=58144
+d2=18 jumps=70972
+d2=20 jumps=184922
+d2=25 jumps=1
+d2=26 jumps=197050

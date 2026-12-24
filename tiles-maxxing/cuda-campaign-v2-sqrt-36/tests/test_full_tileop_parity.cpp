@@ -99,14 +99,18 @@ int main() {
       return 1;
     }
 
-    bool saw_pending_gpu = false;
+    std::size_t skipped = 0;
     for (const auto& coord : coords) {
       const campaign::TileOp cpu =
           k5_parity::row_major_cpu_tileop(coord, constants);
+      if (!k5_parity::face_group_padding_zero(cpu)) {
+        std::cerr << "invalid CPU face group count or padding\n";
+        return 1;
+      }
       const k5_parity::GpuTileOpResult gpu =
           k5_parity::gpu_tileop_or_pending(coord, constants);
       if (!gpu.available) {
-        saw_pending_gpu = true;
+        ++skipped;
         continue;
       }
       if (!k5_parity::same_tileop_bytes(cpu, gpu.tileop)) {
@@ -116,8 +120,11 @@ int main() {
       }
     }
 
-    if (saw_pending_gpu) {
-      std::cout << "pending GPU: full 256 B parity compared CPU oracle only\n";
+    if (skipped) {
+      std::cout << "Checked CPU report padding and CLI diagnostics. "
+                << "SKIP full GPU report comparison for " << skipped << " of "
+                << coords.size() << " tiles (fixture API unavailable).\n";
+      return 77;
     }
     return 0;
   } catch (const std::exception& e) {

@@ -1,0 +1,69 @@
+{
+  "run": "spread",
+  "commit": "9380e08b4d708d683f4cd5c57147b9548f88840f",
+  "binary": "cuda_vs_cpu_diff",
+  "original_manifest_sha256": "0b8cda59f44a878d8be9f5d591d93a347db67ff85f542a516c5b59a97aa709de",
+  "binary_sha256": "7a3ff12806ac02d134f07ce0609366c058a47d3f32010f8aeb169ff5619ede6b",
+  "tests": {
+    "normal-80000000": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K4 parent parity",
+      "log_sha256": "ce66b3ae4182abcb618e15775f920dee3cd23d8865252a38633a226ae867c71f",
+      "radii": [
+        80000000,
+        80015782
+      ],
+      "requested_tiles": 512
+    },
+    "geo-flags-80000000": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K3 geo-flag parity",
+      "log_sha256": "cc875ee65ea7c0f79c7415ce9ea09e760b761240d41efd15d09aec6f57c59656",
+      "radii": [
+        80000000,
+        80015782
+      ],
+      "requested_tiles": 512
+    },
+    "k5-80000000": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K5 full TileOp parity",
+      "log_sha256": "15611d1b8d37451a86c44944d0b108670c233421c4c37bf15c609e517bc95105",
+      "radii": [
+        80000000,
+        80015782
+      ],
+      "requested_tiles": 512
+    },
+    "normal-72739560": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K4 parent parity",
+      "log_sha256": "ce66b3ae4182abcb618e15775f920dee3cd23d8865252a38633a226ae867c71f",
+      "radii": [
+        72739560,
+        72772328
+      ],
+      "requested_tiles": 512
+    },
+    "geo-flags-72739560": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K3 geo-flag parity",
+      "log_sha256": "cc875ee65ea7c0f79c7415ce9ea09e760b761240d41efd15d09aec6f57c59656",
+      "radii": [
+        72739560,
+        72772328
+      ],
+      "requested_tiles": 512
+    },
+    "k5-72739560": {
+      "exit_code": 0,
+      "summary": "cuda_vs_cpu_diff: 512 tile(s) matched K1-K5 full TileOp parity",
+      "log_sha256": "15611d1b8d37451a86c44944d0b108670c233421c4c37bf15c609e517bc95105",
+      "radii": [
+        72739560,
+        72772328
+      ],
+      "requested_tiles": 512
+    }
+  }
+}

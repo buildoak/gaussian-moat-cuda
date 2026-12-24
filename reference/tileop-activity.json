@@ -1,0 +1,173 @@
+{
+  "repository": "buildoak/gaussian-moat-cuda",
+  "observed_on": "2026-12-17",
+  "events": [
+    {
+      "id": 31452975900,
+      "timestamp": "2026-03-08T11:01:06Z",
+      "activity_type": "force_push",
+      "ref": "refs/heads/main",
+      "before": "5c740f8e9efa9732b55fd638c57c7cce6b997c9b",
+      "after": "b233775cc8ecda9aeb1d990dca7a53c5ccaf5fec",
+      "files": {
+        "README.md": "3a969186b22d00b22edd142617d8e3145c37360f67679b36b7cbe159f4af1d73"
+      }
+    },
+    {
+      "id": 31719623256,
+      "timestamp": "2026-03-15T18:48:33Z",
+      "activity_type": "force_push",
+      "ref": "refs/heads/main",
+      "before": "fcc57fdb678337c443592aeabdc41cb57e43fe64",
+      "after": "13727030600ad89f2ce9b68794bd12464b5efe64",
+      "files": {
+        "README.md": "8e080d63f70f96e18055eff030f462e1767f8bd6af4b42c5f4c1f04fc63574e0"
+      }
+    },
+    {
+      "id": 31914554632,
+      "timestamp": "2026-03-20T12:05:35Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "d03cb8e35c4ab29995e8939e46f21caca08d979c",
+      "after": "64efd42a789af4e5eaef36b77dbb9a4c9960ad25",
+      "files": {
+        "research/2026-03-20-og-ideas.md": "f77ecefcea0a5e960a8744ee7d49cf57e944c44815c0312fb2341eaaf77ca482",
+        "research/2026-03-20-gpt54pro-pto-analysis.md": "13d5a7184b7581ccc0af07996cd2310b461bb5be33dbe00ca256b09eb8de3545",
+        "tile-probe/src/tile.rs": "0f0c876e29837474bba56e96e44ab41c7e4e7e2a75f1405d29f99b0619b4a805",
+        "tile-probe/src/compose.rs": "ad7330d402b1ffdf9f6e63b80205afeeae0602eceea576ffe0243f02a069656a",
+        "tile-probe/src/probe.rs": "9cf9214918f927e047630ed05a7e812fde8e041f0f5992816620801fab7422ae"
+      }
+    },
+    {
+      "id": 31942347512,
+      "timestamp": "2026-03-21T07:55:49Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "64efd42a789af4e5eaef36b77dbb9a4c9960ad25",
+      "after": "f9e088f5ce12edef19171a83ac62234a57c37431",
+      "files": {
+        "research/2026-03-21-independent-strip-method.pdf": "233b922ec191ab2fb93d8d7c6998ae05cd82ce4971c5e010c3ea62a3edc4fdc6"
+      }
+    },
+    {
+      "id": 31965539390,
+      "timestamp": "2026-03-22T08:25:32Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "ff7de5eaa0b233f917cd29e78739f78706cc156f",
+      "after": "d097ed8114cc48251679570d9928dd34919858d3",
+      "files": {
+        "src/tile_kernel.cuh": "874b7bf00adc855cca2c2429ae8d5c6d26d7af5f44dfb6f9064e7653f28bef37"
+      }
+    },
+    {
+      "id": 31966497714,
+      "timestamp": "2026-03-22T09:32:02Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "d097ed8114cc48251679570d9928dd34919858d3",
+      "after": "0d8a98fe451671094391cac03c11473b75fb7865",
+      "files": {
+        "src/row_sieve.cuh": "1abcb99f6a6fe65f78d6b244b69d3c0516bd462a73de23c583f566055009f3ca"
+      }
+    },
+    {
+      "id": 32080312642,
+      "timestamp": "2026-03-25T07:13:37Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "bff7041f3f8b2e47ebeb345aa56c810324b74540",
+      "after": "30ca398c884b4ded22204085d7f3aa602e6ae36c",
+      "files": {
+        "research/2026-03-23-gpcto-methods.md": "e8fb8e0825edb5ca6ca523aa5ce0486ad77b40330f1367749920c924ef383018"
+      }
+    },
+    {
+      "id": 32080326257,
+      "timestamp": "2026-03-25T07:14:04Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "30ca398c884b4ded22204085d7f3aa602e6ae36c",
+      "after": "a53ee9f17edcab31fc11314cf2b3bc2756651d42",
+      "files": {
+        "research/2026-03-23-gpcto-methods.pdf": "19f6dc3f2c16bc1d2b383fbe3376b8b6a4d33edd8bfb0abd7ad436d4896433b1"
+      }
+    },
+    {
+      "id": 33620780434,
+      "timestamp": "2026-05-02T15:42:34Z",
+      "activity_type": "force_push",
+      "ref": "refs/heads/main",
+      "before": "61c2a29bd360ca7a670b9abde6b0cfbb9d931357",
+      "after": "8c91a869d228c85ed684cfcba0076cf1627aff17",
+      "files": {
+        "methodology/tile-operator-definition-v-claude.md": "01a1488f78d90b9aa7bc3661e974e3b147b4f6376c32bc4ce4e5a9df34ee6c10",
+        "tiles-maxxing/cpp-campaign-v2/include/campaign/tileop.h": "26a229a1df99071dc58d08a5f87da08a546c528bdc3ea4960a4d57a1cd9ab9a8",
+        "tiles-maxxing/cpp-campaign-v2/src/compositor.cpp": "447c17f783f5b6f8a96dfec0c9404077e0004c8cf415bff9d69138f181c46623",
+        "tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu": "5356f9a995b990530e0c53905b5ab9b8b62d1cf9ba3ae0526ccf5c643bb5cd15",
+        "tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/constants.cuh": "50c929d057981c39993e84f5de4590ab0ceeef068cdeec8fd55db0908d67d290",
+        "tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/gpu_math.cuh": "6f21158da437ec523e9d955730ee502b7856dc2ce8b7742ac612e0059e8749d0",
+        "tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/fj64_table.cuh": "fddf40e3439aab81fd4be7e712c6703441cb461bc5f9a3791ac94d380a7973ab"
+      }
+    },
+    {
+      "id": 33754931268,
+      "timestamp": "2026-05-06T00:16:30Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "b2776f351851ccdbd655323aa1bb31eac88ccdf0",
+      "after": "94e6f32e78581ff9fdb2f51209a00102dad64803",
+      "files": {
+        "reference/archive/campaign-ledgers/k36-below-k38-calibration-2026-05-04.md": "f679ca1e35f26d92dd9451c8367c3f16ed8bb6a184c6d8b39bb31706a01c7bcf"
+      }
+    },
+    {
+      "id": 34134633399,
+      "timestamp": "2026-05-14T08:43:17Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "b0a311299d15a1f2867cb1b501ecc08553bd3fe9",
+      "after": "e4c1c862834a5403424a35d14a209830bcbf2b06",
+      "files": {
+        "reference/k36-lowest-moat-refinement-20260508.md": "60bcd1522723bfe035694af661003a778ec1dfc5310c5b4dead442da0153a47c"
+      }
+    },
+    {
+      "id": 34242975170,
+      "timestamp": "2026-05-16T20:06:57Z",
+      "activity_type": "push",
+      "ref": "refs/heads/repair/k40-w262144-telemetry-audit",
+      "before": "7ddbc3f25d7fe268399cf0a9f7ee7f55c378c950",
+      "after": "0bacf34b4888a6954641acc49f8de6cffb3530e4",
+      "files": {
+        "reference/k40-w524288-fine-and-855000001-audit-20260516.md": "b3c4ae0503bae1cb49de61eeb29f771c8f7827302e37ba9978489feaffb92a05"
+      }
+    },
+    {
+      "id": 34673199250,
+      "timestamp": "2026-05-26T12:40:45Z",
+      "activity_type": "push",
+      "ref": "refs/heads/main",
+      "before": "e4c1c862834a5403424a35d14a209830bcbf2b06",
+      "after": "1dc2fd5fd0d8296861ebd0d9a2162bff3198b1cc",
+      "files": {
+        "reference/cuda-band-results-ledger.md": "009c3debee9a270ee283b5d305658885d8285257a0d8f13003b67f92a028cbca",
+        "tiles-maxxing/cuda-campaign-v2-sqrt-36/src/kernel_sieve.cu": "84749b60fc5afb49f344c09fb14a57bd72d924894ded572088c6e44b9a7d65d0",
+        "tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/gpu_math.cuh": "cf1daf428a5cd7fe0ae6e947ef207b32f84a7307c6b710e20eaf1533a4d779cd",
+        "tiles-maxxing/cuda-campaign-v2-sqrt-36/include/cuda_campaign/fj64_table.cuh": "fddf40e3439aab81fd4be7e712c6703441cb461bc5f9a3791ac94d380a7973ab"
+      }
+    },
+    {
+      "id": 44080293688,
+      "timestamp": "2026-09-20T13:49:43Z",
+      "activity_type": "branch_creation",
+      "ref": "refs/heads/codex/runpod-4090-reentry",
+      "before": "0000000000000000000000000000000000000000",
+      "after": "d4fdf95aaa8cf8fdea8fbeb526a8ceef39017f4c",
+      "files": {
+        "verification/postflight/runpod_adapter.py": "cd3a74320cc0afcfc73d1cb3a33948d46ec846319a7adc91c2cd5f49edc75ad9"
+      }
+    }
+  ]
+}

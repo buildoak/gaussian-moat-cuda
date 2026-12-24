@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="489" viewBox="0 0 940 489" role="img" aria-labelledby="title desc">
+<title id="title">CPU and GPU ownership and a schematic schedule</title><desc id="desc">Nineteen tile jobs in columns of 3, 10, 2 and 4 form batches of 3, 10 and 6. Column C1 spans two chunks and four device slabs but stays in one host batch.</desc>
+<rect width="940" height="489" fill="white"/>
+<g font-family="Arial, Helvetica, Liberation Sans, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="12" y="28" font-size="23" font-weight="700" fill="#111111" text-anchor="start">CPU · Prepare</text>
+<path d="M220 21 L287 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M278 15 L287 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M278 27 L287 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="319" y="28" font-size="23" font-weight="700" fill="#111111" text-anchor="start">GPU · Produce</text>
+<path d="M542 21 L605 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M596 15 L605 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M596 27 L605 21" stroke="#1D1D1D" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="635" y="28" font-size="23" font-weight="700" fill="#111111" text-anchor="start">CPU · Compose</text>
+<text x="12" y="67" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Build the grid and tables</text>
+<text x="12" y="97" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Batch whole columns</text>
+<text x="12" y="127" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Send ordered coordinates</text>
+<text x="319" y="67" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Reuse one slab workspace</text>
+<text x="319" y="97" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Find primes, groups and ports</text>
+<text x="319" y="127" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Use separate output slots</text>
+<text x="635" y="67" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Collect reports and status</text>
+<text x="635" y="97" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Ingest columns in grid order</text>
+<text x="635" y="127" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Update frontier and span flag</text>
+<path d="M12 151 L928 151" stroke="#CCCCCC" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<text x="12" y="187" font-size="23" font-weight="700" fill="#111111" text-anchor="start">19 tiles, 256 bytes per report</text>
+<text x="928" y="187" font-size="19" font-weight="400" fill="#111111" text-anchor="end">Host target 8 tiles    ·    Device limit 3 per slab</text>
+<text x="12" y="247" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Grid columns</text>
+<rect x="188" y="220" width="113" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="244.5" y="247" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">C0 · 3</text>
+<rect x="305" y="220" width="386" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="498" y="247" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">C1 · 10</text>
+<rect x="695" y="220" width="74" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="732" y="247" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">C2 · 2</text>
+<rect x="773" y="220" width="152" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="849" y="247" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">C3 · 4</text>
+<text x="12" y="303" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Host batches</text>
+<rect x="188" y="276" width="113" height="40" fill="#E7EBEF" stroke="#315978" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="244.5" y="303" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">B0 · 3</text>
+<rect x="305" y="276" width="386" height="40" fill="#E7EBEF" stroke="#315978" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="498" y="303" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">B1 · 10</text>
+<rect x="695" y="276" width="230" height="40" fill="#E7EBEF" stroke="#315978" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="810" y="303" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">B2 · 6</text>
+<text x="12" y="359" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Chunks</text>
+<rect x="188" y="332" width="113" height="40" fill="#DADADA" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="244.5" y="359" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">3</text>
+<rect x="305" y="332" width="308" height="40" fill="#DADADA" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="459" y="359" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">8</text>
+<rect x="617" y="332" width="74" height="40" fill="#DADADA" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="654" y="359" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">2</text>
+<rect x="695" y="332" width="230" height="40" fill="#DADADA" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="810" y="359" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">6</text>
+<text x="12" y="415" font-size="20" font-weight="400" fill="#111111" text-anchor="start">Device slabs</text>
+<rect x="188" y="388" width="113" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="244.5" y="415" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">3</text>
+<rect x="305" y="388" width="113" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="361.5" y="415" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">3</text>
+<rect x="422" y="388" width="113" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="478.5" y="415" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">3</text>
+<rect x="539" y="388" width="74" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="576" y="415" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">2</text>
+<rect x="617" y="388" width="74" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="654" y="415" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">2</text>
+<rect x="695" y="388" width="113" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="751.5" y="415" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">3</text>
+<rect x="812" y="388" width="113" height="40" fill="#F5F5F5" stroke="#1D1D1D" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="868.5" y="415" font-size="19" font-weight="700" fill="#111111" text-anchor="middle">3</text>
+<path d="M303 430 L303 446" stroke="#315978" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M693 430 L693 446" stroke="#315978" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M303 446 L693 446" stroke="#315978" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<text x="498" y="475" font-size="20" font-weight="700" fill="#111111" text-anchor="middle">C1 needs all ten reports before composition.</text>
+</g></svg>

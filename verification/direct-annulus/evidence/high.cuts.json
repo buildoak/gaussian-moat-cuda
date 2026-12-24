@@ -1,0 +1,3722 @@
+{
+  "schema": "direct-annulus-execution-v1",
+  "case": "high",
+  "mode": "chunks",
+  "record_sha256": "aa6a453aecf9dcc2ff6db3c30d439e4c0fcfe33975c6d1b0fd75a17c8e6857c5",
+  "pieces": [
+    {
+      "index": 0,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 0,
+        "x_end": 884057,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 13959544105,
+        "odd_offaxis_sites": 6979764169,
+        "fermat_tests": 1195778758,
+        "axis_primes": 423,
+        "diagonal_primes": 0,
+        "vertices": 488348373,
+        "edges": 969953635,
+        "components": 15798894,
+        "inner_sites": 186108,
+        "outer_sites": 186712,
+        "sum_x": 215867538151549,
+        "sum_y": 39070930198563762,
+        "mixed_moment_mod2_64": 17912312303424506466,
+        "max_inner_connected_norm_sq": 6401617833332357,
+        "farthest": [
+          232159,
+          80009774
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "27be999c5dcbd381e82607afaf21fad5d9373b18716f5666e558b0ff74e49816",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "2cce5a88de0035eb034375beb20946ee97c2a0a91b5af1fe500d66ba6b06aa81",
+        "log_sha256": "12eed9676d5920ba21bf00875c84fdc261d14bb18b410171879ce5c425259c44",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T12:59:37Z",
+          "finished_utc": "2026-12-19T13:00:07Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 30.14,
+          "cpu_s": 153.178,
+          "peak_mib": 19.938
+        }
+      }
+    },
+    {
+      "index": 1,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 884057,
+        "x_end": 1768115,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 13961264697,
+        "odd_offaxis_sites": 6980632312,
+        "fermat_tests": 1195938756,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 488409733,
+        "edges": 970071943,
+        "components": 15798091,
+        "inner_sites": 186027,
+        "outer_sites": 185514,
+        "sum_x": 647680749804499,
+        "sum_y": 39071067889195204,
+        "mixed_moment_mod2_64": 9118938806253012330,
+        "max_inner_connected_norm_sq": 6401426519617561,
+        "farthest": [
+          939419,
+          80003400
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "27fc6fccd9c54a4b970ed780fef127c0639c99bff8082a7efea02598bc9c37a1",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "e51c34f88a2a290fcf1da51b841bd745f6100e4082cb51a70089b873a2c6b6db",
+        "log_sha256": "eb143d717f9d4f8f695cd57f037e0a60c57c101d815dbfc6292c5cce2ee0b915",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:00:07Z",
+          "finished_utc": "2026-12-19T13:00:37Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 30.044,
+          "cpu_s": 160.409,
+          "peak_mib": 17.984
+        }
+      }
+    },
+    {
+      "index": 2,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 1768115,
+        "x_end": 2652173,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 13964676263,
+        "odd_offaxis_sites": 6982338137,
+        "fermat_tests": 1196221962,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 488560691,
+        "edges": 970385452,
+        "components": 15792769,
+        "inner_sites": 185282,
+        "outer_sites": 186281,
+        "sum_x": 1079796489273786,
+        "sum_y": 39073596253076661,
+        "mixed_moment_mod2_64": 6391979592080258246,
+        "max_inner_connected_norm_sq": 6401861297434949,
+        "farthest": [
+          2312510,
+          79978207
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "55feb234ea2fb34d8b9de226d57914a02113f5738a3d70311da28fa7a6292ef0",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "dba02cd44008251a0c642086a15443246d729b75df6343487406c42b37c373d7",
+        "log_sha256": "be46eb00f1337398c98c3f597f149869dbb45eb8fb11521176e7eb1dfd09bb8c",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:00:37Z",
+          "finished_utc": "2026-12-19T13:01:04Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.548,
+          "cpu_s": 154.416,
+          "peak_mib": 18.984
+        }
+      }
+    },
+    {
+      "index": 3,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 2652173,
+        "x_end": 3536231,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 13969798234,
+        "odd_offaxis_sites": 6984899114,
+        "fermat_tests": 1196652190,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 488702521,
+        "edges": 970629624,
+        "components": 15810462,
+        "inner_sites": 185800,
+        "outer_sites": 185087,
+        "sum_x": 1512158661608790,
+        "sum_y": 39070609044493255,
+        "mixed_moment_mod2_64": 12935397839445320818,
+        "max_inner_connected_norm_sq": 6401296727165369,
+        "farthest": [
+          3325688,
+          79938955
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "9a9d60b838c7864350ccd8c68c54b5118340a7aff4d918964010b17cf6101a19",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "806273ed13c046736ea1d7ee467c73514253fd482d7b1c5588ac565d3a67bd8f",
+        "log_sha256": "4fa442e4c4e6dc814c8cbd37ba8dd03af93d8421044ab5590e04c02b22a2fc74",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:01:04Z",
+          "finished_utc": "2026-12-19T13:01:34Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 30.143,
+          "cpu_s": 161.304,
+          "peak_mib": 20.172
+        }
+      }
+    },
+    {
+      "index": 4,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 3536231,
+        "x_end": 4420289,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 13976636151,
+        "odd_offaxis_sites": 6988317974,
+        "fermat_tests": 1197241455,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 488939191,
+        "edges": 971090904,
+        "components": 15810629,
+        "inner_sites": 185839,
+        "outer_sites": 185520,
+        "sum_x": 1945150147193461,
+        "sum_y": 39070405474928142,
+        "mixed_moment_mod2_64": 5531061630038241558,
+        "max_inner_connected_norm_sq": 6401346977646877,
+        "farthest": [
+          4173851,
+          79899474
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "e5a594f2b6449e13e50cbc24592310a9ff53cfe3712877d5778c9dd3dece762b",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "58f94166f4a92d566901549fcbaca423682cee9a9937447dbb48d56465652542",
+        "log_sha256": "9cc90beb7d810ee42e14b2ea7578a8ca9d30093fda5b3fa1564ff00499fca390",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:01:34Z",
+          "finished_utc": "2026-12-19T13:02:02Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.14,
+          "cpu_s": 159.635,
+          "peak_mib": 20.172
+        }
+      }
+    },
+    {
+      "index": 5,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 4420289,
+        "x_end": 5304347,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 13985197959,
+        "odd_offaxis_sites": 6992599008,
+        "fermat_tests": 1197985446,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 489239435,
+        "edges": 971676588,
+        "components": 15830419,
+        "inner_sites": 185080,
+        "outer_sites": 186585,
+        "sum_x": 2378861519358802,
+        "sum_y": 39070464241647065,
+        "mixed_moment_mod2_64": 18214258237312179798,
+        "max_inner_connected_norm_sq": 6401370116094869,
+        "farthest": [
+          5249890,
+          79836137
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "ec2cd6995bd541e410479c7cdc978eb3f62d52fc01596ee6b5ee3b99a326b099",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "63160c86bb5627dc64c5ce5935001ee536132b8d4ba068c17fbe6ace014082d5",
+        "log_sha256": "375a73ec3429e978e6f0d8aa26e6bee53624481e949b2fdafcca298ba85a2edc",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:02:02Z",
+          "finished_utc": "2026-12-19T13:02:29Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.827,
+          "cpu_s": 157.23,
+          "peak_mib": 19.797
+        }
+      }
+    },
+    {
+      "index": 6,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 5304347,
+        "x_end": 6188405,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 13995492757,
+        "odd_offaxis_sites": 6997746571,
+        "fermat_tests": 1198864729,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 489627029,
+        "edges": 972473019,
+        "components": 15836931,
+        "inner_sites": 185499,
+        "outer_sites": 186537,
+        "sum_x": 2813613818950101,
+        "sum_y": 39072654740393020,
+        "mixed_moment_mod2_64": 388109633100499258,
+        "max_inner_connected_norm_sq": 6401676972981049,
+        "farthest": [
+          5693643,
+          79807640
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b40b84febc9b1ec79cf3c7e708e20efc66494cc4a00dd6417276814b0035a376",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "bae5a27930c3c936770408b2b4b80f88fba72e310e6ee0788d7ea6bd630bfbf2",
+        "log_sha256": "c4253f1ee11f00418f3ef7bd8c95df3e7e298fb54e455226fc21c37ce3e3293c",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:02:29Z",
+          "finished_utc": "2026-12-19T13:02:56Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.284,
+          "cpu_s": 159.399,
+          "peak_mib": 20.016
+        }
+      }
+    },
+    {
+      "index": 7,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 6188405,
+        "x_end": 7072463,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14007532261,
+        "odd_offaxis_sites": 7003766157,
+        "fermat_tests": 1199899194,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 490035002,
+        "edges": 973268660,
+        "components": 15850274,
+        "inner_sites": 186458,
+        "outer_sites": 185691,
+        "sum_x": 3249178377529567,
+        "sum_y": 39071600667933249,
+        "mixed_moment_mod2_64": 10064572160226203556,
+        "max_inner_connected_norm_sq": 6402525242690821,
+        "farthest": [
+          6707370,
+          79734161
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "74cb5e122e79c7a48548c3d5446dd307dbc5ae175193b8946e03d7b8d075e2fc",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "76347e442e5a8f5dc682e516cec21540fb9db5c03613d402941e24d81f4d0c90",
+        "log_sha256": "7afb28b005e5827904126389cd18f20702247c37af137898e3fa15cf84d66a8a",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:02:56Z",
+          "finished_utc": "2026-12-19T13:03:25Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 29.095,
+          "cpu_s": 163.397,
+          "peak_mib": 19.969
+        }
+      }
+    },
+    {
+      "index": 8,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 7072463,
+        "x_end": 7956521,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14021329650,
+        "odd_offaxis_sites": 7010664850,
+        "fermat_tests": 1201075487,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 490535277,
+        "edges": 974330397,
+        "components": 15861414,
+        "inner_sites": 186727,
+        "outer_sites": 185768,
+        "sum_x": 3686163732265633,
+        "sum_y": 39073001560564346,
+        "mixed_moment_mod2_64": 662351400834930202,
+        "max_inner_connected_norm_sq": 6401936127320389,
+        "farthest": [
+          7586433,
+          79651630
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "a69214410e3bcdde4a66a0f28c7b034bb0ad62c23a22ab738cea2b9d98f8f466",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "b93a97133d7b38d822f80190290627fc3842a2c55cf83e827ca7be66934f5ed9",
+        "log_sha256": "99f018c8db0f38b2adbc47d25d2396a4e10b5ced5fc1649356ccbf1f3c123a51",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:03:25Z",
+          "finished_utc": "2026-12-19T13:03:53Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.358,
+          "cpu_s": 160.415,
+          "peak_mib": 19.828
+        }
+      }
+    },
+    {
+      "index": 9,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 7956521,
+        "x_end": 8840579,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14036900847,
+        "odd_offaxis_sites": 7018450580,
+        "fermat_tests": 1202409508,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 491065176,
+        "edges": 975335212,
+        "components": 15882531,
+        "inner_sites": 186688,
+        "outer_sites": 187009,
+        "sum_x": 4124284487403835,
+        "sum_y": 39071819297265349,
+        "mixed_moment_mod2_64": 7952444421087014360,
+        "max_inner_connected_norm_sq": 6401645468439349,
+        "farthest": [
+          8054665,
+          79603818
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "0c076c6ebfabaca655d533576046b0ba73ff1a54d0149e84ada889608af2da39",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "17520f0cc59cacd2cd7d42dc95423fa74d85175051f197c37ca74d51358935bd",
+        "log_sha256": "1665858f6c0e0df9cff6844b446c11d70e85ce63d828979d94c895bf586b3423",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:03:53Z",
+          "finished_utc": "2026-12-19T13:04:20Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.494,
+          "cpu_s": 161.165,
+          "peak_mib": 19.75
+        }
+      }
+    },
+    {
+      "index": 10,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 8840579,
+        "x_end": 9724637,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14054262730,
+        "odd_offaxis_sites": 7027131323,
+        "fermat_tests": 1203901319,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 491679703,
+        "edges": 976589513,
+        "components": 15899321,
+        "inner_sites": 187263,
+        "outer_sites": 186770,
+        "sum_x": 4564121265502841,
+        "sum_y": 39072386397068170,
+        "mixed_moment_mod2_64": 9752169741389736670,
+        "max_inner_connected_norm_sq": 6401950595640277,
+        "farthest": [
+          9673106,
+          79425321
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b378182526f3c3355f9653e9d9e6390e01f4158a6f7df9a0f11673abc4fea6c7",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "71442611d9537673431606888baf1394135279b6c3c1dba49e652b361261c1b2",
+        "log_sha256": "acf1092f0c561f6a9395a0ce9700d60647920fcbf044a2dc001919e166d58ce9",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:04:20Z",
+          "finished_utc": "2026-12-19T13:04:48Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.537,
+          "cpu_s": 161.754,
+          "peak_mib": 20.0
+        }
+      }
+    },
+    {
+      "index": 11,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 9724637,
+        "x_end": 10608695,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14073435670,
+        "odd_offaxis_sites": 7036717882,
+        "fermat_tests": 1205545414,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 492342081,
+        "edges": 977878105,
+        "components": 15928499,
+        "inner_sites": 186990,
+        "outer_sites": 186745,
+        "sum_x": 5005526873759128,
+        "sum_y": 39071722530497173,
+        "mixed_moment_mod2_64": 14731193162830028618,
+        "max_inner_connected_norm_sq": 6401594494916077,
+        "farthest": [
+          10603501,
+          79304226
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "3e9c0d08b419fc6c8aa90ca97fa07d70bf65b45d0b1f4057bec9fe4eaa6dd08e",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "5461ed9fc7a78fa1b91f148f8e063354ae83c021a38325e1d5502e63fc3c8357",
+        "log_sha256": "c908d0737bdfaced5b7cd73a8773f60ee036b087545f4d0630d32c9d726f0ceb",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:04:48Z",
+          "finished_utc": "2026-12-19T13:05:18Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 30.466,
+          "cpu_s": 166.13,
+          "peak_mib": 20.406
+        }
+      }
+    },
+    {
+      "index": 12,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 10608695,
+        "x_end": 11492753,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14094441654,
+        "odd_offaxis_sites": 7047221023,
+        "fermat_tests": 1207338366,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 493062427,
+        "edges": 979262386,
+        "components": 15946916,
+        "inner_sites": 187138,
+        "outer_sites": 187459,
+        "sum_x": 5448751056693088,
+        "sum_y": 39070572553933641,
+        "mixed_moment_mod2_64": 177066407738671614,
+        "max_inner_connected_norm_sq": 6401536770410377,
+        "farthest": [
+          11343389,
+          79201416
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "2f2688f9e6da5f6a612a19417ebafa01dbc9469aa906c70f8e1e4b1f90795aad",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "9d4386ea719f8316fcedabb5ff970a67f90f5e231a6fc89ef05326b49b8b4faa",
+        "log_sha256": "4448fba225bb34e3014eb827c0878cdfd5cbde311094fb23a2cbba736b3db772",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:05:18Z",
+          "finished_utc": "2026-12-19T13:05:50Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 31.218,
+          "cpu_s": 166.104,
+          "peak_mib": 20.25
+        }
+      }
+    },
+    {
+      "index": 13,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 11492753,
+        "x_end": 12376811,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14117304115,
+        "odd_offaxis_sites": 7058652115,
+        "fermat_tests": 1209290426,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 493872788,
+        "edges": 980907531,
+        "components": 15975584,
+        "inner_sites": 187853,
+        "outer_sites": 188012,
+        "sum_x": 5894324419660495,
+        "sum_y": 39071408174341187,
+        "mixed_moment_mod2_64": 5114228773445983936,
+        "max_inner_connected_norm_sq": 6402076546147253,
+        "farthest": [
+          11938322,
+          79117337
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "6b0554f9aa3ec560867eb80d2bc8a4202b32467d66e9a7b8cc51bc3e91fe114f",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "700b1fa579cbb8a5b71cc73f9ba071ded330d07bfd72216e89e6db34bdc92573",
+        "log_sha256": "77c851acdcbcd071e3f61f8c6f2a50317cd8dcaa33c40d0897fd5404bb37721e",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:05:50Z",
+          "finished_utc": "2026-12-19T13:06:19Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 29.197,
+          "cpu_s": 162.546,
+          "peak_mib": 20.188
+        }
+      }
+    },
+    {
+      "index": 14,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 12376811,
+        "x_end": 13260869,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14142050236,
+        "odd_offaxis_sites": 7071025250,
+        "fermat_tests": 1211419428,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 494745223,
+        "edges": 982636908,
+        "components": 16001440,
+        "inner_sites": 188011,
+        "outer_sites": 188588,
+        "sum_x": 6342130290483351,
+        "sum_y": 39071938519573816,
+        "mixed_moment_mod2_64": 4218364011261199982,
+        "max_inner_connected_norm_sq": 6401442416155117,
+        "farthest": [
+          12751794,
+          78986291
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "fbc1f9241a57b585edef5a13b7308943f5d6bb6efa52141ff8d4f3d01492abfa",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "f5b230d5359c8d17602abb0b63377fc29be4b9aa9ea86845f688c188c8603c14",
+        "log_sha256": "5b2f771c46a596c87d7b44ec17841832e4c6c0e7845b77aa3300ab267bd2309a",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:06:19Z",
+          "finished_utc": "2026-12-19T13:06:47Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.793,
+          "cpu_s": 158.803,
+          "peak_mib": 20.266
+        }
+      }
+    },
+    {
+      "index": 15,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 13260869,
+        "x_end": 14144927,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14168708896,
+        "odd_offaxis_sites": 7084354545,
+        "fermat_tests": 1213705279,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 495694571,
+        "edges": 984547241,
+        "components": 16026989,
+        "inner_sites": 187945,
+        "outer_sites": 189020,
+        "sum_x": 6792524924791524,
+        "sum_y": 39073256947673903,
+        "mixed_moment_mod2_64": 14212021024733630766,
+        "max_inner_connected_norm_sq": 6401822868783409,
+        "farthest": [
+          13815975,
+          78809528
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "31d688d66225a743698ddfda452508f99f6994f60afb46f20b223763bc74a3db",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "bb957db8f8e4081a0e5250976b348d2349fe28f1e73f1c314b67aba68395544c",
+        "log_sha256": "49ebf8e0082fa2dd33de14aa2acee5c0948c84ae96facda89f65c7a40174040e",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:06:47Z",
+          "finished_utc": "2026-12-19T13:07:13Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 25.972,
+          "cpu_s": 151.444,
+          "peak_mib": 20.031
+        }
+      }
+    },
+    {
+      "index": 16,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 14144927,
+        "x_end": 15028984,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14197295849,
+        "odd_offaxis_sites": 7098647923,
+        "fermat_tests": 1216150137,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 496669410,
+        "edges": 986448401,
+        "components": 16066555,
+        "inner_sites": 189095,
+        "outer_sites": 187980,
+        "sum_x": 7244963224715106,
+        "sum_y": 39071226377581140,
+        "mixed_moment_mod2_64": 11162984823297668420,
+        "max_inner_connected_norm_sq": 6401517861526873,
+        "farthest": [
+          14246832,
+          78730843
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b17dc23321ef636d9f6d49f6e765bb600c24c1a105bff06ce2f7ca2716d2ea41",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "a10d5bac23b03a83bbe0a7029603733940780151ff6c976ad6ebccf9cac998da",
+        "log_sha256": "8cad86872fefe3805b76249813d81e5134151c1cad050fd2f391d40200f92f6a",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:07:13Z",
+          "finished_utc": "2026-12-19T13:07:38Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 25.433,
+          "cpu_s": 150.837,
+          "peak_mib": 19.844
+        }
+      }
+    },
+    {
+      "index": 17,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 15028984,
+        "x_end": 15913042,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14227892767,
+        "odd_offaxis_sites": 7113946265,
+        "fermat_tests": 1218774033,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 497753575,
+        "edges": 988636454,
+        "components": 16095222,
+        "inner_sites": 189559,
+        "outer_sites": 189686,
+        "sum_x": 7700831217221205,
+        "sum_y": 39072350676988186,
+        "mixed_moment_mod2_64": 6823987139251638806,
+        "max_inner_connected_norm_sq": 6401724972899173,
+        "farthest": [
+          15299942,
+          78534303
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "981ac6584f86494acbcd5f90c38831e18f26d3fb60d785884edf63361b0d214e",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "e6266cd1f2261178905ac9a5b1cde0f48b2e690037829e4473074f0029de7b6d",
+        "log_sha256": "a71207999f7b3fd28a34bf649758c87454192f6b30755b31156997d5c11b0b72",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:07:38Z",
+          "finished_utc": "2026-12-19T13:08:05Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.078,
+          "cpu_s": 157.621,
+          "peak_mib": 20.016
+        }
+      }
+    },
+    {
+      "index": 18,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 15913042,
+        "x_end": 16797100,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14260489273,
+        "odd_offaxis_sites": 7130244638,
+        "fermat_tests": 1221560187,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 498860140,
+        "edges": 990754154,
+        "components": 16139515,
+        "inner_sites": 188949,
+        "outer_sites": 189308,
+        "sum_x": 8158978995961573,
+        "sum_y": 39069703438483635,
+        "mixed_moment_mod2_64": 2187183706386017264,
+        "max_inner_connected_norm_sq": 6401194462731221,
+        "farthest": [
+          16565750,
+          78273689
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "f07f7c70c5678668ce9886f17425d4143e5db104ce9ae52b70a4ddd3a3d7127e",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "d309649d5404e7b7f9cc808be1495adf3797e9bb773810287ae0b1221a32a7df",
+        "log_sha256": "8f3f2563e78040cfacdda1f8084035671a5d1a6440e99c0a38259503d09dcfbe",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:08:05Z",
+          "finished_utc": "2026-12-19T13:08:37Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 31.407,
+          "cpu_s": 156.271,
+          "peak_mib": 20.625
+        }
+      }
+    },
+    {
+      "index": 19,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 16797100,
+        "x_end": 17681158,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14295140619,
+        "odd_offaxis_sites": 7147570354,
+        "fermat_tests": 1224524200,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 500106064,
+        "edges": 993289770,
+        "components": 16170180,
+        "inner_sites": 190032,
+        "outer_sites": 189773,
+        "sum_x": 8621483856056014,
+        "sum_y": 39072340029371896,
+        "mixed_moment_mod2_64": 7988235595571280280,
+        "max_inner_connected_norm_sq": 6401770162874221,
+        "farthest": [
+          17064061,
+          78170250
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "4619957174cc35ed69ea21aa56ba638447936587a0e560a76f7dcb9a2a558d74",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "69f3c2b990e85a222b34f2f0e6ed052e97d9b86cd415204e1455616a327f1668",
+        "log_sha256": "01612a5e3e659c17a9a024957389e778e2452b5c31c5c179ad467501156c1c70",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:08:37Z",
+          "finished_utc": "2026-12-19T13:09:04Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.625,
+          "cpu_s": 153.571,
+          "peak_mib": 20.391
+        }
+      }
+    },
+    {
+      "index": 20,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 17681158,
+        "x_end": 18565216,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14331890064,
+        "odd_offaxis_sites": 7165945059,
+        "fermat_tests": 1227686067,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 501366739,
+        "edges": 995734267,
+        "components": 16218215,
+        "inner_sites": 190457,
+        "outer_sites": 190626,
+        "sum_x": 9086460497863928,
+        "sum_y": 39070393000115237,
+        "mixed_moment_mod2_64": 6076257875470147718,
+        "max_inner_connected_norm_sq": 6401809076169821,
+        "farthest": [
+          18053339,
+          77947970
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "78b36a579ba01cd799dc52db3f212479a78134158153171b07f3d50d8f18b802",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "1442b547a8a170667d1caf545c9006162384cd6290dc25e397db7f37ffdd398a",
+        "log_sha256": "2c59215fe59aee1d15f8ca5135d09aaa6124f92f1c485c4aaa2c6a1958ad430a",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:09:04Z",
+          "finished_utc": "2026-12-19T13:09:31Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.676,
+          "cpu_s": 154.377,
+          "peak_mib": 20.141
+        }
+      }
+    },
+    {
+      "index": 21,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 18565216,
+        "x_end": 19449274,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14370783585,
+        "odd_offaxis_sites": 7185391838,
+        "fermat_tests": 1231003444,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 502765889,
+        "edges": 998602889,
+        "components": 16259269,
+        "inner_sites": 190944,
+        "outer_sites": 191098,
+        "sum_x": 9556300476864409,
+        "sum_y": 39073387940760490,
+        "mixed_moment_mod2_64": 5758876118555979114,
+        "max_inner_connected_norm_sq": 6401641956591377,
+        "farthest": [
+          19295264,
+          77648791
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "3cf0d68620c7cdbfcbe87d8efd7912eab941c77af79e2ee971ee78f101b5d6e2",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "3de641c45131d6ae65e028dd86fdb8a87287e371012e4c91be6cbdb71770470d",
+        "log_sha256": "ed8e83f8e4948d0ba942173829a9d44606f7d0ca6efa00a53b6f124620dc9442",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:09:31Z",
+          "finished_utc": "2026-12-19T13:09:57Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 25.934,
+          "cpu_s": 153.803,
+          "peak_mib": 19.984
+        }
+      }
+    },
+    {
+      "index": 22,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 19449274,
+        "x_end": 20333332,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14411871347,
+        "odd_offaxis_sites": 7205935726,
+        "fermat_tests": 1234528171,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 504162058,
+        "edges": 1001288123,
+        "components": 16311358,
+        "inner_sites": 192055,
+        "outer_sites": 191567,
+        "sum_x": 10028552187036213,
+        "sum_y": 39070188519545567,
+        "mixed_moment_mod2_64": 7129145243782220652,
+        "max_inner_connected_norm_sq": 6402067049753197,
+        "farthest": [
+          19527651,
+          77593414
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "ae5e50e480c8dc6455c24af9b5deb38fd6a80c6cab7266e22c28946afea8fa6f",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "635ec79ef47623e78b62e60a2f7f10132a50af4fb887c1471939bb06c8ed32e6",
+        "log_sha256": "a6e4e7a3ba2794042c98b75d3beb21604e97da00855c6017aafd43c906101ead",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:09:57Z",
+          "finished_utc": "2026-12-19T13:10:23Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.391,
+          "cpu_s": 155.043,
+          "peak_mib": 20.078
+        }
+      }
+    },
+    {
+      "index": 23,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 20333332,
+        "x_end": 21217390,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14455205448,
+        "odd_offaxis_sites": 7227602740,
+        "fermat_tests": 1238239884,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 505690027,
+        "edges": 1004374914,
+        "components": 16363773,
+        "inner_sites": 192505,
+        "outer_sites": 191756,
+        "sum_x": 10506006152094230,
+        "sum_y": 39071119888291541,
+        "mixed_moment_mod2_64": 4610741396606051462,
+        "max_inner_connected_norm_sq": 6401747467068997,
+        "farthest": [
+          20633654,
+          77304591
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "f38a4468106160c5cc983ff3bc2b1993eb3c0aeb21292e24ea2f2554f9091fbf",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "b225009999fa5e362b00f45d2b189b90af7b4de48b0a8a3464a42772dd246ce8",
+        "log_sha256": "e01cc24a281d775d22d8faa75eda96674cecdeb74ced6687259ba15462cd98dd",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:10:23Z",
+          "finished_utc": "2026-12-19T13:10:50Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.473,
+          "cpu_s": 154.958,
+          "peak_mib": 20.172
+        }
+      }
+    },
+    {
+      "index": 24,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 21217390,
+        "x_end": 22101448,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14500842821,
+        "odd_offaxis_sites": 7250421433,
+        "fermat_tests": 1242161249,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 507288439,
+        "edges": 1007531357,
+        "components": 16405677,
+        "inner_sites": 192673,
+        "outer_sites": 192318,
+        "sum_x": 10987693029710484,
+        "sum_y": 39071263011059075,
+        "mixed_moment_mod2_64": 7962045713488444646,
+        "max_inner_connected_norm_sq": 6401605758493181,
+        "farthest": [
+          21354475,
+          77107666
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "040943ead69da03528ccac732ddc49247eacb518a2e5f40e8896585e324bf3b3",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "ca45b7f20cec1107520870df93c571ba6bf4af83aff8530cd627836436122a5f",
+        "log_sha256": "752772587bd567c5189ce1e8ecadbc17b6475fed08709df4a55f69f7539e0be1",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:10:50Z",
+          "finished_utc": "2026-12-19T13:11:18Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.695,
+          "cpu_s": 159.933,
+          "peak_mib": 20.625
+        }
+      }
+    },
+    {
+      "index": 25,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 22101448,
+        "x_end": 22985506,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14548844784,
+        "odd_offaxis_sites": 7274422373,
+        "fermat_tests": 1246271566,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 508984569,
+        "edges": 1010923382,
+        "components": 16453871,
+        "inner_sites": 192652,
+        "outer_sites": 193011,
+        "sum_x": 11474410372524445,
+        "sum_y": 39072557005925318,
+        "mixed_moment_mod2_64": 11721613949387559730,
+        "max_inner_connected_norm_sq": 6402218739555061,
+        "farthest": [
+          22473510,
+          76792969
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "cf456e6580690cd08cd5c810c99b0442accfbbd0b380137f820cc8973f5a36b4",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "c1d8f5bf03e3fdd12273b7a528ac29c7ba83b1523c4135064d424b05151c55a1",
+        "log_sha256": "951982972e0249f0fa7b38916a30d2bcb87fcdd5de6a40e1899546b146eaa958",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:11:18Z",
+          "finished_utc": "2026-12-19T13:11:44Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 25.816,
+          "cpu_s": 153.426,
+          "peak_mib": 20.078
+        }
+      }
+    },
+    {
+      "index": 26,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 22985506,
+        "x_end": 23869564,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14599275767,
+        "odd_offaxis_sites": 7299637947,
+        "fermat_tests": 1250584843,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 510736438,
+        "edges": 1014424040,
+        "components": 16516200,
+        "inner_sites": 194107,
+        "outer_sites": 194036,
+        "sum_x": 11965431720152375,
+        "sum_y": 39071605132662587,
+        "mixed_moment_mod2_64": 3992466353099200948,
+        "max_inner_connected_norm_sq": 6401499711953153,
+        "farthest": [
+          23122273,
+          76595432
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "9bdf99ba845099a5e051420fa0c41d37728b0cae5c9c85a9b024e7ff83c2441c",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "4ea0492f145a34e2e7b440b856af4009808ca86f9a34ddbc90aba851e55d8298",
+        "log_sha256": "09384dcf979288ea1e6186694ef9317759e17335480090560032bf7ad60eaaa5",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:11:44Z",
+          "finished_utc": "2026-12-19T13:12:10Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.182,
+          "cpu_s": 155.362,
+          "peak_mib": 19.984
+        }
+      }
+    },
+    {
+      "index": 27,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 23869564,
+        "x_end": 24753622,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14652205717,
+        "odd_offaxis_sites": 7326102866,
+        "fermat_tests": 1255114398,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 512585301,
+        "edges": 1018043627,
+        "components": 16582010,
+        "inner_sites": 194325,
+        "outer_sites": 194561,
+        "sum_x": 12461906221188630,
+        "sum_y": 39071390748481773,
+        "mixed_moment_mod2_64": 6048344385899527794,
+        "max_inner_connected_norm_sq": 6401541353506261,
+        "farthest": [
+          24258119,
+          76243590
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "6419b78fa9868cfc50c90699e8c99efae7bdae831547a3dcfb4d335f618b9b8e",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "2855133dfac0f027fe884ca4a5dbaff14cc0c30f97361d46114a3962bcca19f4",
+        "log_sha256": "e43450655f2079dc538e3b48ced19d0eb1740fd2ab0c4bd61db76a6a5de89b8d",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:12:10Z",
+          "finished_utc": "2026-12-19T13:12:37Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.368,
+          "cpu_s": 155.319,
+          "peak_mib": 20.094
+        }
+      }
+    },
+    {
+      "index": 28,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 24753622,
+        "x_end": 25637680,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14707709161,
+        "odd_offaxis_sites": 7353855258,
+        "fermat_tests": 1259876406,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 514538246,
+        "edges": 1021935770,
+        "components": 16645457,
+        "inner_sites": 195933,
+        "outer_sites": 196233,
+        "sum_x": 12964272154163069,
+        "sum_y": 39072246359359619,
+        "mixed_moment_mod2_64": 12073407590953256900,
+        "max_inner_connected_norm_sq": 6401646409394633,
+        "farthest": [
+          25161208,
+          75951037
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "ff18913a9cb1077fbfe8f04c5de1452bd6a341021755163cd8e6e2ac9058877e",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "91bbbedff10b71a1c1f3d0f3b7b61402bf8a51cb89cd99691a7262565ccb832b",
+        "log_sha256": "b70ebdd457c7f539b047adf017d5e687c998150dd68a49859600542b33ca3587",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:12:37Z",
+          "finished_utc": "2026-12-19T13:13:03Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.455,
+          "cpu_s": 156.967,
+          "peak_mib": 20.375
+        }
+      }
+    },
+    {
+      "index": 29,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 25637680,
+        "x_end": 26521738,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14765863913,
+        "odd_offaxis_sites": 7382931904,
+        "fermat_tests": 1264856408,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 516582261,
+        "edges": 1026030811,
+        "components": 16702588,
+        "inner_sites": 196278,
+        "outer_sites": 196275,
+        "sum_x": 13472463597793816,
+        "sum_y": 39072965891671273,
+        "mixed_moment_mod2_64": 17430032804656203514,
+        "max_inner_connected_norm_sq": 6401376147821309,
+        "farthest": [
+          26249653,
+          75579970
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "72aaca05ad485abead49a82659ee1b3cc9802ef9f89cd79e9fc8f918c59e3a46",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "4d8c939083c09c11f3bb2bb184187644bc2a11dfff76418103b77a07bff1abeb",
+        "log_sha256": "e428e78bb44e4806e618966a3c929cf8b86ba30ea199ea47463bae1946091b16",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:13:03Z",
+          "finished_utc": "2026-12-19T13:13:30Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.409,
+          "cpu_s": 157.006,
+          "peak_mib": 20.375
+        }
+      }
+    },
+    {
+      "index": 30,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 26521738,
+        "x_end": 27405796,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14826756520,
+        "odd_offaxis_sites": 7413378293,
+        "fermat_tests": 1270068541,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 518684774,
+        "edges": 1030152373,
+        "components": 16774973,
+        "inner_sites": 197128,
+        "outer_sites": 197176,
+        "sum_x": 13985859534059814,
+        "sum_y": 39070868292828914,
+        "mixed_moment_mod2_64": 6778524783630040508,
+        "max_inner_connected_norm_sq": 6401447120907457,
+        "farthest": [
+          27135391,
+          75266976
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "cb3d2c5bae72fce42307ff59735f9bc679e2f5213d88b4fb0964b03970e103f5",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "558c6d6c6a6607d8010d4ab333a8992cfee8796a60824e8eeef4a015a764f265",
+        "log_sha256": "a1049176457912f18d1b06ad5a828e41e175e09b7b0ea737da10be884bfebd7d",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:13:30Z",
+          "finished_utc": "2026-12-19T13:13:56Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.637,
+          "cpu_s": 158.168,
+          "peak_mib": 20.281
+        }
+      }
+    },
+    {
+      "index": 31,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 27405796,
+        "x_end": 28289854,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14890477085,
+        "odd_offaxis_sites": 7445238572,
+        "fermat_tests": 1275528866,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 520914371,
+        "edges": 1034603202,
+        "components": 16845021,
+        "inner_sites": 198364,
+        "outer_sites": 197327,
+        "sum_x": 14506497204993824,
+        "sum_y": 39070905056384547,
+        "mixed_moment_mod2_64": 4882423829636118014,
+        "max_inner_connected_norm_sq": 6401585711090081,
+        "farthest": [
+          28100816,
+          74912815
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "fd0675ced1c0a6d76aa05cfa58278164cbe64eec32918235f69f425844d21b9f",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "47679d8f9f4903e0bdf640d95fe07c047b35cbab99fd259c3e22bf2c4a93f8bf",
+        "log_sha256": "038c28420af4d98b67c94d84f78bb552ae117b660beda6e2ff000ed3b12e5e0b",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:13:56Z",
+          "finished_utc": "2026-12-19T13:14:23Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.836,
+          "cpu_s": 159.175,
+          "peak_mib": 20.266
+        }
+      }
+    },
+    {
+      "index": 32,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 28289854,
+        "x_end": 29173911,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 14957105575,
+        "odd_offaxis_sites": 7478552814,
+        "fermat_tests": 1281234509,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 523233020,
+        "edges": 1039221173,
+        "components": 16931941,
+        "inner_sites": 198373,
+        "outer_sites": 198811,
+        "sum_x": 15033641671167264,
+        "sum_y": 39069948447019354,
+        "mixed_moment_mod2_64": 12955807737367302952,
+        "max_inner_connected_norm_sq": 6401622125341097,
+        "farthest": [
+          28398451,
+          74800736
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "d0a0e939da6e4aa4ebf4775f8fa41d6ce1f075d694e494518fc6fd2d78c4357e",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "e333c5ffaae389c7c426751702bd3d7517b946b8e86da3590ced00dad172e2e6",
+        "log_sha256": "8ee82964ea9a5b2c14db42fc182b392a91c3e5bf16bbc66c97710ca2e0b66c5c",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:14:23Z",
+          "finished_utc": "2026-12-19T13:14:52Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.416,
+          "cpu_s": 166.016,
+          "peak_mib": 20.844
+        }
+      }
+    },
+    {
+      "index": 33,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 29173911,
+        "x_end": 30057969,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15026796888,
+        "odd_offaxis_sites": 7513398455,
+        "fermat_tests": 1287206799,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 525699346,
+        "edges": 1044114873,
+        "components": 17005259,
+        "inner_sites": 200225,
+        "outer_sites": 199702,
+        "sum_x": 15569260148196058,
+        "sum_y": 39072101568296290,
+        "mixed_moment_mod2_64": 5827527296012873268,
+        "max_inner_connected_norm_sq": 6401682083450617,
+        "farthest": [
+          29742036,
+          74277139
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "f144b60df0b68ed7fb8c5f198faac77f6f5d8d719c5cd66aaf92db696e24e2c3",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "0b8f67e1aa0489124b4436a52297975ffffde4592dbf3fa6c1dfc5cf69f94c8b",
+        "log_sha256": "a7aff34f80a143d51e45bd637313d072e93ae8a28db4159dc51c32fa4662af0b",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:14:52Z",
+          "finished_utc": "2026-12-19T13:15:23Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 30.892,
+          "cpu_s": 171.89,
+          "peak_mib": 20.922
+        }
+      }
+    },
+    {
+      "index": 34,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 30057969,
+        "x_end": 30942027,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15099610663,
+        "odd_offaxis_sites": 7549805333,
+        "fermat_tests": 1293444638,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 528216128,
+        "edges": 1049077177,
+        "components": 17088029,
+        "inner_sites": 200743,
+        "outer_sites": 200636,
+        "sum_x": 16110780888966073,
+        "sum_y": 39069841502088671,
+        "mixed_moment_mod2_64": 13572688417787710904,
+        "max_inner_connected_norm_sq": 6401619751831741,
+        "farthest": [
+          30544629,
+          73950290
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "ac759a7335d286096409a927d93c782bb0f4380ce6f728b6cc09dcdc5017e2a1",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "cec7a91e371fa12be10e3f7c4632a8f57452c79b6bf460a4f40bee56eddc13d2",
+        "log_sha256": "14d3cfdba9b7f82f6a8eec96168f52e99221021770e62a3a27ec861639faf720",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:15:23Z",
+          "finished_utc": "2026-12-19T13:15:52Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 29.14,
+          "cpu_s": 168.163,
+          "peak_mib": 21.125
+        }
+      }
+    },
+    {
+      "index": 35,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 30942027,
+        "x_end": 31826085,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15175682682,
+        "odd_offaxis_sites": 7587841516,
+        "fermat_tests": 1299960878,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 530909395,
+        "edges": 1054405455,
+        "components": 17162699,
+        "inner_sites": 202037,
+        "outer_sites": 201517,
+        "sum_x": 16662296614779211,
+        "sum_y": 39072200626443682,
+        "mixed_moment_mod2_64": 47787297645904126,
+        "max_inner_connected_norm_sq": 6401744827718857,
+        "farthest": [
+          31276404,
+          73644629
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "65c3fe232fc673e8d9318774f7dc4d40eeb00b1dc7fba68f353d71a094d49eb4",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "47aa3d268b3e30c5c1cd2a2bc46f144f06bafa4c62643938e3b99f75532d6bb2",
+        "log_sha256": "e0177d52e0e2c264ef7aec87d6fd0215fa4bac80dd9fde2c574e939250c35410",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:15:52Z",
+          "finished_utc": "2026-12-19T13:16:20Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.427,
+          "cpu_s": 166.897,
+          "peak_mib": 21.094
+        }
+      }
+    },
+    {
+      "index": 36,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 31826085,
+        "x_end": 32710143,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15255140498,
+        "odd_offaxis_sites": 7627570254,
+        "fermat_tests": 1306765986,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 533659901,
+        "edges": 1059885683,
+        "components": 17264197,
+        "inner_sites": 202618,
+        "outer_sites": 202666,
+        "sum_x": 17220407121511686,
+        "sum_y": 39070061157356197,
+        "mixed_moment_mod2_64": 17666076851907887658,
+        "max_inner_connected_norm_sq": 6402088944328409,
+        "farthest": [
+          31893947,
+          73381640
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "fba099d4daba8b03f97f42586840bae4c93c81f0f8d8a0aac2a1b2ce81264996",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "c5654af75da01f373e4b560686962f40a56b4c67b164a29e2359c372f845b345",
+        "log_sha256": "59ad8c152435917c2c8be60df63e37f9e858118268ae5c290422a1209ccf21b0",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:16:20Z",
+          "finished_utc": "2026-12-19T13:16:49Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.653,
+          "cpu_s": 166.965,
+          "peak_mib": 20.828
+        }
+      }
+    },
+    {
+      "index": 37,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 32710143,
+        "x_end": 33594201,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15338120391,
+        "odd_offaxis_sites": 7669060108,
+        "fermat_tests": 1313879655,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 536586225,
+        "edges": 1065767165,
+        "components": 17357160,
+        "inner_sites": 203466,
+        "outer_sites": 203794,
+        "sum_x": 17789211626232244,
+        "sum_y": 39071775043440553,
+        "mixed_moment_mod2_64": 10434522494737311906,
+        "max_inner_connected_norm_sq": 6401918190109021,
+        "farthest": [
+          32984661,
+          72896710
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "d0065f853ffdf7bdcdbfbf76943c0187147109ac5c2620df2be5ac68417d987b",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "bce0a10466eb719ff754e216faa9714020fb34aec77f5837dd22ea1b0434d543",
+        "log_sha256": "b49241c16a052bca57ba5dd3cb44e209f1dd031dd9fb1e5a157da1f760afef77",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:16:49Z",
+          "finished_utc": "2026-12-19T13:17:18Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.824,
+          "cpu_s": 168.951,
+          "peak_mib": 20.859
+        }
+      }
+    },
+    {
+      "index": 38,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 33594201,
+        "x_end": 34478259,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15424768103,
+        "odd_offaxis_sites": 7712384111,
+        "fermat_tests": 1321296470,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 539595335,
+        "edges": 1071731291,
+        "components": 17463819,
+        "inner_sites": 205678,
+        "outer_sites": 204471,
+        "sum_x": 18366017982169091,
+        "sum_y": 39070168319911374,
+        "mixed_moment_mod2_64": 16532106353105791086,
+        "max_inner_connected_norm_sq": 6401194808172937,
+        "farthest": [
+          33687804,
+          72569461
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "03bb8df74ecd28c53addb789d51e37a4dcf8fa4016b92167016b9fada1808b63",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "a7878e9ecfe663dbcc293a7d6dc3f471f04109a4ecb65d7819bf5b71bc0bcebc",
+        "log_sha256": "dda8bbca5fa148ce7c96b850bd2cfc11e2205aa711f5c7a7256f55c65c3d99b5",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:17:18Z",
+          "finished_utc": "2026-12-19T13:17:45Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.791,
+          "cpu_s": 164.196,
+          "peak_mib": 20.969
+        }
+      }
+    },
+    {
+      "index": 39,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 34478259,
+        "x_end": 35362317,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15515240929,
+        "odd_offaxis_sites": 7757620393,
+        "fermat_tests": 1329051098,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 542801045,
+        "edges": 1078095180,
+        "components": 17549358,
+        "inner_sites": 206777,
+        "outer_sites": 205586,
+        "sum_x": 18955007314451347,
+        "sum_y": 39073100840982268,
+        "mixed_moment_mod2_64": 14517817012632871618,
+        "max_inner_connected_norm_sq": 6401398084530313,
+        "farthest": [
+          34969512,
+          71962013
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "cc80ee4986385854bc7ca3c36c0c70157e5d7d3072a95c4f2be4da9506fe59a2",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "dbac7faffd2df6b2f91f4eb80b8bedc4cdbd9cd8a7919e4f5ffc394a6a446b35",
+        "log_sha256": "593addcd2bc2e372ccec407391f4da0688747f66fe7591f24f48fc2fe6095850",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:17:45Z",
+          "finished_utc": "2026-12-19T13:18:17Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 31.719,
+          "cpu_s": 170.865,
+          "peak_mib": 21.172
+        }
+      }
+    },
+    {
+      "index": 40,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 35362317,
+        "x_end": 36246375,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15609706815,
+        "odd_offaxis_sites": 7804853472,
+        "fermat_tests": 1337144913,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 546086657,
+        "edges": 1084593709,
+        "components": 17661890,
+        "inner_sites": 206741,
+        "outer_sites": 207621,
+        "sum_x": 19552522996523762,
+        "sum_y": 39071720558791489,
+        "mixed_moment_mod2_64": 9768865603696644474,
+        "max_inner_connected_norm_sq": 6401674146750661,
+        "farthest": [
+          35765569,
+          71571630
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "ef0bfc6653d550481a0b0d5e9bac7862a09caa9cc836d104e15a0afd1cc27cb7",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "4b3df097d9cc2b18b53d23745fe2f52c3677e6d832b6e0691e5a45bc78a0f014",
+        "log_sha256": "597098f754b13c87c7ff9dd4be0a6837f72d75c3d6a43a1187736831d2061fba",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:18:17Z",
+          "finished_utc": "2026-12-19T13:18:53Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 35.941,
+          "cpu_s": 176.79,
+          "peak_mib": 21.281
+        }
+      }
+    },
+    {
+      "index": 41,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 36246375,
+        "x_end": 37130433,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15708349420,
+        "odd_offaxis_sites": 7854174689,
+        "fermat_tests": 1345597585,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 549528268,
+        "edges": 1091446692,
+        "components": 17775744,
+        "inner_sites": 209325,
+        "outer_sites": 209132,
+        "sum_x": 20161571733064736,
+        "sum_y": 39071063859414758,
+        "mixed_moment_mod2_64": 17779238337431284992,
+        "max_inner_connected_norm_sq": 6401876273816021,
+        "farthest": [
+          36515785,
+          71193214
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "c48960b4000ab2a42427d30894732ff4933052c540e610c4475e2aced42bf587",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "7bc9b118099242066b4c0e387cfdd044919d95a31cbdd5abc7fc7de18eefcff9",
+        "log_sha256": "7a3829a52af19153f587e699a93494823f621ddea4296326df8e8f1febdd46cc",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:18:53Z",
+          "finished_utc": "2026-12-19T13:19:28Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 34.489,
+          "cpu_s": 180.13,
+          "peak_mib": 21.266
+        }
+      }
+    },
+    {
+      "index": 42,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 37130433,
+        "x_end": 38014491,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15811361522,
+        "odd_offaxis_sites": 7905681004,
+        "fermat_tests": 1354413798,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 553156101,
+        "edges": 1098661474,
+        "components": 17884435,
+        "inner_sites": 209817,
+        "outer_sites": 210916,
+        "sum_x": 20783708473411171,
+        "sum_y": 39072767096015842,
+        "mixed_moment_mod2_64": 3977930596751798610,
+        "max_inner_connected_norm_sq": 6402100403428993,
+        "farthest": [
+          37609113,
+          70623332
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "b308231d3aebec4d532829a8d01c90561757326f8df83eccddad4378fec464b9",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "541a44c0ae18ca8c1ca3447647f1e8ce37fba93b97ad7e03a65507d5706cf921",
+        "log_sha256": "119c1d18477cc284822f556ff42c24e57e31d372a331e9219a64392f0f7f3e28",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:19:28Z",
+          "finished_utc": "2026-12-19T13:20:03Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 35.511,
+          "cpu_s": 182.177,
+          "peak_mib": 21.5
+        }
+      }
+    },
+    {
+      "index": 43,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 38014491,
+        "x_end": 38898549,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 15918954470,
+        "odd_offaxis_sites": 7959477301,
+        "fermat_tests": 1363629476,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 556907995,
+        "edges": 1106085519,
+        "components": 18014550,
+        "inner_sites": 211600,
+        "outer_sites": 211850,
+        "sum_x": 21417028637678681,
+        "sum_y": 39071909386147956,
+        "mixed_moment_mod2_64": 12634370488732297238,
+        "max_inner_connected_norm_sq": 6401489365442053,
+        "farthest": [
+          38431818,
+          70174673
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "24a7f542174e6658d3bd8b359b66e27665dfb98c59f7e1c616cf7d59b312fcad",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "ff60b3989891305d30ded3b06f2a4fa7f4d7f1027876df16411fc69ea0658da0",
+        "log_sha256": "0a2c486fa97e00d41f7eced4d3a20f958c622b0fdc78c8fc0692dc6d3849b34f",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:20:03Z",
+          "finished_utc": "2026-12-19T13:20:32Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 29.053,
+          "cpu_s": 168.859,
+          "peak_mib": 21.125
+        }
+      }
+    },
+    {
+      "index": 44,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 38898549,
+        "x_end": 39782607,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16031355160,
+        "odd_offaxis_sites": 8015677559,
+        "fermat_tests": 1373253071,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 560844649,
+        "edges": 1113916219,
+        "components": 18130175,
+        "inner_sites": 212996,
+        "outer_sites": 213895,
+        "sum_x": 22064247136810868,
+        "sum_y": 39072219564516219,
+        "mixed_moment_mod2_64": 7350833651763281874,
+        "max_inner_connected_norm_sq": 6401320696596457,
+        "farthest": [
+          39663744,
+          69484589
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "faf858b78ea0615692bd3899f56493f38cf9a5679cce11c25ec1c4bae39da7ba",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "1a4ceed6e8976a400213a231d1224ca3c97dded49b6c8580325f2b7534ee3e46",
+        "log_sha256": "80154497b3e1741df5820ddff44a0fc9cf9af6c2eab1de3b0b8025d64d43311a",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:20:32Z",
+          "finished_utc": "2026-12-19T13:20:59Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.867,
+          "cpu_s": 160.27,
+          "peak_mib": 20.875
+        }
+      }
+    },
+    {
+      "index": 45,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 39782607,
+        "x_end": 40666665,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16148809665,
+        "odd_offaxis_sites": 8074404833,
+        "fermat_tests": 1383318027,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 564942498,
+        "edges": 1122074544,
+        "components": 18272885,
+        "inner_sites": 214809,
+        "outer_sites": 215991,
+        "sum_x": 22724920742048739,
+        "sum_y": 39071440887184045,
+        "mixed_moment_mod2_64": 13947935034220208228,
+        "max_inner_connected_norm_sq": 6401273016149813,
+        "farthest": [
+          39855182,
+          69374617
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "1277eae1be912e3b7266d624cc1eb46644007f3e2c1ae7763dd78f934e6078b1",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "aafd25d312f86ed0f22fd238e7d379a0c75b50f74999139b1947c1af5476070e",
+        "log_sha256": "7286d6fc4f2d6c32c661dd1979693a23b7b51378c76e6b367a0438d1f2748dd0",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:20:59Z",
+          "finished_utc": "2026-12-19T13:21:25Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.063,
+          "cpu_s": 152.619,
+          "peak_mib": 21.312
+        }
+      }
+    },
+    {
+      "index": 46,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 40666665,
+        "x_end": 41550723,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16271583186,
+        "odd_offaxis_sites": 8135791279,
+        "fermat_tests": 1393836198,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 569249316,
+        "edges": 1130689177,
+        "components": 18412661,
+        "inner_sites": 216754,
+        "outer_sites": 215793,
+        "sum_x": 23401417125591520,
+        "sum_y": 39072253011589932,
+        "mixed_moment_mod2_64": 915265304775111016,
+        "max_inner_connected_norm_sq": 6401545576862041,
+        "farthest": [
+          40825900,
+          68809821
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "dbb730230a38a2d0bebb54ec75b7bdbfdd213e683e4308e6880fd3ce28cf8d34",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "d461662ea1bb75a98519b53c555d1d38a83c483ef3729b8f27da20ea480c924a",
+        "log_sha256": "055d26335c73c23ce7f2bc27902eb7ddc3d3ce7aec7ff49ac7f82966edf80edd",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:21:25Z",
+          "finished_utc": "2026-12-19T13:21:51Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 25.813,
+          "cpu_s": 152.034,
+          "peak_mib": 20.5
+        }
+      }
+    },
+    {
+      "index": 47,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 41550723,
+        "x_end": 42434781,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16399963445,
+        "odd_offaxis_sites": 8199981774,
+        "fermat_tests": 1404833961,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 573705139,
+        "edges": 1139381513,
+        "components": 18563421,
+        "inner_sites": 218467,
+        "outer_sites": 217739,
+        "sum_x": 24091797023909585,
+        "sum_y": 39069835701932660,
+        "mixed_moment_mod2_64": 14390914114368432630,
+        "max_inner_connected_norm_sq": 6401828701641349,
+        "farthest": [
+          42213318,
+          67969585
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "6d3e680b40bfe5dddaebcd6d2f6319a1d7534e1cce3ca79da3ebc0100c81e6b7",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "ca5cc49b6ef90471d3e9438b849fe71afc2e137084eeb65f5eae12e33cd3c9d7",
+        "log_sha256": "9963eae5b57a26c08ad2551572e7117480eb0c2b010d5aeca92d85fad0782689",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:21:51Z",
+          "finished_utc": "2026-12-19T13:22:17Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 25.955,
+          "cpu_s": 153.109,
+          "peak_mib": 20.906
+        }
+      }
+    },
+    {
+      "index": 48,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 42434781,
+        "x_end": 43318838,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16534244339,
+        "odd_offaxis_sites": 8267122308,
+        "fermat_tests": 1416332267,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 578406219,
+        "edges": 1148697066,
+        "components": 18710318,
+        "inner_sites": 219718,
+        "outer_sites": 219837,
+        "sum_x": 24800566221542442,
+        "sum_y": 39070039591061159,
+        "mixed_moment_mod2_64": 10392615625100968118,
+        "max_inner_connected_norm_sq": 6401572786402181,
+        "farthest": [
+          42828241,
+          67581910
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "bbf539d4ded617dce41024882aceba4fe6663cde451bae85b49a781efbca735e",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "de44516c8459be98c0384d32a8ae04d347ba8105a632e9978e12a8b849f2a27f",
+        "log_sha256": "48876397123c9050608456db77076bb1a11944be0ba88f9af91569c08dae28fa",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:22:17Z",
+          "finished_utc": "2026-12-19T13:22:43Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.251,
+          "cpu_s": 153.919,
+          "peak_mib": 21.0
+        }
+      }
+    },
+    {
+      "index": 49,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 43318838,
+        "x_end": 44202896,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16674821498,
+        "odd_offaxis_sites": 8337410878,
+        "fermat_tests": 1428383369,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 583338667,
+        "edges": 1158583541,
+        "components": 18866426,
+        "inner_sites": 222176,
+        "outer_sites": 221434,
+        "sum_x": 25527775332712779,
+        "sum_y": 39071070194036310,
+        "mixed_moment_mod2_64": 5271493888388255726,
+        "max_inner_connected_norm_sq": 6401470251302809,
+        "farthest": [
+          44073725,
+          66775572
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "6968ba4d89803c3e37bdda12c9ecef0db04017b4e355109d5b8a0659c262c7cb",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "66b364668f0e05c8b952d224210b41dd84a826b1abce5684280635a6f321f69c",
+        "log_sha256": "11197e219caa3bc1b34e5d29e86ed464a3d6ad1c313c70ae27f70cb0519e239f",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:22:43Z",
+          "finished_utc": "2026-12-19T13:23:10Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.248,
+          "cpu_s": 155.318,
+          "peak_mib": 20.703
+        }
+      }
+    },
+    {
+      "index": 50,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 44202896,
+        "x_end": 45086954,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16822009623,
+        "odd_offaxis_sites": 8411004800,
+        "fermat_tests": 1440977970,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 588446028,
+        "edges": 1168637206,
+        "components": 19041832,
+        "inner_sites": 223932,
+        "outer_sites": 223603,
+        "sum_x": 26271513387219861,
+        "sum_y": 39068300715737035,
+        "mixed_moment_mod2_64": 17208303917106537384,
+        "max_inner_connected_norm_sq": 6401472741396497,
+        "farthest": [
+          44950121,
+          66188816
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "61bebc7c7499a9fce682c87ce6a905d294728cbed656ab4c84414487246b98b6",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "814cf3084be6f166b6240d1f8c3e80b2c946342b52514fb68c69329a92300bc4",
+        "log_sha256": "1b6f6f869ff1888bdcd122b82f837ea493d4dd7d08fed84d58b49128c58a893b",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:23:10Z",
+          "finished_utc": "2026-12-19T13:23:35Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 25.918,
+          "cpu_s": 154.982,
+          "peak_mib": 21.188
+        }
+      }
+    },
+    {
+      "index": 51,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 45086954,
+        "x_end": 45971012,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 16976230025,
+        "odd_offaxis_sites": 8488115051,
+        "fermat_tests": 1454199442,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 593897224,
+        "edges": 1179582616,
+        "components": 19205932,
+        "inner_sites": 226000,
+        "outer_sites": 225465,
+        "sum_x": 27039942342947003,
+        "sum_y": 39072012121572621,
+        "mixed_moment_mod2_64": 4270035334574718960,
+        "max_inner_connected_norm_sq": 6402501179692301,
+        "farthest": [
+          45917485,
+          65529274
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "5049e502751b34fe81402611e3450338733a48a3761d636b2f5cf0b95bac972b",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "e26f963318a94b3331cfd1785b69467d2acebbf8592282399b365e6f68b06cc7",
+        "log_sha256": "f01c9001e70c2ecf32a637bba65571137899638a99b1d4151f85df7bc5565c30",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:23:35Z",
+          "finished_utc": "2026-12-19T13:24:02Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.26,
+          "cpu_s": 156.684,
+          "peak_mib": 23.531
+        }
+      }
+    },
+    {
+      "index": 52,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 45971012,
+        "x_end": 46855070,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 17137925447,
+        "odd_offaxis_sites": 8568962673,
+        "fermat_tests": 1468044872,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 599546693,
+        "edges": 1190790708,
+        "components": 19393008,
+        "inner_sites": 227782,
+        "outer_sites": 227998,
+        "sum_x": 27827206921632464,
+        "sum_y": 39071540293443919,
+        "mixed_moment_mod2_64": 3065304516129488538,
+        "max_inner_connected_norm_sq": 6402179320490281,
+        "farthest": [
+          46673541,
+          64990460
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "f117b2f78d22c9ef4719bd31ad7d43b818531b5ec593b646df73e9267df4e5da",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "178680258d1f5df00e803b02f746171bb9bbeeeb8392eb8a4d5f45a56f64f44f",
+        "log_sha256": "f6385f060769d0e6cd08fcc77180e6495bc30f5fb44704a11e45ecfc76e36d4a",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:24:02Z",
+          "finished_utc": "2026-12-19T13:24:29Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 26.851,
+          "cpu_s": 158.73,
+          "peak_mib": 28.922
+        }
+      }
+    },
+    {
+      "index": 53,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 46855070,
+        "x_end": 47739128,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 17307579020,
+        "odd_offaxis_sites": 8653789601,
+        "fermat_tests": 1482586114,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 605493729,
+        "edges": 1202642398,
+        "components": 19581769,
+        "inner_sites": 230059,
+        "outer_sites": 229938,
+        "sum_x": 28638542701962493,
+        "sum_y": 39072308508293810,
+        "mixed_moment_mod2_64": 8365475715657886194,
+        "max_inner_connected_norm_sq": 6401410895919253,
+        "farthest": [
+          47613897,
+          64298738
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "f9d77edb68285a4d4badd16b079b19d6d37c12ca7985a886385259ad127c5b54",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "4643cfc4a8d7557e216e423232bb607ca23b24a1854ec196baac1d75dd7a89f5",
+        "log_sha256": "080ac47466f05d60509a659f48323c33464465e5b45ca553cf581593f3fba8a3",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:24:29Z",
+          "finished_utc": "2026-12-19T13:24:56Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.267,
+          "cpu_s": 161.152,
+          "peak_mib": 28.781
+        }
+      }
+    },
+    {
+      "index": 54,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 47739128,
+        "x_end": 48623186,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 17485722654,
+        "odd_offaxis_sites": 8742861406,
+        "fermat_tests": 1497841241,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 611722115,
+        "edges": 1214972632,
+        "components": 19790836,
+        "inner_sites": 232563,
+        "outer_sites": 232180,
+        "sum_x": 29473939918963594,
+        "sum_y": 39072068988846449,
+        "mixed_moment_mod2_64": 5520613647419982398,
+        "max_inner_connected_norm_sq": 6401323402110449,
+        "farthest": [
+          48492632,
+          63637945
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "a4de338f0cc30633f2d8bfb8ecc464473f535e60bab6390de3d3b03e1baebc0f",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "3d753679c5010f2a3228a9e46e89a166f7285c2e13e5823c91736d9c3b10d61b",
+        "log_sha256": "04527377432a958e877fc68948f32b2d628390f15008e8145968feb85e34a2ee",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:24:56Z",
+          "finished_utc": "2026-12-19T13:25:24Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 27.859,
+          "cpu_s": 163.613,
+          "peak_mib": 28.828
+        }
+      }
+    },
+    {
+      "index": 55,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 48623186,
+        "x_end": 49507244,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 17672940876,
+        "odd_offaxis_sites": 8836470519,
+        "fermat_tests": 1513868464,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 618225299,
+        "edges": 1227765793,
+        "components": 20006131,
+        "inner_sites": 235022,
+        "outer_sites": 235408,
+        "sum_x": 30333853446656493,
+        "sum_y": 39069122839754172,
+        "mixed_moment_mod2_64": 3393765413892282574,
+        "max_inner_connected_norm_sq": 6401574402739469,
+        "farthest": [
+          48788230,
+          63413587
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "df0c717ac5bdf62355a347b62d9bd618a32c5180ac77e904908afe4f973a569b",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "9fdd2d393d9e7f367ab1137651f5dc0b3d425d26dc088bc2ac0610914503f48f",
+        "log_sha256": "269cec59805cb06b3342fd028768f2b5853f4947dff0e4c4128633f7815b4b0c",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:25:24Z",
+          "finished_utc": "2026-12-19T13:25:53Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.922,
+          "cpu_s": 170.775,
+          "peak_mib": 29.344
+        }
+      }
+    },
+    {
+      "index": 56,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 49507244,
+        "x_end": 50391302,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 17869880559,
+        "odd_offaxis_sites": 8934940190,
+        "fermat_tests": 1530746129,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 625154106,
+        "edges": 1241636297,
+        "components": 20222630,
+        "inner_sites": 237893,
+        "outer_sites": 237272,
+        "sum_x": 31226511873039862,
+        "sum_y": 39071599996165692,
+        "mixed_moment_mod2_64": 16709812003189588540,
+        "max_inner_connected_norm_sq": 6401959386656653,
+        "farthest": [
+          50100258,
+          62385283
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "3ce5d2c5e6d75acb4b08263078fb7b495c558997cbef53f26c10a1f147ae5faf",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "f8f25abe98742e4b7231700b0d7e882d7b54e5ee01978228967b382f5f8eef4b",
+        "log_sha256": "60ed75e628409304a71b0a8d0280a69c1592aec2b16bf386cc75fc7387523993",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:25:53Z",
+          "finished_utc": "2026-12-19T13:26:22Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 29.242,
+          "cpu_s": 172.503,
+          "peak_mib": 29.484
+        }
+      }
+    },
+    {
+      "index": 57,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 50391302,
+        "x_end": 51275360,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 18077254391,
+        "odd_offaxis_sites": 9038627260,
+        "fermat_tests": 1548516737,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 632421287,
+        "edges": 1256094076,
+        "components": 20456556,
+        "inner_sites": 240779,
+        "outer_sites": 240070,
+        "sum_x": 32148629551068572,
+        "sum_y": 39072368071385795,
+        "mixed_moment_mod2_64": 768359651974313006,
+        "max_inner_connected_norm_sq": 6401963518228933,
+        "farthest": [
+          50417538,
+          62129183
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "69e4a7a8390d15f973277a654fa8f178a7e10597b85e03e5c55c92aaba86cfe1",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "e91275a694d650c80b0b64a688b65d9759f6aa744fb27d60e5f100c368928aa1",
+        "log_sha256": "279d2f2d5bd3b0a3e147bf2f4afeb73462d6708429b4b1c7a3808e3164aa6191",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:26:22Z",
+          "finished_utc": "2026-12-19T13:26:50Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.376,
+          "cpu_s": 166.579,
+          "peak_mib": 29.234
+        }
+      }
+    },
+    {
+      "index": 58,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 51275360,
+        "x_end": 52159418,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 18295857554,
+        "odd_offaxis_sites": 9147928780,
+        "fermat_tests": 1567237605,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 640059587,
+        "edges": 1271285596,
+        "components": 20697541,
+        "inner_sites": 243044,
+        "outer_sites": 243255,
+        "sum_x": 33102788196886769,
+        "sum_y": 39071796167517740,
+        "mixed_moment_mod2_64": 4239050183999526422,
+        "max_inner_connected_norm_sq": 6402272578146517,
+        "farthest": [
+          51823449,
+          60963946
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "ccddb825f944926ba8fe913c6d6bf4f27860deaa8bdf2adeb548ec2d71a3ae2c",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "1cd3d9cfae5772e11710aa3b3edfa32d8bad5582db74ec66d462fda88da410d4",
+        "log_sha256": "b54320120a2b35efe8d5dfc2baa0a22bf7dc982d46652e7130a05ef18e824950",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:26:50Z",
+          "finished_utc": "2026-12-19T13:27:19Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 28.815,
+          "cpu_s": 169.77,
+          "peak_mib": 29.516
+        }
+      }
+    },
+    {
+      "index": 59,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 52159418,
+        "x_end": 53043476,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 18526572303,
+        "odd_offaxis_sites": 9263286208,
+        "fermat_tests": 1586992165,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 648119254,
+        "edges": 1287244428,
+        "components": 20976174,
+        "inner_sites": 246271,
+        "outer_sites": 246518,
+        "sum_x": 34092626445254641,
+        "sum_y": 39071090295355211,
+        "mixed_moment_mod2_64": 16345346584760310428,
+        "max_inner_connected_norm_sq": 6401733054366757,
+        "farthest": [
+          52405041,
+          60460274
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "676cc7d3667872b61904edfc0015d54e665b394d7a6329ea3bae745dcf5f684f",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "b646a31d3b14c342cf55130761ebae2df88c94f3e95e6fd8b17562d116ee9ace",
+        "log_sha256": "914704c48b34b4387b6906eb2be041645feae8765eb9f39f0b2fe9deb7ec0784",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:27:19Z",
+          "finished_utc": "2026-12-19T13:27:48Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 29.108,
+          "cpu_s": 172.335,
+          "peak_mib": 29.281
+        }
+      }
+    },
+    {
+      "index": 60,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 53043476,
+        "x_end": 53927534,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 18770385151,
+        "odd_offaxis_sites": 9385192516,
+        "fermat_tests": 1607888428,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 656666816,
+        "edges": 1304249048,
+        "components": 21238667,
+        "inner_sites": 248598,
+        "outer_sites": 248668,
+        "sum_x": 35122809033429163,
+        "sum_y": 39072171601087765,
+        "mixed_moment_mod2_64": 14439032213632684592,
+        "max_inner_connected_norm_sq": 6401284642597573,
+        "farthest": [
+          53223042,
+          59737697
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "94d4243998a0af0b2dd51960a5e30eb71aa0dd175caac1b181f4127dbc33b236",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "7fbde991c7dec3a10ad58af92ee2800636b3e2896f02ffb5199c4707442988c2",
+        "log_sha256": "a29afbe5ab73a9d53e5b0454f638aa6d7f89200d5b41af0d8a95cd43ae7b3a47",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:27:48Z",
+          "finished_utc": "2026-12-19T13:28:18Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 30.202,
+          "cpu_s": 177.127,
+          "peak_mib": 30.125
+        }
+      }
+    },
+    {
+      "index": 61,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 53927534,
+        "x_end": 54811592,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 19028401831,
+        "odd_offaxis_sites": 9514201062,
+        "fermat_tests": 1630001509,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 665690885,
+        "edges": 1322177120,
+        "components": 21534515,
+        "inner_sites": 253968,
+        "outer_sites": 252362,
+        "sum_x": 36194006032329139,
+        "sum_y": 39072035343473486,
+        "mixed_moment_mod2_64": 7441956844372351482,
+        "max_inner_connected_norm_sq": 6401261488789589,
+        "farthest": [
+          54660535,
+          58425058
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "c4fef9ac460642c96e927236b1517f61229413e29aca45008cc86dc89b8d6642",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "3de1b6de8cbc79e3e514c6589818d1b6ffa11ada557baa34fc1e05f426f9403f",
+        "log_sha256": "98dbd98936485fe98da44ca5401e8675fba19310a52f6cf74c1a7980983c4afa",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:28:18Z",
+          "finished_utc": "2026-12-19T13:28:48Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 29.85,
+          "cpu_s": 176.779,
+          "peak_mib": 29.516
+        }
+      }
+    },
+    {
+      "index": 62,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 54811592,
+        "x_end": 55695650,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 19301865677,
+        "odd_offaxis_sites": 9650932855,
+        "fermat_tests": 1653417062,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 675250002,
+        "edges": 1341147016,
+        "components": 21845151,
+        "inner_sites": 257793,
+        "outer_sites": 256192,
+        "sum_x": 37310733930284623,
+        "sum_y": 39071584856624239,
+        "mixed_moment_mod2_64": 13434753528920823996,
+        "max_inner_connected_norm_sq": 6401042002700893,
+        "farthest": [
+          55159698,
+          57952133
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "cdb2afc99a03b97d9d1bbf2250719ef934238ef5b343b17cb158eebdafa194a7",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "b59387c23ab1d238122e2e8186c9c4a2e6ed6e7741422479d2d82ae7c481f4c7",
+        "log_sha256": "40384dfde8d22dc5bb10a64626fbc080f14df2d9b6b89f2c79973e7814d416aa",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:28:48Z",
+          "finished_utc": "2026-12-19T13:29:19Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 30.327,
+          "cpu_s": 180.364,
+          "peak_mib": 29.422
+        }
+      }
+    },
+    {
+      "index": 63,
+      "record": {
+        "schema": "direct36-superset-v1",
+        "k_sq": 36,
+        "inner": 80000000,
+        "outer": 80015790,
+        "cutoff": 4096,
+        "effective_cutoff": 4096,
+        "fermat_base": 2,
+        "x_begin": 55695650,
+        "x_end": 56579708,
+        "full_x_end": 56579708,
+        "scope": "SLICE",
+        "lattice_sites": 19467524269,
+        "odd_offaxis_sites": 9733761373,
+        "fermat_tests": 1667601667,
+        "axis_primes": 0,
+        "diagonal_primes": 0,
+        "vertices": 681048976,
+        "edges": 1352626859,
+        "components": 22023290,
+        "inner_sites": 257427,
+        "outer_sites": 260839,
+        "sum_x": 38231366651044507,
+        "sum_y": 38825099370174973,
+        "mixed_moment_mod2_64": 14050786619141750432,
+        "max_inner_connected_norm_sq": 6402030417409981,
+        "farthest": [
+          56466070,
+          56688741
+        ],
+        "first_outer_without_candidate_crossing": null,
+        "result": "SLICE_ONLY",
+        "nested": []
+      },
+      "receipt_sha256": "6cdfcb17ed0356864a6d60830cdc8384dca578f56b151830454753843e95ff56",
+      "run": {
+        "source_sha256": "aaf98da968936a6d8bb995f55086fb9335327c13163c358db8c8a56a46186662",
+        "record_sha256": "4175e32a16815d93435b9904cdfdca39d59d3853269589cee4da4bf465434600",
+        "log_sha256": "e6799090079bab4d327088cda8fe3e95d81eddcca6f83fef214af693f1f36821",
+        "host": {
+          "machine": "local-arm64",
+          "jobs": 6,
+          "slab": 96,
+          "binary_sha256": "ac9f2a049a2af48a018f96364e35bc2950c1ae48d502879140e19b1a4d96f7d7",
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.3)",
+          "started_utc": "2026-12-19T13:29:19Z",
+          "finished_utc": "2026-12-19T13:29:50Z"
+        },
+        "resources": {
+          "slabs": 9209,
+          "elapsed_s": 31.134,
+          "cpu_s": 180.634,
+          "peak_mib": 30.766
+        }
+      }
+    }
+  ],
+  "seam_edges": 206925,
+  "seam_unions": 52875
+}

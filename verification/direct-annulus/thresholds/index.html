@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Move the outer circle by one unit · §D.4</title>
+<style>
+:root{color-scheme:light dark;--ink:CanvasText;--paper:Canvas;--muted:color-mix(in srgb,var(--ink) 74%,var(--paper));--line:color-mix(in srgb,var(--ink) 28%,var(--paper));--band:color-mix(in srgb,LinkText 14%,var(--paper));--edge:color-mix(in srgb,LinkText 62%,var(--ink))}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(17px,5vw,46px);max-width:800px;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:.7em 1.6em;flex-wrap:wrap;font-size:.88em;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:.85em}
+nav a:first-child{margin-right:auto}a{color:var(--edge);text-underline-offset:.22em}
+h1,h2,.serif{font-family:Georgia,'Times New Roman',serif;line-height:1.17;font-weight:500;margin:0}
+h1{font-size:clamp(2rem,5.5vw,2.75rem);margin-top:.65em;max-width:18em;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:1.5em}
+p{margin:.6em 0 0}
+.lead{font-size:1.14em;line-height:1.45;max-width:36em}
+.case{display:flex;align-items:center;flex-wrap:wrap;gap:.45em 1.1em;margin:1.45em 0 .65em}
+select{font:inherit;padding:7px 6px;min-height:44px;max-width:100%;border:1px solid var(--line);border-radius:4px;color:var(--ink);background-color:var(--paper)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend,.case>label{padding:0;font-weight:550}
+.choices{display:flex;flex-wrap:wrap;column-gap:1.6em;row-gap:.3em}
+.choices label{display:flex;gap:.55em;align-items:center;min-height:44px}
+.choices label:has(input:checked){font-weight:630}
+input{accent-color:var(--edge);margin:0;width:1.12em;height:1.12em}
+figure{margin:1em 0 1.2em}
+#ruler{position:relative;height:9.5em;margin:0 1.3em;--at:50%}
+#ruler>div{position:absolute}
+.ticks{left:0;right:0;bottom:2.12em;height:7px;background:linear-gradient(to right,var(--line) 1px,transparent 1px) left/8.33333333% 100%;border-right:1px solid var(--line)}
+.track{bottom:calc(2.12em + 7px);left:0;right:0;height:2.2em;background:color-mix(in srgb,var(--ink) 5%,var(--paper));border-bottom:1px solid var(--muted)}
+.zone{left:var(--at);right:0;height:2.2em;bottom:calc(2.12em + 7px);background:var(--band)}
+.cut{left:var(--at);height:3.3em;width:2px;transform:translateX(-1px);bottom:calc(2.12em + 7px);background:var(--edge)}
+#edge{text-align:center;left:clamp(5em,var(--at),100% - 5em);width:10em;transform:translateX(-50%);font-size:.88em;line-height:1.3;color:var(--edge);top:0}
+#edge strong{display:block}
+.label{position:absolute;bottom:0;transform:translateX(-50%);font-size:.84em}
+.under{font-size:.88em;color:var(--muted);text-align:center;line-height:1.45}
+.dot{width:.88em;height:.88em;background:var(--ink);border-radius:50%;left:50%;transform:translateX(-50%);bottom:calc(2.78em + 7px)}
+#answer{border-block:1px solid var(--line);padding:1em 0 1.15em}
+#explain{margin:.55em 0 0}
+details{margin-top:1.1em}
+summary{min-height:44px;font-weight:530}
+dl{margin:.7em 0 0}
+dl>div{display:flex;justify-content:space-between;gap:.12em .8em;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:.42em 0}
+dd{margin:0;overflow-wrap:anywhere}
+dt,.note{color:var(--muted)}
+.note{font-size:.92em;max-width:43em}
+@media(prefers-reduced-motion:no-preference){.zone,.cut,#edge{transition:left .24s ease-out}}
+@media(max-width:430px){.choices{column-gap:1em}.choices label{font-size:.95em}#ruler{margin:0 .6em}#edge{font-size:.81em}.label{font-size:.78em}}
+@media print{nav{display:none}body{padding:0}figure,#answer{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav><a href="../../../paper/examples.html">Other experiments</a><a href="../../../paper/manuscript.pdf#page=118">§D.4 in the paper</a><a href="radii.tsv">Exact values</a></nav>
+<main>
+<h1>Move the outer circle by one unit</h1>
+<p class="lead serif">Keep the inner circle where it is. We have a walk on primes. How far out can we put the other circle and still finish within one jump of it?</p>
+<noscript><p>The six exact comparisons are in the table linked above.</p></noscript>
+<section aria-label="Choice of annulus" id="settings" hidden>
+<div class="case"><label for="row">Jump limit and inner radius</label>
+<select id="row">
+<option value="0">6 · 80,000,000</option>
+<option value="1">6 · 72,739,560</option>
+<option value="2">√40 · 855,000,001</option>
+</select></div>
+<fieldset><legend>Outer radius</legend>
+<div class="choices">
+<label><input type="radio" name="outer" value="0" id="same" checked><span id="at"></span></label>
+<label><input type="radio" name="outer" value="1" id="more"><span id="after"></span></label>
+</div></fieldset>
+</section>
+<figure id="drawing" hidden>
+<div id="ruler" role="img" aria-label="Distance along a radius relative to the last prime">
+<div class="track"></div><div class="zone"></div><div class="ticks"></div><div class="cut"></div>
+<div id="edge">Finishing band starts<strong id="threshold"></strong></div>
+<div class="dot"></div>
+<span class="label" style="left:16.666667%">−1</span><span class="label" style="left:50%">Last prime</span><span class="label" style="left:83.333333%">+1</span>
+</div>
+<figcaption class="under">Distance increases to the right. The dot stays at the end of the walk. The shaded part continues to the outer circle, beyond this close-up.</figcaption>
+</figure>
+<section id="answer" aria-live="polite" aria-atomic="true" hidden>
+<h2 id="verdict"></h2><p id="explain"></p>
+</section>
+<details id="details" hidden>
+<summary>Where does the answer come from?</summary>
+<p id="path"></p>
+<p id="sweep"></p>
+<p>On the lattice, the squared distance is an integer. For an outer radius <i>R</i> and jump limit √<i>K</i>, the least integer that meets the finishing band is the ceiling of (<i>R</i> − √<i>K</i>)².</p>
+<dl>
+<div><dt>Last prime (<i>x</i>, <i>y</i>)</dt><dd id="point"></dd></div>
+<div><dt>Distance from zero, rounded</dt><dd id="distance"></dd></div>
+<div><dt>Squared distance <i>M</i> = <i>x</i>² + <i>y</i>²</dt><dd id="measured"></dd></div>
+<div><dt>Least squared distance required <i>L</i></dt><dd id="required"></dd></div>
+<div><dt>Difference <i>M</i> − <i>L</i></dt><dd id="diff"></dd></div>
+</dl>
+<p class="note">The decision uses exact integers. The tick marks show units of distance from the last prime along a radius. The printed decimals are rounded.</p>
+</details>
+<p class="note">Each walk starts near the chosen inner circle. None of these three tests establishes a walk from zero to the marked prime.</p>
+</main>
+<script>
+'use strict'
+const rows = [{"k":36,"inner":80000000,"t":80015787,"wide":80015790,"a":6707370,"b":79734161,"bound":"6402525242690821","jumps":10332},{"k":36,"inner":72739560,"t":72772312,"wide":72772328,"a":2533144,"b":72728205,"bound":"5295808621046761","jumps":36305},{"k":40,"inner":855000001,"t":855208013,"wide":855262145,"a":98423873,"b":849525442,"bound":"731380735381615493","jumps":307611}]
+const byId = id => document.getElementById(id)
+const fmt = n => n.toLocaleString('en-US')
+function floorRoot(n) {
+  if (n < 0n) throw new RangeError('Negative square')
+  if (n < 2n) return n
+  let x = n, y = n / 2n
+  while (y < x) {
+    x = y
+    y = (x + n / x) / 2n
+  }
+  return x
+}
+const scale = 1000000000000n
+const scaledRoot = n => floorRoot(n * scale * scale)
+const mag = n => n < 0n ? -n : n
+function decimal(n) {
+  const rounded = (mag(n) + 500000n) / 1000000n
+  return (n < 0n ? '−' : '') + fmt(rounded / 1000000n) + '.' + (rounded % 1000000n).toString().padStart(6,'0')
+}
+function inspect(row, extra) {
+  const {a,b,t,k} = row
+  const r = BigInt(t) + BigInt(extra), K = BigInt(k)
+  const m = BigInt(a)**2n + BigInt(b)**2n
+  const lower = r*r + K - floorRoot(4n * K * r * r)
+  const rim = r * scale - scaledRoot(K)
+  const offset = rim - scaledRoot(m)
+  if (m !== BigInt(row.bound) || mag(offset) > scale || (m >= lower) !== (offset <= 0n)) throw new Error('Inconsistent scan')
+  return {r,m,lower,rim,offset,cross:m >= lower}
+}
+function draw() {
+  const row = rows[Number(byId('row').value)]
+  const {m,lower,rim,offset,cross} = inspect(row,byId('more').checked ? 1 : 0)
+  const set = (id,s) => {byId(id).textContent = s}
+  const delta = decimal(mag(offset))
+  set('at',fmt(row.t))
+  set('after',fmt(row.t+1) + '  (+1)')
+  set('threshold',decimal(rim))
+  byId('ruler').style.setProperty('--at', (50 + 100 * Number(offset) / Number(scale) / 3) + '%')
+  byId('ruler').setAttribute('aria-label', 'The finishing band begins ' + delta + ' units ' + (cross ? 'before' : 'beyond') + ' the last prime along the radius.')
+  set('verdict',cross ? 'The walk reaches the band.' : 'The band is out of reach, given the scan.')
+  set('explain',cross
+      ? 'After ' + fmt(row.jumps) + ' jumps the last prime is ' + delta + ' units inside the finishing band. The coordinates alone suffice to check this crossing.'
+      : 'Our last prime falls short by ' + delta + ' units. Could another walk do better? The wider CPU scan reports that no point reachable from the inner band lies farther out, even when we admit some composites.')
+  set('path','The walk begins near radius ' + fmt(row.inner) + ' and stays inside the circle of radius ' + fmt(row.t) + '. It ends at the farthest prime on its list.')
+  set('sweep','The CPU searched as far as radius ' + fmt(row.wide) + ', considering every allowed start. Its maximum squared distance agrees with that of the last prime. Any crossing at the larger of the two radii would also be available to that search.')
+  set('point','(' + fmt(row.a) + ', ' + fmt(row.b) + ')')
+  set('distance',decimal(scaledRoot(m)))
+  set('measured',fmt(m))
+  set('required',fmt(lower))
+  set('diff',(m >= lower ? '+' : '−') + fmt(mag(m-lower)))
+}
+for (const id of ['row','same','more']) byId(id).addEventListener('change',draw)
+draw()
+for (const id of ['settings','drawing','answer','details']) byId(id).hidden = false
+</script>
+</body>
+</html>

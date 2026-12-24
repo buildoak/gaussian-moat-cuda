@@ -47,7 +47,7 @@ void print_help(const char* prog) {
       << "  --help                 Show this help and exit\n"
       << "  --k-sq=N               Squared step bound K (must match compile-time K_SQ)\n"
       << "  --r-inner=R            Inner radius of the annulus (positive integer)\n"
-      << "  --r-outer=R            Outer radius of the annulus (> R_inner)\n"
+      << "  --r-outer=R            Outer radius (R_inner < R <= 3037000499)\n"
       << "  --region <spec>        'full-octant' or a path to a region JSON file\n"
       << "  --snapshot-out <path>  Optional output snapshot.bin path\n"
       << "  --out <path>           Alias for --snapshot-out\n"
@@ -72,6 +72,8 @@ struct Arg {
 };
 
 bool parse_uint64(const std::string& s, std::uint64_t& out) {
+  // stoull accepts a minus sign and applies unsigned negation.
+  if (s.find_first_not_of("0123456789") != std::string::npos) return false;
   try {
     std::size_t pos = 0;
     unsigned long long v = std::stoull(s, &pos);
@@ -365,8 +367,11 @@ int main(int argc, char** argv) {
   const std::optional<std::string> snapshot_path =
       snapshot_out_path.has_value() ? snapshot_out_path : out_alias_path;
 
-  if (static_cast<std::uint32_t>(*k_sq) !=
-      static_cast<std::uint32_t>(campaign::k_sq_value)) {
+  if (*r_inner == 0 || *r_outer <= *r_inner) {
+    std::cerr << "Error: require 0 < R_inner < R_outer\n";
+    return 2;
+  }
+  if (*k_sq != static_cast<std::uint64_t>(campaign::k_sq_value)) {
     std::cerr << "Error: --k-sq=" << *k_sq
               << " does not match compile-time K_SQ=" << campaign::k_sq_value
               << "\n";

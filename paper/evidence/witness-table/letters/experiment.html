@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Would you see it in the letter?</title>
+<style>
+:root{font:16px/1.43 system-ui,sans-serif;color:#173744;--f:#087469;--r:#aa3e19;--b:#285d9d;--rule:#c0d2d8;--dim:#445e69}
+*{box-sizing:border-box}
+body,main,h1,h2,p,figure{margin:0}
+main{max-width:930px;margin:auto;padding:clamp(10px,2vw,20px)}
+h1,h2{font:600 clamp(1.54rem,3vw,2rem)/1.2 Georgia,serif}
+h2{font-size:1.25rem}
+p{margin:.45em 0}
+.small{font-size:.92rem;color:var(--dim);overflow-wrap:anywhere}
+.line,.choices,.pair{display:flex;align-items:center;gap:7px}
+.choices{margin:.85em 0 .65em}
+.choices .pair,.pair button{flex:1}
+button,input,summary{font:600 1rem/1.25 system-ui,sans-serif;color:#173744}
+summary{cursor:pointer;padding:.6em .1em}
+button,input{background:white;border:1px solid #96b1bc;padding:.46em .6em;border-radius:6px;min-height:42px}
+button{cursor:pointer}
+button:hover{background:#eff7f6;border-color:var(--f)}
+button[aria-pressed=true]{color:white;background:var(--f);border-color:var(--f)}
+#allow[aria-pressed=true]{background:var(--r);border-color:var(--r)}
+:focus-visible{outline:3px solid #cc4b13;outline-offset:3px}
+input{width:5em;font-weight:500;font-variant-numeric:tabular-nums}
+#guess{width:8em}
+.pane{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;column-gap:4%}
+svg{display:block;margin:auto;max-width:460px;width:100%;overflow:hidden}
+#graph{background:white}
+figcaption{margin-top:.4em;text-align:center}
+#caption{text-align:center}
+#change,#map{margin-top:.45em}
+#change{border-top:1px solid var(--rule);padding:.6em 0}
+#location{font-size:.95rem}
+#stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#stats th,#stats td{padding:.23em .35em;border-bottom:1px solid #d5e2e7;text-align:right}
+#stats th:first-child{text-align:left;font-weight:400}
+#stats thead th{font-size:.94em}
+[data-extra=false] tr>:nth-child(2){background:#ebf6f3}
+[data-extra=true] tr>:nth-child(3){background:#fff3e8}
+details{border-top:1px solid var(--rule);padding:.1em 0 .25em}
+.b{color:var(--b)}.g{color:var(--f)}.r{color:var(--r)}
+#result{font-weight:650;font-size:1.03rem;line-height:1.3}
+#line{font-size:.98rem;min-height:3.1em}
+#pick{margin-top:.7em}
+#short{flex-wrap:wrap;margin-top:.6em}
+#pick button{min-width:44px}
+#offset{text-align:center}
+#bytes{display:grid;grid-template-columns:2.3em repeat(8,minmax(0,1fr));column-gap:1px;row-gap:2px;
+ font:500 .86rem/1.25 ui-monospace,monospace;text-align:center;max-height:16rem;overflow:auto;margin:.7rem auto;max-width:540px}
+#bytes button{font:inherit;border:1px solid transparent;padding:3px 0;min-height:30px;border-radius:3px}
+#bytes span{padding-top:6px;background:#e7eff1}
+#bytes button.mark{background:#fce6d6;color:#963408;font-weight:bold}
+#bytes button[aria-current=true]{border:2px solid #133f4c}
+#bytes button:hover{border-color:#376c77}
+#trial{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:690px){.pane{display:block}.pane>div{padding-top:.8em}svg{max-width:365px}.choices{flex-wrap:wrap}.choices .pair{min-width:250px}.choices .pair button{font-size:.94rem}#line{min-height:0}}
+@media(max-width:385px){button{padding-inline:.4em}#stats{font-size:.93rem}.line,.choices,.pair{gap:5px}}
+</style>
+<main>
+<h1>Would you see it in the letter?</h1>
+<p>I may have left in a dot which I should have crossed out. Try joining the green prime to the blue one. A jump costs at most 40.</p>
+<div class="choices">
+<div role="group" aria-label="Where shall we try?" class="pair">
+<button id="first" aria-pressed="true">At Z</button>
+<button id="other" aria-pressed="false">At Z′</button>
+</div>
+<div role="group" aria-label="Size of the farm" class="pair">
+<button id="big" aria-pressed="true">Campaign</button>
+<button id="small" aria-pressed="false">Smaller farm</button>
+</div>
+</div>
+<div class="pane">
+<figure>
+<div class="pair">
+<button id="allow" aria-pressed="false">Add Z</button>
+<button id="zoom" aria-pressed="false">Look closer</button>
+</div>
+<div id="graph"></div>
+<figcaption class="small" id="caption"></figcaption>
+</figure>
+<div>
+<h2 id="title"></h2>
+<p id="location" class="small"></p>
+<table id="stats" aria-label="The farm with and without the extra dot"></table>
+<div role="status" aria-live="polite" aria-atomic="true" id="change">
+<p id="result"></p>
+<p id="why"></p>
+</div>
+<div class="line" id="pick">
+<label for="offset">Byte</label>
+<input id="offset" type="number" min="0" max="255" value="7" inputmode="numeric">
+<button id="less" aria-label="Previous byte">−</button>
+<button id="more" aria-label="Next byte">+</button>
+</div>
+<div class="line" id="short"></div>
+<p id="line" role="status"></p>
+</div>
+</div>
+<details id="envelope"><summary>Open the whole letter</summary>
+<p class="small">There are eight bytes to a row. The number on the left gives the first address. We count from zero. Use the number box above or touch a byte. Orange means the value changes. Use the button above the drawing to switch letters.</p>
+<div id="bytes" aria-label="Eight bytes per row"></div>
+</details>
+<details id="puzzle"><summary>Which size of farm puts P and Q on strips and keeps Z off them?</summary>
+<p>Use the grid through zero. Keep six units of land on either side of each fence. The red diamond has to be in the tile and out of the strips. Both primes must be on strips of that tile.</p>
+<div class="line"><label for="guess">Side</label><input id="guess" type="text" inputmode="numeric" value="20" maxlength="32"><button id="try">Try it</button></div>
+<p id="trial" role="status"></p>
+<p class="small">Subtract multiples of the side from the coordinates of Z. Go one to the left and five up for P. Go five to the right and one down for Q. There is only one answer.</p>
+</details>
+<details><summary>Where did the dots come from?</summary>
+<p>Square both coordinates and add. For either diamond the result is 731188657998898037, the product of 9046733 and 80823503689. Both diamonds would survive the sieve and the first strong test. The second test crosses both out.</p>
+<p>In each picture the dashed line is the fence. The green tint includes the land we borrow from our neighbours. A port is a group connected inside one strip. The farmer numbers the groups he has to report in the order in which he finds their first points, reading rows from the bottom up. Two ports get the same number if they can reach one another anywhere in the expanded farm.</p>
+<p>All the points here lie well away from the two collars. Neither test of a collar has set a single bit. The two large letters are from the geometry used in the computation. The small squares are a second experiment. Nothing here asks whether the impala can get to either farm from zero.</p>
+</details>
+<noscript>See §C.2 for the composite that passes the first primality test. The file letter.svg compares the two reports for the smaller tile.</noscript>
+</main>
+<script>
+'use strict';
+/* INPUT */
+/* MODEL */
+/* PLAYER */
+</script>
+</html>

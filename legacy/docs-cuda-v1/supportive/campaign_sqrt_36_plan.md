@@ -11,6 +11,8 @@ refs: [docs/supportive/2026-04-13-k36-campaign-postmortem.md, docs/supportive/20
 
 Date: 2026-04-14
 
+> **Archive note.** This plan starts from the 128-byte implementation. See `tiles-maxxing/campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_face_encode.cu` at `6b4eb4a` in the [revision lookup](../../README.md#looking-up-an-old-file) for the original lines. The [later copy](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L222-L226) sets the overflow flag.
+
 ## Objective
 
 Make the `K_SQ=36` campaign path trustworthy end-to-end by fixing the April 13 overflow failure mode without regressing the verified `K_SQ=40` path.
@@ -20,12 +22,12 @@ Make the `K_SQ=36` campaign path trustworthy end-to-end by fixing the April 13 o
 There are two incompatible 256-byte formats in the docs:
 
 - `docs/tile_spec.md:342-371` describes a symmetric `TileOp_wide`.
-- `docs/compositor_spec.md:343-350` and the live parser in [tileop_parse.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/tileop_parse.cpp:17) assume a dynamic packed record with the same 3-byte header and a `253`-byte payload.
+- `docs/compositor_spec.md:343-350` and the live parser in [tileop_parse.cpp](../../campaign-sqrt-40/tiles-compositor/src/tileop_parse.cpp#L17) assume a dynamic packed record with the same 3-byte header and a `253`-byte payload.
 
 This plan follows the second form because:
 
 - the user explicitly asked to verify the current `3-byte header / 125-byte payload` accounting;
-- the compositor already supports `TILEOP_EXT_SIZE=256` and `TILEOP_EXT_PAYLOAD_BYTES=253` in [types.h](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/include/types.h:13).
+- the compositor already supports `TILEOP_EXT_SIZE=256` and `TILEOP_EXT_PAYLOAD_BYTES=253` in [types.h](../../campaign-sqrt-40/tiles-compositor/include/types.h#L13).
 
 ## 1. TileOp Size Bump (128 -> 256 bytes)
 
@@ -34,10 +36,10 @@ This plan follows the second form because:
 Verified standard record:
 
 - `docs/tile_spec.md:155-185`: `128` total, `3` header, `125` payload.
-- [gpu_constants.cuh](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/include/gpu_constants.cuh:61): `TILEOP_SIZE = 128`
-- [gpu_constants.cuh](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/include/gpu_constants.cuh:62): `TILEOP_HEADER_BYTES = 3`
-- [gpu_constants.cuh](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/include/gpu_constants.cuh:63): `TILEOP_PAYLOAD_BYTES = 125`
-- [tile-cpp/constants.h](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/include/constants.h:39) mirrors the same values.
+- [gpu_constants.cuh](../../campaign-sqrt-40/tile_cuda_multi_kernel/include/gpu_constants.cuh#L61): `TILEOP_SIZE = 128`
+- [gpu_constants.cuh](../../campaign-sqrt-40/tile_cuda_multi_kernel/include/gpu_constants.cuh#L62): `TILEOP_HEADER_BYTES = 3`
+- [gpu_constants.cuh](../../campaign-sqrt-40/tile_cuda_multi_kernel/include/gpu_constants.cuh#L63): `TILEOP_PAYLOAD_BYTES = 125`
+- [tile-cpp/constants.h](../../campaign-sqrt-40/tile-cpp/include/constants.h#L39) mirrors the same values.
 
 ### Extended accounting
 
@@ -49,9 +51,9 @@ Use:
 
 Affected files:
 
-- GPU: [gpu_constants.cuh](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/include/gpu_constants.cuh:61), [gpu_types.cuh](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/include/gpu_types.cuh:10), [kernel_face_encode.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_face_encode.cu:391), [main.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/main.cu:280)
-- C++ reference: [constants.h](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/include/constants.h:39), [types.h](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/include/types.h:11), [encode.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/src/encode.cpp:182)
-- Compositor: [types.h](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/include/types.h:12), [tileop_parse.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/tileop_parse.cpp:17), [campaign.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/campaign.cpp:55)
+- GPU: [gpu_constants.cuh](../../campaign-sqrt-40/tile_cuda_multi_kernel/include/gpu_constants.cuh#L61), [gpu_types.cuh](../../campaign-sqrt-40/tile_cuda_multi_kernel/include/gpu_types.cuh#L10), [kernel_face_encode.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L393), [main.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/main.cu#L280)
+- C++ reference: [constants.h](../../campaign-sqrt-40/tile-cpp/include/constants.h#L39), [types.h](../../campaign-sqrt-40/tile-cpp/include/types.h#L11), [encode.cpp](../../campaign-sqrt-40/tile-cpp/src/encode.cpp#L182)
+- Compositor: [types.h](../../campaign-sqrt-40/tiles-compositor/include/types.h#L12), [tileop_parse.cpp](../../campaign-sqrt-40/tiles-compositor/src/tileop_parse.cpp#L17), [campaign.cpp](../../campaign-sqrt-40/tiles-compositor/src/campaign.cpp#L55)
 
 Formula changes:
 
@@ -60,9 +62,9 @@ Formula changes:
 
 Code sites:
 
-- [kernel_face_encode.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_face_encode.cu:416)
-- [encode.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/src/encode.cpp:199)
-- [tileop_parse.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/tileop_parse.cpp:51)
+- [kernel_face_encode.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L418)
+- [encode.cpp](../../campaign-sqrt-40/tile-cpp/src/encode.cpp#L199)
+- [tileop_parse.cpp](../../campaign-sqrt-40/tiles-compositor/src/tileop_parse.cpp#L51)
 
 ### Recommendation
 
@@ -70,7 +72,7 @@ Do not globally replace the standard 128-byte record. Keep `128B` for the hot pa
 
 ## 2. GPU Cap Adjustments for K_SQ=36
 
-Set in [gpu_constants.cuh](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/include/gpu_constants.cuh:55):
+Set in [gpu_constants.cuh](../../campaign-sqrt-40/tile_cuda_multi_kernel/include/gpu_constants.cuh#L55):
 
 - `MAX_FACE_PRIMES_PER_FACE: 256 -> 512`
 - `MAX_FACE_PORTS_GPU: 32 -> 64`
@@ -85,41 +87,41 @@ Keep it at `127`.
 Why:
 
 - `docs/tile_spec.md:84-100` and `docs/tile_operations.md:570-571` make the 7-bit group limit structural.
-- GPU poison path: [kernel_face_encode.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_face_encode.cu:399)
-- C++ poison path: [encode.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/src/encode.cpp:185)
-- Compositor defensive guard: [compositor.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/compositor.cpp:316)
+- GPU poison path: [kernel_face_encode.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L401)
+- C++ poison path: [encode.cpp](../../campaign-sqrt-40/tile-cpp/src/encode.cpp#L185)
+- Compositor defensive guard: [compositor.cpp](../../campaign-sqrt-40/tiles-compositor/src/compositor.cpp#L316)
 
 If K36 still exceeds `127` groups after the port and payload fixes, that is a format redesign, not a constant tweak.
 
 ### Mandatory K5 correctness fix
 
-At [kernel_face_encode.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_face_encode.cu:196), face primes beyond `MAX_FACE_PRIMES_PER_FACE` are currently dropped and then clamped at lines `222-223`. Change that to explicit overflow poisoning. Silent truncation is unsound.
+At `tile_cuda_multi_kernel/src/kernel_face_encode.cu:196`, face primes beyond `MAX_FACE_PRIMES_PER_FACE` are currently dropped and then clamped at lines `222-223`. Change that to explicit overflow poisoning. Silent truncation is unsound.
 
 ## 3. CUDA Kernel Adjustments
 
 ### K1 sieve
 
-- File: [kernel_sieve.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_sieve.cu)
+- File: [kernel_sieve.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_sieve.cu)
 - Change: none
 
 ### K2 MR
 
-- File: [kernel_mr.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_mr.cu)
+- File: [kernel_mr.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_mr.cu)
 - Change: none
 
 ### K3 compact
 
-- File: [kernel_compact.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_compact.cu)
+- File: [kernel_compact.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_compact.cu)
 - Change: none
 
 ### K4 UF
 
-- File: [kernel_uf.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_uf.cu:74)
+- File: [kernel_uf.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_uf.cu#L74)
 - Change: none for TileOp size or shared memory
 
 ### K5 face encode
 
-File: [kernel_face_encode.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_face_encode.cu:196)
+File: `tile_cuda_multi_kernel/src/kernel_face_encode.cu:196`
 
 Mandatory changes:
 
@@ -150,7 +152,7 @@ Implication on RTX 4090:
 
 - `BLOCK_THREADS = 288` still fixes thread geometry;
 - K5 shared memory likely drops from a `5 blocks/SM` regime to `4 blocks/SM`;
-- benchmark after the change via [main.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/main.cu:219).
+- benchmark after the change via [main.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/main.cu#L219).
 
 ## 4. C++ Compositor / Campaign Runner Changes
 
@@ -158,9 +160,9 @@ Implication on RTX 4090:
 
 Current behavior is mathematically unsound:
 
-- stream path replaces overflow/malformed tiles with empties at [campaign.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/campaign.cpp:743)
-- burst path does the same at [campaign.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/campaign.cpp:913)
-- pure C++ path does the same at [campaign.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/campaign.cpp:1013)
+- stream path replaces overflow/malformed tiles with empties at [campaign.cpp](../../campaign-sqrt-40/tiles-compositor/src/campaign.cpp#L743)
+- burst path does the same at [campaign.cpp](../../campaign-sqrt-40/tiles-compositor/src/campaign.cpp#L913)
+- pure C++ path does the same at [campaign.cpp](../../campaign-sqrt-40/tiles-compositor/src/campaign.cpp#L1013)
 
 Required change:
 
@@ -179,10 +181,10 @@ Implementation sketch:
 
 The compositor already has the hooks:
 
-- extended storage: [types.h](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/include/types.h:39)
-- mixed-width lookup: [compositor.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/compositor.cpp:285)
-- mixed-width payload budget: [compositor.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/compositor.cpp:294)
-- parser support for `256B`: [tileop_parse.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/tileop_parse.cpp:37)
+- extended storage: [types.h](../../campaign-sqrt-40/tiles-compositor/include/types.h#L39)
+- mixed-width lookup: [compositor.cpp](../../campaign-sqrt-40/tiles-compositor/src/compositor.cpp#L285)
+- mixed-width payload budget: [compositor.cpp](../../campaign-sqrt-40/tiles-compositor/src/compositor.cpp#L294)
+- parser support for `256B`: [tileop_parse.cpp](../../campaign-sqrt-40/tiles-compositor/src/tileop_parse.cpp#L37)
 
 Minimal compositor change: none, if the runner fills the side table with dynamic-packed `256B` records.
 
@@ -201,9 +203,9 @@ The real correctness gate is `unresolved_overflow_count == 0`.
 
 Actual repo state:
 
-- CUDA uses [tile_cuda_multi_kernel/Makefile](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/Makefile:1), not CMake
-- tile-cpp uses [tile-cpp/CMakeLists.txt](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile-cpp/CMakeLists.txt:1)
-- compositor uses [tiles-compositor/CMakeLists.txt](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/CMakeLists.txt:1)
+- CUDA uses [tile_cuda_multi_kernel/Makefile](../../campaign-sqrt-40/tile_cuda_multi_kernel/Makefile#L1), not CMake
+- tile-cpp uses [tile-cpp/CMakeLists.txt](../../campaign-sqrt-40/tile-cpp/CMakeLists.txt#L1)
+- compositor uses [tiles-compositor/CMakeLists.txt](../../campaign-sqrt-40/tiles-compositor/CMakeLists.txt#L1)
 
 Required changes:
 
@@ -259,9 +261,9 @@ Primary risks:
 
 This limit is load-bearing:
 
-- encoding semantics: [tile_spec.md](/Users/otonashi/thinking/building/gaussian-moat-cuda/docs/tile_spec.md:84)
-- GPU poison path: [kernel_face_encode.cu](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tile_cuda_multi_kernel/src/kernel_face_encode.cu:399)
-- compositor defensive guard: [compositor.cpp](/Users/otonashi/thinking/building/gaussian-moat-cuda/tiles-maxxing/tiles-compositor/src/compositor.cpp:316)
+- encoding semantics: [tile_spec.md](../tile_spec.md#L84)
+- GPU poison path: [kernel_face_encode.cu](../../campaign-sqrt-40/tile_cuda_multi_kernel/src/kernel_face_encode.cu#L401)
+- compositor defensive guard: [compositor.cpp](../../campaign-sqrt-40/tiles-compositor/src/compositor.cpp#L316)
 
 Conclusion:
 
