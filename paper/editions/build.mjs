@@ -15,7 +15,7 @@ const help = 'Usage: ./build.sh [--check] [--xelatex] [--offline] [--source-zip]
 if (args.includes('--help')) { console.log(help); process.exit(0); }
 need(args.every(a => ['--check','--xelatex','--offline','--source-zip'].includes(a)),help);
 const checkOnly = args.includes('--check');
-const epoch = Date.parse('2026-12-23T00:00:00Z') / 1000;
+const epoch = Date.parse('2026-12-31T00:00:00Z') / 1000;
 const env = {...process.env,TZ:'UTC',SOURCE_DATE_EPOCH:String(epoch)};
 function run(tool,args,opts={}) {
   const result = spawnSync(tool,args,{env,encoding:'utf8',maxBuffer:64*1024*1024,...opts});

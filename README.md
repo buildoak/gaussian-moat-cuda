@@ -18,7 +18,7 @@ One RTX 4090 and its host CPU  ·  December 2026 scan
 
 By symmetry we needed to search only one eighth of the ring. The reports arrived in batches. Once we had joined a column of squares, we could discard its reports too.
 
-[**Read the paper**](https://www.nickoak.com/posts/gaussian-moat/) · [PDF](paper/manuscript.pdf) · [Join two tiles in Python](#join-two-tiles) · [Check a walk](verification/compare-paths/) or [a barrier](verification/compare-curves/) · [Explore the history](legacy/)
+[**Read the paper (PDF)**](paper/manuscript.pdf) · [TeX source](paper/paper-source.zip) · [Original HTML edition](https://www.nickoak.com/posts/gaussian-moat/) · [Join two tiles in Python](#join-two-tiles) · [Check a walk](verification/compare-paths/) or [a barrier](verification/compare-curves/) · [Explore the history](legacy/)
 
 ## Why this exists
 

@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 export const title = 'Global Connectivity in Implicit Graphs via Independent Local Computations';
 export const subtitle = 'The Gaussian Moat Problem at Trillion-Prime Scale';
 export const author = 'Nick Oak';
-export const date = '23 December 2026';
+export const date = '31 December 2026';
 export const editions = ['manuscript'];
 const core = ['01-problem', '02-related-work', '03-algorithm', '04-correctness',
   '05-campaign-methodology', '06-results-performance', '07-further-work'];

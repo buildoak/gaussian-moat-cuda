@@ -1,10 +1,10 @@
-# Paper I · 24 December 2026
+# Paper I · 31 December 2026
 
 [Read the manuscript](paper/manuscript.pdf) · [Six experiments](notebooks/) · [Independent checkers](verification/) · [Cite this edition](CITING.md)
 
-The [software and evidence](paper/evidence/) are pinned at `0dc75486329e3ecb0cf44fbe762d37d60c87cb06`. The release tag `paper-i-2026-12-24` pairs this implementation with the 23 December manuscript and its corrected evidence references. The historical experiments used several earlier builds. The [build table](paper/evidence/tested-source/builds.csv) identifies the one used for each group. Use the full checkout containing this file for the manuscript and supporting material.
+The [software and evidence](paper/evidence/) are pinned at `0dc75486329e3ecb0cf44fbe762d37d60c87cb06`. The [original release](https://github.com/buildoak/gaussian-moat-cuda/tree/paper-i-2026-12-24) preserves the 23 December manuscript. The 31 December revision clarifies the hardware comparison and reading guide, and updates the page layout. The computation and reported results are unchanged. The historical experiments used several earlier builds. The [build table](paper/evidence/tested-source/builds.csv) identifies the one used for each group. Use the full checkout containing this file for the manuscript and supporting material.
 
-For this edition alone, take the release source ZIP. A full clone also preserves earlier public work, including historical input files. See the [branch guide](legacy/branches.md) and [separate input instructions](distribution/).
+For the 31 December manuscript alone, download the [PDF](paper/manuscript.pdf) or its [standalone TeX source](paper/paper-source.zip). A full clone also preserves earlier public work, including historical input files. See the [branch guide](legacy/branches.md) and [separate input instructions](distribution/).
 
 ## Start from a result
 
@@ -20,7 +20,7 @@ For the second row of Table 6.2, match the radii and the device in the [row](pap
 
 | Goal | Inputs and limits |
 |---|---|
-| [Rebuild the manuscript](paper/editions/) | The editable sources need the local typesetting tools. Set `SOURCE_DATE_EPOCH=1797984000` and `TZ=UTC` for the reference build. No research hardware is needed. |
+| [Rebuild the manuscript](paper/editions/) | The editable sources need the local typesetting tools. Set `SOURCE_DATE_EPOCH=1798675200` and `TZ=UTC` for the reference build. No research hardware is needed. |
 | [Restore the programs behind a table row](paper/evidence/tested-source/) | Supply the [FJ64 witness table](distribution/) separately. The checker reconstructs source files and identifies the original binary by digest. |
 | [Run the extended offline checks](paper/evidence/) | After restoring the table run `python3 -B paper/check.py --pictures` with Node.js. These checks include computations on saved data and diagram reconstruction. |
 | [Check Tinsman’s certificates](verification/) | Inspect the V1 receipts offline. For a fresh replay supply the [original deposit](https://doi.org/10.5281/zenodo.24600452) and verify the [input digests](verification/tinsman-24600452.sha256). A new deposit needs a separate manifest. |
@@ -42,7 +42,7 @@ The [file manifest](SHA256SUMS) covers the tracked files except itself. It detec
 | Item | SHA-256 |
 |---|---|
 | `tileop-k32-cuts.tar.xz` | `820e07ad817d091add2402c6c381dea5ed42e08b00f8074463dd0927fac3ab1a` |
-| `paper/manuscript.pdf` | `351d6ea737454f2856385656b66d9556b3d9ceebb0056c68f982bf54f7de7879` |
-| Standalone `paper-source.zip` produced by the build | `66f74ca8fd3b991d76750629b94338c415beda344946d7c2ecfd9960c9c3372c` |
+| `paper/manuscript.pdf` | `4c189ea63d6a56fddb04d74312c157fc1ca9bbe0703deb16f791af0e3291d2ae` |
+| `paper/paper-source.zip` | `2346bbd9fdb22671956ccd55f10ad6f2ab73faa322f645e7e118183ba358c0b6` |
 
 The [software licence](LICENSE) covers our code. Keep the attributions and terms of third-party software and datasets. The 262K witness table and original Tinsman archives are separate inputs. The historical 16K table carries the [OpenSiv3D notice](distribution/OpenSiv3D-LICENSE.txt).

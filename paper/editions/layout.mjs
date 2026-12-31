@@ -5,7 +5,7 @@ import {title,subtitle,author,date,need,checkPublic} from './assembly.mjs';
 const preamble = String.raw`% !TeX program = xelatex
 % Keep assets/ beside paper.tex. Run XeLaTeX until references stabilize.
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=23mm,headheight=15pt,headsep=12pt,footskip=29pt]{geometry}
+\usepackage[margin=1in,headheight=15pt,headsep=12pt,footskip=29pt]{geometry}
 \usepackage{xcolor,amsmath,amssymb,iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
@@ -42,6 +42,7 @@ const preamble = String.raw`% !TeX program = xelatex
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \setlength{\parskip}{3pt plus 1pt minus .5pt}
 @@RHYTHM@@
+\let\footnotesize\small
 \setlength{\parindent}{0pt}
 \setlength{\intextsep}{7pt plus 2pt minus 2pt}
 \clubpenalty=10000
@@ -105,13 +106,13 @@ function contents(paper,titles) {
 \section{How to read this paper}\label{tilecontents}
 \newcommand{\gotoSec}[1]{\hyperref[tilesec:#1]{\S#1}}
 \newcommand{\stepref}[2]{\noindent\hyperref[tilesec:#1]{%
-  \makebox[2.76em][l]{\textbf{#1}}#2\enspace\dotfill\enspace\pageref*{tilesec:#1}}\par}
+  \makebox[2.74em][l]{\textbf{#1}}#2\enspace\dotfill\enspace\pageref*{tilesec:#1}}\par}
 \begingroup
 \linespread{1}\fontsize{10pt}{14.2pt}\selectfont
 \setlength{\parskip}{4pt}
 We came to this problem through engineering and a certain fondness for difficult problems. Computational mathematics is familiar ground. In analytic number theory we are very much guests.
 \par
-In the best traditions of overengineering, we have tried to make one paper serve three readers. This has resulted in quite a manuscript. All three routes begin with \gotoSec{1}. For the distinction between finding a barrier and reaching it, see \gotoSec{1.4} and \gotoSec{1.5}.
+In the best traditions of overengineering, we have tried to make one paper serve three readers. We appear to have written a monograph. All three routes begin with \gotoSec{1}. For the distinction between finding a barrier and reaching it, see \gotoSec{1.4} and \gotoSec{1.5}. For the choice of radius in the census see \gotoSec{6.2.1}.
 \par
 \textbf{Computational mathematics.} Compare earlier methods in \gotoSec{2}. Read \gotoSec{3.1} and the opening of \gotoSec{3.2}, then join two reports by hand in \gotoSec{3.2.5}. For the full scan continue through \gotoSec{3.4.2}. The checks and experiments are in \gotoSec{5} and \gotoSec{6}.
 \par
@@ -124,7 +125,7 @@ For other graphs see \gotoSec{4.10} and \gotoSec{7.6}. The link at the \hyperref
 \emph{A note on dates.} We began work on the algorithm in March 2026 and published code and results on GitHub as we went. By December the general problem had been settled and some of our code had already found a use in another researcher's work (\gotoSec{2.6}).\par
 \endgroup
 \subsection*{Contents}
-\begingroup\linespread{1}\fontsize{9.65pt}{10.75pt}\selectfont
+\begingroup\linespread{1}\fontsize{10pt}{10.75pt}\selectfont
 \setlength{\parskip}{0pt}
 \renewcommand{\maprow}[3]{\noindent\hyperref[#1]{%
   \ifx\relax#2\relax\else\makebox[1.4em][l]{\textbf{#2}}\fi#3%
@@ -143,7 +144,7 @@ For other graphs see \gotoSec{4.10} and \gotoSec{7.6}. The link at the \hyperref
   // Rebalance the two columns as the measurement appendix grows.
   const columns = [['A','B','C'], ['D','E','F']];
   for (const [k,letters] of columns.entries()) {
-    rows.push('\\begin{minipage}[t]{.48\\linewidth}\\setlength{\\parskip}{0pt}\\linespread{1.0}\\fontsize{9.5pt}{10.9pt}\\selectfont');
+    rows.push('\\begin{minipage}[t]{.492\\linewidth}\\setlength{\\parskip}{0pt}\\linespread{1.0}\\fontsize{10pt}{10.9pt}\\selectfont');
     for(const [i,letter] of letters.entries()) {
       const group = paper.groups.find(g => g.letter === letter);
       if (i) rows.push('\\vspace{3pt}');
@@ -161,7 +162,7 @@ function figureMap(figures) {
 \begingroup
 \small
 \setlength{\parskip}{0pt}
-\linespread{1.0}\fontsize{9.6pt}{11pt}\selectfont`];
+\linespread{1.0}\fontsize{10pt}{11pt}\selectfont`];
   for (const f of figures) {
     const entry = f.number ? f.label : '\\emph{' + f.caption + '.} ' + f.label;
     rows.push('\\maprow{' + f.key + '}{' + (f.number || '') + '}{' + entry + '}');
@@ -467,12 +468,17 @@ export function layout(paper, latex) {
   }).join('\n');
   need(figureIndex === paper.figures.length, 'One or more drawings lost in Pandoc.');
 
-  const rhythm = '\\linespread{1.06}\\setlength{\\parskip}{4pt plus 1pt minus .5pt}';
+  const rhythm = '\\linespread{1}\\setlength{\\parskip}{4pt plus 1pt minus .5pt}';
   // Keep file names and Lean identifiers intact in running prose. The raw
   // algorithm rows are already in tabular boxes and must travel verbatim.
   const typeset = body.replace(/^\d+ & .*|\\texttt\{[^{}]+\}/gm,
     s => s.startsWith('\\texttt') ? '\\mbox{' + s + '}' : s);
-  const tex = preamble.replace('@@RHYTHM@@',rhythm) + typeset + '\n\\end{document}\n';
+  // The opening coordinate and a run of long Lean identifiers leave few line breaks.
+  const adjusted = typeset.split('\n').map(line =>
+    line.startsWith('Take the left tile ') || line.startsWith('In \\mbox{\\texttt{TwoContacts.lean}}')
+      ? '\\begingroup\\spaceskip=3.62pt plus 2.05pt minus 1.47pt ' + line + '\\par\\endgroup'
+      : line).join('\n');
+  const tex = preamble.replace('@@RHYTHM@@',rhythm) + adjusted + '\n\\end{document}\n';
   checkPublic(tex,'paper.tex');
   need(!/\\(?:input|include|write18|openin|openout)\b/.test(tex),'Non-standalone TeX.');
   return tex;

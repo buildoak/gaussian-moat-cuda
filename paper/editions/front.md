@@ -1,6 +1,6 @@
 ## Abstract {-}
 
-In 2004 Tsuchimura used 38 processors for about 80 hours to determine how far one could travel from zero among the Gaussian primes in steps of at most $\sqrt{32}$. On one RTX 4090 and its host CPU we recovered his farthest prime and his count of $103\,711\,268\,594$ reachable primes in one octant. Our fixed-radius census took **9.4 minutes**, a **roughly 500-fold difference in elapsed time** between the two systems.
+In 2004 Tsuchimura used 38 CPUs at 1.4 GHz\begingroup\renewcommand{\thefootnote}{\fnsymbol{footnote}}\footnote[1]{Each of the 19 machines had two single-core Intel Pentium III CPUs, giving 38 cores (\hyperref[tilesec:2.4]{\S2.4}).}\endgroup{} for about 80 hours to determine how far one could travel from zero among the Gaussian primes in steps of at most $\sqrt{32}$. On one RTX 4090 and its host CPU we recovered his farthest prime and his count of $103\,711\,268\,594$ reachable primes in one octant. Our fixed-radius census took **9.4 minutes**, a **roughly 500-fold difference in elapsed time** between the two systems.
 
 Tsuchimura had parallelised prime generation. Connectivity was the bottleneck.
 
